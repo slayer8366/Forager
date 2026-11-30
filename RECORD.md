@@ -37164,3 +37164,22 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **What the planner read before giving steps:** the debug build has the same application id as the Play build (`app/build.gradle.kts:260`) and is signed with the committed debug key (`:283-304`). It installs in place over an earlier CI debug build and is refused over a Play-signed build. Which build is on the owner's phone is not known to the planner. The steps therefore say: never uninstall to make it fit, since that deletes the records; and do not install while a recording is running (planner-profile, "Look before touching a phone").
 - **Database:** schema version unchanged at 24 on the branch, so an in-place install runs no migration (the reviewer's hash comparison, -2214).
 **Notes:** Written by the planner by hand. Next: the owner's report from the phone, then the merge word asked again. Next free ID -2216.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2216
+**Timestamp:** 2026-11-30T20:13:20Z
+**Continues:** 2026-09-28-2215
+**Title:** Dispatch 2026-11-30-05: the shared module and its first piece (SoilMoistureScale) on a branch stacked on `kotlin-2-4-21`
+**Change:** the owner, 2026-11-30, after the phone-build steps were given: **"Keep going on the port and cascade the branches so we can cleanly merge"**. Asked whether that changes the 2026-11-29 ruling that the first shared piece starts "After the one merge word" (the option "Before it, on branches" was turned down then), with the options "After the one merge word" and "Start it now, stacked", the owner chose **"Start it now, stacked"**. The owner changed their own ruling. Earlier rulings unchanged: the module lives "In Forager (Recommended)"; the first piece is "SoilMoistureScale (Recommended)" (Forager-iOS `RECORD.md` -220). Nothing a user sees changes.
+**The planner's reading of "cascade", labelled as the planner's:** each new branch is cut from the head of the unmerged branch it depends on, so the branches merge in order with no conflict: `kotlin-2-4-21` first, then this one.
+**The planner's calls, for the owner to keep or strike:** the module is named `:shared`, in folder `shared/`; it is a Kotlin Multiplatform module with a `jvm` target and the two iOS targets and no Android target (Forager-iOS `docs/research/2026-11-29-sharing-proposal.md`, part 2); the Android tests stay in `:app`, by name, so CI's count cannot silently drop (the proposal's finding F3); the file keeps its package.
+**Scope boundary:** a new `shared/` module; `settings.gradle.kts`; the version catalog (a plugin alias on the existing `kotlin` version, no new version); `app/build.gradle.kts` (one dependency line); `domain/SoilMoistureScale.kt` moved, unchanged, out of `:app`; a completion report. No other file under `app/src`, no workflow, no test changed, `RECORD.md`, `docs/audits/README.md`, `STATUS.md`.
+**Baseline:** `kotlin-2-4-21` at 94f219410 (run 46473294310 at 535eb4462 is its app's CI result). pre-main f29db48a2.
+**Prediction (outcome — planner):** CI green with the same 7679 test cases and outcomes; the two classes still in the debug APK; a planted threshold change turns a named test red in `:app`. Not known: whether the Android Gradle plugin accepts a project dependency on a KMP module's `jvm` variant in Forager's own tree (shown for a published artifact and by simulation only), and whether the credits and test-only-dependency verifiers pass with the new module.
+**Prediction (mechanism — coder):** in the coder's pre-build report.
+**Finish line:** a pre-build report, then the branch green on a hand-started run, compared against run 46473294310, Sorrel's review, unmerged. It merges after `kotlin-2-4-21`, on the owner's word.
+**Abort conditions:** any difference in test results; a version having to move or be added; a test or workflow having to change; a second source file having to change; two failed attempts; either base having moved.
+**Dispatch-file:** prompts/preserved/2026-11-30-05-shared-module-first-piece.md
+**Notes:** Written by the planner by hand. Next free ID -2217.
