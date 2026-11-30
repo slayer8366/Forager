@@ -37183,3 +37183,25 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Abort conditions:** any difference in test results; a version having to move or be added; a test or workflow having to change; a second source file having to change; two failed attempts; either base having moved.
 **Dispatch-file:** prompts/preserved/2026-11-30-05-shared-module-first-piece.md
 **Notes:** Written by the planner by hand. Next free ID -2217.
+
+---
+
+**Kind:** handoff
+**ID:** 2026-09-28-2217
+**Timestamp:** 2026-11-30T20:15:12Z
+**Continues:** 2026-09-28-2216
+**Title:** Handoff for the session that resumes the port on the owner's new rig: state of the Kotlin and shared-module branches, and what waits on the owner
+**The owner's word, 2026-11-30, verbatim:** "I have a new rig being set up that will resume port work, and I'll merge when emulator results return". Before it: "Phone build first"; "Keep going on the port and cascade the branches so we can cleanly merge"; "Start it now, stacked"; "You work both sides".
+**The planner's reading, labelled as such:** the merge of the Kotlin move now waits on results from an Android emulator on the new rig, where it waited on the phone; the owner gives the merge word afterwards. Whether the emulator stands in for the phone check or adds to it was not asked. The next session asks if it matters, with "Phone build first" as the first option.
+**State, each line read from the remote at the timestamp above:**
+- `main` 137b1427c and `pre-main` f29db48a2: untouched by this work.
+- `kotlin-2-4-21` at 94f219410: Kotlin 2.4.21 and KSP 2.3.12, catalog and two documents only. CI run 46473294310 (commit 535eb4462) green, 7679 tests in 1160 suites, identical case for case to the baseline run 46440593321. Sorrel's two reviews: nothing blocking (-2211, -2214). **Not merged. Waits on the owner.**
+- The build to try: artifact `app-debug-apk` of run 46473294310, version name ending g535eb446. Steps and what to try: -2215 and the planner's message to the owner. On an emulator with no earlier install the signature question does not arise. On the owner's phone it does: **never uninstall to make it fit**.
+- `shared-soil-moisture`: dispatch 2026-11-30-05 (-2216), stacked on `kotlin-2-4-21`. A coder session (Hazel) was started at about 2026-11-30T20:15:12Z and had not reported when this was written. If the branch exists on the remote, its report is `docs/audits/2026-11-30-shared-module-first-piece.md` on it. **Nothing about its result is known to this entry.** The next session verifies from the remote and CI, records an outcome, and sends it to Sorrel (a fresh session, on Fable) before anything reaches the owner.
+**Open items for whoever plans next:**
+- `STATUS.md:31` and `:339-340` go stale when `kotlin-2-4-21` merges (K-S3, -2214).
+- That KSP patch 12 is what ran is inferred, not printed (K-S1). A version-printing CI step would close it; it is a workflow change, so the owner's call.
+- Before merging into pre-main: back up pre-main, read the diff for ignored or removed tests (there is no source change on `kotlin-2-4-21`), merge, never rebase; CI then runs on pre-main. Merge order: `kotlin-2-4-21` first, then `shared-soil-moisture` once reviewed, each on the owner's word.
+- No audit-index row has been written in `docs/audits/README.md` for the completion report, the review or the shared-module report; they are the planner's to write after the merges, so the rows land once.
+- The iOS half is recorded in Forager-iOS `RECORD.md`, branch `ccr-8ee6e614-32enzt`, entries -213 to -226.
+**Notes:** Written by the planner by hand. This session keeps working until the new one takes over; later entries supersede this one where they differ. Next free ID -2218.
