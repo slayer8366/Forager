@@ -37205,3 +37205,22 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - No audit-index row has been written in `docs/audits/README.md` for the completion report, the review or the shared-module report; they are the planner's to write after the merges, so the rows land once.
 - The iOS half is recorded in Forager-iOS `RECORD.md`, branch `ccr-8ee6e614-32enzt`, entries -213 to -226.
 **Notes:** Written by the planner by hand. This session keeps working until the new one takes over; later entries supersede this one where they differ. Next free ID -2218.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2218
+**Timestamp:** 2026-11-30T21:28:14Z
+**Continues:** 2026-09-28-2216
+**Title:** Dispatch 2026-11-30-05 built: `:shared` exists on `shared-soil-moisture` with SoilMoistureScale in it, CI the same as the baseline, a planted change bites; review next, not merged
+**Result:**
+- **Branches, read from the remote by the planner:** `shared-soil-moisture` at bc99ea373, seven commits above `kotlin-2-4-21` 94f219410 (unmoved; pre-main f29db48a2 unmoved). The whole difference: `shared/build.gradle.kts` (31 lines, new), `settings.gradle.kts` (+4), `app/build.gradle.kts` (+2, one dependency line and its comment), `SoilMoistureScale.kt` renamed with 0 lines changed, and the report `docs/audits/2026-11-30-shared-module-first-piece.md` (374 lines). No test, workflow or catalog change. Project trailer on each commit. `shared-soil-moisture-revert` at a82598b7c is the planted-change branch, never to merge.
+- **Run, read from GitHub by the planner:** 46505100149 at fafdc9de2, success on attempt 3. The planner did not read attempts 1 and 2; the coder says lint failed once resolving a plugin and the build job once on 429s for Robolectric jars, each rerun alone.
+- **Comparison, the planner's own, from the build job's log (142187539823):** 1160 suites, 7679 tests, 0 failures, 0 errors, 24 skipped; per-suite table identical line for line to the baseline's (run 46473294310). No compile error line, nothing from a cache. `:shared:compileKotlinJvm` and `:shared:jvmJar` executed; "46 actionable tasks: 46 executed".
+- **Planted change, read by the planner:** run 46505126037 at a82598b7c, failure as intended; that branch differs from the real one in one line of the moved file (and drops report text). Its build log has no compile error and its per-suite table differs from the baseline in exactly five suites, one failure each: `SoilMoistureScaleTest`, `AvailabilityScreenConditionsMonthTest` and the three `AvailabilityScreenLayout…` subclasses; total 7679 tests, 5 failures. So `:app`'s tests do run on the moved code.
+- **The planner's call accepted from the coder:** no catalog alias; `:shared` applies the Kotlin Multiplatform plugin with no version, because one Gradle build runs the one Kotlin plugin the root already loads. -2216 predicted a catalog line; none was needed.
+- **The coder's findings, not verified by the planner, for Sorrel:** the per-case list identical with a control; the two classes now alone in their own dex file, 27 dex files where there were 26, 635 APK entries byte-identical; **`SoilMoistureScale` lost its `$stable` field**, which the Compose compiler adds and `:shared` is not compiled with (no method changed; it matters before moving a class a composable takes as a parameter); one new warning per Gradle call that the iOS test task is disabled on Linux; no Kotlin/Native download; the test step took about 24 minutes against about 17, put down to a cold Robolectric cache (inferred). Two premises of the dispatch were wrong and changed nothing: `:brouter` is a Java library, and the moved file's KDoc links to a name left in `:app`.
+- **Side findings, not acted on:** `.gitignore` does not cover `shared/build` or `third_party/brouter/build`; `NoDropDownChevronsTest` scans only `app/src/main`, so it no longer sees moved files. The second is the family CLAUDE.md names (a check that never sees the data that could fail it) and grows with each move.
+- **Not verified by anyone:** iOS compilation of `:shared` (the iOS repository's next step); anything on a phone or emulator; R8 output.
+- **A slip, the coder's:** the report was published by mistake as a private claude.ai artifact while fixing a heading. Nobody asked for it. It is private; deleting it is on the owner's word. The repository copy is the record.
+**Notes:** Written by the planner by hand. Next: Sorrel's review, prompts/preserved/2026-11-30-06-shared-module-review.md. Next free ID -2219.
