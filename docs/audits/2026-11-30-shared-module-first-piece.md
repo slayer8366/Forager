@@ -186,3 +186,32 @@ Neither changes the work.
   finding). If the planner prefers the alias, it is two lines: one in the catalog, one in the root build file.
 - The planted change is on the upper threshold, 0.30 to 0.25, chosen so the planted change reaches run-time code in
   `:shared` (the UI tests at 0.27), not only the copied constant.
+
+## 2. The move, as built (step 2)
+
+Commits on `shared-soil-moisture`, each pushed on its own:
+- `f407ab05` adds `shared/build.gradle.kts` and `include(":shared")` in `settings.gradle.kts`.
+- `7dae0673` adds `implementation(project(":shared"))` to `app/build.gradle.kts`, beside `:brouter`'s line.
+- `fafdc9de` moves the file with `git mv` to
+  `shared/src/commonMain/kotlin/com/zynergylabs/forager/app/domain/SoilMoistureScale.kt`. SHA-256 before and after:
+  `7e7a7e91...dec9392`, the same; `git diff -M100%` reports a 100% rename.
+
+Against `kotlin-2-4-21` (`94f219410`) the branch changes `settings.gradle.kts`, `app/build.gradle.kts` (two lines),
+adds `shared/build.gradle.kts`, renames the one file, and adds this report. No catalog line, no root build change, no
+workflow, no test, nothing else under `app/src`. **`:shared` has no tests of its own; the file is tested through
+`:app`** (`SoilMoistureScaleTest`, `SeasonalChartModelsTest`, and the two screen tests named in section 1). An iOS-side
+test of this file is the iOS repository's next step.
+
+## 3. CI, interim (to be completed)
+
+- Run 46505100149 (`shared-soil-moisture` at `fafdc9de`, started by hand), attempt 1: red on two outside errors.
+  - Lint job 142153130160 failed at configuration, `build.gradle.kts:15`: "Plugin [id: 'org.jetbrains.kotlin.android',
+    version: '2.4.21', apply: false] was not found", the same error my local run hit on the unmodified base tree
+    minutes earlier. The other five Gradle jobs of the same run and commit resolved that plugin and built.
+  - Build job 142153131160: `assembleDebug` and `testDebugUnitTest` green; `testDebugUnitTestOlderSdks` failed in four
+    classes at `classMethod`, each with "IOException: Server returned HTTP response code: 429 for URL:
+    https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/..." (the uploaded XML). Maven Central
+    refused the downloads for too many requests. The job's Robolectric cache step found no cache for this new branch
+    ("Cache not found for input keys"), where the baseline's restored one.
+  - Build job rerun alone at 2026-11-30T20:44Z, as the dispatch allows for an outside error.
+- Planted-change run 46505126037 (`shared-soil-moisture-revert` at `a82598b7`): in progress.
