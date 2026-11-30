@@ -37113,3 +37113,21 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Abort conditions:** any difference in test results; a third version having to move; a source file or workflow having to change; two failed attempts; pre-main or the branch having moved under the coder.
 **Dispatch-file:** prompts/preserved/2026-11-30-03-ksp-2-3-12.md
 **Notes:** Written by the planner by hand. Next free ID -2213.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2213
+**Timestamp:** 2026-11-30T17:52:50Z
+**Continues:** 2026-09-28-2212
+**Title:** Dispatch 2026-11-30-03 built: KSP at patch 12 on `kotlin-2-4-21`, CI the same as both earlier runs, Sorrel's check next, not merged
+**Result:**
+- **Branch, read from the remote by the planner:** `kotlin-2-4-21` at 23b4c1dff; pre-main still f29db48a2. Three commits above the review head 9cfdb2d7b: 5baaace0a (premises and prediction), 535eb4462 (K, the catalog only: the `ksp` line and its comment), 23b4c1dff (report section 7). Against pre-main the branch differs in three files: the catalog, the completion report and the review. Nothing under `app/` or `.github/`. Project trailer on each commit, no model or session named.
+- **Run K, read from GitHub by the planner:** 46473294310 at 535eb4462, started by hand, success on attempt 1; seven jobs green, the same one skipped as in B and M.
+- **Comparison, the planner's own, from the logs:** build job 142040627339 ends at 1160 suites, 7679 tests, 0 failures, 0 errors, 24 skipped; its per-suite table is identical line for line to M's. Street job 142040626492: 1154 suites, 7649 tests, 0, 0, 24. No compile error line. "43 actionable tasks: 43 executed" and no task from a cache. 1667 warning lines, the same list as M's (empty diff).
+- **The coder's claims, not verified by the planner, for Sorrel:** the per-case list identical across B, M and K with a flipped-case control; all 154 Room-generated classes instruction-identical between M and K and both schema identity hashes the same; the whole debug app identical between M and K apart from the build's version string; lint the same 15 issues. The coder used the reviewer's dex reader, so that comparison is not independent of the review. The coder also finds the review's "174 SQL statements" counted 17 column-name constants; 157 by a word-bounded rule; the review's conclusion is unaffected.
+- **Not verified by anyone:** that KSP patch 12 is the version that ran (no log prints it; inferred from the catalog and an empty Gradle home); anything on a phone, a signed release, R8 output.
+- **Report corrections made by the coder as additions:** S3 (warning totals 1662 and 1667) and S2 (the compiled app changed).
+- **Prediction (-2212) scored:** held, on the planner's suite-level reading; the Room half rests on the coder's computation until reviewed.
+- The planner's coordinate scan flags two added lines in these commits; both are version names or timestamps, not coordinates (read by the planner).
+**Notes:** Written by the planner by hand. Next: Sorrel's check, dispatch file prompts/preserved/2026-11-30-04-ksp-2-3-12-review.md. Next free ID -2214.
