@@ -1,10 +1,12 @@
 [versions]
 agp = "9.3.1"
-# Bumped from 2.2.20 alongside adding Room/KSP: the classic `kotlin-android` Gradle plugin at
+# Left 2.2.20 for 2.3.10 alongside adding Room/KSP: the classic `kotlin-android` Gradle plugin at
 # 2.2.20 fails to apply against AGP 9.3.1's newer extension type hierarchy ("ApplicationExtensionImpl
 # cannot be cast to BaseExtension") — a plugin-side incompatibility, not anything in this project's
-# own code. 2.3.10 applies cleanly against the same AGP version.
-kotlin = "2.3.10"
+# own code. Moved from 2.3.10 to 2.4.21 on the owner's word ("Move Kotlin to 2.4.20", then "2.4.21";
+# dispatch 2026-11-30-01), so Forager and the iOS app's map wrapper, built with Kotlin 2.4, compile
+# shared code with one compiler. The Compose compiler and serialization plugins below follow this pin.
+kotlin = "2.4.21"
 coreKtx = "1.19.0"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
@@ -43,8 +45,10 @@ kotlinxCoroutinesTest = "1.11.0"
 maplibre = "13.5.0"
 robolectric = "4.16.1"
 room = "2.8.4"
-# KSP2's versioning tracks Kotlin directly (no more "kotlinVersion-kspVersion" composite scheme
-# as of the Kotlin 2.3 line), so this stays equal to the `kotlin` version above.
+# Not equal to `kotlin` above, and not required to be. KSP2 dropped the "kotlinVersion-kspVersion"
+# composite scheme, and its 2.3 line is numbered on its own: Maven Central listed KSP 2.3.0 to 2.3.14
+# and no 2.4 KSP while Kotlin was at 2.4.21 (read 2026-11-30). Kept at 2.3.10 when Kotlin moved to
+# 2.4.21 (dispatch 2026-11-30-01), which moved one pin only.
 ksp = "2.3.10"
 # NGA's own MGRS conversion library — see the doc comment on domain/MgrsConverter.kt for why an
 # established library was chosen over hand-rolling the UTM/grid-zone math.
