@@ -37150,3 +37150,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **Notes:** Maven Central holds two later KSP patches nobody has assessed; the owner's word is patch 12. Five small citation mismatches in the coder's report section 7, none touching a result. The build job runs KSP and the Kotlin compile twice, in the earlier run too; cause not found, not from this move.
 - **Not verified by anyone:** anything on a phone, a signed release, R8 output, instrumented tests, the release build's bytecode, the test-only Room database's generated code.
 **Notes:** Written by the planner by hand. Next: the planner asks the owner for the one merge word. Next free ID -2215.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2215
+**Timestamp:** 2026-11-30T20:09:03Z
+**Continues:** 2026-09-28-2214
+**Title:** The owner tries the branch's build on the phone before the merge word
+**Decision:**
+- **The owner's word, 2026-11-30:** asked for the one merge word, with the options "Merge both", "Phone build first" and "Not yet", the owner chose **"Phone build first"**. Nothing merges.
+- **The build:** artifact `app-debug-apk` (id 15406301746) of run 46473294310, built at 535eb4462. The branch head 94f219410 differs from that commit in documents only, so it is the branch's app.
+- **What the planner read before giving steps:** the debug build has the same application id as the Play build (`app/build.gradle.kts:260`) and is signed with the committed debug key (`:283-304`). It installs in place over an earlier CI debug build and is refused over a Play-signed build. Which build is on the owner's phone is not known to the planner. The steps therefore say: never uninstall to make it fit, since that deletes the records; and do not install while a recording is running (planner-profile, "Look before touching a phone").
+- **Database:** schema version unchanged at 24 on the branch, so an in-place install runs no migration (the reviewer's hash comparison, -2214).
+**Notes:** Written by the planner by hand. Next: the owner's report from the phone, then the merge word asked again. Next free ID -2216.
