@@ -20,3 +20,7 @@ include(":app")
 // A plain Java library beside the app; third_party/brouter/README.md says where it came from.
 include(":brouter")
 project(":brouter").projectDir = file("third_party/brouter")
+
+// Domain code shared with the iOS app, Kotlin Multiplatform (dispatch 2026-11-30-05; RECORD -2216). `:app` takes its
+// `jvm` variant; see shared/build.gradle.kts.
+include(":shared")
