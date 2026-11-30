@@ -37043,3 +37043,19 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **Two places the file differs from the draft the owner saw, both the planner's, for the owner to keep or strike:** (1) the draft dropped the words "(a fresh session on a different model from the coder)" after "the UX auditor's report"; the planner kept them in the file, since the owner had not asked for them to go. (2) The rule carries no clause asking for the owner's word each time an exception is used; none was in the draft and none was added.
 - **A wrong citation, the planner's:** the two files and the commit message of 6b384c488 cite "RECORD -2203, -2206". -2206 is another session's entry about zynergy-site. The planner wrote that number before reading the tail of the record. The files are corrected to -2208 in a following `[skip ci]` commit on pre-main; the commit message of 6b384c488 cannot be changed and stands wrong, corrected here.
 **Notes:** Written by the planner by hand. Not checked: no workflow was run and nothing was published; the rule is words only. M23 and M24 stay open in the audit until the owner says the wording closes them. Another planner session writes to this record at the same time; read the tail before taking an ID. Next free ID -2209.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2209
+**Timestamp:** 2026-11-30T14:32:42Z
+**Title:** Dispatch 2026-11-30-01: Kotlin moves to the 2.4 line's patch 21 on a branch, green and reviewed, not merged
+**Change:** the build's Kotlin pin moves from 2.3.10 to the patch the owner ruled, on branch `kotlin-2-4-21` from pre-main. Nothing a user sees changes. The owner, verbatim: **"Move Kotlin to 2.4.20"**, then **"2.4.21"**; **"Both on branches, one merge word"**; on who does Forager's part, **"Forager's own planner and coder"**, then on 2026-11-30 **"You work both sides"** (Forager-iOS `RECORD.md` -212, -214, -221, branch `ccr-8ee6e614-32enzt`). This entry is written by the iOS port's planner on that last word.
+**Scope boundary:** `gradle/libs.versions.toml` and a completion report. Not the Android Gradle plugin, Gradle, Room, KSP's version unless the owner rules it, any file under `app/src`, any workflow, `docs/audits/README.md`, `docs/process/known-bugs.md` or this file.
+**Baseline:** origin/pre-main f29db48a2. main 137b1427c is not touched.
+**Prediction (outcome — planner):** CI on the branch is green at the same test counts before and after the pin moves, with the same list of tests, and the after run's log names the new compiler. Not known: whether KSP at its present version and Room 2.8.4 accept the new compiler in an Android build; nobody has built Forager's tree on it. If they do not, the coder stops and the choice of a second version comes to the owner.
+**Prediction (mechanism — coder):** in the helper's first message.
+**Finish line:** the branch green on a hand-started CI run, compared against a baseline run on the base commit, with Sorrel's review, unmerged. It merges into pre-main only on the owner's one word covering this branch and Forager-iOS's `app-kotlin`. No pull request is opened unless the owner asks. Reaching main is a later promotion through the usual gate.
+**Abort conditions:** a wrong premise that changes the work; any difference in test results; a second version having to move; a source file having to change; main, a workflow or a release build having to change; two failed attempts; the base having moved.
+**Dispatch-file:** prompts/preserved/2026-11-30-01-kotlin-2-4-21.md
+**Notes:** Written by the planner by hand. The planner read the tail of this record before taking the ID: the highest ID present was -2208. Not checked: whether another planner session is alive and writing here. Next free ID -2210.
