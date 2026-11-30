@@ -352,3 +352,329 @@ Not run by anyone. What follows is read from Kotlin's documentation or inferred,
 
 The owner has no Mac (the iOS repository's `CLAUDE.md`), so this bites nobody today. It belongs in the README the
 day a Mac joins. **A note.**
+
+## 6. Question 4: the lost `$stable` field
+
+Sources, all the publisher's own, read 2026-11-30:
+
+- **[A]** developer.android.com, "Stability in Compose" (`/develop/ui/compose/performance/stability`).
+- **[B]** developer.android.com, "Fix stability issues" (`.../stability/fix`).
+- **[C]** developer.android.com, "Strong skipping mode" (`.../stability/strongskipping`).
+- **[D]** The Compose compiler's source at the tag of the compiler this branch uses: JetBrains/kotlin, tag
+  `v2.4.21`, `plugins/compose/compiler-hosted/src/main/java/androidx/compose/compiler/plugins/kotlin/analysis/Stability.kt`.
+  I read the lines myself from the raw file. The same lines are at tags `v2.4.0` and `v2.4.20`.
+- **[E]** developer.android.com, Compose Runtime release notes, version 1.9.0.
+- **[F]** Google's Maven index for the group `androidx.compose.runtime` (`dl.google.com/android/maven2/.../group-index.xml`).
+
+### For this file: does anything recompose differently?
+
+**No.**
+
+- **An enum is stable wherever it is compiled** (read, [D] line 302: `if (declaration.isEnumClass ||
+  declaration.isEnumEntry) return Stability.Stable`). This test comes before any test of where the class was
+  compiled. `SoilMoistureLevel` had no `$stable` field in the baseline either (computed, section 4).
+- **An object is stable wherever it is compiled** (read, [D] line 303: `if (declaration.isObject) return
+  Stability.Stable`), again before the external-class tests. So even if a composable took `SoilMoistureScale` as a
+  parameter, the compiler would still call it stable without the field.
+- **And none does** (read). In `main`, `SoilMoistureScale` is named only at `ui/availability/SeasonalBarChart.kt:195`
+  (a call to `levelOf` inside `SoilMoistureScaleValue(m3m3: Double)`, `:194`), and `SoilMoistureLevel` only at
+  `SeasonalBarChart.kt:203` (`.entries`) and `ui/availability/SeasonalChartModels.kt:152-155` (`soilMoistureWord`, a
+  plain function). No composable has a parameter of either type, and no class in `:app` holds either as a property
+  (`git grep SoilMoistureLevel\|SoilMoistureScale` over `app/src/main`).
+- **The callers compiled to the same instructions** (computed, section 4: 3,899 of 3,902 classes identical, the
+  other differences being the version string). If the Compose compiler had treated a caller differently, that
+  caller's code would differ. It does not.
+
+The coder's conclusion for this file is right. Their reason for the enum ("Compose treats as stable either way") is
+now read from source and not only inferred. Their statement that the field's loss "is inferred to change nothing at
+run time" I can raise to: computed for the callers' code, read for the rule.
+
+### The general rule, for the files that follow
+
+1. **A class from a module the Compose compiler did not compile is treated as unstable** (read). [A], summary:
+   "Compose considers classes from modules where the Compose compiler does not run to be unstable (compared using
+   `===` under Strong skipping mode)." [B], "Multiple modules": "The Compose compiler can only infer whether a
+   class is stable if all of the non-primitive types that it references are either explicitly marked as stable or
+   in a module that was also built with the Compose compiler." The mechanism in [D], lines 349-350: for a class
+   that comes from another module's compiled output, with no stability record on it, `return Stability.Unstable`.
+   That record is what the Compose compiler writes when it compiles a class, and `$stable` is its run-time half.
+   A class compiled in `:shared` has neither (computed for `SoilMoistureScale`, section 4).
+2. **Exceptions that stay stable in any module** (read, [D] lines 301-305): enums and enum entries, objects,
+   primitive types, and anything carrying a stability marker annotation. Strings and function types are stable as
+   types ([A]: "all primitive types are marked as immutable. These include `String`, `Int`, and `Float`").
+   Interfaces are a separate case in any module ([D] lines 344-346: stability "Unknown").
+3. **What unstable means with strong skipping on** (read). [C]: "Strong Skipping is enabled by default in Kotlin
+   2.0.20", and with it "all restartable composable functions become skippable. This applies whether or not they
+   have unstable parameters." [C], "When to skip": "Unstable parameters are compared using instance equality
+   (`===`)" and "Stable parameters are compared using object equality (`Object.equals()`)".
+4. **So, a data class passed to a composable, once it lives in `:shared`** (read for the rule, inferred for the
+   application to Forager): the composable is still skippable. It is skipped when the **same instance** comes in
+   again. It recomposes when a **new instance with equal values** comes in, where today, compiled in `:app`, an
+   equal instance is skipped. [A] says this in so many words for an unstable class: "passing a newly allocated
+   `Contact` instance with identical values will still force `ContactDetails` to recompose". The same holds for a
+   lambda inside a composable that captures such an object: [C], "The runtime compares unstable keys using instance
+   equality."
+5. **It spreads to classes that stay in `:app`** (read for the rule, inferred for the application). By [B]'s
+   sentence in point 1, a class in `:app` that holds a property of a moved, unstable type can no longer be inferred
+   stable itself. So a UI state class that stays in `:app` changes from compared-by-value to compared-by-instance
+   the day one of its property types moves. This is the part that is easy to miss, because the file that changes
+   behaviour is not the file that moved.
+6. **This is a cost question, not a correctness one** (inferred). Skipping decides whether a composable runs
+   again, not what it draws. A screen that recomposes more draws the same thing. The risk is extra work on screens
+   where a data source builds fresh equal objects on every emission.
+7. **Forager's setting** (read): `app/build.gradle.kts` has no `composeCompiler` block and no stability
+   configuration file, so strong skipping is at its default, on, for Kotlin 2.4.21. Without it the rule would be
+   harsher: [A], "when Strong skipping mode is disabled ... Compose always recomposes a composable with unstable
+   parameters when its parent recomposes."
+
+### The publisher's stated remedies (read, [B] "Multiple modules", "Solution", and the sections it points to)
+
+1. **A stability configuration file.** "Add small, flat classes with cheap `.equals()` checks to your Compiler
+   configuration file." A text file of class names or package patterns, passed in the `composeCompiler` block of
+   the module that has the Compose compiler, here `:app`. The example given is `com.datalayer.*`. [B] warns:
+   "These configurations don't make a class stable on its own ... Incorrectly configuring a class could cause
+   recomposition to break."
+2. **Annotate the classes, or compile the module with the Compose compiler.** "Enable the Compose compiler on your
+   data layer modules, or tag your classes with `@Stable` or `@Immutable` where appropriate. This involves adding a
+   Compose dependency to your data layer. However, it is just the dependency for the Compose runtime and not for
+   Compose-UI." Since Compose Runtime 1.9.0 the annotations no longer need the runtime: [E], "A new
+   runtime-annotation library has been created. This contains annotation definitions without a dependency on
+   Compose runtime, so it can be used from non-Compose modules. `@Stable`, `@Immutable`, and `@StableMarker` have
+   been moved to runtime-annotation". [F] lists that library for `jvm`, `iosarm64` and `iossimulatorarm64`, which
+   are `:shared`'s three targets, so it could be used from `commonMain` (read that the artifacts exist; not tried).
+   It would be a new dependency of `:shared` and a new catalog line, which the first dispatch ruled out for this
+   piece.
+3. **Wrap in the UI module.** "Within your UI module, wrap your data layer classes in UI-specific wrapper classes."
+4. **Do nothing where it does not matter.** [B] is explicit that the first move is to measure: "Before you fix
+   stability issues, you should learn to properly diagnose them and verify with benchmarks that recomposition is
+   actually causing a performance bottleneck", and that marking a class holding collections as stable can cost more
+   than it saves, because every element is then compared on each pass.
+
+### What this means for the next moves (my reading, for the planner and the owner to weigh)
+
+- The exposure is wide (computed by grep, a size and not a list): 244 of the 449 files under `ui/` import from
+  `domain`, and 89 files that declare composables import from `domain.model`. `domain/` and `data/` carry no
+  `@Stable` or `@Immutable` today; there are 10 uses in the whole of `main`.
+- Each later move should say, in its pre-build report, whether any moved class is a composable's parameter type,
+  a property type of such a parameter, or captured by a lambda in a composable. For enums, objects and files
+  holding only functions the answer is "no effect" by points 2 and 4.
+- The choice of remedy is a decision that has not been made. Under CLAUDE.md that is a stop-and-ask for the owner
+  before the first data class moves, not something a coder picks inside a move. The options are the four above.
+  Remedy 1 is one file in `:app` and no new dependency; remedy 2 by annotation keeps the statement next to the
+  class and reaches iOS as a no-op; remedy 4 is the publisher's own default advice.
+- A move can be checked for this effect without a phone: the Compose compiler's reports ([A], "Compiler reports")
+  list each class as stable or unstable. They are off in this build. Turning them on is a build-file change, so
+  it too is the owner's or planner's call.
+
+## 7. Question 5: checks that stop seeing a file once it moves to `shared/`
+
+### What I searched, and what I did not
+
+Searched, at `bc99ea373`, with `git grep`:
+
+- every tracked file outside `docs/`, `prompts/`, `third_party/` and the root `.md` files for `src/main`, `app/src`,
+  `src/test`, `"src"`;
+- `app/src/test` and `app/src/androidTest` for `walkTopDown`, `walk()`, `listFiles`, `readText()`, `readLines()`,
+  `user.dir`, `.kt"`, and for compiled-class scans (`kotlin-classes`, `codeSource`, `protectionDomain`,
+  `build/intermediates`, `build/tmp`);
+- `scripts/`, `tools/`, `.claude/` for `app/`, `src`, `grep -r`, `git grep`, `find`, `.kt`;
+- `.github/workflows/*.yml` and `.github/CODEOWNERS` for `paths`, `hashFiles`, `app/`, `grep`, `find`, `src`;
+- `map-style/` and `server/` for reads of `.kt` files;
+- `app/build.gradle.kts`, `gradle/older-sdk-tests.gradle.kts`, `app/proguard-rules.pro`.
+
+Not searched: `docs/` and `prompts/` (procedures in prose that name paths, such as device-check lists); anything
+outside this repository (the coder's and planner's own scratch scripts, revert runners, the iOS repository);
+GitHub settings such as branch protection; the vendored `third_party/brouter`. I also searched by pattern, so a
+check that builds its path from parts I did not think of would be missed. This is a census of what those patterns
+find, not a proof that nothing else exists.
+
+### Checks that would silently stop covering a moved file
+
+| # | Where | What it reads | What happens when a file moves to `shared/` |
+|---|---|---|---|
+| 1 | `app/src/test/.../ui/NoDropDownChevronsTest.kt:26-27` | every `.kt` under `app/src/main/java` | The file leaves the scan with no failure. The floor at `:28` (more than 500 files) only trips after hundreds have moved. The coder found this one. |
+| 2 | `.github/workflows/ci.yml:654`, the lint job | `lintDebug`, which runs `:app`'s lint tasks | **Android lint does not analyse `:shared`.** Read from lint job 142187467222: the only lint tasks are `:app:lintAnalyzeDebug`, `:app:lintAnalyzeDebugAndroidTest`, `:app:lintAnalyzeDebugUnitTest`, `:app:lintReportDebug`, `:app:lintDebug`; `:shared` contributes only its compile and jar tasks. So every lint rule, including the API-level check, stops seeing a moved file. Code in `commonMain` cannot call Java or Android APIs at all, which limits what lint could have found there (inferred); a later `jvmMain` source set would not have that protection. |
+| 3 | `ci.yml:221`, `:255`, `:593` (the test commands) and `:278-286`, `:600` (the summaries), `:533-543` (the upload) | tasks `testDebugUnitTest` and `testDebugUnitTestOlderSdks`; XML under `app/build/test-results/` only | A test placed in `shared/` would not be run by CI, not counted and not uploaded, and CI would stay green. This branch avoids it by keeping every test in `:app`, and says so. It becomes live the day `:shared` gets a test of its own. `scripts/compare-test-baseline.sh:53` reads the same folder. |
+| 4 | `app/src/test/.../ui/theme/ThemeCompletenessTest.kt:90-106` | every `.kt` under `app/src/main/java/.../app/ui` | A moved file leaves the scan silently. Only files under `ui/` are read, and UI code is not what the port moves, so the exposure is small. |
+| 5 | `scripts/verify-design-tokens.sh:27`, `:46`, `:79-82`, `:93` (the `ui` folder) and `:61` (all of `app/src/main`) | `grep -rn` over those folders for raw colours, theme imports, tweens and alpha values | A moved file leaves each grep silently. `:shared` cannot import the app's theme or Compose, so three of the four patterns could not occur there (inferred). I did not find this script called from any workflow file, so it is a hand-run check (read: no match for its name under `.github/`). |
+| 6 | `ci.yml:575-585`, the Street-map job | deletes `app/src/{main,test}/.../ui/map/street` and runs `git grep` for `ui\.map\.street|\bStreetMap\b` over `app/src` only | A mention of the Street map in a file under `shared/` would not be found by the grep. A compiled reference would still fail the build; a comment or a string would pass unseen. |
+| 7 | `.github/CODEOWNERS:12` | the path `/app/src/main/java/.../ui/motion/**` | A file moved out of that folder loses its owner rule. Motion is UI, so the exposure is small. |
+
+### Checks that read a path under `app/src` but fail loudly, or are not affected
+
+- `ui/map/CloneLayersNightTest.kt:180`, `ui/map/NightTablesBySourceTest.kt:57`, `ui/map/StyleLoadLogTest.kt:90`: each
+  reads the one file `src/main/java/.../ui/map/MapStyleReload.kt` by path. If that file moved, `readText()` would
+  throw and the test would fail. Loud, not silent.
+- `scripts/verify-no-debug-sources.sh:34`: looks for `app/src/debug` and `app/src/release` only. A debug-only
+  source folder under `shared/` would not be seen by this half. Its second half matches file names anywhere in the
+  tree, so it still covers `shared/`. A JVM target has no debug variant, so the first half has nothing to miss
+  today (inferred).
+- `scripts/verify-policy-permissions.sh:25-26`: reads `app/src/main/AndroidManifest.xml` and `app/build.gradle.kts`.
+  A module with no Android target has no manifest, so nothing moves out of its view.
+- `scripts/verify-dex-register-budget.sh:50-84`: reads the APK's dex files and filters by class name
+  (`com.zynergylabs.`), not by source path. It still sees moved classes as long as they keep their package.
+- `app/build.gradle.kts`: `verifyNothingTestOnlyReachesTheApk` reads the APK; `verifyCreditsCoverEveryDependency`
+  reads the resolved release classpath, skips project dependencies (`:828`, `:859`) and still sees any outside
+  library `:shared` brings in, since it arrives on `:app`'s classpath (read for the lines, inferred for a future
+  dependency; both "Verified" lines print in this run with 193 modules, as in the baseline).
+- `gradle/older-sdk-tests.gradle.kts:52-54`: scans test sources under `app/src/test` only. Tests stay in `:app`.
+- `ci.yml:127` and `:568`: the Robolectric cache key hashes `gradle/libs.versions.toml` only. Not a coverage
+  matter, but it is why this branch started with no cache: the catalog's comment changed after the baseline run.
+- `ci.yml:8-20`: the workflow has no `paths:` filter, so a change under `shared/` alone still starts CI. Only
+  `worker-folder-guard.yml:10` filters by path, and that is the map server's folder.
+- R8 keep rules in `app/proguard-rules.pro` name no app package path (read: no match for the package or `.kt`), so
+  nothing there is bound to where a class is compiled.
+
+**The pattern, in CLAUDE.md's words, is a check that never sees the data that could fail it.** Rows 1 to 3 are the
+ones that grow with every move. Row 2 is the one I would raise first, because it is a whole job and nothing in its
+output says its scope shrank: this run's lint report has the same 15 issues as the baseline's (computed: identical
+by id, severity, message and location), which is what a lint that covers less also prints.
+
+## 8. Question 7: claims in the coder's report that the logs or tree do not support
+
+Most of the report holds; sections 3 and 4 say where I matched it. These do not hold or are imprecise:
+
+1. **The slow test step is put down to a cold Robolectric cache; the log says the opposite** (read and computed).
+   Their report, section 3 item 4: "The test call took 24m 09s against 16m 50s, with no Robolectric cache, so most
+   of that gap is the download (inferred)." RECORD -2218 repeats it. The 24m 09s is build job 142167962223, attempt
+   2, and that job's cache step printed "Cache hit for: robolectric-Linux-bd9d37c2..." (log line 368). The jobs
+   that had **no** cache were attempt 1's: the build job's test call ended in 16m 30s and the Street job's in 16m
+   20s. So the cold runs were the fast ones. Summing suite times from the XML: baseline 909 s, attempt 1 (no
+   cache) 885 s, attempt 2 (cache hit) 1,290 s, on the same commit and the same APK bytes. The slow step is
+   therefore not the cache and, by the attempt 1 figure, not the change either: the same code ran faster than the
+   baseline an hour earlier. What it is, I cannot read; a slower runner is the plain guess (inferred). The same
+   holds for the first Gradle call (5m 54s on attempt 2, 4m 35s on attempt 1, 4m 29s in the baseline). **This
+   matters because the first dispatch asked for build time to be reported as a finding if it moved by minutes.**
+   On the evidence it did not move because of the change, but the stated reason is wrong and should not be carried
+   forward.
+2. **The lint job's warning count** (computed). The report says "lint 42 against 41". I count 31 lines starting
+   `w:` in lint job 142187467222 and 30 in the baseline's 142040626927, in the job logs and in the uploaded
+   `lint-gradle.log` files alike. The difference of one, the new iOS warning, is as they say. The other three
+   counts (1669 and 1667, 1663 and 1661, 31 and 30) match mine.
+3. **"Kotlin metadata ... unchanged"** (computed, section 4). True of the version, not of `SoilMoistureScale`'s own
+   metadata string, which lost its stability record. The report's "One change inside the moved class" should read
+   two.
+4. **"The other 635 entries are byte for byte the same"** (computed). The count is right only if entries are
+   matched by name. By content, 634 non-dex entries and 23 dex files are identical, 657 of this APK's 662 entries.
+   A wording point; the conclusion is unchanged.
+5. **"That result is also evidence that the lint failure came from outside the change"** (their section 5, of the
+   local Gradle run). The local run failed because that container cannot reach the repositories at all, which the
+   report itself says in section 1. It shows what message Gradle prints when the plugin cannot be fetched, on the
+   unmodified tree. It does not show why CI's fetch failed. The stronger evidence is in the run itself (section 3
+   above), and the conclusion stands without the local run.
+6. **Not wrong, but unread by anyone:** which compiler version compiled `:shared`, and what the release classpath
+   resolves for the standard library. The report marks both inferred. So do I.
+
+Checked and found right, beyond the headline items: the callers list (I found the same four `main` sites and no
+other), the two wrong premises, the job ids (the attempt 3 ids in the report are the ids GitHub reissued for jobs
+carried over from earlier attempts, read from the attempts API), the five planted failures and their messages, the
+warning text, and no mention of Kotlin/Native or `konan` in any of the 14 job logs I downloaded (computed: zero
+matches).
+
+## 9. Verdict
+
+### Blocking
+
+**None.**
+
+### Should-fix
+
+- **S1. Correct the reason given for the slow test step** in the coder's report and wherever RECORD -2218's line
+  is carried forward (section 8 item 1). The record is append-only, so that is a later entry by the planner, not
+  an edit. The finding to carry is: test step time varied from 16m 20s to 24m 09s on identical code, the slowest
+  run had a warm cache, and no Kotlin/Native download appears.
+- **S2. Decide how stability is handled before the first data class moves** (section 6). It is an unmade decision
+  with four publisher-stated options and a cost that lands in files that do not move. For this branch it changes
+  nothing. It should reach the owner as a question before the dispatch that moves a class a composable takes.
+- **S3. Lint no longer sees moved code, and nothing says so** (section 7 row 2). Not a defect of this file, which
+  has nothing lint would flag. Before much more moves, the planner should decide whether `:shared` gets a lint of
+  its own, or the loss is accepted and written down. Either needs a build-file or workflow change, so it is not
+  this branch's to make.
+- **S4. `.gitignore` does not cover `shared/build`** (section 4; the coder raised it). CI and the Play workflows
+  are safe as shown. A developer's second local build is stamped `.dirty` by the untracked folder, as it already
+  is by `third_party/brouter/build`. One line each; outside this dispatch's scope boundary, so for a later change.
+
+### Notes
+
+- N1. The source-scan tests and scripts in section 7 rows 1 and 4 to 7 lose a file each time one moves. Row 1's
+  floor will eventually fail loudly; the others will not.
+- N2. `:shared` has no tests of its own, by design, and CI would not run or count any that were added (section 7
+  row 3). The day one is added, the workflow must change in the same step.
+- N3. The plugin has no version in `shared/build.gradle.kts`; the catalog's `kotlin` line now governs both modules
+  (section 5). Correct as built.
+- N4. On a Mac, bare `build`, `check`, `assemble` and `test` would start compiling for iOS (section 5). Nobody has
+  a Mac today.
+- N5. The moved file's KDoc links to `TripWindow`, which stays in `:app` (the coder's premise 2). A documentation
+  tool would report it unresolved. The file was to move unchanged, so it stays.
+- N6. CI ran at `fafdc9de`; the reviewed head `bc99ea37` adds the coder's report only, and my commits add this
+  report only. No run exists at the head itself. A merge into pre-main starts one.
+- N7. The coder's report was published by mistake as a private artifact (RECORD -2218). I did not look for it and
+  published nothing.
+
+### One line
+
+**Yes: the evidence supports merging `shared-soil-moisture` into pre-main after `kotlin-2-4-21`, on the owner's
+word. Caveats to state to the owner: nothing was run on a phone or emulator and R8 output was not read; the iOS
+side of the module was not compiled here; the one class that changed lost only its Compose stability marker,
+which changes nothing for this file but is a decision to make before data classes move; lint and one source-scan
+test no longer see the moved file; and the merge order is `kotlin-2-4-21` first, since this branch contains it.**
+
+## 10. The prediction scored, what I could not verify, and departures
+
+### Prediction, item by item
+
+1. The diff: not a prediction. As read.
+2. The comparison: **held.** 7679 and 7679, identical; three controls predicted, four run, all detected; the
+   planted run's five rows all in the debug task, as predicted.
+3. Attempt 1's lint failure: **held.** Raised at the root build file's `plugins` block, naming `kotlin.android`;
+   no HTTP status in the message, so the outside cause is inferred, as I said it would be.
+4. Attempt 1's test failure: **held.** Four `classMethod` failures in the older-SDK task with HTTP 429 from Maven
+   Central, the debug task's rows equal to the baseline's.
+5. The build file: **held in the main, with one thing I did not foresee.** No divergence route on the branch as
+   written. I had not thought of the plugin's own `compilerVersion` setting, which is a way to compile one module
+   with another compiler without an error; it needs an explicit line that is not there. On a Mac, the publisher's
+   statement on when Kotlin/Native is downloaded matched my guess (execution, only when a native compilation is
+   requested).
+6. `$stable`: **held, and the source was stronger than I expected.** I predicted the enum was stable without the
+   field; the source also makes the object stable in any module, which I had not predicted. The general rule and
+   the four remedies are as predicted. I had expected "immutable collections" among the remedies; the publisher
+   now warns against reaching for them first.
+7. The census: **held on the count, wrong on the weight.** I guessed five to twenty places; I list seven that go
+   silent and nine more that read a path but are loud or unaffected. I expected source-scan tests to be the bulk.
+   The largest item is lint, a whole CI job, which I had listed only in passing.
+8. What ships: **held.** 26 and 27, same instructions, `$stable` gone, no `.dirty`. Not predicted: the class's
+   metadata string also changed.
+9. The report: **wrong.** I predicted slips in job ids; the ids are right. The slips are elsewhere: the cache
+   explanation, one warning count, the metadata line.
+
+The prediction was written knowing the coder's claims, so its agreement with them is weak evidence. Its misses
+(items 5, 7, 8, 9) are where recomputing found something the claims did not contain.
+
+### What I could not verify
+
+- Anything on a phone or emulator; R8 output; a signed release.
+- iOS compilation of `:shared`. Not built here or in CI.
+- `:app`'s compiled class folders and `:shared`'s jar. CI uploads neither. The planted run stands in for them.
+- Which Kotlin compiler version compiled `:shared`, and the release classpath's standard library version. No log
+  prints either.
+- Why the lint job's plugin fetch failed in attempt 1. The log has no status.
+- Why attempt 2's test step was slow.
+- The behaviour on a Mac. Read from documentation and inferred, not run.
+- That giving the plugin a version in `:shared` would be refused by Gradle. Not tried, and not found stated in the
+  page I read.
+- The exact conditions of the `compilerVersion` setting. Read through a search summary of the publisher's pages.
+- That the changed metadata is the stability record. Inferred, not decoded.
+- Whether an IDE import on a Mac downloads Kotlin/Native.
+
+### Departures from the dispatch and the profile
+
+- **No revert check of my own** (profile, "Running a review", step 5). I cannot build the app here and may not
+  start CI. In its place: four controls on the comparison, and a check outside the planted run's own output that
+  the planted value is in the APK it built.
+- **No images** (profile step 6): there are no rendered outputs in this work.
+- **One append to this report was made with a shell here-document** before I noticed the instruction to edit with
+  the file tools only. The later sections were written with the file tools. The content is what is committed.
+- **Scripts reused:** `cases.py` and `mydex.py` from my own earlier review session, read before reuse. Nothing of
+  the coder's.
+- **Outside requests:** the publisher's documentation pages named in sections 5 and 6, the Compose compiler's
+  source file at three tags, and Google's Maven index. No project name, owner name or project detail was sent.
