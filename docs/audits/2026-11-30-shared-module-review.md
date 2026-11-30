@@ -83,7 +83,7 @@ missing from the dex.
 **Yes.** `git diff -M --name-status 94f219410 bc99ea373` lists five paths and no more (read):
 
 - `shared/build.gradle.kts`, added, 31 lines.
-- `settings.gradle.kts`, four lines added (`:21` to `:26` on the branch: a blank line, a two-line comment and
+- `settings.gradle.kts`, four lines added (`:23` to `:26` on the branch: a blank line, a two-line comment and
   `include(":shared")`).
 - `app/build.gradle.kts`, two lines added at `:544-545`: a comment and `implementation(project(":shared"))`.
 - `SoilMoistureScale.kt`, renamed at 100% similarity from `app/src/main/java/.../domain/` to
@@ -148,7 +148,7 @@ Could the change have caused it? I looked hard, as the dispatch asks, and I find
 - The root project is configured before its children, and the root failed, so `shared/build.gradle.kts` had not
   been evaluated (inferred from Gradle's order and from the stack; the log has no line that says so directly).
   `settings.gradle.kts` had been, but an `include` adds a project and requests no plugin.
-- The same commit resolved the same request in four other Gradle jobs of attempt 1 started in the same minute
+- The same commit resolved the same request in three other Gradle jobs of attempt 1 started in the same minute
   (build 142153131160, Street 142153130278, release 142153130681, each with "Gradle User Home cache not found", so
   each fetched it from the network) and in the lint rerun 142187467222, which then ran `:shared:compileKotlinJvm`
   and finished `BUILD SUCCESSFUL in 8m 28s`. The baseline's lint job also starts from an empty Gradle home, so a
@@ -200,9 +200,155 @@ One more thing the attempts show (computed): attempt 1's APK and attempt 2's APK
 compiled body decides. The coder's point about the constants is right and matters: `WET_FROM_M3M3` is a `const
 val`, so the pin test in `SoilMoistureScaleTest` proves only that `:app`'s tests were compiled against the moved
 file, while the screen tests prove the moved class's own code ran. There is one copy of the source in the tree
-(`git ls-tree -r` finds `SoilMoistureScale.kt` under `shared/` only), and one copy of each class in the APK (my
-reader refuses a duplicate class name across dex files and raised nothing).
+(`git ls-tree -r` finds `SoilMoistureScale.kt` under `shared/` only), and one copy of each class in the APK
+(computed: 46,341 class definitions across the 27 dex files, 46,341 distinct names, no name twice).
 
 The dispatch for the coder asked that the classes be shown absent from `:app`'s compiled classes and present in
 `:shared`'s jar. CI uploads neither folder, so nobody read them. The coder says so (their report, "holds, by
 inference from the APK and the planted change"). I agree with that wording and add nothing stronger.
+
+## 4. Question 6: what ships (taken before question 3 because it is computed from the same downloads)
+
+My route. Entry hashes with `zipfile` and SHA-256 (`apk.py`, new). Dex files matched across the two APKs by content
+hash, not by number. For the dex files with no byte-identical partner, a class-by-class comparison with every
+string, type, field and method reference resolved to its name (`sym.py`, new, on top of `mydex.py`, the small dex
+reader I wrote in an earlier review session and read again before reuse). String tables compared as sets
+(`strs.py`, new). Class annotations read from the annotation directory (`ann.py`, new). None of the coder's scripts
+was used.
+
+APKs: baseline artifact 15406301746 (run 46473294310), this run's artifact 15423539991 (attempt 2), planted
+artifact 15422002332.
+
+**Entries (computed).** 661 in the baseline, 662 here. The one extra is a dex file. Of the 635 entries that are not
+dex files, 634 are byte for byte the same and one differs: `AndroidManifest.xml` (version code and name).
+
+**Dex files (computed).** 26 in the baseline, 27 here. 23 baseline dex files have a byte-identical partner here,
+each moved up by one number from `classes2.dex` on (`classes.dex` stays). That leaves three baseline dex files
+(11, 17, 18) and four here (2, 12, 18, 19).
+
+- `classes2.dex` here is 2,908 bytes and holds two classes and nothing else: `SoilMoistureLevel` and
+  `SoilMoistureScale`. In the baseline both sit in `classes11.dex`.
+- Across the three baseline and four new dex files: 3,902 classes on each side, the same names, 20,414 methods on
+  each side. **3,899 classes are identical** in access flags, superclass, interfaces, fields and every instruction
+  of every method. Three differ:
+  - `SoilMoistureScale`: the baseline has a static field `$stable:I`; here it is gone. Fields otherwise the same
+    (`DRY_BELOW_M3M3`, `INSTANCE`, `WET_FROM_M3M3`); its 3 methods hold the same 22 instructions.
+  - `AppUserAgent.forThisApp()`: one string, `1.0.5098+g535eb446` to `1.0.5107+gfafdc9de`.
+  - `AvailabilitySettingsUiKt.BuildIdentityFooter`: one string, `Build 5098 · 1.0.5098+g535eb446` to `Build 5107 ·
+    1.0.5107+gfafdc9de`.
+- `SoilMoistureLevel`: identical. 5 fields, 6 methods, 50 instructions on both sides. It had no `$stable` field in
+  the baseline either.
+- The fourth pair (baseline 18, here 19) has no class that differs by that measure. Its string tables differ in
+  the version string and in one long string that maps class names to hashes (a build tool's own checksum table,
+  inferred from its shape). The version there is a static field's initial value in `BuildConfig`, which my class
+  comparison does not read; the string table shows it.
+- String tables otherwise: the only strings that appear or disappear are the version strings, those checksum
+  tables, one new string `Forager:shared` (the module's name, inferred), and **the Kotlin metadata string of
+  `SoilMoistureScale`, which changed**. See below.
+
+**So yes: both classes are present, with the same instructions, and every other difference is the version
+string.** The coder's account matches mine on every count I recomputed: 26 and 27 dex files, the two classes alone
+in `classes2.dex`, 3,328 classes in the baseline's `classes11.dex` and 3,326 in its successor, `$stable` gone.
+
+**The version name carries no `.dirty`** (computed and read): `1.0.5107+gfafdc9de` in the dex strings and in the
+build job's "APK reports versionCode=5107 versionName=1.0.5107+gfafdc9de". `shared/build` is untracked and not
+ignored (`git check-ignore` matches neither it nor `third_party/brouter/build`), and `resolveBuildIdentity()`
+(`app/build.gradle.kts:74-111`) appends `.dirty` when `git status --porcelain` is not empty. In CI the APK is built
+by the first Gradle call, before that folder exists, which is what the coder inferred and what the version string
+now shows. Both Play workflows make one Gradle call and refuse a `.dirty` name
+(`play-production.yml:231`, `play-premain-signed.yml:205`), so a release cannot ship one silently.
+
+**The standard library is unchanged** (computed): `kotlin/KotlinVersion` is in the baseline's `classes26.dex`,
+which is byte-identical to `classes27.dex` here. The credits verifier prints the same "193 modules on
+releaseRuntimeClasspath" in both build logs (read), so the release classpath gained no module. Which version the
+release classpath resolves is still not printed anywhere; that stays inferred, as the coder says.
+
+**One thing the coder's report does not say (computed, its meaning inferred).** The Kotlin metadata of
+`SoilMoistureScale` is not the same string in the two APKs. The baseline's is longer: its class flags byte has
+one more bit set and it ends with an extra record. Read with question 4, this is the Compose compiler's stability
+record for the class, which lives in the metadata and not as a dex annotation (both APKs show only
+`kotlin/Metadata` on the class in the annotation directory). So the class lost two things, not one: the `$stable`
+field and the stability record in its metadata. The coder's line "Kotlin metadata ... unchanged" (their report,
+section 3 item 6, last bullet) is true of the metadata version and not of this class's metadata content. I did
+not decode the record field by field, so "stability record" is inferred from where it sits and from what the
+Compose compiler writes.
+
+**What my comparison did not read.** Debug information, static field initial values and annotation contents
+inside the dex files that are not byte-identical (their strings were compared as sets). For the 23 byte-identical
+dex files everything is covered. R8 output and a release APK were not read by anyone: CI builds release unsigned
+and uploads only its log.
+
+## 5. Question 3: the module's build file
+
+`shared/build.gradle.kts:18-20` applies `id("org.jetbrains.kotlin.multiplatform")` with no version.
+
+### Is the coder's reasoning right?
+
+**Yes, in what it claims about this build; one part is untested.**
+
+- **It resolves, and to the root's plugin** (read, CI). The root `build.gradle.kts:15-21` declares
+  `kotlin-android`, `kotlin-compose` and `kotlin-serialization` at the catalog's `kotlin = "2.4.21"`
+  (`gradle/libs.versions.toml:9`, `:138-140`) with `apply false`. Gradle's own guide describes exactly this shape:
+  "In the root/parent `build.gradle(.kts)`, plugins are declared but not applied (via `apply false`)" and "Then,
+  use the `plugins{}` block without the version in subprojects' build scripts"
+  (docs.gradle.org, userguide `plugins_intermediate`, read 2026-11-30). In every Gradle job of the run
+  `:shared:compileKotlinJvm` ran with no version given anywhere in `shared/`. A plugin id with no version cannot
+  be fetched from a repository, so it can only have come from the classes the root had already loaded (inferred;
+  the guide's table lists the versionless form as for "plugins already available to the build script").
+- **"A version here could only restate that one or be refused"** (the comment at `shared/build.gradle.kts:10-12`)
+  is not tested and I did not find the refusal stated in the Gradle page I read. It matches Gradle's behaviour as I
+  know it. It is the coder's inference and they mark it so.
+- **Which compiler compiled `:shared`** is not printed in any log. It is inferred from one build having one Kotlin
+  plugin. This is the same gap RECORD -2217 already lists for KSP (K-S1): CI prints no versions.
+
+### Can `:shared` be compiled by a compiler other than the catalog's with no error?
+
+I looked for routes. Two exist. Neither is open on this branch, and neither is specific to the versionless form.
+
+1. **The whole build moves together.** The plugin version the root loads is whatever Gradle resolves for the root's
+   plugin classpath. If something else on that classpath asks for a newer Kotlin Gradle plugin than the catalog
+   names (the Android Gradle plugin carries its own dependency on it), Gradle takes the newer one without an error
+   (inferred from Gradle's version conflict rule, not tried). Then the catalog's number is not what compiles. But
+   `:app` and `:shared` move together in that case: this is a property of `kotlin-2-4-21`, not of this branch, and
+   the versionless form is what guarantees `:shared` cannot lag behind `:app`.
+2. **A module can ask for a different compiler on purpose.** Kotlin's Gradle plugin has `compilerVersion` on the
+   `kotlin` extension: per its API page, by default the compiler "of the same version as the KGP is used", and
+   setting it compiles with another version, under an opt-in (kotlinlang.org, Build tools API page and the
+   `compilerVersion` API page, read through search on 2026-11-30; I did not open the pages in full, so the exact
+   conditions are unverified). That takes an explicit line inside `shared/build.gradle.kts`. The file has none
+   (read: 31 lines, a `jvm` block with `jvmTarget`, and the two iOS targets), and `gradle.properties` sets no
+   Kotlin property beyond `kotlin.code.style` (read).
+
+I found no route by which this branch as written compiles `:shared` with a different compiler from `:app`'s.
+What a reader should keep: **the catalog's `kotlin` line now governs two modules, and nothing in `shared/` says
+so except a comment.** If the planner prefers the version to be visible in the module, the coder's two-line
+alternative (a catalog alias and an `apply false` line in the root) does it. Neither form changes what compiles.
+A note, not a finding.
+
+### On a Mac
+
+Not run by anyone. What follows is read from Kotlin's documentation or inferred, and marked.
+
+- **The two iOS targets become buildable** (inferred from the warning CI prints, read: "Task 'iosSimulatorArm64Test'
+  for target 'ios_simulator_arm64' cannot run on the current host (linux-x86_64). Reason: simulator tests require
+  macOS"). That warning, one per Gradle call on Linux, should not appear on a Mac.
+- **No Kotlin/Native download for the tasks an Android developer runs** (read, then inferred). Kotlin's notes for
+  2.0.0 say the Kotlin/Native compiler is now downloaded "in the execution phase and only when a compilation is
+  requested for a Kotlin/Native target", and that by default it comes from "the Maven repositories that you
+  specified in the `repositories {}` block" (kotlinlang.org, What's new in Kotlin 2.0.0, read 2026-11-30).
+  `:app` takes `:shared`'s `jvm` variant, so `assembleDebug`, `testDebugUnitTest`, `lintDebug`, `packageRelease`
+  and `packageReleaseBundle` pull in `:shared:compileKotlinJvm` and `:shared:jvmJar` only. Those are the task names
+  CI and the Play workflows use (`ci.yml:147`, `:221`, `:654`, `:710-711`), and `:shared` has no task by any of
+  those names, so on a Mac they select the same tasks as on Linux (inferred).
+- **What does change on a Mac** (inferred): a task name that `:shared` also answers to. An unqualified `build`,
+  `assemble`, `check` or `test` would now also compile the module for both iOS targets and run its (empty)
+  simulator test task, which downloads Kotlin/Native from Maven Central (allowed by `settings.gradle.kts:9-15`)
+  and needs Apple's command line tools: Kotlin's guide says that on a Mac "you also need to install Xcode Command
+  Line Tools, launch it, and accept the license terms first" (kotlinlang.org, Get started with Kotlin/Native, read
+  2026-11-30). An Android developer with no Xcode who runs a bare `./gradlew build` may therefore see a failure
+  that an Android-only tree never produced. An IDE import of the project on a Mac will also see iOS source sets
+  and may fetch Kotlin/Native while syncing; I found no publisher statement either way, so that is unverified.
+- **Nothing in what ships changes** (inferred): the APK is built from the `jvm` variant on any host.
+
+The owner has no Mac (the iOS repository's `CLAUDE.md`), so this bites nobody today. It belongs in the README the
+day a Mac joins. **A note.**
