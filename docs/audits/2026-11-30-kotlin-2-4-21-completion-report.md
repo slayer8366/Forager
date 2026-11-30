@@ -238,3 +238,83 @@ Play build (the release job stops short of signing), R8 output on a device, and 
   the files this dispatch lets me touch.
 - The five new `Expression is unused.` warnings are left alone: each would be fixed by deleting a trailing `Unit` line
   in `app/src`, which is a source change the dispatch rules out, and they are warnings, not errors.
+
+## 7. KSP 2.3.12 (dispatch 2026-11-30-03)
+
+Hazel Cairnwright, app coder, a fresh session. Dispatch: `prompts/preserved/2026-11-30-03-ksp-2-3-12.md` on
+`records-after-173` (at `5e3e68e9` when fetched), read from the file itself, with the dispatch it continues and RECORD
+-2209 to -2212. Intent: RECORD -2212.
+
+The owner's words, verbatim, as the dispatch carries them: asked what should happen with KSP before the merge, "Move
+KSP to 2.3.12 first (Recommended)"; on the merge, "Ask me again when ready". Earlier: "Move Kotlin to 2.4.20", then
+"2.4.21"; "Both on branches, one merge word". The "(Recommended)" label was the planner's (RECORD -2212).
+
+This part of the section was written and pushed before any edit to the catalog, as the dispatch's step 1 asks.
+
+### 7.1 Premise checks (before any edit)
+
+1. **Confirmed.** `git ls-remote origin` at the start of this session: `kotlin-2-4-21` at
+   `9cfdb2d7b5fac379bb75fe71e1fa0f284c1e343a` and `pre-main` at `f29db48a26641a0df79f8cf3bb4f080f617a0cfe`. Neither
+   moved. The local branch was fast-forwarded to the remote head (`git merge --ff-only`).
+2. **Confirmed.** `gradle/libs.versions.toml:9` is `kotlin = "2.4.21"` and `:52` is `ksp = "2.3.10"` (the comment on it
+   is at `:48-51`). The plugin entry is `:138`, `ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }`; it is
+   declared `apply false` at `build.gradle.kts:20` and applied at `app/build.gradle.kts:18`, and it runs
+   `ksp(libs.androidx.room.compiler)` and `kspTest(...)` (`app/build.gradle.kts:568`, `:601`). Nothing else in the build
+   scripts or `.github/workflows/ci.yml` names a KSP version.
+3. **Confirmed.** Maven Central (`repo1.maven.org`), read 2026-11-30. `maven-metadata.xml` for
+   `symbol-processing-gradle-plugin`, for the plugin marker `com.google.devtools.ksp.gradle.plugin` and for
+   `symbol-processing-api` each list 2.3.0 to 2.3.14 with no gap and `<release>` 2.3.14 (lastUpdated 20261113183911
+   and 20261113183917). At 2.3.12, HTTP 200 for the POM of `symbol-processing-gradle-plugin`, the plugin marker,
+   `symbol-processing-api`, `symbol-processing-aa-embeddable` and `symbol-processing-common-deps`, and for the jar of
+   each of the four that is not a marker. Several requests first got HTTP 429 and passed on a slow retry; none got a
+   404 for an artifact that should exist. The 2.3.12 plugin's Gradle module metadata declares, like 2.3.10's, only
+   `symbol-processing-api` and `symbol-processing-common-deps` at its own version, and no Kotlin dependency.
+   **Note, not a stop:** Maven Central holds two later patches, 2.3.13 and 2.3.14. The owner's word is 2.3.12, and it
+   is what this work carries out. The publisher's page below still calls 2.3.12 "the latest", so its statement covers
+   2.3.12 and says nothing about 2.3.13 or 2.3.14.
+4. **Confirmed.** KSP overview on kotlinlang.org (`kotlinlang.org/docs/ksp-overview.html`), section "Requirements",
+   read 2026-11-30: "The latest KSP version, 2.3.12, supports the following dependency versions:" Kotlin Gradle plugin
+   (KGP) "2.3.20–2.4.x"; Android Gradle plugin (AGP) "8.13.0 or later"; Gradle "8.13 or later. For Android projects,
+   also check the AGP and Gradle compatibility table"; JDK "17 or later". This build: KGP 2.4.21
+   (`gradle/libs.versions.toml:9`), AGP 9.3.1 (`:2`), Gradle 9.7.0 (`gradle/wrapper/gradle-wrapper.properties:3`), JDK 21
+   in CI (`.github/workflows/ci.yml:108-112`). All four inside the stated range. The AGP and Gradle rows are open
+   ended ("or later"), so they state a floor, not a tested ceiling.
+5. **Read.** Sorrel's review, `docs/audits/2026-11-30-kotlin-2-4-21-review.md`: S1 (lines 347-351: KSP stays 2.3.10,
+   the publisher states Kotlin 2.4 support for 2.3.12, the choice is the owner's), S2 (352-355: record that the
+   compiled app changed: module name suffix, 32 suspend functions with their own state machine, Compose compiler output
+   in 200 composable methods), S3 (356: the build job's warning totals are 1662 and 1667 `w:` lines, not 1666 and 1671).
+   S1 is what the owner has now ruled on; S2 and S3 are done in this section's corrections.
+
+Also read before predicting, from the publisher's source repository (`github.com/google/ksp`, raw files at the tags
+`2.3.10` and `2.3.12`): both tags' `gradle.properties` carry `kotlinBaseVersion=2.3.20`, and the `aa` Kotlin base,
+the compiler code KSP2 bundles to read source, is `2.4.20-dev-6138` in both (`gradle.properties` at 2.3.10;
+`gradle/libs.versions.toml:9` at 2.3.12). That the tags are the sources of the Maven artifacts of the same number is
+inferred from the names.
+
+### 7.2 Mechanism prediction
+
+The edit changes one value, so the KSP Gradle plugin, `symbol-processing-api`, `symbol-processing-aa-embeddable` and
+`symbol-processing-common-deps` resolve at 2.3.12 instead of 2.3.10. Kotlin, the Compose and serialization compiler
+plugins, Room and everything that ships in the APK stay where M had them. Because the KSP jars are inputs to
+`kspDebugKotlin`, `kspDebugUnitTestKotlin` and their release twin, and CI starts with no Gradle home cache, those tasks
+run again, and the Kotlin compiles after them run on their output.
+
+Both KSP patches bundle the same analysis compiler (`2.4.20-dev-6138`), so the source KSP shows Room should be read the
+same way. I predict Room's generated sources are the same as M's, and so the generated classes in K's debug APK are
+instruction-identical to M's, with the same SQL statements and the same two schema identity hashes. Beyond Room, I
+predict the app's compiled classes are the same as M's except where the build's own version string is embedded (the
+version name carries the commit). I predict the same 1160 suites and the same 7679 cases with the same outcomes (7655
+pass, 24 skipped) as M and B; the same 1667 `w:` lines as M in the build job, since KSP does not change what the Kotlin
+compiler warns about in app sources; the same 15 lint issues. I expect no KSP line about a version mismatch.
+
+Where it is likeliest to break, in order: (1) Room 2.8.4's processor against the 2.3.12 KSP API, which RECORD -2212
+names as unknown (Room's processing library was built against an older KSP API); (2) a new KSP warning or deprecation
+line in the log; (3) a 429 on the new downloads, an outside error. (1) or anything that asks another version to move
+is a stop. The Robolectric cache key hashes the catalog (`.github/workflows/ci.yml:126`), so it misses once again and
+falls back to the prefix.
+
+### 7.3 Files this work touches
+
+- `gradle/libs.versions.toml`: `:52`, the `ksp` value, and its comment at `:48-51`. Nothing else.
+- This file: this section only, apart from the corrections the dispatch asks for, which are added here and do not
+  rewrite earlier lines.
