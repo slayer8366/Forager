@@ -24,7 +24,7 @@ enum class SoilMoistureLevel { DRY, MOIST, WET }
  */
 object SoilMoistureScale {
     const val DRY_BELOW_M3M3 = 0.15
-    const val WET_FROM_M3M3 = 0.30
+    const val WET_FROM_M3M3 = 0.25
 
     fun levelOf(m3m3: Double): SoilMoistureLevel = when {
         m3m3 < DRY_BELOW_M3M3 -> SoilMoistureLevel.DRY
