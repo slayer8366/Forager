@@ -37131,3 +37131,22 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **Prediction (-2212) scored:** held, on the planner's suite-level reading; the Room half rests on the coder's computation until reviewed.
 - The planner's coordinate scan flags two added lines in these commits; both are version names or timestamps, not coordinates (read by the planner).
 **Notes:** Written by the planner by hand. Next: Sorrel's check, dispatch file prompts/preserved/2026-11-30-04-ksp-2-3-12-review.md. Next free ID -2214.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2214
+**Timestamp:** 2026-11-30T18:02:19Z
+**Continues:** 2026-09-28-2213
+**Title:** Sorrel's check of the KSP move (dispatch 2026-11-30-04): no blocking finding; the branch is ready for the owner's merge word, not merged
+**Result:**
+- **Where:** a section added to `docs/audits/2026-11-30-kotlin-2-4-21-review.md` on `kotlin-2-4-21`, now at 94f219410 (read from the remote by the planner). Four commits above 23b4c1dff, that one file only, 409 lines added, project trailer on each. pre-main still f29db48a2. Against pre-main the branch differs in three files: the catalog and two documents.
+- **Verdict, the reviewer's:** blocking, none. Its one-line answer: the evidence supports merging into pre-main on the owner's word, with caveats said to the owner.
+- **Room and the app, by a route independent of the first dex reader (the reviewer's computation, not the planner's):** the two debug APKs (Kotlin moved, and Kotlin plus KSP moved) have the same 661 entries, 657 byte-identical; 23 of 26 dex files are the same file; the other three differ in 121 bytes, each accounted for by the build's own version number and checksums. A second parser finds 0 of 154 Room classes differing and both schema identity hashes the same, one of them matching the committed schema file for version 24. So the KSP move changed nothing in the debug app.
+- **Per-case comparison, the reviewer's own code:** 7679 cases in each of the three runs, lists identical, with flipped and deleted cases detected as a control.
+- **K-S1:** that KSP patch 12 is what ran stays inferred; no log or artifact prints a KSP version. A CI step printing versions would close it. That is a workflow change, so it is the owner's call; not done.
+- **K-S2:** the SQL figure is 157, not 174. The coder was right; the earlier review's count matched 17 column-name constants. **This corrects -2211**, which carried 174 from the review; the conclusion there is unaffected.
+- **K-S3:** `STATUS.md:31` and `:339-340` go wrong on merge. A planner's fix, to follow the merge.
+- **Notes:** Maven Central holds two later KSP patches nobody has assessed; the owner's word is patch 12. Five small citation mismatches in the coder's report section 7, none touching a result. The build job runs KSP and the Kotlin compile twice, in the earlier run too; cause not found, not from this move.
+- **Not verified by anyone:** anything on a phone, a signed release, R8 output, instrumented tests, the release build's bytecode, the test-only Room database's generated code.
+**Notes:** Written by the planner by hand. Next: the planner asks the owner for the one merge word. Next free ID -2215.
