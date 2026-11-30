@@ -37096,3 +37096,20 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **Not verified by anyone:** anything on a phone, a signed release, R8 output, instrumented tests, the release build's bytecode.
 - **Departures:** two commits where the dispatch said one (the planner's brief also said to push twice; the planner's conflict). The reviewer read Forager-iOS's record to check the owner's quotes at source. The planner's coordinate scan flags one added line in the review; it is an APK version name, not a coordinate.
 **Notes:** Written by the planner by hand. Next: the owner's choice on KSP and on the merge. Nothing merged. Next free ID -2212.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2212
+**Timestamp:** 2026-11-30T17:23:12Z
+**Continues:** 2026-09-28-2211
+**Title:** Dispatch 2026-11-30-03: KSP moves to patch 12 of its 2.3 line on branch `kotlin-2-4-21`, before the merge word
+**Change:** the owner's rulings, 2026-11-30, on Sorrel's S1 (-2211). Asked what should happen with KSP before the merge, with the options "Move KSP to 2.3.12 first (Recommended)", "Keep KSP at 2.3.10" and "Move KSP later, as its own step", the owner chose **"Move KSP to 2.3.12 first (Recommended)"**. Asked when the merge word comes, with the options "Ask me again when ready", "Phone build first" and "Merge both now", the owner chose **"Ask me again when ready"**. The recommendation was the planner's. So the `ksp` pin moves on the same branch, CI runs again and is compared, Sorrel checks it, and the planner asks again for the one merge word. Nothing a user sees changes.
+**Scope boundary:** `gradle/libs.versions.toml` (the `ksp` line and its comment) and a section added to the completion report, which also corrects its warning totals (S3) and says that the compiled app changed (S2). Not Room, not the Android Gradle plugin, Gradle, any file under `app/src`, any workflow, `docs/audits/README.md`, `STATUS.md` or this file.
+**Baseline:** `kotlin-2-4-21` at 9cfdb2d7b; pre-main f29db48a2. Comparison runs: B 46440593321 (pre-main's tree) and M 46444901065 (Kotlin moved, KSP not).
+**Prediction (outcome — planner):** CI green with the same 7679 test cases and outcomes as B and M, and Room's generated code the same as in M. Not known: whether Room 2.8.4's compiler accepts KSP patch 12; if it does not, the coder stops.
+**Prediction (mechanism — coder):** in the coder's first report section.
+**Finish line:** the branch green on a hand-started run, compared against B and M, Sorrel's check done, unmerged. Then the planner asks the owner for the one merge word.
+**Abort conditions:** any difference in test results; a third version having to move; a source file or workflow having to change; two failed attempts; pre-main or the branch having moved under the coder.
+**Dispatch-file:** prompts/preserved/2026-11-30-03-ksp-2-3-12.md
+**Notes:** Written by the planner by hand. Next free ID -2213.
