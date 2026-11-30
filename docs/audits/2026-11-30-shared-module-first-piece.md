@@ -251,8 +251,7 @@ on real data: 16 baseline rows missing and 4 `classMethod` failures, all in `tes
 `testDebugUnitTest` rows were identical to the baseline's. Street job: "1154 suites: {'tests': 7649, 'failures': 0,
 'errors': 0, 'skipped': 24}", as in the baseline.
 
-### 3. The tests ran on the moved code: **holds, by inference from the APK and the planted change; not read from build
-folders**
+### 3. The tests ran on the moved code: **holds, by inference from the APK and the planted change; not read from build folders**
 
 CI uploads no build folder, and I did not change a workflow. What establishes it instead:
 - The source is no longer under `app/src`: `git mv`, so `:app` has nothing to compile it from.
