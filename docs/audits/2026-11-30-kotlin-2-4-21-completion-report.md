@@ -318,3 +318,195 @@ falls back to the prefix.
 - `gradle/libs.versions.toml`: `:52`, the `ksp` value, and its comment at `:48-51`. Nothing else.
 - This file: this section only, apart from the corrections the dispatch asks for, which are added here and do not
   rewrite earlier lines.
+
+### 7.4 What landed
+
+| Commit | What |
+| --- | --- |
+| `5baaace0` | Sections 7.1 to 7.3 of this report, before any edit. |
+| `535eb446` | **K**: `gradle/libs.versions.toml` only. `ksp` 2.3.10 to 2.3.12, and its comment rewritten to name the publisher's statement and the owner's word. No other value line moved (`git diff 5baaace0 535eb446` is that one value and the comment). |
+| this commit | Sections 7.5 onward. |
+
+No merge, no pull request. A push to this branch does not start CI (`.github/workflows/ci.yml` runs on pushes to main,
+pre-main and dev only), so CI was started by hand once, at 2026-11-30T17:26:10Z, with the `workflow_dispatch` call the
+dispatch names and no test filter.
+
+### 7.5 The run
+
+**K**: run `46473294310`, `head_sha` `535eb446294d10b91e5453d1e558ade4815e968e`, attempt 1, conclusion **success**. No
+job was rerun. Every Gradle job's checkout printed `535eb446...` (log lines 255 and 267 of each), and the build job's
+APK reports `versionCode=5098 versionName=1.0.5098+g535eb446` (build job log line 793).
+
+| Job | ID | Result |
+| --- | --- | --- |
+| Build, test, publish APK | 142040627339 | success |
+| Android lint (debug) | 142040626927 | success |
+| Release compiles and packages (unsigned) | 142040627023 | success |
+| The app builds and its tests pass with the Street map deleted | 142040626492 | success |
+| Route-data cutter routes the same as the full square | 142040627117 | success |
+| Map style checkers pass, ... | 142040627241 | success |
+| Tile Worker serves what its tests say | 142040626954 | success |
+| No debug-only sources on pre-main or main | 142040629323 | skipped (by design, as in B and M) |
+
+### 7.6 Comparison, K against M and B
+
+Sources. K's job logs and artifacts (`unit-test-report` 15405497302, `app-debug-apk` 15406301746, `lint-reports`
+15404273077) were downloaded for this section. So were M's and B's: M `unit-test-report` 15393012916,
+`app-debug-apk` 15392828460, `lint-reports` 15392850180; B `unit-test-report` 15391706543, `app-debug-apk`
+15390403995, `lint-reports` 15389886427; and the logs of build, Street map, lint and release jobs of B (141924252487,
+141924253082, 141924252986, 141924253196) and M (141939594954, 141957410426, 141939595024, 141939594275). Each was read
+with `gh api` REST into a new directory of my own scratchpad. Everything below marked **computed** was produced by my
+own scripts from those downloads.
+
+- **Jobs:** the same seven green and the same one skipped as in B and M. K needed no rerun.
+- **Test counts, computed** from the JUnit XML in each `unit-test-report`: B, M and K each have 1160 suite files (1154
+  `testDebugUnitTest` and 6 `testDebugUnitTestOlderSdks`) and 7679 tests, 0 failures, 0 errors, 24 skipped. In K, 7679
+  `testcase` elements parsed, all distinct, equal to a raw count of `<testcase ` in the files and to each suite's own
+  `tests` attribute. The workflow's own line in K's build job reads `total across 1160 suites` 7679, 0, 0, 24 (log
+  line 4022).
+- **Per-case list, computed.** One line per case (`task, class, name, outcome`), sorted: **7679 lines in each of B, M
+  and K, and the three files are byte-identical** (each SHA-256 begins `662b942692a0b129`, the same digest the review
+  reported for B and M). Outcomes: 7655 pass and 24 skipped on each side; the outcome column is part of each line, so
+  the same 24 are skipped. The per-suite table (1160 lines) is identical between K and M too.
+- **The comparison can fail (positive control).** I copied K's XML, turned one passing case
+  (`AvailabilityScreenPlannedTripsBeforeSearchLandscapeTest`, "sightings still wait for a search, and are handed over
+  once one has run") into a failure, and reran the same extraction: it reported 7654 pass, 1 failure, and `diff`
+  printed exactly that one line on each side.
+- **Street map job:** no XML is uploaded, so counts only. **Read**: K job 142040626492, log line 2559, `1154 suites:
+  {'tests': 7649, 'failures': 0, 'errors': 0, 'skipped': 24}`, the same figures as B and M (RECORD -2210, and the
+  review at line 154). Its cases were not compared one by one.
+- **Compile errors:** none. **Computed**: no line of the form `<timestamp> e: ` in any of K's four Gradle job logs, nor
+  in B's or M's.
+- **Warnings.** How I counted: lines of the job log matching `^<timestamp> w: `, that is, the Kotlin compiler's own
+  warning lines and nothing else. **Computed**: B build 1662, M build 1667, K build 1667; Street map B 1656, M 1661, K
+  1661; lint and release jobs B 25, M 30, K 30 each. For M and K I also stripped the timestamp and the runner's
+  workspace path from each line, sorted, and diffed: **the K and M warning lists are identical in all four jobs** (0
+  differing lines). The five `Expression is unused.` lines and the reworded `Cast is redundant.` line are in K as in M.
+  Other log lines mentioning warn, deprecat, incompatib or unsupported (not `w:` lines; timestamps, credential file
+  names and durations normalised): 9 distinct lines in each of M and K, identical. No line from KSP about a version
+  mismatch or anything else; KSP prints nothing but its task names.
+- **Lint, computed:** `lint-results-debug.xml` has 15 issues in M and 15 in K, the same list by ID, severity, file and
+  line.
+- **K compiled and tested itself, read from K's logs:** every Gradle job printed "Gradle User Home cache not found.
+  Will initialize empty." (line 336 or 337 of each), so no build output and no KSP jar came from a cache. Zero
+  `FROM-CACHE` in any of K's four Gradle logs (computed). Build job: first Gradle call "43 actionable tasks: 43
+  executed" (line 724), with `kspDebugKotlin` (655) and `compileDebugKotlin` (676) carrying no suffix; second call "38
+  actionable tasks: 23 executed, 15 up-to-date" (2586), with `kspDebugUnitTestKotlin` (938),
+  `compileDebugUnitTestKotlin` (939), `testDebugUnitTest` (2579) and `testDebugUnitTestOlderSdks` (2580) carrying no
+  suffix. The 15 up-to-date tasks are tasks the first call of the same job had just run, the same shape as M (M build
+  lines 722 and 2584). The set of `> Task` lines in K's build log equals M's (96 each, computed; the order differs only
+  where tasks run in parallel). Release job: `kspReleaseKotlin` ran (line 657), "59 actionable tasks: 59 executed"
+  (732). K's XML timestamps run 17:32:51Z to 17:48:08Z, inside K's build job window (17:26:15Z to 17:48:23Z) and hours
+  after M's (15:05:44Z to 15:22:43Z), on host `runnervm0j63q` (computed). So K's results are not M's read again.
+- **Robolectric cache:** K's key (`robolectric-Linux-bd9d37c2...`) missed, as predicted, and was restored from M's key
+  (`e39942ed...`) through the prefix (build job lines 374 and 375); the build job saved K's key (line 4113).
+
+**Stated plainly: K's test results are the same as M's and B's**, case for case, and its compiler warnings and lint
+are the same as M's.
+
+### 7.7 Room's generated code, K against M
+
+**Sample:** every class in the 26 dex files of each debug APK whose name is under `com/zynergylabs/forager/` (6967 in M,
+6967 in K); within those, the Room-generated set is every class whose outer name ends in `_Impl`, with its nested
+classes: **154 in each, 11 of them top-level** (the two databases and nine DAOs). The test-only Room database that
+`kspTest` generates is not in the APK and is not in this sample.
+
+How: the review's dex reader, reused (see 7.10), which resolves every instruction's string, type, field and method
+operand to its name and hashes each method's code, and a comparison script of my own. **Control:** the same script on B
+against M reproduces the review's figures exactly (6935 classes in both, 5934 identical and 1001 changed; 33949 methods
+identical and 1325 changed; 152 of 154 `_Impl` classes identical), so it can tell two builds apart.
+
+**Computed, M against K:**
+
+- **All 154 Room-generated classes are identical instruction for instruction.** Their 1247 string constants are the
+  same, method by method.
+- **SQL statements:** 157 constants that begin with an SQL keyword as a whole word (SELECT, INSERT, UPDATE, DELETE,
+  CREATE, DROP, ALTER, PRAGMA, WITH), the same 157 in M and K.
+- **Schema identity hashes:** the two hashes in the `room_master_table` inserts are the same in M and K
+  (`e36ca2f5...` and `e8c001f1...`), as are the two other 32-hex constants in those classes.
+- **The whole app:** 6965 of 6967 app classes are identical; 35821 of 35823 methods in both are identical. The two that
+  differ are `AppUserAgent.forThisApp()` and `AvailabilitySettingsUiKt.BuildIdentityFooter(...)`, each in one
+  instruction, the build's own version string (`1.0.5093+g12c5bd87` in M, `1.0.5098+g535eb446` in K). The APKs have the
+  same 661 entries; four differ in content: `AndroidManifest.xml` and three dex files. In each of those three dex files
+  the only differing strings are that version string and D8's per-class checksum list, in which exactly one class
+  differs per file: `AvailabilitySettingsUiKt`, `AppUserAgent` and `BuildConfig`. Standard library inside K reads
+  2.4.21 from `KotlinVersionCurrentValue.get()`, as in M.
+
+**A note on the review's SQL figure.** The review gives 174 SQL statements (line 284). Its rule matched a keyword
+without a word boundary, and reproducing it I get 174 on M; the 17 extra are the column-name constants
+`createdAtEpochMillis` and `updatedAtEpochMillis` (matching CREATE and UPDATE). By a word-bounded rule the figure is
+157. Its conclusion, that the statements are the same in B and M, holds under either rule (computed). This is a note,
+not a correction of the review, which is not mine to edit.
+
+### 7.8 Corrections to sections 4 and 6 (added; the old lines are left as written)
+
+- **S3, warning totals.** Section 4 gives "Count of normalised warning lines, build job: B 1666, M 1671" and "Lint and
+  release jobs: 30 to 35". Those figures do not reproduce. Counting the Kotlin compiler's `w:` lines in each job log
+  (as in 7.6), the build job has **B 1662 and M 1667**, as the review counts (`docs/audits/2026-11-30-kotlin-2-4-21-review.md`,
+  lines 292 and 321-325) and RECORD -2210 records; the lint and release jobs have **B 25 and M 30**. The review's other
+  rule (`w:`, `WARNING:` and `warning:` lines together) gives the 30 and 35 for lint. The difference of five, and the
+  five lines themselves, stand. K: 1667 in the build job, 30 in lint and release.
+- **S2, what "same" means.** Where section 4 says "Stated plainly: same", it means the same test results: the same jobs
+  green and the same 7679 cases with the same outcomes. It does not mean the same compiled app. The Kotlin move
+  changed the compiled app: by the review's computation (review section 3, lines 211-232), 1001 of 6935 app classes
+  differ between B and M, because the module name changed (every `internal` name's suffix, 287 methods), the Compose
+  compiler moved with the pin and changed its output (200 of 1749 composable methods), and 32 suspend functions now get
+  their own coroutine state machine (the 32 extra classes, which section 4 left undetermined). My own run of the same
+  reader reproduces the 1001 and 1325 figures (7.7). Those changes are what a phone has not yet run. The KSP move adds
+  nothing to them: K's compiled app is M's apart from the version string (7.7).
+- Section 6's "Could not determine" items on the 32 classes and on JetBrains' range are now answered by the review
+  (sections 3 and 4 there), not by me.
+
+### 7.9 The mechanism prediction, scored
+
+- KSP and the compiles after it ran again, from no cache: **held** (7.6).
+- Room's generated code the same as M's, with the same SQL and identity hashes: **held**, all 154 classes identical
+  (7.7).
+- The rest of the app the same as M's apart from the embedded version string: **held** (7.7). I named the version
+  name; the differing places are `BuildConfig`, the user agent and the build footer.
+- The same 7679 cases and outcomes, the same 1667 warnings, the same 15 lint issues, no KSP mismatch line: **held**.
+- Where it might break: none of the three happened. Room 2.8.4's processor accepted KSP 2.3.12 with no warning.
+- The Robolectric cache missing once and restoring through the prefix: **held**.
+- One thing the prediction did not foresee: no log line names the KSP version at all, so "2.3.12 ran" is inferred
+  (7.10).
+
+### 7.10 Disclosures
+
+**Confirmed against inferred.**
+
+- Read or computed: the premises (7.1); the run, jobs, conclusions and checkouts; the counts and the three-way
+  per-case identity; the warning, lint and task-list comparisons; the APK comparison.
+- Inferred: **that KSP 2.3.12 is what ran.** No log prints a KSP version (`grep` for `2.3.12`, `2.3.10`,
+  `symbol-processing` and `devtools.ksp` over all eight M and K Gradle job logs finds nothing), and KSP ships nothing
+  into the APK. What supports it: K's checkout is `535eb446`, whose catalog says 2.3.12; every job started with an
+  empty Gradle home, so the plugin was resolved from the catalog in that checkout. The output being identical to M's is
+  consistent with that and cannot by itself tell the two KSP patches apart, since both bundle the same analysis
+  compiler (7.1). That the KSP tags I read on GitHub are the sources of the Maven artifacts is inferred from their
+  names.
+
+**Could not determine.**
+
+- The KSP version as a printed fact (above).
+- The Street map job's cases one by one (no XML uploaded).
+- The test-only Room database's generated code (not in the APK). Its tests passed in K.
+- The release build's bytecode (only the debug APK is uploaded; `kspReleaseKotlin` and `compileReleaseKotlin` ran and
+  passed).
+- Anything on a phone, a signed release, R8 output or an instrumented test. Nothing here started the app on a phone.
+- Whether the publisher's support statement covers 2.3.13 and 2.3.14, which Maven Central also lists; the page names
+  2.3.12 as the latest.
+
+**Premises that were wrong.** None. Premise 3 holds with two later patches on Maven Central (2.3.13 and 2.3.14); the
+owner's word is 2.3.12 and that is what was done.
+
+**Decided beyond the dispatch (for the planner to accept or reject).**
+
+- Reused the review's dex reader (`scratchpad/sorrel/scripts/dex.py`, read in full before use; my copy has the same
+  SHA-256) rather than writing a third. Its independence from the review is therefore none; the control in 7.7 shows
+  it discriminates. The JUnit case extractor, the comparison script and the D8-marker script are my own. All M and B
+  data cited was downloaded again by me, not taken from the review's scratch.
+- Compared the whole app, not only Room's classes, because it cost nothing more and shows the KSP move added no
+  compiled change.
+- Recorded the review's SQL count rule (174 against 157) as a note in 7.7. It does not change the review's conclusion.
+- The wording of the `ksp` comment in `gradle/libs.versions.toml`, including its quotation of the publisher's page.
+- `STATUS.md:31` and `:339-340` stay stale once this merges (KSP now 2.3.12 as well); left alone, as the dispatch rules
+  out that file.
