@@ -37243,3 +37243,23 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **Smaller corrections to the coder's report:** lint warning lines are 31 against 30, not 42 against 41; "635 entries the same" is a count by name.
 - **Not verified by anyone:** iOS compilation of `:shared`; behaviour on a Mac (the reviewer infers that bare `build`, `check`, `assemble` or `test` there would start iOS compilation); anything on a phone or emulator; R8 output; which compiler compiled `:shared` as a printed fact.
 **Notes:** Written by the planner by hand. The branch is ready for the owner's word, after `kotlin-2-4-21`. The stability remedy and the widening of path-bound checks go to the owner before the second piece is dispatched. Next free ID -2220.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2220
+**Timestamp:** 2026-12-01T21:52:50Z
+**Continues:** 2026-09-28-2217, 2026-09-28-2219
+**Title:** The planner session changes; both Android branches' debug builds run on an emulator; nothing merged
+**The owner's word, 2026-12-01, verbatim:** "You take over. That was the one who was overseeing the port. I'm under the impression it's ready to begin testing, so we're here to get things up and running on emulators/simulators". The previous planner session answered that it has no helper running and nothing unpushed, and that it will write nothing more to either record unless the owner says otherwise there.
+**The planner's reading, labelled as such:** this session holds Forager's record. Whether it also holds Forager-iOS's was not asked. Nothing was written there.
+**What ran, by the planner, on the owner's rig:** an emulator (Android 17, API 37, 16 KB pages, x86_64, software graphics, headless, started read-only). Not a phone.
+- **Kotlin build:** CI artifact 15406301746 of run 46473294310, 1.0.5098+g535eb446, SHA-256 7043d99d721ed34156ed67791e94e679afccf6d50b3f4bf13a40dc5fceed605c. Fresh install, cold start, all five tabs and Settings opened; the Trail Map drew with tiles; Settings' footer read 5098.
+- **Shared build:** CI artifact 15423539991 of run 46505100149, 1.0.5107+gfafdc9de, SHA-256 68b1cf21100e6c9e78feefbfb3b623f8d5d4b4007d3b322a445b1d532ad9f177. Installed over the Kotlin build with no uninstall; same tabs opened; later a cold start.
+- **The moved code was reached:** the tab walk does not reach it (`SoilMoistureScaleValue` is its drawing caller). A search was made on each build, and Seasonal showed "Moist, 0.25 m³/m³" on both, inside the 0.15 to 0.30 band. One reading, one step: Dry, Wet and the thresholds were not seen.
+- **Logs:** no fatal exception, ANR, missing class or missing method line from the app in any walk or search log.
+**Ruled out or explained:** an abort every five seconds belongs to the emulator image's `android.hardware.uwb-service`, and continued with the app stopped. The map's request warnings are cancelled prefetches, on both builds.
+**A slip, the planner's:** the first tab walk was invalid. The planner force-stopped the app under its permission dialog (the exit record says FORCE STOP), so there was no app to walk. Discarded and rerun.
+**Not tested:** a phone; recording, finds, photos, camera, offline download, navigation, backup; an upgrade holding real records or over a pre-main build; release and R8 output; arm64; the instrumented tests; real graphics hardware. A phone attached by USB during the run was not read, installed to or changed.
+**Open, the owner's:** whether this stands in for the phone check ("Phone build first"), and the merge words.
+**Notes:** Written by the planner by hand. Next free ID -2221.
