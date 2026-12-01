@@ -194,3 +194,12 @@ class RouteCardSundownStepsAsideShortAfterSunsetTest : RouteCardSundownStepsAsid
     @Test
     fun `just after sunset, 640 x 360, font 2_0, the S22's insets - J6, the line is already off before the card opens - the card is whole and its rows show`() = assertStepsAsideWhereShort(lineExpected = false)
 }
+
+/** [RouteCardSundownStepsAsideFont20Test] with the sunset at a one-digit hour (4:50 PM): the line is narrower, fits, and shows. */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w823dp-h384dp-land-xxhdpi", fontScale = 2.0f)
+class RouteCardSundownStepsAsideFont20OneDigitHourTest : RouteCardSundownStepsAsideTests(sundownZone = ROUTE_CARD_ONE_DIGIT_HOUR_ZONE) {
+    @Test
+    fun `evening, 823 x 384, font 2_0, a one-digit hour - the line is on the card and steps aside while the route card is open`() = assertStepsAsideWhereShort(lineExpected = true)
+}
