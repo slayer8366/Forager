@@ -37280,8 +37280,27 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - **Offline:** a 509-tile area downloaded on pre-main; on the shared build the map drew after a cold start in airplane mode.
 - **Logs:** no fatal exception, ANR, missing class or missing method in the logs read. The shared run's last log and both upgrade logs were searched; pre-main's were searched at points, not throughout.
 **Findings:**
-1. **Back order, pre-existing:** with the search panel opened over the waypoint pin, Back cancels the pin underneath before closing the search. Seen on pre-main and twice of two on the shared build. Not from the port. One Back press before it did nothing in each shared run; on pre-main also one press was lost, there and once in the camera. Whether that is the app or the emulator's input is not known.
+1. **Back order, pre-existing:** with the search panel opened over the waypoint pin, Back cancels the pin underneath before closing the search. Seen on pre-main and twice of two on the shared build. Not from the port. One Back press before it did nothing in each shared run; on pre-main also one press was lost, there and once in the camera. Whether that is the app or the emulator's input is not known. **Correction, 2026-12-01T23:12:00Z (-2222):** it was the on-screen keyboard. The planner read the wrong field and thought it hidden; the first Back closed it. The Back order itself stands, seen again with the keyboard's state read from its window.
 2. The "Trail routes need an app update" line here is `no_app_key` in a local build, not a server fault.
 3. The "fixes look like network fixes" notice appeared with the simulated positions. Not investigated.
 **Not tested:** routed navigation (no key), the Kotlin build beyond install, cold start and the Records tab, a process killed while recording, backup and restore, a phone, release and R8, arm64, the instrumented tests.
 **Notes:** Written by the planner by hand. Not added to known-bugs.md; finding 1 is the owner's to list. Next free ID -2222.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2222
+**Timestamp:** 2026-12-01T23:12:00Z
+**Continues:** 2026-09-28-2221
+**Title:** Third emulator round (the Kotlin build: kill, camera, backup and restore); known bug 49 listed; nothing merged
+**The owner's word, 2026-12-01, verbatim:** "emulator first, and list the Back bug". The planner's reading, labelled as such: more emulator testing before a phone build or the merge word. Known bug 49 added on pre-main, a [skip ci] documents commit.
+**Builds:** the local ones of -2221 (not CI's artifacts). Same emulator image. All by the planner.
+**Result:**
+- **Backup and restore, Kotlin build:** a find with a photo, a track and waypoints backed up; the zip passes its own check; after uninstall and fresh install, Restore with Replace gave every table's rows identical and the photo's SHA-256 identical. Merge, automatic backup and restoring across builds were not tried.
+- **Recording killed (SIGKILL), Kotlin build:** Android restarted the service in the foreground, no further points were saved over 15 simulated steps, and the track was closed at the next app open; the 11 points saved before the kill were kept. This matches known bug 33, now reproduced. Pre-main was not run as a control.
+- **Photo with the keyboard down:** saved and attached, twice of two on pre-main and on Kotlin.
+- **No app crash or ANR** in the logs searched (the kill run and the restore run).
+**Finding, pre-existing, not listed:** with the name field's keyboard up, tapping Camera leaves the keyboard over the camera. It covers the shutter, so a tap there takes no photo, and the first Back closes the keyboard. Once of one on each of the three builds; not seen on a phone. Listing it is the owner's.
+**A slip, the planner's:** the first kill test was invalid (the camera was still open, for the reason above) and was redone.
+**Not tested:** a phone, routed navigation (no key in local builds), release and R8, arm64, the instrumented tests.
+**Notes:** Written by the planner by hand. Next free ID -2223.
