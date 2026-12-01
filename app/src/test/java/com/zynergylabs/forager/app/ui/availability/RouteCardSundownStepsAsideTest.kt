@@ -37,14 +37,14 @@ import org.robolectric.shadows.ShadowDisplay
  *
  * At [ROUTE_CARD_EVENING_CLOCK] (22:45 UTC, the sundown line due), the S22's insets and rotation, navigating, real touches on the handle.
  */
-abstract class RouteCardSundownStepsAsideTests(legHeights: Boolean = true, clock: com.zynergylabs.forager.app.domain.CurrentTimeProvider = ROUTE_CARD_EVENING_CLOCK) {
+abstract class RouteCardSundownStepsAsideTests(legHeights: Boolean = true, clock: com.zynergylabs.forager.app.domain.CurrentTimeProvider = ROUTE_CARD_EVENING_CLOCK, sundownZone: java.time.ZoneId = ROUTE_CARD_TWO_DIGIT_HOUR_ZONE) {
 
     private val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(hostActivity()).around(composeRule)
 
-    private val rig = RouteCardBarRig(composeRule, credit = S22_MAP_CREDIT, clock = clock, legHeights = legHeights)
+    private val rig = RouteCardBarRig(composeRule, credit = S22_MAP_CREDIT, clock = clock, legHeights = legHeights, sundownZone = sundownZone)
 
     private fun sundownShown() = rig.count(NAVIGATION_HUD_SUNDOWN_LINE_TAG)
 

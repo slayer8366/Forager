@@ -39,6 +39,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
+/** Sunset at the rig's place reads 12:50 AM here, a two-digit hour; also CI's zone, which the rig's expectations were measured in. */
+internal val ROUTE_CARD_TWO_DIGIT_HOUR_ZONE: java.time.ZoneId = java.time.ZoneId.of("UTC")
+
+/** Sunset at the rig's place reads 4:50 PM here, a one-digit hour: the rig's place's own zone. */
+internal val ROUTE_CARD_ONE_DIGIT_HOUR_ZONE: java.time.ZoneId = java.time.ZoneId.of("America/Los_Angeles")
+
+/** [androidSundownClock]'s own formats, in [zone] instead of the machine's. */
+private fun sundownClockIn(context: android.content.Context, zone: java.time.ZoneId): SundownClock {
+    val timeZone = java.util.TimeZone.getTimeZone(zone)
+    val full = android.text.format.DateFormat.getTimeFormat(context).also { it.timeZone = timeZone }
+    val short = if (android.text.format.DateFormat.is24HourFormat(context)) full else java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault()).also { it.timeZone = timeZone }
+    return object : SundownClock {
+        override fun full(epochMillis: Long): String = full.format(java.util.Date(epochMillis))
+        override fun short(epochMillis: Long): String = short.format(java.util.Date(epochMillis))
+    }
+}
+
 internal const val BAR_RECORD = "control-pill-record"
 internal const val BAR_RETURN = "control-pill-return-to-vehicle"
 internal const val BAR_PILL = "control-pill"
@@ -71,6 +88,12 @@ internal class RouteCardBarRig(
     private val clock: com.zynergylabs.forager.app.domain.CurrentTimeProvider = ROUTE_CARD_NOON_CLOCK,
     /** Whether each leg carries trail heights, so the card shows elevation lines; without, as the S22 showed in session 10. */
     private val legHeights: Boolean = true,
+    /**
+     * The zone the sundown line's times are written in. Fixed, like [clock]: the clocks are UTC instants, but the app writes them in the
+     * machine's zone, and at font 2.0 the hour's digits decide whether the line fits ("12:50 AM" wraps, "4:50 PM" does not), so five
+     * classes passed on CI (UTC) and failed on a Pacific machine.
+     */
+    private val sundownZone: java.time.ZoneId = ROUTE_CARD_TWO_DIGIT_HOUR_ZONE,
 ) {
     private val stops = listOf(
         CREEK,
@@ -141,7 +164,7 @@ internal class RouteCardBarRig(
                     currentTime = clock,
                 )
             }
-            CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+            CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalSundownClock provides sundownClockIn(composeRule.activity, sundownZone)) {
                 if (dark == null) {
                     screen()
                 } else {

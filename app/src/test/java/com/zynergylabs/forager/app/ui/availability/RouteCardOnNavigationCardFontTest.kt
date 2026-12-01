@@ -47,6 +47,7 @@ abstract class RouteCardOnNavigationCardFontTests(
     private val clock: com.zynergylabs.forager.app.domain.CurrentTimeProvider = ROUTE_CARD_NOON_CLOCK,
     /** Whether the navigation card carries its sundown line at [clock] in this window: the precondition the clock sets up. */
     private val sundownLineShown: Boolean = false,
+    sundownZone: java.time.ZoneId = ROUTE_CARD_TWO_DIGIT_HOUR_ZONE,
 ) {
 
     private val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -54,7 +55,7 @@ abstract class RouteCardOnNavigationCardFontTests(
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(hostActivity()).around(composeRule)
 
-    private val rig = RouteCardBarRig(composeRule, clock = clock)
+    private val rig = RouteCardBarRig(composeRule, clock = clock, sundownZone = sundownZone)
 
     private fun layoutOf(matcher: SemanticsMatcher): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
@@ -237,3 +238,24 @@ internal val ROUTE_CARD_AFTER_SUNSET_CLOCK = com.zynergylabs.forager.app.domain.
 
 /** 2026-11-03 22:45 UTC: 2 h 5 min before sunset at the rig's place, so the sundown line shows where it fits. */
 internal val ROUTE_CARD_EVENING_CLOCK = com.zynergylabs.forager.app.domain.CurrentTimeProvider { java.time.Instant.parse("2026-11-03T22:45:00Z").toEpochMilli() }
+
+/** [RouteCardOnNavigationCardFont20EveningTest] with the sunset at a one-digit hour (4:50 PM): the line is narrower, fits, and shows. */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w823dp-h384dp-land-xxhdpi", fontScale = 2.0f)
+class RouteCardOnNavigationCardFont20EveningOneDigitHourTest :
+    RouteCardOnNavigationCardFontTests(Surface.ROTATION_270, ROUTE_CARD_EVENING_CLOCK, sundownLineShown = true, sundownZone = ROUTE_CARD_ONE_DIGIT_HOUR_ZONE)
+
+/** [RouteCardOnNavigationCardShortFont20EveningTest] with the sunset at a one-digit hour (4:50 PM): the line is narrower, fits, and shows. */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w640dp-h360dp-land-xxhdpi", fontScale = 2.0f)
+class RouteCardOnNavigationCardShortFont20EveningOneDigitHourTest :
+    RouteCardOnNavigationCardFontTests(Surface.ROTATION_90, ROUTE_CARD_EVENING_CLOCK, sundownLineShown = true, sundownZone = ROUTE_CARD_ONE_DIGIT_HOUR_ZONE)
+
+/** [RouteCardOnNavigationCardShortFont20AfterSunsetTest] with the sunset at a one-digit hour (4:50 PM): the line is narrower, fits, and shows. */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w640dp-h360dp-land-xxhdpi", fontScale = 2.0f)
+class RouteCardOnNavigationCardShortFont20AfterSunsetOneDigitHourTest :
+    RouteCardOnNavigationCardFontTests(Surface.ROTATION_90, ROUTE_CARD_AFTER_SUNSET_CLOCK, sundownLineShown = true, sundownZone = ROUTE_CARD_ONE_DIGIT_HOUR_ZONE)
