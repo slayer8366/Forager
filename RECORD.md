@@ -37263,3 +37263,25 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Not tested:** a phone; recording, finds, photos, camera, offline download, navigation, backup; an upgrade holding real records or over a pre-main build; release and R8 output; arm64; the instrumented tests; real graphics hardware. A phone attached by USB during the run was not read, installed to or changed.
 **Open, the owner's:** whether this stands in for the phone check ("Phone build first"), and the merge words.
 **Notes:** Written by the planner by hand. Next free ID -2221.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2221
+**Timestamp:** 2026-12-01T22:33:41Z
+**Continues:** 2026-09-28-2220
+**Title:** Second emulator round: pre-main to Kotlin to shared with records in place; nothing merged
+**The owner's word, 2026-12-01, verbatim:** "go ahead with more emulator testing"; and, during it, "use SSH for GitHub, switch both remotes" (done in both local clones).
+**Builds:** built locally, not CI's artifacts (the GitHub CLI login became invalid after a restart): pre-main f29db48a2 (5091), 535eb4462 (5098), fafdc9de2 (5107). Same debug certificate, no `.dirty`. They carry no routing key, by design. Same emulator image as -2220, read-only.
+**Result, by the planner:**
+- **Upgrades:** one find with a photo, one track, three waypoints and one offline area made on pre-main. After each in-place upgrade and cold start, every non-empty table's rows hashed the same as before (schema 24, integrity ok). The photo file itself was not hashed; its thumbnail was seen on pre-main only.
+- **Recording:** pre-main, and again on the shared build with a stretch with the screen off; the straight-line return distance grew during it. Simulated positions only.
+- **Camera:** one photo taken and attached, pre-main.
+- **Offline:** a 509-tile area downloaded on pre-main; on the shared build the map drew after a cold start in airplane mode.
+- **Logs:** no fatal exception, ANR, missing class or missing method in the logs read. The shared run's last log and both upgrade logs were searched; pre-main's were searched at points, not throughout.
+**Findings:**
+1. **Back order, pre-existing:** with the search panel opened over the waypoint pin, Back cancels the pin underneath before closing the search. Seen on pre-main and twice of two on the shared build. Not from the port. One Back press before it did nothing in each shared run; on pre-main also one press was lost, there and once in the camera. Whether that is the app or the emulator's input is not known.
+2. The "Trail routes need an app update" line here is `no_app_key` in a local build, not a server fault.
+3. The "fixes look like network fixes" notice appeared with the simulated positions. Not investigated.
+**Not tested:** routed navigation (no key), the Kotlin build beyond install, cold start and the Records tab, a process killed while recording, backup and restore, a phone, release and R8, arm64, the instrumented tests.
+**Notes:** Written by the planner by hand. Not added to known-bugs.md; finding 1 is the owner's to list. Next free ID -2222.
