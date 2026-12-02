@@ -37304,3 +37304,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **A slip, the planner's:** the first kill test was invalid (the camera was still open, for the reason above) and was redone.
 **Not tested:** a phone, routed navigation (no key in local builds), release and R8, arm64, the instrumented tests.
 **Notes:** Written by the planner by hand. Next free ID -2223.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2223
+**Timestamp:** 2026-12-02T00:56:36Z
+**Continues:** 2026-09-28-2222, 2026-09-28-2215
+**Title:** The owner: phone build first, device check on the S22; the keyboard-over-camera bug listed as 50
+**The owner's word, 2026-12-01, verbatim:** "Go ahead with the phone build first, begin device check on the S22 that's plugged in, and add the bug to the bug list."
+**Done:** known bug 50 on pre-main, a [skip ci] documents commit.
+**Before any install:** the planner reads the phone that is plugged in, changing nothing, and confirms it is the S22 named, which build is on it, and that nothing is recording. A different phone, or a build the debug key cannot install over, goes back to the owner. Never uninstall to make a build fit (-2215).
+**Notes:** Written by the planner by hand. Next free ID -2224.
