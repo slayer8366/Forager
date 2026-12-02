@@ -62,7 +62,7 @@ object CivilTwilight {
      * arithmetic, and a sign error large enough to matter could still land on the right side of
      * the threshold in every case someone happened to write down.
      */
-    internal fun sunAltitudeDegrees(epochMillis: Long, latitude: Double, longitude: Double): Double {
+    fun sunAltitudeDegrees(epochMillis: Long, latitude: Double, longitude: Double): Double {
         val julianDay = epochMillis / MILLIS_PER_DAY.toDouble() + JULIAN_DAY_AT_EPOCH
         val t = (julianDay - JULIAN_DAY_AT_J2000) / DAYS_PER_JULIAN_CENTURY
 
