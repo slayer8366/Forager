@@ -37316,3 +37316,22 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Done:** known bug 50 on pre-main, a [skip ci] documents commit.
 **Before any install:** the planner reads the phone that is plugged in, changing nothing, and confirms it is the S22 named, which build is on it, and that nothing is recording. A different phone, or a build the debug key cannot install over, goes back to the owner. Never uninstall to make a build fit (-2215).
 **Notes:** Written by the planner by hand. Next free ID -2224.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2224
+**Timestamp:** 2026-12-02T01:25:01Z
+**Continues:** 2026-09-28-2223
+**Title:** Dispatch 2026-12-01-01: Hazel runs the device check of the two CI builds, S26 first, S22 when connected
+**The owner's words, 2026-12-01, verbatim:** "It's on the wall charger, and S26 is plugged in now, go ahead"; "I' not the one who performs device checks, that's up to Hazel".
+**A slip, the planner's:** after installing the Kotlin build on the S26, the planner gave the device steps to the owner to carry out. Device checks are Hazel's (coder-profile.md, "the steps for any device check"). Nothing on the phone was changed by that, apart from the owner granting location.
+**Change:** none to code; a device check of CI's builds 5098 and 5107.
+**Scope boundary:** in the dispatch: adb on the two phones, test data only, no branch or record writes, no uninstall, no settings left changed.
+**Baseline:** kotlin-2-4-21 94f219410, shared-soil-moisture efbe5bf52, pre-main d521afd2a; the phones as read in the dispatch.
+**Prediction (outcome — planner):** every item passes; trail routes download with CI's builds; upgrades keep every row.
+**Prediction (mechanism — coder):** Hazel's first message.
+**Finish line:** every item has a verdict, phones left with the shared build, evidence off git.
+**Abort conditions:** the dispatch's stops.
+**Dispatch-file:** prompts/preserved/2026-12-01-01-device-check-kotlin-shared.md
+**Notes:** Written by the planner by hand. Next free ID -2225.
