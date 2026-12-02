@@ -37475,3 +37475,20 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** E1 equal row for row with a control; E2 reds as predicted on `shared-civil-twilight-revert`; E3 and the mangled-name change read from both APKs; the pin commit named for Forager-iOS.
 **Dispatch-file:** prompts/preserved/2026-12-02-02-shared-civil-twilight-move.md
 **Notes:** Written by the port's planner by hand. Next free ID -2234.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2234
+**Timestamp:** 2026-12-02T22:04:29Z
+**Continues:** 2026-09-28-2233
+**Title:** CivilTwilight and SunCrossing in `:shared`, one keyword removed; E1, E2 and E3 as predicted; the pin for Forager-iOS
+**Branch:** `shared-civil-twilight`: 82ae0842d (prediction, before the move), 42bde72ba (the move), 43fd1ea12 (results). Report: `docs/audits/2026-12-02-shared-civil-twilight-prebuild.md`, sections 9 to 15. Planted branch `shared-civil-twilight-revert` 0780f88fe, never merged.
+**What the planner verified from the remote:** 42bde72ba changes one line (`internal` deleted) besides the two renames; `42bde72ba:shared` is d59ceb8de2ba…, equal at the head; the revert differs from the move in one line; runs 46965107686 (baseline, 2a3af2940) success, 46969343719 (move) success on attempt 3, 46969349303 (planted) failure; its build job shows "7655 tests completed, 4 failed", the four named `SunCrossingTest` and `ComputeSundownCountdownUseCaseTest` cases Hazel predicted; every commit carries the project trailer; `pre-main` unmoved at d4475197b.
+**Hazel's results, not re-derived by the planner:** E1 7,679 rows equal with a control caught; E3 both classes from `classes12.dex` to `classes2.dex`, 27 dex files both sides; the method name from `sunAltitudeDegrees$Forager_app_debug` to plain, four invoke sites (not three: `isNight` calls it too).
+**Corrections to the dispatch:** both objects lose a Compose `$stable` field (the dispatch expected none); the planted change was 5 minutes, not 1, because 1 minute sits on the tests' 60 s tolerances.
+**Outside failures, reruns only:** the Kotlin Android plugin "not found" (move attempt 1), Maven Central 429 (move attempt 2, planted attempt 1).
+**Follow-ups:** the KDoc at `CivilTwilight.kt:60`-`:63` describes the deleted keyword; `:10` and `:40` still say night mode reads this file (untrue since b9b1fb083).
+**For Forager-iOS:** pin 42bde72ba, tree d59ceb8de2ba…; its RECORD -247.
+**Next:** the merge into `pre-main`, on the owner's word, after the iOS half.
+**Notes:** Written by the port's planner by hand. Next free ID -2235.
