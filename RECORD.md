@@ -37429,3 +37429,19 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Correction to -2228 and -2229, appended:** their timestamps (10:40:00Z and 10:41:00Z) are later than when they were written; the commit carrying them, 0b085d9dc, was pushed at about 10:27Z.
 **Open:** the S26's clean-up; the owner's data copy in the device-evidence folder, to delete on the owner's word; `pre-main` to `main` is a promotion and not started; the review's should-fix 1 (`NavigationHud.kt:89` names the old path).
 **Notes:** Written by the port's planner by hand. Next free ID -2231.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2231
+**Timestamp:** 2026-12-02T19:51:54Z
+**Continues:** 2026-09-28-2230
+**Title:** Dispatch 2026-12-02-01: CivilTwilight as the third shared piece, a pre-build report only, then the owner's choices
+**The owner's words, 2026-12-02, verbatim:** "Merge when ready, begin the next part"; asked which part, "Third shared piece"; asked which file, "CivilTwilight (Recommended)" (rejected: "ClimbAllowance", "ForagingWeatherGuidance").
+**Written by the port's planner**, working both sides (Forager-iOS RECORD -221).
+**Change:** none to code. A pre-build report on branch `shared-civil-twilight` from `pre-main` d4475197b: the callers and tests traced; the options for what moves (the file alone with one function made public, the file with its callers, or another shape) and for comparing trigonometric results across platforms, laid out, not chosen; where night mode, the sundown line and alerts read these values.
+**Scope boundary:** the report only; no move, build file, test or version change; no merge, no PR.
+**Prediction (outcome, planner):** not authored; the choices are the owner's.
+**Finish line:** the report pushed; the options taken to the owner.
+**Dispatch-file:** prompts/preserved/2026-12-02-01-shared-civil-twilight-prebuild.md
+**Notes:** Written by the port's planner by hand. Next free ID -2232.
