@@ -37445,3 +37445,33 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** the report pushed; the options taken to the owner.
 **Dispatch-file:** prompts/preserved/2026-12-02-01-shared-civil-twilight-prebuild.md
 **Notes:** Written by the port's planner by hand. Next free ID -2232.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2232
+**Timestamp:** 2026-12-02T20:34:37Z
+**Continues:** 2026-09-28-2231
+**Title:** The owner's choices for the third shared piece: CivilTwilight with SunCrossing, the keyword removed; three choices for the iOS half
+**The owner's words, 2026-12-02, verbatim choices**, asked after the pre-build reports (Forager 2a3af2940 on `shared-civil-twilight`; Forager-iOS 37a7eb9 on `app-shared-3`):
+- What moves into `:shared` with CivilTwilight: **"With SunCrossing (Recommended)"**: `CivilTwilight.kt` and `SunCrossing.kt`, the one `internal` keyword removed (rejected: "CivilTwilight alone", "The whole sundown chain").
+- How the iOS copies compare results: **"Tolerance + decisions (Recommended)"**: altitudes within 1e-6 degree, crossing times within 1 s, night/day and other decisions exactly (rejected: "Decisions only", "Exact equality").
+- The world-city reference places in the tests, against the rule banning coordinates in commits: **"Allow public city fixtures (Recommended)"**: an exception for well-known public reference places in test code, copied as Android has them; the owner's own places stay banned (rejected: "Read from Forager at the pin", "No exception").
+- Replacing `java.time` in the iOS copies: **"Plain epoch arithmetic (Recommended)"**: a date-to-milliseconds helper in the test copies, no new dependency (rejected: "kotlinx-datetime 0.8.0").
+**For Forager:** only the first choice acts here: option (c1) of the report. The other three govern Forager-iOS's copies (its RECORD -246) and change nothing in this repository.
+**The planner's reading, labelled:** "the one `internal` keyword removed" is the only edit; the KDoc at `CivilTwilight.kt:60`-`:63` is left and named as a follow-up.
+**Notes:** Written by the port's planner by hand. Next free ID -2233.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2233
+**Timestamp:** 2026-12-02T20:35:07Z
+**Continues:** 2026-09-28-2232
+**Title:** Dispatch 2026-12-02-02: CivilTwilight and SunCrossing into `:shared`, one keyword removed
+**Change:** on `shared-civil-twilight` (from 2a3af2940): `git mv` of `domain/CivilTwilight.kt` and `domain/SunCrossing.kt` into `shared/src/commonMain`, package kept; `internal` deleted at `CivilTwilight.kt:65`.
+**Scope boundary:** those two files and that word. No build file, test, other source, version or workflow; no merge, no PR.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** E1 equal row for row with a control; E2 reds as predicted on `shared-civil-twilight-revert`; E3 and the mangled-name change read from both APKs; the pin commit named for Forager-iOS.
+**Dispatch-file:** prompts/preserved/2026-12-02-02-shared-civil-twilight-move.md
+**Notes:** Written by the port's planner by hand. Next free ID -2234.
