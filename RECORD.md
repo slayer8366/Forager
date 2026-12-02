@@ -37351,3 +37351,22 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Not run:** B (upgrade to 5107 with records), C (the S22), the clean-up, the screen-off part of A6, heading and grid while moving.
 **Seen but not asked, for the owner:** short drags of the map spring back while following location, also inside the Waypoint and Find pin pickers; long-press and double-tap did nothing on the Maps map. Neither traced.
 **Notes:** Written by the planner by hand. The intent stays open. Next free ID -2226.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2226
+**Timestamp:** 2026-12-02T06:07:00Z
+**Continues:** 2026-09-28-2225
+**Title:** Dispatch 2026-12-01-02: NavigationWords moves into `:shared` on `shared-navigation-words`; PR #517 held for B and C; the S22 was used by the port's planner tonight
+**The owner's words, 2026-12-01, verbatim:** asked which file is the second shared piece: "NavigationWords (Recommended)". Asked whether PR #517 (`shared-soil-moisture` into `pre-main`, opened today on the owner's "Go ahead and merge") merges now or waits for dispatch 2026-12-01-01's B and C: **"Wait for B and C (Recommended)"**.
+**Written by the port's planner** (Forager-iOS RECORD -237, -238), working both sides as Forager-iOS -221 has it.
+**Change:** dispatch 2026-12-01-02, `git mv` of `domain/NavigationWords.kt` into `:shared`'s commonMain, nothing else.
+**Scope boundary:** in the dispatch: the one file; no build file, test, version or workflow; no merge, no PR.
+**Baseline:** `shared-soil-moisture` efbe5bf52; `pre-main` d521afd2a.
+**Prediction (outcome, planner):** the per-test-case list equals the baseline's; the planted band edge turns a named `NavigationWordsTest` case red.
+**Finish line:** the report names the commit and `shared/`'s tree for Forager-iOS to pin; reviewed before any merge word.
+**For dispatch 2026-12-01-01's check C, from the port's planner:** the S22 (R5CT321008R) was used tonight, 2026-12-01 about 20:48 to 21:15 PST, for the route-card leg-row check (Forager-iOS RECORD -237; `docs/audits/2026-12-01-route-card-zone-and-local-builds-note.md` on `route-card-sundown-zone`, its addendum). Its Forager is now **`1.0.5105+g1a7e19bc.dirty`** (debug key cb2f6da5…1626), installed over `1.0.5078+g14acea16` with `install -r`. Its app data was restored to a snapshot taken before the check: all 631 files byte-identical, read back. Its time, timezone, font and rotation settings read back as before. Read the phone again before C; the build on it is not the one C was written against.
+**PR #517:** CI started on it; it is not merged until B and C report.
+**Dispatch-file:** prompts/preserved/2026-12-01-02-shared-navigation-words.md
+**Notes:** Written by the port's planner by hand. Next free ID -2227.
