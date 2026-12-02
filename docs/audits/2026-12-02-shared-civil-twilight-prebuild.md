@@ -313,3 +313,150 @@ coder profile keeps Gradle off this machine for app work).
   (no working-tree or branch change). That folder was not on the forbidden list but was not mine; I disclose the fetch.
 - Section 3 is a finding beyond the dispatch's questions; I stopped at reporting it and did not touch the stale KDoc.
 - Options (c1)-(c3) and the (b1)/(b2) split are my framing; the owner may prefer others.
+
+---
+
+# The move (dispatch 2026-12-02-02): premises, then the mechanism prediction, written before the move
+
+Dispatch: `prompts/preserved/2026-12-02-02-shared-civil-twilight-move.md` on `records-after-173` (`603223660`), read
+from the file itself; the owner's choice RECORD -2232, intent RECORD -2233, same branch. The owner's word this rests on,
+verbatim: asked what moves into `:shared` with CivilTwilight, **"With SunCrossing (Recommended)"**: option (c1) above.
+`CLAUDE.md` read from `origin/pre-main`. Modular-code: two files of 124 and 176 lines move whole; none is created or
+grows. Every claim is marked (read), (inferred) or (could not determine), as above.
+
+## 9. Base and premises, re-read at this head
+
+- `origin/pre-main` is `d4475197b`, `origin/shared-civil-twilight` is `2a3af2940`, the dispatch's. Neither moved. (read)
+
+1. **Holds.** `domain/CivilTwilight.kt`: `internal` once, at `:65` (`internal fun sunAltitudeDegrees`); imports only
+   `kotlin.math` (`:3`-`:7`). `domain/SunCrossing.kt` (176 lines): no `import` line and no `internal` (grep). In code,
+   `SunCrossing.kt` names only `CivilTwilight` (`:154`), which moves with it; `CivilTwilight.kt` names nothing outside
+   itself. KDoc in `SunCrossing.kt` names `CivilTwilightTest` and a docs path in backticks, not as links. (read)
+2. **Holds.** `git grep sunAltitudeDegrees -- app shared`: main code `CivilTwilight.kt:55` (`isNight`, its own),
+   `:65`, `SunCrossing.kt:154` (and KDoc `:9`), `ComputeSundownCountdownUseCase.kt:79`, `SundownLine.kt:126`; tests
+   only `CivilTwilightTest.kt` (eight calls) and `SunCrossingTest.kt:89`. No other test names `CivilTwilight` or
+   `SunCrossing` except by `const`/public members (`SundownLineTest.kt:35`, `:41`, public functions) or in comments.
+   (read)
+3. **Holds as far as this tree shows.** Both files use only `kotlin.math` (`acos`, `asin`, `cos`, `sin`, `tan`, `PI`)
+   and common standard-library functions (`mod`, `coerceIn`, `require`). Their availability on `iosArm64` and
+   `iosSimulatorArm64` is inferred (common standard library), as in section 2; the local
+   `:shared:compileCommonMainKotlinMetadata` after the move will compile them against the common standard library.
+   (read / inferred)
+4. **Holds, with the suffix now read.** The baseline debug APK (run 46965107686, artifact `app-debug-apk`, read with
+   the SDK's `dexdump`, build-tools 37.0.0) holds `CivilTwilight.sunAltitudeDegrees$Forager_app_debug:(JDD)D` in
+   `classes12.dex`. The suffix is `Forager_app_debug`, not the `app_debug` I would have guessed: the module name
+   carries the root project's name. Four `invoke-virtual/range` instructions name it, all in `classes12.dex`, in
+   `CivilTwilight.isNight`, `ComputeSundownCountdownUseCase.polarStateAt`, `SunCrossing.isAbove` and
+   `SundownLineKt.sunIsDown`. (read)
+   - Also read from the same dex, because item 7 below depends on it: **both `CivilTwilight` and `SunCrossing` carry
+     a static `$stable` field** in the baseline (static fields of each, `classes12.dex`). The Compose compiler plugin
+     adds it to objects too. So the dispatch's "a lost `$stable` field is not expected here" does not hold as written;
+     see item 7. (read)
+   - Baseline layout: 27 dex files; `classes12.dex` holds 3,320 classes including both objects; `classes2.dex` holds 8,
+     `:shared`'s existing classes. (read)
+
+## 10. Mechanism prediction (written before the move; nothing below has been run on the moved tree)
+
+**The build.** `:shared` compiles four source files in `commonMain`. Because `sunAltitudeDegrees` becomes public,
+its JVM name is plain `sunAltitudeDegrees` in `:shared`'s `CivilTwilight.class`; `SunCrossing.isAbove` calls it inside
+`:shared`. `:app:compileDebugKotlin` compiles without the two files and resolves `CivilTwilight` and `SunCrossing`
+from `:shared`'s jar by the same package; `ComputeSundownCountdownUseCase.polarStateAt` and `SundownLineKt.sunIsDown`
+now call the public method. The three `const val`s (`NIGHT_ALTITUDE_DEGREES`, `SUNSET_ALTITUDE_DEGREES`, and the
+private ones) are inlined at compile time in each caller, as today. `:app:compileDebugUnitTestKotlin` compiles
+`CivilTwilightTest` and `SunCrossingTest` against the public method (before, they reached the `internal` one as the
+same module's tests). D8 dexes `:shared`'s jar as a dependency.
+
+**Each check in step 3.**
+
+1. No line containing ` e: ` in any job of the move run. `:shared:compileKotlinJvm`, `:shared:jvmJar`,
+   `:app:compileDebugKotlin` and, in the test call, `:app:compileDebugUnitTestKotlin` run unsuffixed (no `FROM-CACHE`,
+   no `UP-TO-DATE` for the compiles); actionable-task counts equal the baseline's job for job, since no task is added
+   or removed. The sorted `w:` lines equal the baseline's job for job, with one possible exception I cannot rule
+   out: none expected from the moved files (neither produces a warning in the baseline, to be read).
+2. **E1.** The sorted (task, class, name, outcome) rows from the build job's `unit-test-report` XML, both tasks
+   (`testDebugUnitTest`, `testDebugUnitTestOlderSdks`), equal the baseline's row for row, the same total; the
+   control (one outcome flipped, one row deleted, on the same lists) makes the comparison fail with 2 and 1 rows.
+   Street's counts line equal in both.
+3. **E3.** In the baseline debug APK, `CivilTwilight` and `SunCrossing` sit in one of the app's own dex files among
+   thousands of `:app` classes; after the move both sit in the dex file that holds `:shared`'s classes
+   (`SoilMoistureScale`, `SoilMoistureLevel`, `NavigationWordsKt` and the rest), which holds no `:app` class. Neither
+   file is expected to produce a synthetic class (no lambda survives: `require`'s message lambda and `let` are
+   inlined; no `when` over an enum); I will list any class whose name starts `CivilTwilight` or `SunCrossing` in both
+   APKs. The dex file count is unchanged. Established from: the source gone from `app/src` (git); a local
+   `:shared:jvmJar` and `:app:compileDebugKotlin` on the move commit, listing the jar and `:app`'s class folder, if the
+   local toolchain builds this tree as it did for the second piece; and `dexdump` of each APK's dex files.
+4. **The name change.** The baseline dex holds `CivilTwilight.sunAltitudeDegrees$Forager_app_debug(JDD)D` (read, premise 4), invoked by `invoke-virtual` on
+   `CivilTwilight.INSTANCE` from four places: `CivilTwilight.isNight`, `SunCrossing.isAbove`,
+   `ComputeSundownCountdownUseCase.polarStateAt` and `SundownLineKt.sunIsDown`. After the move: the method is
+   `sunAltitudeDegrees(JDD)D`, and the four invoke instructions name it, two of them now in `:shared`'s dex file.
+   No other caller in either APK. The method body's instructions are otherwise the same.
+5. **E2, the planted change**, on `shared-civil-twilight-revert` cut from the move commit: in `sunAltitudeDegrees`,
+   `:99` `(minutesUtc + equationOfTime + 4 * longitude)` becomes `(minutesUtc + 5 + equationOfTime + 4 * longitude)`:
+   five minutes of solar time, so every crossing comes about five minutes (about 300 s) earlier, and altitudes away
+   from noon and midnight shift by up to about 1.25°. Five minutes rather than the one-minute example, because a
+   one-minute shift sits on the 60 s tolerances (baseline errors against the references are −11 s to +13 s, so a
+   60 s shift would leave some references inside and some outside, a prediction that rests on seconds); five
+   minutes is far outside every 60 s tolerance and, near noon and midnight, far inside every 0.6° tolerance. Computed
+   with a Python port of the function and of `SunCrossing`'s scan and bisection (scratch, not committed), which
+   reproduces the baseline's agreement with the sixteen references to within 13.2 s, the same worst case the KDoc at
+   `SunCrossing.kt:38` records. No compile error (an `Int` literal added into a `Double` expression).
+   **Predicted reds, exactly four, all in `testDebugUnitTest`** (and the same four in the Street job):
+   - `SunCrossingTest` "sunset matches published times at every latitude checked": all sixteen references off by
+     287 s to 310 s; the message lists the sixteen ("London 2026-09-12: off by 293s", …).
+   - `SunCrossingTest` "a crossing in the window's final partial step is still found": the crossing is found
+     (about 293 s before the reference, still inside the 25-minute window) and the `assertTrue` at `:160` fails
+     (a bare `AssertionError`, no message).
+   - `ComputeSundownCountdownUseCaseTest` "reports sunset, a turnaround an hour earlier, and a dusk after sunset":
+     fails first at `:32`, "sunset expected:<1.789237318E12> but was:<…>" about 293 s earlier.
+   - `ComputeSundownCountdownUseCaseTest` "past the turnaround the countdown goes negative rather than clamping to
+     zero": fails first at `:57`, "about half an hour past turnaround", about −2093 s against −1800 s ± 60 s.
+
+   **Predicted green:** the other five `SunCrossingTest` cases (altitude at the found instant still within 0.01° of
+   −0.833°, since the search and the check use the same edited function; dusk after sunset; polar nulls; the one-hour
+   window; a 5.4-minute gap at 0°); all eight `CivilTwilightTest` cases (the port gives changes of at most 0.011° at
+   the noon and midnight cases, the equator cases 89.4° and 0.6°, Tromsø midday −3.18°, Tromsø's summer minimum
+   +3.15°); the other eight `ComputeSundownCountdownUseCaseTest` cases; and every other suite, because every other
+   test that executes the arithmetic (section 2's list) builds its expectations from a sunset computed by the same
+   code, or reads only regex shapes of the times (`AvailabilityScreenSundownLineTest.kt:268`,
+   `AvailabilityScreenLandscapeB2Test.kt:974`), and the fixed screen clocks sit far from a boundary a five-minute
+   shift could cross (`ROUTE_CARD_AFTER_SUNSET_CLOCK` 6 min after sunset becomes about 11 min, still before dark;
+   `ROUTE_CARD_EVENING_CLOCK` 2 h 5 min before, inside the 2 h 30 min window; `B2_DUSK_NOW` 37 min before;
+   `RouteCardOnNavigationCardFontTest.kt:218`-`:239`). **Residual risk, named:** a screen test that measures the
+   pixel width of a rendered sundown line could see a digit change (a minute earlier on the clock); I found none that
+   asserts a width that tight, but did not read every rig. A red outside the four is a prediction miss and will be
+   reported as one, not explained away.
+   The tests run the edited body in `:shared`'s class: the test files hold only literals and calls; they do not
+   contain the formula.
+6. Both verifier lines print in the build and Street jobs of the move run, as in the baseline, with the same module
+   count. Lint: the same issues by (id, severity, message, location). Release, Street, route cutter, map style and
+   tile worker green; Street's counts equal. `kotlin-stdlib` 2.4.21 in both (`:app:dependencies` for
+   `releaseRuntimeClasspath` locally on both commits if the toolchain runs; and the dex file holding
+   `kotlin/KotlinVersion` byte-identical across the APKs).
+7. **What else the debug APK differs in:** the two dex files the classes leave and join, and their string tables;
+   the renamed method and the two callers' invoke instructions in the `:app` dex file (item 4); the version string
+   and code (a different commit) in the manifest, `BuildConfig`, `AppUserAgent` and the settings footer string; the
+   checksums and signature these carry. **And `$stable` (read in the baseline, premise 4): both
+   `CivilTwilight` and `SunCrossing` lose their static `$stable` field** after the move, because `:shared` is not
+   compiled with the Compose compiler plugin; with it any `<clinit>` instruction that only set it goes (D8 may already
+   have folded it, as with `Turn` in the second piece). Nothing holds either object as Compose state or takes it as a
+   composable parameter (both are `object`s called statically through `INSTANCE`), so this is inferred to change
+   nothing at run time. Every other class in every other dex file unchanged; the dex file count stays 27.
+
+## 11. Disclosures for sections 9 and 10
+
+**Confirmed against inferred.** Confirmed by reading: the bases; both files whole; the callers and the tests by grep;
+the test clocks and regexes named in item 5. Inferred: common-library availability on iOS; the module name in the
+mangled suffix until premise 4 reads it; that no synthetic class is produced; every number in item 5, which comes from
+a Python port, not from the Kotlin code (the port agrees with the KDoc's recorded 13 s worst case, which is evidence
+the port is faithful, not proof).
+
+**Could not determine (yet).** Whether every screen rig is free of a width assertion a changed digit could cross;
+the move run's counts.
+
+**Premises that were wrong.** The dispatch's step 3 item 7 expects no lost `$stable`; the baseline dex shows both objects
+carry one (premise 4), so I predict both lose it. The dispatch's "three callers" of the mangled method are four
+invoke sites: `CivilTwilight.isNight` calls it too.
+
+**Decided beyond scope.** The planted change is five minutes, not the report's one-minute example (item 5 says why).
+The baseline run is a new `workflow_dispatch` run at `2a3af2940` (46965107686, success on attempt 1, all seven jobs green): no run existed on this branch.
+`isNight`'s own call is a fourth invoke of the renamed method, beside the dispatch's three callers.
