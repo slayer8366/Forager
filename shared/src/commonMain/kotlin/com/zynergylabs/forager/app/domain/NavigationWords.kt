@@ -32,7 +32,7 @@ data class Turn(val band: TurnBand, val side: TurnSide?, val degrees: Int)
  *   135 to 169 Sharp left / Sharp right
  *   170 to 180 Behind
  */
-const val TURN_SLIGHT_FROM_DEGREES = 10
+const val TURN_SLIGHT_FROM_DEGREES = 11
 const val TURN_PLAIN_FROM_DEGREES = 45
 const val TURN_SHARP_FROM_DEGREES = 135
 const val TURN_BEHIND_FROM_DEGREES = 170
