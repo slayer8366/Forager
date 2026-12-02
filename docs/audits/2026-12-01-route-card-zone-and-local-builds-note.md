@@ -44,3 +44,25 @@ local session. Marks: **measured** (run locally), **read** (from code), **inferr
   failed with JVM errors and the run hung.
 - **Never read `build/test-results` without checking the run happened.** It happened again here: Gradle never started and old results
   were copied. Delete the results first, as CLAUDE.md's revert-runner rule implies.
+
+## Addendum, same day: the S22 check of section 1
+This supersedes section 1's "Device-only" line; nothing above is edited. One run, the owner's go, driven over adb.
+
+- **Setup:** S22 (SM-S908U, Android 16) at font 2.0, landscape ROTATION_90, debug build `1.0.5105+g1a7e19bc.dirty` (app code
+  as pre-main), phone clock set back to 3:16 PM (sunset 4:29 PM, a one-digit hour), recording, navigating home, six waypoints
+  routed (2.3 mi), card expanded. Location from the network, not GPS.
+- **Measured:** the first leg row shows but is cut. Its bounds are 57 px tall (about 15 dp at 3.75 px/dp); its text,
+  "S22 test 1 to S22" and "1.0 mi", is clipped through the letters. No other leg row shows. Robolectric measured 0 dp, so the phone
+  is less severe than the test, and still not whole.
+- **Observed before it:** the sundown line showed, then stepped aside when the route card opened (D42 as intended). Its text was
+  "Sunset 4:29 PM · start back by 3:29": the start-back form, because a real track was recording. The rig's is the
+  "Sunset: ▪︎ Dark:" form, so the two cards do not hold the same text.
+- **Seen once, not diagnosed:**
+  1. At font 2.0 in landscape, the three-line sundown strip pushed Record and Return off the screen's bottom; 12 px of Return showed,
+     and navigation could only be started from that sliver.
+  2. After each waypoint drop, the map's search box took focus and opened the keyboard.
+- **Not tested:** three stops, other fonts, a real afternoon, a GPS fix.
+- **Evidence:** screenshots and UI dumps are on the owner's desktop, not committed: they show the owner's location.
+- **Phone afterwards:** the app's data restored from a snapshot taken before the run, all 631 files byte-identical; time, font
+  and rotation settings as before. The new debug build stays installed.
+- **Still the owner's ruling,** now with the device result: is a cut leg row acceptable there?
