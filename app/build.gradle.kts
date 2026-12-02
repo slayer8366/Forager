@@ -541,6 +541,8 @@ ksp {
 dependencies {
     // BRouter v1.7.10, vendored (third_party/brouter): the trail router behind domain/routing/TrailRouter.
     implementation(project(":brouter"))
+    // Domain code shared with the iOS app (shared/, dispatch 2026-11-30-05): Kotlin Multiplatform, taken as its `jvm` variant.
+    implementation(project(":shared"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
