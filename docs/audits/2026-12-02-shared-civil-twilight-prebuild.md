@@ -460,3 +460,173 @@ invoke sites: `CivilTwilight.isNight` calls it too.
 **Decided beyond scope.** The planted change is five minutes, not the report's one-minute example (item 5 says why).
 The baseline run is a new `workflow_dispatch` run at `2a3af2940` (46965107686, success on attempt 1, all seven jobs green): no run existed on this branch.
 `isNight`'s own call is a fourth invoke of the renamed method, beside the dispatch's three callers.
+
+## 12. The move, as built (step 2)
+
+Commits on `shared-civil-twilight`, each pushed on its own:
+- `82ae0842d` sections 9 to 11 above (premises and prediction), before the move.
+- **`42bde72bae5e6f432d94302172d1fdd69f48a2cf`** the move: `git mv` of `domain/CivilTwilight.kt` and `domain/SunCrossing.kt`
+  to `shared/src/commonMain/kotlin/com/zynergylabs/forager/app/domain/`, and the word `internal` (with its space)
+  deleted at `CivilTwilight.kt:65`. `git diff -M` against `82ae0842d`: two renames, `SunCrossing.kt` 100% (SHA-256
+  `6473d6e4...9138` before and after), `CivilTwilight.kt` one line changed; its new hash `d6b3e7fc...c052` equals the
+  original's with only that substitution applied. No build file, test, other source, version or workflow changed
+  (`git diff --stat -M 2a3af2940 42bde72b`: this report and the two renames). (read)
+- **Follow-up, not done:** the KDoc at `CivilTwilight.kt:60`-`:63` still opens "`internal` rather than private so the
+  tests can check it", describing a keyword that is gone (dispatch: not to be edited here). Also still stale, as
+  section 3 found: `:10` and `:40` say the map's night mode reads this, which it has not since `b9b1fb083`.
+
+**For Forager-iOS to pin:** commit **`42bde72bae5e6f432d94302172d1fdd69f48a2cf`** (the move commit CI ran on, run
+46969343719), and `git rev-parse 42bde72b:shared` = **`d59ceb8de2ba2393f8602b5a60a7d8e363c6303a`**. The commit adding
+sections 12 to 15 changes nothing under `shared/`, so the tree is the same at the branch head. (read)
+
+## 13. Evidence (step 3), and results against the predictions
+
+### Runs (all `workflow_dispatch`, started by hand)
+
+- **Baseline, run 46965107686**, at `2a3af2940`. Success on attempt 1. Build 143763753110, Street 143763752597,
+  release 143763753352, lint 143763753676. (read)
+- **Move, run 46969343719**, at `42bde72b`. **Success on attempt 3.** Attempt 1: build (143779284951), Street
+  (143779284976) and lint (143779284229) failed at configuration, "Plugin [id: 'org.jetbrains.kotlin.android',
+  version: '2.4.21', apply: false] was not found", the known outside error; release and the rest green. Attempt 2
+  (failed jobs only): build 143785805289 and lint 143785806133 green; Street 143785804856 failed at test-classpath
+  resolution, "Could not GET … nativeruntime-dist-compat-1.0.18.jar … Received status code 429" (Maven Central), the
+  other known outside error. Attempt 3 (Street only): 143805364975 green. Evidence read from build 143785805289,
+  Street 143805364975, release 143779284894, lint 143785806133 (artifact 15657475057, from attempt 2; attempt 1's
+  lint artifact 15653899539 is ignored). (read)
+- **Planted, run 46969349303**, `shared-civil-twilight-revert` at `0780f88fe`. Conclusion failure (expected).
+  Attempt 1: build (143779305427) and Street (143779305423) failed at test-classpath resolution with the same 429,
+  before any test ran ("No files were found" for the report); lint 143779305371 and release 143779305416 green. Attempt
+  2 (failed jobs only): build 143785994532 and Street 143785995300 red as planted. (read)
+
+Scripts (scratch, not committed): `cases.py`/`cmp.py` (per-case list and comparison), a lint comparison, `logsum.sh`,
+`dexdiff.py` (per-class `dexdump` disassembly with addresses, pool indices and class numbers removed), `port.py` (the
+Python port of section 10). Each download sat in its own directory; Python ran with `-I`.
+
+### 1. Compile lines: **held**
+
+No line containing ` e: ` in any job log of the three runs read. Move, build job: `:shared:compileKotlinJvm`,
+`:shared:jvmJar`, `:app:compileDebugKotlin` unsuffixed, "46 actionable tasks: 46 executed"; test call
+`:app:compileDebugUnitTestKotlin` unsuffixed, "41 actionable tasks: 24 executed, 17 up-to-date". Street 46 and
+"41: 15 executed, 26 up-to-date"; release `:app:compileReleaseKotlin` unsuffixed, 62 executed; lint 35 executed. Each
+equal to the baseline's. No `FROM-CACHE`. Sorted `w:` lines identical job for job (build 1669, Street 1663, release
+31, lint 31); no `w:` line names either moved file in the baseline either. (read)
+
+### 2. E1, per-case list: **held**
+
+Build job XML (`unit-test-report` from 46969343719 against 46965107686's): 7,679 rows each, 7,631 pass and 24 skipped
+in `testDebugUnitTest`, 24 pass in `testDebugUnitTestOlderSdks`; no row only on either side. Control, same script:
+row 100's outcome flipped and row 200 deleted, detected as 2 and 1 rows. Street: "1154 suites: {'tests': 7649,
+'failures': 0, 'errors': 0, 'skipped': 24}" in both. The planted run is the same comparison failing on real data:
+exactly 4 rows differ (item 5). (read)
+
+### 3. E3, where the classes are: **held**
+
+- **`:shared`'s output**, local build on `42bde72b` (`:shared:compileCommonMainKotlinMetadata :shared:jvmJar
+  :app:compileDebugKotlin`, BUILD SUCCESSFUL, no `e:` line): `shared-jvm.jar` holds `CivilTwilight` and `SunCrossing`
+  beside the eight earlier classes; `javap` shows `public final double sunAltitudeDegrees(long, double, double)` and
+  no `$stable` field in either. `app/build/tmp/kotlin-classes/debug/.../domain/` (609 entries, including
+  `ComputeSundownCountdownUseCase.class`) holds neither. The common-metadata compile is premise 3's standard-library
+  part, read for common code. (read, local)
+- **Debug APK, both runs:** 27 dex files each; the set of 46,341 class names identical. Baseline: both in
+  `classes12.dex` (3,320 classes). Move: both in `classes2.dex`, which holds exactly the ten `:shared` classes and no
+  `:app` class; `classes12.dex` holds 3,318. **No synthetic class**: no class name starting `CivilTwilight` or
+  `SunCrossing` other than the two, in either APK. (read)
+- **The tests ran on `:shared`'s code:** the planted edit exists only in `:shared`'s source, and the tests went red
+  (item 5). (read)
+
+### 4. The name change: **held**
+
+Baseline `classes12.dex`: `CivilTwilight.sunAltitudeDegrees$Forager_app_debug:(JDD)D`, four `invoke-virtual/range`
+sites (`CivilTwilight.isNight`, `SunCrossing.isAbove`, `ComputeSundownCountdownUseCase.polarStateAt`,
+`SundownLineKt.sunIsDown`). Move: `sunAltitudeDegrees:(JDD)D`; `isNight` and `isAbove` invoke it from `classes2.dex`,
+`polarStateAt` and `sunIsDown` from `classes12.dex`; no dex in the move APK names
+`sunAltitudeDegrees$Forager_app_debug`. The callers' instructions differ only in the method name. (read)
+
+### 5. E2, the planted change: **held, exactly as predicted**
+
+`shared-civil-twilight-revert` at `0780f88feca7d2e99909b8cb4bab7ce48dc72a7d`, one commit on the move commit: `:99`
+`(minutesUtc + 5 + equationOfTime + 4 * longitude)`. Compile log read first: build job 143785994532 no ` e: ` line,
+`:shared:compileKotlinJvm` and `:app:compileDebugKotlin` unsuffixed, "46 actionable tasks: 46 executed"; then "7655
+tests completed, 4 failed, 24 skipped". The XML differs from the baseline's in exactly four rows, all
+`testDebugUnitTest`, pass to failure:
+- `SunCrossingTest` "sunset matches published times at every latitude checked", `SunCrossingTest.kt:76`: the sixteen
+  offsets, "London 2026-09-12: off by 293s, London 2026-09-20: off by 302s, … Ushuaia 2026-09-20: off by 287s",
+  **identical second for second** to the Python port's sixteen;
+- `SunCrossingTest` "a crossing in the window's final partial step is still found", `:160`, bare `AssertionError`;
+- `ComputeSundownCountdownUseCaseTest` "reports sunset, a turnaround an hour earlier, and a dusk after sunset", `:32`,
+  "sunset expected:<1.789237318E12> but was:<1.789237024738E12>" (293.3 s early; the port said about 293 s);
+- `ComputeSundownCountdownUseCaseTest` "past the turnaround the countdown goes negative rather than clamping to zero",
+  `:57`, "about half an hour past turnaround expected:<-1800000.0> but was:<-2093262.0>" (the port: about −2093 s).
+
+Street 143785995300: "7625 tests completed, 4 failed" and "failures': 4". No other red; every failure is one this edit
+produces (crossings five minutes early). The branch stays on the remote, never merged. The real branch still holds
+the unedited body: `origin/shared-civil-twilight`'s `CivilTwilight.kt` hashes `d6b3e7fc...c052` (`:99` without the
+`+ 5`), the revert branch's `b11e57b4...da07`; the branches differ in that one line. Nothing on the real branch was
+edited or restored. (read)
+
+### 6. Verifiers, jobs, standard library: **held**
+
+Both "Verified" lines (193 modules, 2 NOTICE files) in build and Street of both runs. Lint: 15 issues, identical by
+(id, severity, message, locations). Release, Street, route cutter, map style, tile worker green in both; Street counts
+equal. `kotlin-stdlib`: local `:app:dependencies --configuration releaseRuntimeClasspath` on `2a3af2940` (detached
+checkout, then back) and `42bde72b`: identical 1,133-line outputs, `org.jetbrains.kotlin:kotlin-stdlib:2.4.21`; in the
+APKs `kotlin/KotlinVersion` sits in `classes27.dex`, same CRC in both. (read)
+
+### 7. How the debug APK differs, in plain words: **held, plus one detail not predicted**
+
+662 entries each; 5 differ by CRC: `AndroidManifest.xml` (version 5123 to 5125), `classes2.dex` and `classes12.dex`
+(the two classes move), `classes18.dex` (`AppUserAgent`) and `classes19.dex` (`BuildConfig`), version string only.
+Class by class, the only changes are:
+- `CivilTwilight` and `SunCrossing` **lose their `$stable` field** (as predicted from premise 4; the dispatch expected
+  none). `<clinit>` is otherwise unchanged: D8 had already folded the field's constant away.
+- The method rename and the four invoke sites (item 4).
+- **Not predicted:** in the moved classes' debug local-variable tables, the inline-lambda marker names lose a suffix,
+  `$i$a$-let-CivilTwilight$sunAltitudeDegrees$y$1\1\89\0` becomes `…$y$1`, `it\1` becomes `it`, and the two
+  `$i$a$-require-SunCrossing$…$1\1\86\0` and `\1\129\0` lose theirs. Debug information only, no instruction changes;
+  the two modules' Kotlin compilations encode inline scopes differently (inferred: why, not determined).
+- The settings footer string in `AvailabilitySettingsUiKt` ("Build 5123 · 1.0.5123+g2a3af294" to
+  "Build 5125 · 1.0.5125+g42bde72b").
+
+Every other class unchanged. No composable holds or takes either object, so losing `$stable` is inferred to change
+nothing at run time.
+
+### Predictions scored
+
+Build mechanism and items 1 to 6 held as written, including the exact four reds, their lines and messages (the
+sixteen offsets to the second). Item 7 held, with the inline-scope names in debug tables not predicted. Not
+predicted: three outside errors (the plugin not resolved once; Maven Central's 429 three times), each cleared by
+rerunning the failed jobs alone.
+
+## 14. What this does not show, and what I could not verify
+
+- **Anything on a phone.** JVM tests under Robolectric and debug APKs read as files; no device, no R8, no signed
+  release.
+- **iOS compilation.** `iosArm64` and `iosSimulatorArm64` were not built (CI disables them on Linux, and so did the
+  local run); that is the iOS repository's half (Forager-iOS RECORD -247). Shown: the common-metadata compile (local)
+  and the JVM compile (CI). Whether Kotlin/Native gives the same last bits (section 5) is untouched here.
+- **`:app`'s class output on CI:** not uploaded; read locally instead.
+- **That losing `$stable` changes nothing at run time:** inferred.
+- **Why the inline-scope suffixes differ** between the two modules: not determined.
+- **Screen rigs measuring a rendered sundown line's width:** not all read; the planted run's green screen tests
+  under a five-minute shift are some evidence none is that tight, not proof.
+
+## 15. Disclosures for sections 12 to 14
+
+**Confirmed against inferred.** Confirmed by reading: every run, job, artifact and count above; the dex layout,
+names, invokes and fields of both APKs; the local jar and class folder; the classpath. Inferred: the run-time effect
+of `$stable`; the cause of the debug-name difference.
+
+**Could not determine.** As section 14.
+
+**Premises that were wrong.** None new beyond section 11 (the `$stable` field and the fourth invoke site in
+`isNight`). My own guess at the mangled suffix (`app_debug`) was wrong before premise 4 read it (`Forager_app_debug`);
+corrected in section 10 before the move.
+
+**Decided beyond scope.**
+- Five minutes rather than one in the planted change (section 10, item 5).
+- Local Gradle runs in my own clone: the three compile tasks on `42bde72b`, and `:app:dependencies` on `2a3af2940`
+  (detached checkout, then back) and `42bde72b`. No tests run locally. They left untracked `build/` folders, not
+  committed.
+- Set this clone's git identity (`user.name`/`user.email` in `.git/config`) to the identity of my earlier commit
+  `2a3af2940`, because the clone had none and the first commit attempt was refused.
+- Reruns: move attempts 2 and 3, planted attempt 2, each "failed jobs only", each after an outside error.
