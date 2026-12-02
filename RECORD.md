@@ -37412,3 +37412,20 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pin 24fca8317, tree 3b2cb9ef4…; its Part B is running (Forager-iOS RECORD -238).
 **Next:** merges after `shared-soil-moisture` (PR #517), on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2230.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2230
+**Timestamp:** 2026-12-02T12:23:00Z
+**Continues:** 2026-09-28-2228, 2026-09-28-2229
+**Title:** PR #517 and PR #518 merged into `pre-main`; both shared pieces there, CI green; a recurring plugin-download failure in CI; a correction to two timestamps
+**The owner's words, verbatim:** for #517, "Go ahead and merge" (2026-12-01), then "Wait for B and C (Recommended)"; for #518, "Merge shared-navigation-words into pre-main" (2026-12-02), and, after its Street-map job failed twice, "One more rerun (Recommended)".
+**Merged, with merge commits, branches kept:**
+- #517, `shared-soil-moisture` (Kotlin 2.4.21, KSP 2.3.12, `:shared` with `SoilMoistureScale`): `pre-main` d6d012735, after B and C passed (-2228) and its CI run 46818594219 was green on attempt 2. `pre-main`'s push run 46864422610: green after one job rerun.
+- #518, `shared-navigation-words` (`NavigationWords` into `:shared`, -2229): `pre-main` d4475197b, CI run 46867910705 green on the Street-map job's third attempt. `pre-main`'s push run 46875499016: all eight jobs green on attempt 1.
+- Forager-iOS's pins, fafdc9de2 and 24fca8317, are both ancestors of `pre-main` now (read).
+**A recurring outside failure, for the planner to weigh:** six jobs today failed in under 20 s at configuration with "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] was not found", before any compile: #517 build (attempt 1), Hazel's planted release job, `pre-main` release (46864422610), and #518's Street-map job twice. No HTTP status is in the logs. The plugin marker answers 200 from the rig. Every failure passed on a rerun. Two Maven Central 429s also hit lint jobs. Cause not determined; caching plugins in CI or a run with `--info` would show more. A workflow change is the owner's.
+**Correction to -2228 and -2229, appended:** their timestamps (10:40:00Z and 10:41:00Z) are later than when they were written; the commit carrying them, 0b085d9dc, was pushed at about 10:27Z.
+**Open:** the S26's clean-up; the owner's data copy in the device-evidence folder, to delete on the owner's word; `pre-main` to `main` is a promotion and not started; the review's should-fix 1 (`NavigationHud.kt:89` names the old path).
+**Notes:** Written by the port's planner by hand. Next free ID -2231.
