@@ -37381,3 +37381,34 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-01, verbatim:** "S26 isn't available." Asked how B and C finish: **"B and C both on S22"** (rejected: "B on emulator, C on S22 (Recommended)", "Wait for the S26").
 **What follows:** Amendment 1, `prompts/preserved/2026-12-01-01-amendment-1.md`: a full app-data copy off the S22 before any install; 5098 not installed (5105 is newer; no downgrade); B on the owner's real records, 5105 to 5107; stops if any table or photo hash moves. The S26 stays out of scope; its clean-up remains open.
 **Notes:** Written by the port's planner by hand. Next free ID -2228.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2228
+**Timestamp:** 2026-12-02T10:40:00Z
+**Continues:** 2026-09-28-2227, 2026-09-28-2225, 2026-09-28-2224
+**Title:** Dispatch 2026-12-01-01, part 2 on the S22: the upgrade to the shared build 5107 keeps every row; C passes; the Soil moisture row shows on the third search
+**The owner's words, 2026-12-02, verbatim choices:** on Hazel's first stop, "Allow one cached search"; on the second, "Allow a December search"; on the third, "Retry once (Recommended)", and on the pushed-out cached search, "Leave it (Recommended)".
+**Report:** Hazel's, in four parts (the main report and three addenda), in this session's hand-backs; evidence on the owner's rig only, `/home/brandon/Zynergy/Labs/device-evidence/2026-12-01-01/s22/` (it holds the owner's personal data and location; never in git).
+**What the planner checked itself:** the S22 reads `1.0.5107+gfafdc9de`, Forager not running, font and automatic time as before; `forager.db`'s per-table hash list (23 lines, schema 24, identity e8c001f1…) identical before the upgrade, after it, and after clean-up (`snap-B-before`, `snap-B-after`, `snap-end`); the Seasonal screen's dump holds "Soil moisture" with the description "Wet, 0.33 m³/m³" (`r-02-seasonal.xml`); api.open-meteo.com's forecast endpoint answered from the rig (HTTP 200) after Hazel's second stop.
+**Result, by item (Hazel's, the checked ones marked above):** full app-data copy, 631 files by hash. C: in-app backup saved and opens, schema 24; A1, A2 (17 satellites) and A8 on 5105 passed; 5098 not installed (a downgrade). B: 5105 to 5107 by `install -r`, every table identical, no migration; A4 passed on a second attempt (the first test waypoint was outside the offline area, Hazel's placement); A8 passed in every window; photo check covered nothing (the S22 holds no photos); Seasonal's Soil moisture row "Wet, 0.33 m³/m³" on the third search.
+**The searches, and what they changed:** one re-run of a November search (refreshed in place; showed no conditions card, because only a current-month search fetches today's forecast, `AvailabilitySearchRuns.kt:151,174`, the planner's wrong instruction); one new December search (the forecast server timed out, so no row; it added a December row and pushed out the least recently used, a November row 9e43632d, not the March row the planner had named); one re-run of the December row (row shown). `cached_searches` holds 5 rows; every other table is unchanged by hash. 9e43632d is not restored, on the owner's word.
+**Seen but not asked:** a mistaken tap started navigation to an owner waypoint for a moment and was stopped (no row changed); the map's short-drag spring-back again; the map zooms in far when navigation starts; owner records with test-like names were left alone.
+**Open:** the S26 (out of scope; its clean-up of test records and notification permission waits for it). The owner's data copy and snapshots in the evidence folder wait for the owner's word to delete.
+**Notes:** Written by the port's planner by hand. Next free ID -2229.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2229
+**Timestamp:** 2026-12-02T10:41:00Z
+**Continues:** 2026-09-28-2226
+**Title:** Dispatch 2026-12-01-02: NavigationWords moved into `:shared` unchanged; CI equal to its baseline on 7679 cases; reviewed, nothing blocking
+**Branch:** `shared-navigation-words`, head 185999d3a: 214c43d55 (pre-build report), 24fca8317 (the move), d62d9c54a (report), 185999d3a (review). Revert branch `shared-navigation-words-revert` ba4794cb5, never merged.
+**What the planner verified from the remote:** 24fca8317 is one 100% rename, nothing else; `24fca8317:shared` is 3b2cb9ef4…; the move run 46826243937 succeeded; every commit carries the project trailer; the review commit adds one file only.
+**The review, by a fresh session on a different model:** blocking none. It re-derived from CI's own artifacts: the 7679 cases equal (baseline run 46821929688, a workflow_dispatch run at efbe5bf52, judged sound over PR #517's merge-ref run); the planted run's 5 failures, all 10° cases, follow from the one edit; the six classes move dex in CI's APKs with the class set and the Kotlin runtime dex identical; `Turn` loses its Compose `$stable` field and an empty `<clinit>` because `:shared` has no Compose plugin, harmless today (no composable holds a `Turn`) and a trap for future UI code. Should-fix: `NavigationHud.kt:89` still names the old path; two claims (`:app`'s class folder, `kotlin-stdlib`) rest on local runs, the outcome confirmed from the APKs.
+**Corrections to the planner's dispatch, confirmed by the review:** the four `TURN_*_FROM_DEGREES` constants are public; 6 real importers, not 17; one other test file imports a moved name, not 23.
+**For Forager-iOS:** pin 24fca8317, tree 3b2cb9ef4…; its Part B is running (Forager-iOS RECORD -238).
+**Next:** merges after `shared-soil-moisture` (PR #517), on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2230.
