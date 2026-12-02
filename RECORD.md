@@ -37335,3 +37335,19 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Abort conditions:** the dispatch's stops.
 **Dispatch-file:** prompts/preserved/2026-12-01-01-device-check-kotlin-shared.md
 **Notes:** Written by the planner by hand. Next free ID -2225.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2225
+**Timestamp:** 2026-12-02T01:45:01Z
+**Continues:** 2026-09-28-2224
+**Title:** Dispatch 2026-12-01-01, part 1: the Kotlin build on the S26 passes; the check stopped before the upgrade when the S26 dropped adb authorisation
+**Report:** prompts/preserved/2026-12-01-01-report.md (Hazel's, unedited). Evidence on the owner's rig only.
+**What the planner checked itself:** progress.md's timestamps; the log lines for the suppressed notification (17:34:45.995) and the USB tethering stop (17:41:01.853); the route files and the photo; no FATAL EXCEPTION in the log; the A6 database copy (1 track, 1 point, 1 photo, 1 area); the S26 now listed by adb as "unauthorized". Hazel's other claims are carried as Hazel's.
+**Result, by item:** A1 passed. A2 passed for the dot and altitude; heading and grid unseen moving (the phone was still). A3 passed: trail routes downloaded with CI's key. A4 passed: a route drawn along roads, BRouter ran on the phone. A5 passed. A6 recording passed; its notification missing. A7 passed, with the source of the drawn tiles not separable. A8 passed.
+**A correction to Hazel's report, the planner's:** A6's missing first notification is **known bug 12**, already listed ("If the first recording after install starts while Android is still asking 'Allow notifications?' …"; the owner, RECORD -1489: "bug list, later"). Not new, and not from the port; Hazel's mechanism (MainActivity.kt:682-693 at 535eb4462) agrees with it.
+**Calls beyond the dispatch:** all accepted by the planner. Notifications were left granted on the S26 because the phone became unreachable; the restore waits for adb.
+**Not run:** B (upgrade to 5107 with records), C (the S22), the clean-up, the screen-off part of A6, heading and grid while moving.
+**Seen but not asked, for the owner:** short drags of the map spring back while following location, also inside the Waypoint and Find pin pickers; long-press and double-tap did nothing on the Maps map. Neither traced.
+**Notes:** Written by the planner by hand. The intent stays open. Next free ID -2226.
