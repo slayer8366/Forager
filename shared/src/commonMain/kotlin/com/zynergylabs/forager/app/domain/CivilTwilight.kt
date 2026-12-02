@@ -96,7 +96,7 @@ object CivilTwilight {
             ).deg
 
         val minutesUtc = (epochMillis.mod(MILLIS_PER_DAY)) / 60000.0
-        val trueSolarTime = (minutesUtc + equationOfTime + 4 * longitude).mod(1440.0)
+        val trueSolarTime = (minutesUtc + 5 + equationOfTime + 4 * longitude).mod(1440.0)
         val hourAngle = trueSolarTime / 4.0 - 180.0
 
         val cosZenith = sin(latitude.rad) * sin(declination.rad) +
