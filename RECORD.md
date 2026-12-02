@@ -37370,3 +37370,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **PR #517:** CI started on it; it is not merged until B and C report.
 **Dispatch-file:** prompts/preserved/2026-12-01-02-shared-navigation-words.md
 **Notes:** Written by the port's planner by hand. Next free ID -2227.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2227
+**Timestamp:** 2026-12-02T06:20:00Z
+**Continues:** 2026-09-28-2225, 2026-09-28-2226
+**Title:** The owner: B and C both on the S22, the S26 being unavailable; Amendment 1 to dispatch 2026-12-01-01
+**The owner's words, 2026-12-01, verbatim:** "S26 isn't available." Asked how B and C finish: **"B and C both on S22"** (rejected: "B on emulator, C on S22 (Recommended)", "Wait for the S26").
+**What follows:** Amendment 1, `prompts/preserved/2026-12-01-01-amendment-1.md`: a full app-data copy off the S22 before any install; 5098 not installed (5105 is newer; no downgrade); B on the owner's real records, 5105 to 5107; stops if any table or photo hash moves. The S26 stays out of scope; its clean-up remains open.
+**Notes:** Written by the port's planner by hand. Next free ID -2228.
