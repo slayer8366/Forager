@@ -606,14 +606,17 @@ changed.
 A heap dump of the pre-fix build (`2faecc914`, one test process, 512 MB, `jcmd GC.heap_dump` 8 minutes in, 715 MB file)
 read with Shark 2.14 (shortest strong path from a GC root to every `ForagerDatabase_Impl` and `FungiIndexDatabase_Impl`):
 
-- **106 instances** on the plain wrapper path: `static RoomSupportSQLite.wrapperCache` → `WeakHashMap$Entry` →
-  `referent` (a test's own database);
-- **every other leaked one, the app's own databases, on the same root one step further:** `static
+- The dump held 191 + 3 `ForagerDatabase_Impl` and 86 + 3 `FungiIndexDatabase_Impl` (histogram at the dump). Shark
+  reports a shortest path for 145 of them. It leaves out an object whose only paths run through another object it is
+  already reporting, so the rest are reachable only through a database listed here.
+- **105** are on the plain wrapper path: `static RoomSupportSQLite.wrapperCache` → `WeakHashMap$Entry` → `referent` (a
+  test's own database).
+- **16 are the app's own databases, on the same root one step further:** `static
   RoomSupportSQLite.wrapperCache` → … → `RoomDatabase.configuration` → `DatabaseConfiguration.context` →
   `ForagerApplication.container` → `AppContainer.database` (and `AppContainer.fungiIndexDatabase`). A test database
   cached by the wrapper holds its `Application` through its configuration's context, and the `Application` holds the
   app's two databases (`AppContainer.kt:284, :299`).
-- What was left were the live run's own: one `Application` per Robolectric SDK sandbox, held by that sandbox's statics
+- **The other 24** (12 of each class) are the live run's own: one `Application` per Robolectric SDK sandbox, held by that sandbox's statics
   (`RuntimeEnvironment.application`, `ConnectivityManager.sInstance`, `MapLibre.INSTANCE`, `WorkManagerImpl`,
   Espresso), plus two through Android's `PropertyInvalidatedCache`.
 
