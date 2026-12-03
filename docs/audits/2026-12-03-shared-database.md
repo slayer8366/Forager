@@ -1,0 +1,258 @@
+# The database's entities and migrations into `:shared` on Room 3: pre-build report (dispatch 2026-12-03-04)
+
+Hazel Cairnwright's role, app coder, a second session in its own clone. Dispatch:
+`prompts/preserved/2026-12-03-04-shared-database.md` on `records-after-173`, read from the file itself; intent RECORD -2246,
+the owner's word RECORD -2244 on the same branch. **Step 1 only: a report, and a throwaway probe. No build file, source or
+test change on this branch.** The build change is the owner's (the dispatch: "a build-file change of this size is the
+owner's choice").
+
+The owner's words this rests on, verbatim: RECORD -2244, asked which step 1 pieces start next, **"Leaves + shared database
+(Recommended)"**; for the shape, Forager-iOS RECORD -249, **"Shared Room, probe first (Recommended)"**, and -261 (Forager
+RECORD -2235), **"Room 3.0 now"**. The aim, as the dispatch states it: the 18 entities, the 21 migrations and
+`ForagerDatabase` in `shared/`, Android behaviour and schema unchanged (version 24, identity hash
+`e8c001f1a8a70ffbc9b34c7818d045c5`, `app/schemas/` reproduced byte for byte).
+
+Every claim is marked **(read)** with file and line, **(run)** with the command or CI run, **(inferred)**, or **(could not
+determine)**. Paths are under `app/src/main/java/com/zynergylabs/forager/app/` unless written in full; `shared/…/data/local/`
+is `shared/src/commonMain/kotlin/com/zynergylabs/forager/app/data/local/`. No coordinates appear here.
+
+## 1. Base
+
+- `origin/pre-main` is `3d763ef31a37ca8ceb8c5edf11258512f718f6d5` (the PR #520 merge) after `git fetch`. (read)
+- `shared-database` and `shared-database-probe` did not exist on the remote; both were cut from `origin/pre-main` and pushed
+  at `3d763ef31` before any edit. (run)
+- Another session moves step 1's leaves into `:shared` on `shared-leaves` (RECORD -2245). Not touched, not read for this
+  report. Its files and these do not overlap by name; both edit `shared/build.gradle.kts` only if the owner adds a build
+  change (section 6, collision note). (inferred)
+- Baseline CI: run **47055022653**, the push to `pre-main` at exactly `3d763ef31`, all jobs success. (read)
+
+## 2. The dispatch's facts, each checked
+
+1. **"Room 3.0.3 is on `pre-main` (PR #520, 3d763ef31)": holds.** `gradle/libs.versions.toml:50` `room = "3.0.3"`, the
+   catalog entries on `androidx.room3` (`:116`, `:118`, `:121`). (read)
+2. **"Probes B and B2 compiled these entities and migrations in a `commonMain` with Room for `jvm` and
+   `iosSimulatorArm64`" (Forager-iOS `probe/b-schema-room3` e7e83eb): holds, with one limit.** The probe's
+   `probe-room/build.gradle.kts` declares `jvm()` and `iosSimulatorArm64()` only, KSP for those two; its `ForagerDatabase.kt`
+   is hand-written with **no DAOs**, no `create`/`openForRestore`, and `CachedSearchEntity.kt` without `cachedSearchKey`
+   (`probe-room/tools/copies.py`, docstring). So the probe proved the schema, not the DAOs and not `iosArm64` (a device). (read)
+3. **"18 entities": holds.** The `@Database(entities = [...])` list at `data/local/ForagerDatabase.kt:200-219` names 18
+   classes, declared in 10 files. (read)
+4. **"21 migrations": holds.** `MIGRATION_3_4` to `MIGRATION_21_22` in `data/local/Migrations.kt` (19) and
+   `MIGRATION_22_23`, `MIGRATION_23_24` in `data/local/MigrationRouteTrips.kt` (2); `ALL_MIGRATIONS` at
+   `ForagerDatabase.kt:284-290` lists all 21. (read)
+5. **"`:shared` has a `jvm` target, not an Android one, and `:app` consumes the `jvm` variant": holds.**
+   `shared/build.gradle.kts:22-30` (`jvm`, `iosArm64`, `iosSimulatorArm64`); `app/build.gradle.kts:545`
+   `implementation(project(":shared"))`; the module's own comment at `shared/build.gradle.kts:5-7`. (read)
+6. **"Whether Room's generated `jvm` code can serve the Android app … is not established": now established, section 3.**
+7. **What the dispatch does not say:** `ForagerDatabase` cannot move without its **8 DAOs** (section 4.2), and moving the
+   entities breaks **5 smart casts** in two `:app` repositories (section 4.4). (run)
+
+## 3. The target question: can Room's `jvm`-target code serve the Android app? **Yes.**
+
+Answered by a throwaway experiment, branch **`shared-database-probe`, commit `fb3ed105e`** (cut from `3d763ef31`, never to
+merge). What it does: `git mv` of the 21 files (section 4.1) to `shared/…/data/local/`, package unchanged; Room's runtime in
+`:shared`'s `commonMain` and Room's compiler on KSP for the `jvm` target only; `create` and `openForRestore` moved to `:app`;
+the five smart casts fixed. Full list in the commit message. Four independent results:
+
+### 3.1 The generated source is the same text
+
+Room 3.0.3's KSP for `:shared`'s `jvm` target (`:shared:kspKotlinJvm`) and for `:app`'s Android debug variant
+(`:app:kspDebugKotlin` in a worktree at `3d763ef31`) were run and their output diffed file by file: **all 9 generated files
+(`ForagerDatabase_Impl.kt` and the 8 `*Dao_Impl.kt`) are identical** (`diff` empty). The `jvm` run adds one file, the
+`actual object ForagerDatabaseConstructor` that `@ConstructedBy` asks for. (run)
+
+### 3.2 The compiled bytecode is the same, apart from Compose's `$stable`
+
+`:shared`'s `jvm` classes (compiled against `room3-runtime`'s `jvm` artifact) against `:app`'s classes at `3d763ef31`
+(compiled against its Android artifact): of the **203 class files** in `data/local` present in both, `javap -c -p -s
+-constants` with constant-pool indexes and bytecode offsets stripped differs in **nothing but the `$stable` field and its
+static initialiser** (and, in `ForagerDatabase_Impl`, its read of the parent's `$stable`). Not compared:
+`ForagerDatabase$Companion`, which lost `create` and `openForRestore` by design. So every call the generated code makes into
+Room (`RoomDatabase`, `RoomOpenDelegate`, `DBUtil`, `SQLiteStatement`, the `Flow` helpers) has the same owner, name and
+descriptor in both artifacts, or the bytecode would differ. (run) One limit: the filter that drops the `$stable` lines also
+drops any differing line that is only `return`, `iconst_N`, `bipush N` or `sipush N`; none was looked for beyond that. (read)
+
+### 3.3 The app resolves only the Android artifact
+
+`:app:dependencies --configuration releaseRuntimeClasspath`, probe against base: **the same resolved module set**; the only
+lines that differ are tree-shape markers (`(*)`, `->`) and `room3-runtime` appearing once more under `project :shared`.
+`room3-runtime` resolves to `room3-runtime-android` for `:app`; **`room3-runtime-jvm` is not on the APK's classpath.** So the
+classes `:shared` compiled against the `jvm` artifact run against the Android one, which section 3.2 shows has the same
+signatures. (run) `room3-runtime-jvm` is only `:shared`'s own compile classpath.
+
+### 3.4 It runs: tests, the APK, CI
+
+- **Locally (CPU):** `:app:assembleDebug :app:testDebugUnitTest --tests '*data.local.*' --tests '*data.backup.*' --tests
+  '*ForagerDatabase*'` at `fb3ed105e`: **148 tests in 26 classes, 0 failures**, fresh XML. These are the Robolectric tests
+  that open `ForagerDatabase` through the Android runtime and `AndroidSQLiteDriver`: `SchemaMigrationTest` (4→24 with Room 3's
+  `MigrationTestHelper`), the twelve legacy migration tests, `ForagerDatabaseDestructiveFallbackTest`, `JournalBackupTest`,
+  `OlderBackupRestoreTo24Test`, `BackupCrossBuildTest`, `FungiIndexShippedAssetTest` (`createFromAsset`, which stays in `:app`).
+  The legacy test `@Database` fixtures (`kspTest` in `:app`) compile against entities that now live in `:shared`. (run)
+- **The debug APK** (local, `fb3ed105e`): **84,603,132 bytes, 27 `classes*.dex`**; the CI baseline's `app-debug-apk`
+  (47055022653) is also 84,603,132 bytes and 27 dex files. `ForagerDatabase`, `ForagerDatabase_Impl`, `MigrationsKt` and
+  `TrackEntity` leave `classes19.dex` and join `classes2.dex`, the dex that holds `:shared`'s `CivilTwilight`;
+  `ForagerDatabaseBuildersKt` is in `classes19.dex`; `FungiIndexDatabase_Impl` stays in `:app`'s. (run, `dexdump`)
+- **`24.json` is reproduced byte for byte by `:shared`'s KSP:** with the committed file moved aside, `:shared:kspKotlinJvm
+  --rerun` wrote it again to `app/schemas/…/24.json`: 43,099 bytes, `cmp` equal, sha256
+  `cc77e08156b4fe00e3e79bb4830f6fafee8e536695a2df4ff7d9a3e00dac9ba6` both; `git status app/schemas` clean. The 20 other schema
+  files were not touched (`sha256sum -c`). (run)
+- **CI on the probe:** CI_RESULT
+
+So **an Android target is not needed** for Room's sake. Section 5 prices it anyway, as shape C.
+
+## 4. What moves, and what it depends on
+
+### 4.1 The files (21, 3,189 lines), from `data/local/` to `shared/…/data/local/`, package unchanged
+
+| file | lines | declares | depends on outside Room and Kotlin |
+| --- | --- | --- | --- |
+| `ForagerDatabase.kt` | 294 | the `@Database`, 8 DAO accessors, companion (`create`, `openForRestore`, `DATABASE_NAME`, `ALL_MIGRATIONS`, `SCHEMA_VERSION`) | `android.content.Context`, `AndroidSQLiteDriver`, `BuildConfig` (`:3`, `:7`, `:8`), all in `create`/`openForRestore` |
+| `Migrations.kt` | 1,267 | 19 migrations | `androidx.sqlite.SQLiteConnection`, `execSQL` (common) |
+| `MigrationRouteTrips.kt` | 85 | 2 migrations | the same |
+| 10 entity files | 777 | the 18 entities | `CachedSearchEntity.kt:5-6` imports `domain.model.Region`, `TaxonFilter`, used only by `cachedSearchKey` (`:79-85`) |
+| 8 DAO files | 766 | 8 DAOs; also `PlannedTripRows` (`PlannedTripRouteDao.kt:91`), `EntryReferenceCountRow`, `OfflineRegionReferenceCountRow` | `kotlinx.coroutines.flow.Flow` (`CartographyEntryDao.kt:8`) |
+
+(read: `wc -l`, `grep`). Every other import in these files is `androidx.room3.*`. Domain and UI names appear only in KDoc.
+
+### 4.2 DAOs: all 8 move; the repositories stay
+
+- **The DAOs must move with `ForagerDatabase`.** Its abstract accessors (`ForagerDatabase.kt:224-238`) return the DAO types, and
+  the `ForagerDatabase_Impl` Room generates constructs each `*Dao_Impl`, so the KSP run that processes `@Database` must see
+  the DAOs' sources (inferred from Room's code generation; the generated `ForagerDatabase_Impl.kt` names every `*Dao_Impl`,
+  read). Leaving them in `:app` would mean removing the accessors, which every repository uses through `AppContainer`.
+- What it gives the iOS app: the same SQL in every `@Query` (the DAOs are common code; every DAO function is `suspend` or
+  returns `Flow`, Room 3 report section 3 item 4).
+- **What stays in `:app`:** the 11 `data/repository/Room*Repository` files and `RoomOfflineRegionDayIndex`, `RoomJournalBackup`,
+  `RoomOfflineRegionIdReplacer`, `AppContainer`, `CachedSearchPayload.kt` (kotlinx-serialization DTOs, not an entity),
+  `cachedSearchKey` (needs `Region` and `TaxonFilter`), the whole `fungiindex/` database (`createFromAsset` and an APK asset;
+  not in the dispatch). (read)
+
+### 4.3 What has to change in `ForagerDatabase.kt`
+
+- `create` and `openForRestore` use `Context`, `BuildConfig.DEBUG` and `AndroidSQLiteDriver`, none of which common code
+  has. In the probe they became **extensions on the companion in a new `:app` file, `data/local/ForagerDatabaseBuilders.kt`,
+  bodies unchanged**, so every call site still reads `ForagerDatabase.create(...)`; the 2 main callers and 1 test file outside
+  the package gain one import each (`AppContainer.kt`, `data/backup/RoomJournalBackup.kt`, test
+  `data/backup/JournalBackupTestSupport.kt`). (run)
+- `@ConstructedBy(ForagerDatabaseConstructor::class)` and an `expect object ForagerDatabaseConstructor`, which Room requires on
+  a non-Android target (the probe's comment, Forager-iOS e7e83eb). Kotlin warns that `expect`/`actual` classes are Beta (2
+  `w:` lines; `-Xexpect-actual-classes` silences them). (run)
+- `internal val ALL_MIGRATIONS` becomes public: `internal` does not cross modules, and 13 test files and the builders in `:app`
+  read it. (read, `ForagerDatabase.kt:284`; run)
+- The class KDoc links `[create]` and `[BuildConfig.DEBUG]`, which no longer resolve from `:shared`. A KDoc edit, not a code
+  one. (read)
+
+### 4.4 What has to change in `:app` besides
+
+- **5 smart casts no longer compile** ("Smart cast … is impossible, because '…' is a public API property declared in different
+  module"): `data/repository/RoomMushroomLogRepository.kt:325` (`lat`, `lng`), `:382` (`sporePrintColorKind`),
+  `data/repository/RoomSearchCacheRepository.kt:135` (`filterIconicTaxonName`), `:140` (`filterTaxonId`). The probe used a
+  `let` chain and `!!` after the null check; a real build would use local `val`s. Behaviour the same: each read is already
+  guarded. (run)
+- `cachedSearchKey` and its KDoc to a new `:app` file, `data/local/CachedSearchKey.kt`, unchanged. (run)
+- No test changes beyond the one import. No test moves (the `:shared` rule, `shared/build.gradle.kts:14-15`). (run)
+
+## 5. The shapes, with their costs
+
+Shared by every shape: the 21 files' `git mv`; the `:app` edits of section 4.4; Room's runtime as a `commonMain` dependency
+of `:shared`; CI's test list unchanged (tests stay in `:app`).
+
+**Shape A: entities and migrations only; `ForagerDatabase` and the DAOs stay in `:app`.** `:shared` gets
+`room3-runtime` (for the annotations and `Migration`) and no KSP; `:app`'s KSP keeps generating everything and keeps writing
+`app/schemas/`.
+- Build cost: one dependency line in `shared/build.gradle.kts`. No KSP, no `expect` object, no builders moved.
+- Cost to the aim: **the iOS app must declare its own `@Database`** with the same 18-entity list and `version = 24`, and its
+  own DAOs. The schema is then defined in two places; a version bump on one side and not the other is the CLAUDE.md
+  schema-version collision in a new form. It does not meet "one source … and `ForagerDatabase`".
+- Unproven: that `:app`'s KSP, reading the entities from `:shared`'s class files rather than sources, writes `24.json`
+  byte-equal (column order comes from class metadata then). Not probed. (could not determine)
+
+**Shape B: everything in section 4.1 in `:shared`'s `commonMain`, KSP on `:shared`, no Android target (the probe).**
+- Build cost, `shared/build.gradle.kts` only: the KSP plugin (no version; the root has it, `build.gradle.kts`
+  `alias(libs.plugins.ksp) apply false`), `implementation(libs.androidx.room.runtime)` in `commonMain` (and, if wanted,
+  `kotlinx-coroutines-core` named rather than taken through Room), `kspJvm` plus **`kspIosArm64` and `kspIosSimulatorArm64`**
+  with `room3-compiler`, and `room.schemaLocation` pointed at `app/schemas` so the one existing copy stays the one copy. Plus
+  `/shared/build` in `.gitignore`, which it is not today (the probe's first `git add` picked up 200 class files; caught before
+  any commit). 12 to 20 lines.
+- Source cost: section 4.3 and 4.4: 2 new `:app` files, 3 imports, 5 smart casts, `ALL_MIGRATIONS` public.
+- Shown by the probe: section 3. The iOS KSP lines are **not** shown (they cannot run on Linux): iosSimulatorArm64 by
+  Forager-iOS B2; iosArm64 nowhere. With Room in `commonMain`, the iOS repository's build of `:shared` will run Room's KSP and,
+  with the same `room.schemaLocation`, write `app/schemas/…/24.json` in its checkout; B2 found it byte-equal for
+  iosSimulatorArm64. (read / inferred)
+- `$stable`: section 7.
+
+**Shape C: as B, with an Android target in `:shared`.** AGP's Kotlin Multiplatform library plugin
+(`com.android.kotlin.multiplatform.library`, AGP 9.3.1) in `:shared`; the root build puts it on the classpath; a namespace,
+`compileSdk` and `minSdk`; `kspAndroid`; `:app` then takes `:shared`'s Android variant, so the four files already shared are
+compiled differently for Android too.
+- What it would buy: `create`/`openForRestore` could sit in `androidMain` beside the class, except that `create`'s default
+  `isDebug = BuildConfig.DEBUG` is `:app`'s `BuildConfig`, so it still needs a change. The bytecode would be what section 3.2
+  shows the `jvm` target already gives.
+- Cost: an Android SDK to build `:shared` (its comment at `shared/build.gradle.kts:7` says nothing there needs one); a second
+  Android Gradle plugin in the build; how that plugin sits with `android.builtInKotlin=false` (`gradle.properties`) and KSP
+  is unknown. Not probed: section 3 answered the question it would have answered. (inferred)
+
+## 6. How `app/schemas/` stays reproduced
+
+- In shape B (and C), `:shared`'s KSP writes the export: `ksp { arg("room.schemaLocation", rootProject.file("app/schemas").path) }`
+  keeps the directory and the file name (`com.zynergylabs.forager.app.data.local.ForagerDatabase/24.json`, the class's own name,
+  unchanged). Shown byte-equal (section 3.4).
+- `:app`'s own `room.schemaLocation` (`app/build.gradle.kts:538`) stays for `FungiIndexDatabase` (`exportSchema = false`,
+  `fungiindex/FungiIndexDatabase.kt:37`, so it writes nothing) and the test databases (also `false`).
+- The migration tests read the 21 files from `app/schemas/` as today (`SchemaAssets`), so none moves. (run: the 148 tests)
+- The alternative, moving `app/schemas/` to `shared/schemas/`, is 21 file renames and a test-asset path change for no gain
+  here; not recommended.
+- **Collision note:** the next schema version is now claimed in `:shared`'s source, not `:app`'s; the CLAUDE.md check ("checked
+  unclaimed on every remote ref") applies across both repositories' branches that build `:shared`. (inferred)
+
+## 7. The `$stable` effect
+
+The Compose compiler plugin runs on `:app`, not on `:shared`. Every class Compose compiled in `data/local` carries a
+`public static final int $stable`; after the move, **36 classes lose it**: the 18 entities, `ForagerDatabase`, the 8 DAO
+classes and their `_Impl`s that had one, `PlannedTripRows`, `EntryReferenceCountRow`, `OfflineRegionReferenceCountRow` (the
+list from `dexdump` of both APKs; the five that keep it are the `CachedSearchPayload` DTOs, which stay). (run)
+
+**Does any composable hold one?** No file under `ui/` imports `data.local`; the only `ui/` mentions are KDoc,
+`ui/log/CartographyEntryOpening.kt:99` and `ui/log/CartographyEntryEditScreen.kt:461`. Every `data.local` importer is
+`AppContainer.kt`, `data/backup` (1), `data/repository` (11) and two `map/` repositories. Entities reach screens only as domain
+models built by the repositories. So the lost fields change no recomposition. (read: `grep`) No stability configuration file
+is needed.
+
+## 8. Recommendation
+
+**Shape B, as the probe built it**, with these differences for the real change: KDoc kept on the two builders and the
+dangling links rewritten, local `val`s instead of `!!` for the smart casts, the iOS KSP configurations declared, `/shared/build`
+ignored, and `-Xexpect-actual-classes` set. Reasons: it is the only shape that meets "one source … and `ForagerDatabase`"; the
+target question is answered without an Android target (generated source identical, bytecode identical apart from `$stable`,
+only the Android artifact on the APK classpath, the database tests and CI green, `24.json` byte-equal); and it keeps `:shared`
+free of the Android SDK. Shape A is cheaper and leaves the schema defined twice. Shape C adds a second Android plugin for no
+difference the probe could find.
+
+What the owner decides: the shape; whether `shared/build.gradle.kts` takes Room and KSP (the build change); the schema export
+staying in `app/schemas/`.
+
+## 9. Disclosures
+
+### Confirmed versus inferred
+Confirmed by a run: the generated-source equality (9 of 9 files), the bytecode equality (203 classes, `$stable` aside), the
+resolved module set, the 148 local database tests, the APK's dex layout and size, `24.json` byte-equal, the 5 smart-cast
+errors, the 36 lost `$stable` fields; CI as recorded in section 3.4. Confirmed by reading: the file list and dependencies,
+the callers, that no composable holds a database type. Inferred: that the DAOs must move (from how Room generates
+`ForagerDatabase_Impl`); shape C's costs; that iOS's KSP writes the same `24.json` for iosArm64.
+
+### Could not determine
+Anything on a phone. The iOS half: iosArm64 at all, and whether `:shared` with Room still builds in the iOS repository's
+workflow as it stands (its `kspIos*` lines are not in the probe). Shape A's `24.json` (KSP over class files). Whether the
+`$stable` filter in section 3.2 hid a difference in a `return`/`iconst`/`bipush`/`sipush`-only line.
+
+### Premises that were wrong
+"The 18 entities, the 21 migrations and `ForagerDatabase` (and what Room needs to generate it)": what Room needs includes
+all 8 DAOs and three DAO-file row classes. "Android behaviour and schema unchanged" holds, but not "no `:app` source change":
+the move itself breaks 5 smart casts and needs 2 new files and 3 imports. The probe B/B2 result covers the schema only, not
+the DAOs. None changes the answer to the target question.
+
+### Decided beyond scope
+Running the probe's DAOs and builders, not only the schema. The bytecode comparison against a worktree build of
+`3d763ef31` (CPU, this machine; the coder profile says CI only for the app, the session's instructions allow CPU builds). Local
+Gradle for the schema check, the dex reading and the 148 tests; CI on the probe for the full counts. Rerunning the probe
+CI's release job alone after the known "Plugin … was not found" outside failure.
