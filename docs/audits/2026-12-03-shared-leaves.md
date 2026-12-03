@@ -660,15 +660,15 @@ message, locations). Release, Street, route cutter, map style, tile worker green
 ### 9. What else the debug APK differs in: **held, plus one change not predicted**
 
 666 entries each; 13 differ by CRC: the manifest (version) and 12 dex files. Class by class (normalized `dexdump -d`),
-142 classes differ: the 70 moved ones (module encoding, debug names) and 72 others, which are, by method:
-- `<clinit>` of 39 `:app` classes: the run-time `$stable` read of a moved class gone, now a constant (the 10 read `8`;
-  the rest `0` or an `or` with one fewer term);
+142 classes present in both differ: 45 of the moved ones (module encoding, debug names; the other 24 are identical) and 97 others, which are, by method:
+- `<clinit>` of 54 `:app` classes: the run-time `$stable` read of a moved class gone (the 10 now a constant `8`; the
+  rest read the value they read before, item 5);
 - the ten `metersPerDegree` invokes (item 4);
 - 52 composable methods (Compose's code for parameters now certain-stable: across them `Composer.changedInstance`
   calls 156 to 118, `changed` 114 to 117, 47 `$stable` reads of `LatLng`, `Region`, `Track` and `Waypoint` gone; every
   other call's count unchanged), and `SystemCurrentTimeProvider`'s and `TurnSide`'s debug line tables;
 - the version: `BuildConfig`, `AppUserAgent`, the settings footer string.
-- **Not predicted: `ShortRecordingKt.isOwnMarkerOf`** (`domain/ShortRecording.kt:32`): `trackId != null && trackId in
+- **Not predicted: `ShortRecordingKt.isOwnMarkerOf`** (`domain/ShortRecording.kt:33`): `trackId != null && trackId in
   recordingIds`. With `Waypoint` in another module, `trackId` is no longer smart-cast to `String`, so `in` resolves to
   the standard library's `Iterable<T>.contains` (`CollectionsKt.contains`) instead of `Set.contains`, and `getTrackId()`
   is read twice. Same result: `Waypoint.trackId` is a `val` with no custom getter, and `CollectionsKt.contains` calls
