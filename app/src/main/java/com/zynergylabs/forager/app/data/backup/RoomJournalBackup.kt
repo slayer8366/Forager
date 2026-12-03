@@ -10,6 +10,7 @@ import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import androidx.sqlite.SQLiteStatement
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
+import com.zynergylabs.forager.app.data.local.openForRestore
 import com.zynergylabs.forager.app.domain.BackupException
 import com.zynergylabs.forager.app.domain.BackupReport
 import com.zynergylabs.forager.app.domain.CurrentTimeProvider

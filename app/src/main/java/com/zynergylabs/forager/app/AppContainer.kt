@@ -58,6 +58,7 @@ import com.zynergylabs.forager.app.data.mapdetail.WorkerTrailMapDetail
 import com.zynergylabs.forager.app.domain.mapdata.TrailMapDetail
 import com.zynergylabs.forager.app.data.routedata.LocalRegionRouteFolders
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
+import com.zynergylabs.forager.app.data.local.create
 import com.zynergylabs.forager.app.data.local.fungiindex.FungiIndexDatabase
 import com.zynergylabs.forager.app.data.repository.DataStoreAppThemePreferenceRepository
 import com.zynergylabs.forager.app.data.repository.DataStoreCameraFormatRepository
