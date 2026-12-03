@@ -372,3 +372,107 @@ not touched; RECORD -2248 says whichever merges second merges `pre-main` in firs
 **Correction to item 10, before any run:** its last sentence is garbled. The prediction is that the control's `24.json`
 **stays byte-equal** (the export comes from the entities, which the plant does not touch); nothing about it is predicted to
 differ.
+
+---
+
+# Step 3: the build, and the evidence
+
+Commits on `shared-database`: `237f5d7e1` (the prediction), `e6ee68c3e` (a correction to its item 10, before any build),
+**`7f5e50e50` (the build)**. Control: `shared-database-revert` at **`a71e42e7d`**, cut from `7f5e50e50`, never to merge;
+`shared-database`'s `MigrationRouteTrips.kt` still reads `` `linkedTripId` TEXT `` (`grep`). `origin/pre-main` did not move
+(`3d763ef31`), so nothing was merged in.
+
+## CI
+
+| run | commit | result |
+| --- | --- | --- |
+| 47055022653 (pre-main push, baseline) | `3d763ef31` | all jobs success |
+| 47111050380 attempt 1 | `7f5e50e50` | every job green except "Build, test, publish APK" (144269633390): APK built, both "Verified", then its test tasks could not start on a Maven Central **429** for Robolectric's `nativeruntime-dist-compat-1.0.18.jar` (outside; no test ran). Street-map job 144269633145: 1156 suites, 7652 tests, 0 failures, 24 skipped. |
+| 47111050380 attempt 2 (failed jobs re-run) | `7f5e50e50` | **success, every job**: build 144280873543, Street map 144280876112, lint 144280876833, release compile 144280966102, cutter, map style, Worker; no-debug-sources skipped as on any branch |
+| 47111058724 attempt 1 (control) | `a71e42e7d` | build job 144269665420: outside "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21', apply: false] was not found"; Street-map job 144269665122: the 429 above. No test ran. |
+| 47111058724 attempt 2 (control, failed jobs re-run) | `a71e42e7d` | build job 144281168163: the plugin failure again (outside; not re-run a third time); **Street-map job 144281168564 ran the tests: "7628 tests completed, 24 failed, 24 skipped"**; lint, release compile and the rest green |
+
+No `e:` line in any of these logs (`grep -cE '^.{29}e: '` = 0 on each job read).
+
+## Results against the predictions
+
+1. **Compile: met, with one difference.** No `e:` line. The two Beta `w:` lines are gone. The 21 "named 'connection'" `w:` lines
+   remain, and appear twice (42) because `:shared:compileCommonMainKotlinMetadata` now compiles the files too. **The common
+   metadata compile succeeds locally** (task ran, exit 0): nothing moved calls a JVM-only API.
+2. **Generated sources: met.** `:shared:kspKotlinJvm` at `7f5e50e50` against `:app:kspDebugKotlin` in a worktree at `3d763ef31`:
+   all 9 files `diff`-equal; plus `ForagerDatabaseConstructor.kt`.
+3. **Bytecode: met.** 203 class files common to both; normalised `javap -c -p -s -constants` differs in nothing beyond `$stable`
+   (0 classes). Only at base: the 8 `CachedSearchPayload`/`cachedSearchKey` classes that stay in `:app` (`CachedSearchEntityKt`
+   is now `CachedSearchKeyKt`); only in `:shared`: `ForagerDatabaseConstructor`. The companion not compared (builders moved).
+4. **Resolved modules: met.** `:app:dependencies --configuration releaseRuntimeClasspath`: the same 199 (group, name, version)
+   triples as at `3d763ef31`; no `room3-runtime-jvm` (0 matches). (`room3-common-jvm` is on both: Room's annotations, already
+   there at the base.)
+5. **`app/schemas/`: met.** `24.json` moved aside, `:shared:kspKotlinJvm --rerun` wrote it: `cmp` equal, 43,099 bytes, sha256
+   `cc77e08156b4fe00e3e79bb4830f6fafee8e536695a2df4ff7d9a3e00dac9ba6`; the 21 files pass `sha256sum -c` against the list taken
+   before; `git status app/schemas` empty. Also met on the control (its KSP ran, `git status app/schemas` empty there too).
+6. **Tests: met.** CI 47111050380 attempt 2, `unit-test-report`: `testDebugUnitTest` 1156 files, **7658 tests, 0 failures,
+   0 errors, 24 skipped**; `testDebugUnitTestOlderSdks` 6 files, **24/0/0/0**; the sorted (task, class, name, outcome) lists,
+   **7682 rows, equal to the baseline's** row for row. Street map 7652/0/24 (both attempts), as the baseline. Locally, the 148
+   database, backup and fungi tests: 0 failures, fresh XML.
+7. **Dex: met, with a size note.** CI's `app-debug-apk` (47111050380): **84,603,132 bytes, 27 `classes*.dex`**, as the
+   baseline's. `ForagerDatabase`, `ForagerDatabase_Impl`, `TrackEntity` in `classes2.dex` with `CivilTwilight`
+   (`ForagerDatabaseConstructor`, `MigrationsKt`, `MigrationRouteTripsKt`, `TrackDao_Impl` there too, in the local APK);
+   `ForagerDatabaseBuildersKt` and `CachedSearchKeyKt` in `classes19.dex`, `FungiIndexDatabase_Impl` in `classes11.dex`, both
+   `:app`'s. (`dexdump`.) The local debug APK was 84,603,128 bytes, 4 less than CI's; not looked into (local and CI builds
+   differ in build identity), and CI's is the one predicted.
+8. **Verifiers: met.** "Verified: no test-only class or manifest entry in app-debug.apk." and "Verified: credits/software.json
+   covers all 198 modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files they carry." (both attempts). Lint green.
+9. **`$stable`: met.** The CI APK's `data/local` classes with `$stable`, against the baseline's: the same 36 lost as listed in
+   section 7, the five `CachedSearchPayload` classes keep it. `grep -rl "import com.zynergylabs.forager.app.data.local\."
+   app/src/main/java/.../ui` finds 0 files, so no composable holds one.
+10. **Control: met, 24 of 24, nothing else.** Locally (a worktree at `a71e42e7d`, compile log read first, 0 `e:` lines, fresh
+    build): 148 tests, **24 failed, exactly the 24 named in item 10**, every one with "Migration didn't properly handle:
+    planned_trip_route_stops" (19 `IllegalStateException`, 5 `BackupException: restore failed: …`). CI 47111058724 attempt 2,
+    Street-map job: "7628 tests completed, 24 failed, 24 skipped"; its 24 "> … FAILED" lines are the same 24 (class and name),
+    the exceptions at `RoomConnectionManager.kt:231` (19) and `RoomJournalBackup.kt:606` (5). Not obtained: the control's
+    main build job counts (the outside plugin failure on both attempts). `24.json` stayed byte-equal on the control, as
+    corrected before the run.
+11. **iOS KSP: prediction wrong.** `kspKotlinIosArm64`, `kspKotlinIosSimulatorArm64`, `compileKotlinIosArm64` and
+    `compileKotlinIosSimulatorArm64` **all ran on this Linux machine** (Kotlin 2.4.21 compiles Apple-target klibs off a Mac;
+    Gradle downloaded the Kotlin/Native distribution); only the simulator **tests** are disabled ("simulator tests require
+    macOS"). Each iOS KSP run generated the same 10 files as the `jvm` run, differing only in the JVM-only
+    `@javax.annotation.processing.Generated` line the `jvm` output carries; and each wrote `24.json` **byte-equal** (`--rerun`
+    with the file moved aside, `cmp`). Nothing of this is in Forager's CI (which compiles the `jvm` target only).
+    **What Forager-iOS must show** at the pin: its own build of `:shared` linking a framework for `iosArm64` and
+    `iosSimulatorArm64` with Room and its bundled driver; on the simulator, the database opened from the shared
+    `ForagerDatabase` with the identity hash `e8c001f1a8a70ffbc9b34c7818d045c5` and the 21 migrations validated (as probe B2
+    did with copies); and on a device, an `iosArm64` build opening it. A klib that compiles is not a framework that links or
+    runs.
+
+## The pin
+
+**`7f5e50e507303be1b719af4f780e5f2da28183f7`** (the build commit CI 47111050380 ran on); `git rev-parse 7f5e50e50:shared` =
+**`c0d9f2cdc15df0e0c5895a0089aacbf5e6d67d87`**. Later report commits on this branch do not change `shared/`.
+
+## Merge order (RECORD -2248)
+
+`shared-leaves` also changes `shared/build.gradle.kts`. Whichever merges second merges `pre-main` in first and reruns its
+evidence; this branch has not been merged anywhere.
+
+## The four disclosures
+
+### Confirmed versus inferred
+Confirmed by a run: every result above, items 1 to 11. Confirmed by reading: the 36 `$stable` classes' readers (none in
+`ui/`). Inferred: that the 4-byte local APK difference is build identity, not code (not checked); that what holds on Robolectric
+holds on a phone.
+
+### Could not determine
+Anything on a phone (the S22 checks the Room 3 work listed are still owed before `pre-main` reaches `main`, RECORD -2243).
+The control's main CI job counts (outside failure twice). iOS linking and running (item 11, Forager-iOS's part).
+
+### Premises that were wrong
+My prediction 11: Apple-target KSP and klib compiles do run on Linux. My prediction 10 as first written was garbled; corrected
+before the run (`e6ee68c3e`). The dispatch's "Forager has no Mac" is true but does not stop the iOS KSP: it stops only
+linking and simulator tests.
+
+### Decided beyond scope
+Running the common metadata compile and the iOS KSP and klib compiles locally (CPU). Using Room 3's own control plant
+(`room3-revert`) again so the expected reds were already named by a run. Running the control locally beside CI. Re-running each
+CI run's failed jobs once after outside failures, and not a third time for the control's build job. The comment block added
+to `shared/build.gradle.kts` and the KDoc of `ALL_MIGRATIONS` updated for "public". Committing with the hazel-ct clone's
+identity (this clone had none) and the dispatch's trailer.
