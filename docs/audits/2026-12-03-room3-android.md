@@ -284,3 +284,267 @@ The explicit unknown-table check in the migration tests (4.5), to keep coverage 
 baseline instead of a new dispatch at the same commit. Local Gradle on this machine for the cross-build runs and the
 schema check (the coder profile says CI only; the session's instructions allow CPU builds here); the CI runs remain the
 evidence for counts, lint and the APK.
+
+---
+
+# Step 2: the migration (done)
+
+Commits on `room3`, in order: `30656e6e2` (this report, step 1), `bb176f5ac` (the migration), `328ed2c53` (the harness runs
+instead of skipping), `2faecc914` (WorkManager's Room held at 2.8.4). (read: `git log`)
+
+- **Build:** `gradle/libs.versions.toml` `room = "3.0.3"`, the three catalog entries on `androidx.room3` (`room3-runtime`,
+  `room3-compiler`, `room3-testing`), `room-ktx` removed, `room3-sqlite-wrapper` added for tests only
+  (`app/build.gradle.kts`, `testImplementation`).
+- **Imports:** every `androidx.room.` in `app/src` to `androidx.room3.` (70 files; KDoc links included).
+- **Migrations:** the 21 `override fun migrate(db: SupportSQLiteDatabase)` became `override suspend fun migrate(db:
+  SQLiteConnection)`, and the two files import `androidx.sqlite.SQLiteConnection` and `androidx.sqlite.execSQL`. `git diff
+  d4475197b -- Migrations.kt MigrationRouteTrips.kt` shows only those 21 lines and the imports: **the SQL is unchanged
+  character for character.** The parameter keeps its name `db` so the bodies do not change; the compiler warns that the
+  supertype calls it `connection` (21 `w:` lines, not errors). (read)
+- **Driver:** `setDriver(AndroidSQLiteDriver())` in `ForagerDatabase.create`, `ForagerDatabase.openForRestore` and
+  `FungiIndexDatabase.create`. `FungiIndexDatabase`'s generated identity hash `e36ca2f5e672c1a5659a8840476ac3f1` equals the
+  prepackaged asset's `room_master_table` (read: generated `FungiIndexDatabase_Impl.kt`; `sqlite3` on
+  `app/src/main/assets/databases/fungi_index.db`), so `createFromAsset` accepts the asset unchanged.
+- **Backup and offline regions:** as section 4.2. `RoomJournalBackup`: `takeSnapshot`, `replace` and `merge` run their
+  transaction through one private `writeTransaction` (`useWriterConnection` + `withTransaction(IMMEDIATE)`); the reads
+  and writes on the live database go through `execute`, `firstRowOrNull` and `allRows` on `PooledConnection`, binding by
+  type; the photo-path read before Replace and the existence checks around Merge use `useReaderConnection`;
+  `migrateOnScratchCopy` opens the scratch copy with a writer connection running the same PRAGMA. The file side (copy,
+  fold, `leaveOutExcludedTables`, zip, manifest, staging) is unchanged. One addition: `takeSnapshot`'s best-effort
+  checkpoint now rethrows `CancellationException` before its `catch (e: Exception)`, since the call is now suspending
+  and would otherwise swallow a cancellation. `RoomOfflineRegionIdReplacer`: the same transaction shape. `main` names
+  no `openHelper`, `runInTransaction` or `SupportSQLite` API any more (`grep`; one KDoc mention).
+- **DAOs:** none changed. The compiler required nothing of them.
+- **Tests:** `openHelper.writableDatabase`/`readableDatabase` to `getSupportWrapper()` (30 uses, 16 files);
+  `setQueryExecutor(x).setTransactionExecutor(x)` to `setQueryCoroutineContext(x.asCoroutineDispatcher())` (8 files);
+  `if (database.isOpen) database.close()` to `database.close()` in 6 tearDowns (Room 3 has no public `isOpen`, and its
+  `close()` returns at once on a closed database: `CloseBarrier.close`, `room3-runtime .../concurrent/CloseBarrier.kt`);
+  `MigrationTestHelper` through a new `data/local/MigrationTestFile.kt` (section 4.4 and 4.5: one helper per file,
+  `AndroidSQLiteDriver`, the earlier file deleted first as 2.8.4's helper did, the result reopened as a
+  `SupportSQLiteDatabase` with write-ahead logging as 2.8.4's helper opened it, and **the unknown-table check put back**);
+  `SchemaMigrationTest`, `RouteStopLinkMigrationTest`, `PlannedTripRouteMigrationTest` and `OlderBackup` use it. No test
+  renamed, no assertion changed or removed.
+- **New test file:** `data/backup/BackupCrossBuildTest.kt`, two cases (section 5). First committed skip-guarded; CI run
+  47009290727 failed on that alone (below), so `328ed2c53` makes each case a same-build round trip in an ordinary run
+  and keeps the cross-build use by environment variable. It adds two passing cases to every run.
+- **WorkManager's Room (found in step 3, item 6):** `work-runtime` 2.12.0 asks for `androidx.room:room-runtime` 2.7.0.
+  At `d4475197b` the app's 2.8.4 lifted it to 2.8.4; on `bb176f5ac` nothing did and it resolved to 2.7.0
+  (`gradle :app:dependencies --configuration releaseRuntimeClasspath`, both trees). `2faecc914` adds a constraint so it
+  stays at 2.8.4, as before. `androidx.sqlite` under it still moves from 2.6.2 to 2.7.1, which Room 3 requires; that
+  cannot be held back while Room 3 is in the app.
+- **Schema:** with `24.json` moved aside, `:app:kspDebugKotlin --rerun` wrote it again: **43,099 bytes, `cmp` equal to the
+  committed file**, sha256 `cc77e08156b4fe00e3e79bb4830f6fafee8e536695a2df4ff7d9a3e00dac9ba6` both (step 3, item 2). `git status app/schemas` clean afterwards.
+
+# Step 3: evidence, and where it stopped
+
+**Status: stopped on a repeated failure, not complete.** The main test JVM runs out of memory with Room 3 (item 1). It
+failed twice on CI at `2faecc914` (once more on the rerun of failed jobs) and reproduces locally on every Room 3 commit
+tried, while the baseline completes. Under the dispatch's rule ("Two failed attempts on one symptom: stop and report what
+you saw") and the owner's earlier ruling on test-JVM memory ("Re-run once, diagnose if it repeats (Recommended)", recorded in
+`RECORD.md` on `records-after-173` with pre-main push run 40192708715), it was re-run once, it repeated, and it is diagnosed below, not fixed. Every other check
+is done.
+
+## CI runs (workflow_dispatch on `room3`, and the control on `room3-revert`)
+
+| run | commit | result |
+| --- | --- | --- |
+| 46875499016 (pre-main push, the baseline) | `d4475197b` | all 8 jobs success |
+| 47009290727 | `bb176f5ac` | 7 jobs green (lint, release compile, Street map deleted, cutter, map style, Worker; no-debug-sources skipped as on any branch). "Build, test, publish APK" (143922659203) red **only** on CI's skip check: the two then skip-guarded `BackupCrossBuildTest` cases had no allowlist entry. Its tests: 7657, 0 failures, 0 errors, 26 skipped. |
+| 47012770674 | `328ed2c53` | cancelled by the next dispatch on the same ref (CI's concurrency rule); not evidence. |
+| 47012968136 attempt 1 | `2faecc914` | build job 143935388769: outside failure, "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21', apply: false] was not found"; Street-map job 143935388813: **`java.lang.OutOfMemoryError` in "Test worker"**, the test task stopped after 732 suites, 4924 tests, 0 failures. Other jobs green. |
+| 47012968136 attempt 2 (failed jobs re-run) | `2faecc914` | **both** test jobs (143950933327, 143950933687) `OutOfMemoryError`, again after 732 suites, 4924 tests, 0 failures (the build job's skip check also names one `RouteCardBesideBarTest` case, cut off mid-class). |
+| 47009598124 (control) | `1233a7a8f` on `room3-revert` | as predicted, below. |
+
+No `e:` line in any CI log above (`grep -c "^.\{29\}e: "` = 0). Lint green on every run that reached it
+(143922659199, 143935388391, 143951006819).
+
+## Item 1: counts against the baseline
+
+- **At `bb176f5ac`, CI run 47009290727 (prediction: 7657 tests, 26 skipped; OlderSdks 24/0): met exactly.**
+  `testDebugUnitTest` 1155 files, 7657 tests, 0 failures, 0 errors, 26 skipped; `testDebugUnitTestOlderSdks` 24/0/0/0.
+  The sorted (task, class, name, outcome) list equals the baseline's 7679 rows with two rows added, both
+  `BackupCrossBuildTest`, skipped (`diff`). No test renamed, none changed outcome. **But the prediction did not see CI's
+  skip allowlist**, so the two skips failed the job; `328ed2c53` turns them into two passing same-build round trips
+  rather than widening the allowlist. Expected count from then on: 7657, 24 skipped.
+- **At `2faecc914`: not obtainable on CI** (the OOM). Locally, with the home machine's eight parallel test processes
+  (its `init.d` default), `testDebugUnitTest` at `2faecc914` and at `d4475197b` (with the same harness file added, so
+  both have 7657 cases) gave **identical** 7681-row lists, both 7657 tests, 24 skipped, and the **same five failures**
+  (`NextTurnRightPartSettlesTest`, three `RouteCardOnNavigationCard*Font20*` cases, `RouteCardSundownStepsAsideFont20Test`),
+  which pass on CI and fail on this machine at the baseline too: an environment difference here, not this change.
+
+### The out-of-memory failure: what was seen
+
+- CI runs the main test JVM as one process at Gradle's default heap, 512 MB (`gradle/older-sdk-tests.gradle.kts:10-12`
+  records it running within about 22 MiB of its limit from class 630 on, before this change). (read)
+- **Locally, one test process (`ZYNERGY_TEST_FORKS=0`, as CI), 512 MB, GC logged:**
+  - `d4475197b`: completes, 7655 tests (5 local-only failures), 13 min, 34 full GCs; the heap left after young
+    collections climbs to about 359 MB by the end.
+  - `bb176f5ac` (the commit CI once passed): **OutOfMemoryError**, after 5042 tests.
+  - `2faecc914`: **OutOfMemoryError**, after 5043 tests, 1671 full GCs; the retained floor reaches 381 MB within 4 min
+    and 510 MB by 16 min.
+  - `2faecc914` without `BackupCrossBuildTest`: **OutOfMemoryError**, after 5040 tests, 1332 full GCs, the same curve.
+    So the harness is not the cause, and neither is the WorkManager constraint (`bb176f5ac` has neither in effect).
+  - A fifth variant (`2faecc914` without the constraint) failed to compile from memory pressure of five builds at once
+    and was not re-run; `bb176f5ac` answers the same question.
+  - That CI passed at `bb176f5ac` once and failed at `2faecc914` three times is margin, not a difference in kind
+    (inferred from the local runs).
+- **What is retained** (`jcmd GC.class_histogram` on the test worker about 8 minutes in, both builds started together):
+  Room 3 build: **189 `ForagerDatabase_Impl`, 84 `FungiIndexDatabase_Impl`, 84 `android.app.Application`, 114
+  `RoomSupportSQLiteSession`**, heap 474 MB; baseline: 8 `ForagerDatabase_Impl`, 8 `FungiIndexDatabase_Impl`, 8
+  `Application`, heap 297 MB. Test databases, and through them each test's Robolectric `Application`, are no longer
+  collected after their test.
+- **One retention path is certain from the source:** `room3-sqlite-wrapper`'s `getSupportWrapper()` caches its wrapper in a
+  static `WeakHashMap<RoomDatabase, RoomSupportSQLiteDatabase>` (`RoomSupportSQLite.kt:37, :42-46`), and the value holds the
+  key strongly (`RoomSupportSQLiteDatabase.kt:39` holds a `RoomSupportSQLiteSession`, whose `val roomDatabase` is the key,
+  `RoomSupportSQLiteSession.kt:43`). A weak key with a strongly reachable value is never cleared, so every database a test
+  reads through `getSupportWrapper()` stays for the life of the JVM. The 114 sessions match that. (read)
+- **Could not determine:** what holds the other 75 or so `ForagerDatabase_Impl` (189 − 114) and the 84
+  `FungiIndexDatabase_Impl`, which no test passes to `getSupportWrapper()`. Candidates not checked: databases tests never
+  close, kept alive in Room 3 by something Room 2 did not have (its per-database coroutine scope on `Dispatchers.IO`, the
+  invalidation tracker's observers); a heap dump's paths to GC roots would answer it.
+- **Not tried, each a choice for the planner or the owner:** (a) stop the tests reading through `getSupportWrapper()`
+  (a test-only `SupportSQLiteDatabase` that is not cached, or test reads on `useReaderConnection`), which removes the
+  certain path only; (b) close every test database in `@After` where tests do not (a wide test change); (c) a larger test
+  heap or a fork limit, which the build records as the owner's ("a heap-limit change, which is the owner's",
+  `gradle/older-sdk-tests.gradle.kts:20-21`). Production is not affected by (a): `main` does not use the wrapper.
+
+## Item 2: schema and migrations
+
+- **`24.json` byte-equal: met.** With the file moved aside, `:app:kspDebugKotlin --rerun` (Room 3.0.3's compiler) wrote
+  it again, 43,099 bytes, `cmp` equal, sha256 `cc77e08156b4fe00e3e79bb4830f6fafee8e536695a2df4ff7d9a3e00dac9ba6` before and
+  after; `git status app/schemas` clean. Generated identity hash `e8c001f1a8a70ffbc9b34c7818d045c5`. (Local run; CI does not
+  publish the export.)
+- **Migrations 4→24 pass: met** at `bb176f5ac` (CI 47009290727): `SchemaMigrationTest` 21 of 21 (one step at a time and
+  the whole chain, validated by Room 3's helper and by the unknown-table check `MigrationTestFile` adds), and every legacy
+  3→N test, all passing, as at the baseline.
+
+## Item 3: backup both ways (JVM, Robolectric, this machine; `BackupCrossBuildTest`)
+
+Prediction met. Builds: `d4475197b` with the harness file added uncommitted (a throwaway worktree, never pushed) and
+`room3`. Each case's test task ran (`--rerun`; Gradle log "> Task :app:testDebugUnitTest" without UP-TO-DATE, fresh XML
+timestamps, no `e:` line).
+
+- With the harness as committed at `328ed2c53`: the baseline wrote folder A2, `room3` wrote folder B2; `room3` read A2
+  and the baseline read B2: **2 tests, 0 failures, 0 skipped, each way.** (An earlier round, A and B, with the
+  skip-guarded first version of the file, gave the same.) The read restores the other build's archive (Replace) and matches, row for row, what
+  the writing build's own restore of it gives (`restored.txt`), and the photo files by sha256 (`files.txt`). Repeated
+  at `2faecc914` (folder B3, read by the baseline, and A2 read by `room3`): the same, and B3's database entry byte-equal
+  to B2's.
+- **The read can fail:** a copy of A with one restored row edited (a stop's name) failed the `room3` read with
+  "tables after restoring the other build's archive expected:<...Creek pin[ X]...>". (My first baseline read had passed
+  on a stale XML: the baseline's test task was taken as up to date because an environment variable is not a task input.
+  Caught by its timing matching the earlier run; every run cited here used `--rerun` and was checked fresh.)
+- **The archives themselves:** the same entries in the same order (`manifest.json`, `forager.db`, `photos/p1.jpg` to
+  `p4.jpg`); manifests with the same keys and values except `createdAtEpochMillis` (`formatVersion` 1, `schemaVersion`
+  24 in both); photo entries byte-equal; **the `forager.db` entries differ in exactly two bytes, offsets 27 and 95**, the
+  SQLite header's file change counter and "version-valid-for" number (baseline 4, Room 3 6): Room 3 committed two more
+  write transactions to the live file over the same seeding. Every page but the first is byte-equal; `sqlite_master` (56
+  entries), `room_master_table` (`e8c001f1a8a70ffbc9b34c7818d045c5`), `user_version` 24 and the SQLite version number
+  (3044003, Robolectric's) are equal.
+- **What a phone would add:** the platform's own SQLite (the JVM runs Robolectric's), a real backup document written
+  through the system picker, and real photos (step 4).
+
+## Item 4: a baseline database opened in place
+
+**Met.** The baseline's closed `live.db` (sha256 `d457253f…`) opened in the `room3` build as `ForagerDatabase.create`
+opens the phone's file, with no migration (same version and identity hash) and **every table's rows equal** to the
+writing phone's dump (the `read` case's second half, in both directions). The two builds' `live.db` files also differ
+only at bytes 27 and 95.
+
+## Item 5: the planted control (`room3-revert`, `1233a7a8f`, cut from `bb176f5ac`, never to merge)
+
+**Met exactly.** `MIGRATION_23_24` adds `linkedTripId` as INTEGER instead of TEXT. The 24 reds predicted by name in the
+control's commit message before the run were the 24 reds of CI run 47009598124 (`testDebugUnitTest` 7657 tests, 24
+failures, 26 skipped; OlderSdks 24/0), no more and no fewer: `SchemaMigrationTest` "23 to 24" and "4 to 24";
+`RouteStopLinkMigrationTest` 2; `PlannedTripRouteMigrationTest` 2; `OlderBackupRestoreTo24Test` 2; `JournalBackupTest` 3
+(schema 16, schema 15, the scratch-copy case); one case in each of the ten legacy migration tests named; the migration
+case of `CartographyEntryMigrationTest`; `CartographyEntryShownOnMapMigrationTest` 2. Every one fails with
+"Migration didn't properly handle: planned_trip_route_stops" (`IllegalStateException`; the backup cases carry it inside
+the restore's failure). No compile error (`e:` count 0). The Street-map job agreed: 7651 tests, 24 failures. The build
+job also printed the skip-allowlist message for the guarded harness, as `bb176f5ac` did. The plant is only on
+`room3-revert`; `room3`'s `MigrationRouteTrips.kt` still reads `TEXT` (`git show room3:...`).
+
+## Item 6: verifications, credits, APK
+
+- **"Verified" both** on every run that built (47009290727 job log lines 750, 753; 47012968136 attempt 2): "no
+  test-only class or manifest entry in app-debug.apk" and "credits/software.json covers all **198** modules on
+  releaseRuntimeClasspath, and reproduces all 2 NOTICE files they carry." **Prediction partly missed:** the list file
+  did not change, as predicted, but the module count rose by **5**, not 1 to 3 (193 → 198; `gradle dependencies` diff:
+  `room3-common`, `room3-common-jvm`, `room3-runtime`, `room3-runtime-android`, `sqlite-async`, `sqlite-async-android` in,
+  `room-ktx` out). I had assumed the `androidx.room` modules would leave; they stay, because WorkManager uses Room 2.
+- **That finding led to `2faecc914`:** without the app's 2.8.4, WorkManager's Room fell to 2.7.0; now held at 2.8.4.
+- **Lint:** green (the jobs above).
+- **APK** (CI 47009290727's `app-debug-apk`, `bb176f5ac`): **84,603,132 bytes against 84,353,425 (+249,707, +0.30%)**;
+  **27 dex files, unchanged**; dex bytes 93,746,368 against 93,123,472 (+622,896); native libraries unchanged (20 `.so`).
+  Within the prediction (27 or 28 dex, within about 1%). It is larger mainly because the APK now carries Room 3 and still
+  carries Room 2 for WorkManager (inferred).
+
+# Step 4
+
+## Results against the predictions
+
+| check | prediction | result |
+| --- | --- | --- |
+| 1, counts | 7657/26 skipped, rows equal plus two | met at `bb176f5ac`; the two skips then failed CI's allowlist (not foreseen); **the main test JVM runs out of memory** at `2faecc914` on CI and at every Room 3 commit locally |
+| 2, schema | `24.json` byte-equal; 4→24 green | met |
+| 3, backup both ways | dumps equal, same entries, manifests equal but the time | met; database entries differ in 2 header bytes only |
+| 4, in place | opens, every row equal | met |
+| 5, control | the named reds | met, 24 of 24, nothing else |
+| 6, verifications | Verified; list unchanged; +1 to +3 modules; APK within 1% | Verified, list unchanged, **+5 modules** (missed), APK +0.30%, dex 27 |
+
+## What a phone check would add (S22, upgrade from the current release with real data): listed, not run
+
+Order: cheapest first; a failure at step 2 stops the run. Needs the current Play build installed with real data, and a
+debug or internal build of `room3` installed over it (same signing key), never uninstalling between.
+
+1. **Before the update,** in the current build: Settings, back up the journal to a file. Evidence: the file's name and
+   size; the counts the app shows for finds, tracks, waypoints, entries and planned trips. Pass: the backup reports
+   success.
+2. **Install the `room3` build over it and open the app.** Pass: the app opens; the journal, the tracks list and the
+   planned trips show the same counts as step 1; a find with photos opens with its photos. Evidence: the counts. A crash
+   or an empty journal stops the run (the in-place upgrade on the platform's own SQLite failed).
+3. **Record a short track and save a find with a photo** on the `room3` build. Pass: both appear and survive closing
+   and reopening the app.
+4. **Back up on the `room3` build** to a second file, and restore the **step 1** file with Merge, then with Replace.
+   Pass: each restore reports success; after Replace the counts equal step 1's; the step 3 find is gone after Replace
+   (as Replace means). Evidence: the reported row counts.
+5. **"Download again" on one offline region** (the code path rewritten in `RoomOfflineRegionIdReplacer`). Pass: the
+   region's finds and entries still name it afterwards.
+6. **Observation, not a gate:** whether the journal screen refreshes on its own right after a restore, without leaving
+   the tab (the invalidation refresh kept by `useWriterConnection`). Either answer is a finding; "it does not refresh"
+   would mean the refresh does not reach the screen on a device.
+7. **Last, the other direction:** install the current Play build on a second phone (or after a reinstall) and restore the
+   step 4 file. Pass: success and the counts of step 4.
+
+Row to keep: device, Android version, build numbers of both builds, the counts at steps 1, 2, 4 and 7, and anything
+unexpected, including on steps that passed. A build that changes the database or backup code means running from the
+top.
+
+## The four disclosures
+
+### Confirmed versus inferred
+Confirmed by a run: the counts at `bb176f5ac`; the byte-equal `24.json`; backup both ways and the in-place opening on
+the JVM; the 24-for-24 control; the APK and dex figures; the module list; the OOM on CI (three test JVMs at
+`2faecc914`) and locally (three Room 3 commits, not the baseline); the retained object counts. Confirmed by reading: the
+wrapper cache's strong value-to-key path. Inferred: that CI passing at `bb176f5ac` was margin; that the backup's platform
+SQLite on a phone behaves as Robolectric's; that the APK grew mainly from carrying both Room lines.
+
+### Could not determine
+What retains the databases the wrapper cache does not (about 75 `ForagerDatabase_Impl` and 84 `FungiIndexDatabase_Impl`
+at 8 minutes). Whether the counts at `2faecc914` would equal the baseline on CI (the run stopped at 4924 tests; locally
+they do, with eight processes). Anything on a device.
+
+### Premises that were wrong
+From step 1, unchanged. New: my step 1 prediction that the credits' module count would rise by 1 to 3 assumed Room 2
+left the app; WorkManager keeps it, and without the app's pin its Room fell from 2.8.4 to 2.7.0, a behaviour change the
+dispatch's "no behaviour change" excludes, now held at 2.8.4 (`2faecc914`). The step 1 prediction that the harness would
+show as two skips missed CI's skip allowlist.
+
+### Decided beyond scope
+`MigrationTestFile` and the unknown-table check (step 1, 4.5). `BackupCrossBuildTest`, first skip-guarded, then
+(`328ed2c53`) a same-build round trip in ordinary runs instead of an allowlist entry: two more passing tests in every run.
+The WorkManager constraint (`2faecc914`) and its catalog entry. Rethrowing `CancellationException` in `takeSnapshot`'s
+best-effort checkpoint. Local Gradle on this machine for the cross-build runs, the schema check and the memory
+diagnosis (CPU only; the coder profile says CI only for the app). Rerunning the failed jobs of 47012968136 once after an
+OOM, under the owner's earlier ruling for test-JVM memory, rather than only for the outside failure it also carried.
+Not done, left for the planner: any fix for the OOM.
