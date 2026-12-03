@@ -37706,3 +37706,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-03, verbatim choice on the cache:** **"PR and merge (Recommended)"** (rejected: "Hold").
 **PRs:** #521 (`ci-cache`) and the shared database's, both into `pre-main`; the cache first, then the database, then `shared-leaves`.
 **Notes:** Written by the port's planner by hand. Next free ID -2252.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2252
+**Timestamp:** 2026-12-03T14:34:59Z
+**Continues:** 2026-09-28-2248, 2026-09-28-2245
+**Title:** Step 1's leaves in `:shared` on `shared-leaves`; every check as predicted; the metadata compile in CI refuses a JVM-only call
+**Commits:** 699e137e3 (prediction, reds named), 767dd6ee8 (the move: 24 files, 19 byte-identical; coroutines in `:shared`; `app/compose-stability-shared.conf`; the clock split; the test line; a `:shared:compileCommonMainKotlinMetadata` step in `ci.yml`), 03307c3bd and 045bf5850 (evidence). Throwaway, never merged: `shared-leaves-baseline`, `shared-leaves-revert` e77d2e683, `shared-leaves-metadata-control` d719d957e.
+**What the planner verified:** run 47111528610 at 767dd6ee8 success on attempt 4 (three outside failures, failed jobs rerun); the planted run 47111760450 failure, "7658 tests completed, 12 failed" and "7628 ... 12 failed" in its two test jobs; the control run 47111770862 failure on "Unresolved reference 'System'" in `CurrentTimeProvider.kt` in `commonMain`; `767dd6ee8:shared` is 51a2cecd0ebd….
+**Hazel's findings, not re-derived:** 7682 test rows equal to the baseline; 69 classes into `:shared`'s dex, still 27 dex files; `$stable`: 38 of 48 `:app` classes stable again, exactly the 10 named stay unstable, skippable composables 995 to 994; three cross-module smart casts (one a test, one `ShortRecording.kt:33` now calling `Iterable.contains`, same result).
+**For Forager-iOS:** pin 767dd6ee8, tree 51a2cecd0ebd….
+**Next:** an independent review; the merge after `ci-cache` (#521) and the database (#522), merging `pre-main` in first (-2248, -2250).
+**Notes:** Written by the port's planner by hand. Next free ID -2253.
