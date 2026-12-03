@@ -37641,3 +37641,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** the report with the shapes and a recommendation, taken to the owner.
 **Dispatch-file:** prompts/preserved/2026-12-03-04-shared-database.md
 **Notes:** Written by the port's planner by hand. Next free ID -2247.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2247
+**Timestamp:** 2026-12-03T12:53:49Z
+**Continues:** 2026-09-28-2242, 2026-09-28-2241
+**Title:** CI cache: Hazel's first design reported; the owner: push-only writes saved on success, the SDK installed up front; the throwaway branch and its caches deleted
+**Hazel's report:** `docs/audits/2026-12-03-ci-dependency-cache.md` on `ci-cache` (983697f87, results 6ec23856e, 19f8073e9). Verified by the planner: warm run 47061162101 success; the offline proof 47079008125 (Gradle `--offline` in a network namespace) success on the throwaway branch. Found: a failed job's save replaces the cache with a thinner one (no save-on-success in `setup-gradle`); about 4.4 GB per writing branch; AGP downloads SDK Platform 37.0 and Build-Tools 36 from dl.google.com inside every Gradle job (`compileSdk = 37`, while the setup script installs 37.1). Correction to -2241: this repository alone had 15 such failed jobs on 2026-12-02 and -03 (6 from 429s, 9 "plugin not found"), and the Robolectric 429s were on a jar Gradle resolves, which the existing `~/.m2` cache could never catch. The throwaway runs filled the 10 GB quota and evicted `pre-main`'s entries.
+**The owner's words, 2026-12-03, verbatim choices:** "Delete them (Recommended)" (`ci-cache-offline-check` and all its cache entries; done by the planner: 51 entries and the branch deleted); "Push-only, save on success (Recommended)": the Gradle cache through restore and save steps that save only after a green job, written only by pushes to `pre-main` and `main`; PRs into `pre-main` read it; branch runs stay cold; and SDK Platform 37.0 and Build-Tools 36 installed by the setup script so AGP stops downloading mid-build (rejected: "Keep as built").
+**Next:** Hazel reworks `ci-cache` to this design; merge on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2248.
