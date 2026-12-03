@@ -18,3 +18,6 @@ package com.zynergylabs.forager.app.domain
 fun interface CurrentTimeProvider {
     fun nowEpochMillis(): Long
 }
+
+/** THROWAWAY control (never merged): a JVM-only call in commonMain that the jvm compile accepts. */
+private val metadataControlNow: Long = System.currentTimeMillis()
