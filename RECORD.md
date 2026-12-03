@@ -37720,3 +37720,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pin 767dd6ee8, tree 51a2cecd0ebd….
 **Next:** an independent review; the merge after `ci-cache` (#521) and the database (#522), merging `pre-main` in first (-2248, -2250).
 **Notes:** Written by the port's planner by hand. Next free ID -2253.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2253
+**Timestamp:** 2026-12-03T14:41:18Z
+**Continues:** 2026-09-28-2252
+**Title:** The leaves' review, nothing blocking; the owner: a committed tie-order test, then the merge after #521 and #522
+**The review:** `docs/audits/2026-12-03-shared-leaves-review.md` on `shared-leaves`, 6c5070ff5, a fresh session on a different model. It re-derived: `GeoDistance` bit-identical to `Math.toRadians`/`toDegrees` over 20M inputs; `QueueEntryHeap` line for line with JDK 21's heap, 3.64M polls identical; `floorDiv` over 10M inputs; 19 of 19 unedited files with equal blob ids; the stability file declares nothing unstable stable. Should-fix: S1, no committed test guards the heap's tie order (the sift-up flipped from `>= 0` to `> 0` left every test green); S2, `shared/build.gradle.kts` conflicts with `shared-database` (both add a `sourceSets` block), the metadata step to be rerun after the merge.
+**The owner's words, 2026-12-03, verbatim choice:** **"Add the tie test, then merge (Recommended)"**: a committed tie case (or the differential test) shown red with the tie rule flipped; after #521 and #522 merge, `pre-main` merged in with the conflict resolved and CI rerun, the metadata step included; then a PR into `pre-main`, merged when green (rejected: "Merge without it").
+**Notes:** Written by the port's planner by hand. Next free ID -2254.
