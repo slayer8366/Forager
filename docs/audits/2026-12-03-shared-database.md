@@ -505,3 +505,62 @@ runs only.
   unit-test step does not run in that job. The Street-map job (no such step) will run the tests, and the migration tests that
   validate against `24.json` or open a migrated database will fail there on the changed hash; their names are not predicted,
   since they are not this control's subject.
+
+## Step 4 results
+
+Commits on `shared-database`: `b2f7ba8ac` (the prediction above), **`57e6ae5a8` (S1 and S2)**. Control branch
+`shared-database-schema-check-revert` at `2c3069c70`, cut from `57e6ae5a8`, never to merge.
+
+### S1: the race, before and after (local, CPU, `--rerun-tasks`, `24.json` deleted before each build)
+
+- **Control, at `427aac862` (before the fix):** `./gradlew :shared:kspKotlinJvm :shared:kspKotlinIosArm64
+  :shared:kspKotlinIosSimulatorArm64 --rerun-tasks`, 16 builds: **2 failed**, each `e: [ksp]
+  kotlinx.serialization.json.internal.JsonDecodingException: Expected start of the object '{', but had 'EOF' …`, once in
+  `kspKotlinIosSimulatorArm64` (build 3), once in `kspKotlinJvm` (build 11). The race is the reviewer's, reproduced.
+  (`24.json` was restored from a saved copy after each, and `git status app/schemas` was clean at the end.)
+- **The fix (`57e6ae5a8`):** `tasks.withType<KspAATask>().configureEach { kspConfig.processorOptions.put("room.schemaLocation",
+  …) }`, `app/schemas` for `kspKotlinJvm`, `shared/build/room-schemas/<task>` for every other KSP task (it overrides the
+  extension's value; the first run below shows the iOS exports landing under `build/`).
+- **After:** the same three tasks, 20 builds, `24.json` and `shared/build/room-schemas` deleted before each: **0 failures, no
+  `JsonDecodingException` in any log, `24.json` byte-equal to the committed file in 20 of 20** (`cmp`). The two iOS tasks ran in
+  every build and wrote their own `24.json` under `shared/build/room-schemas/kspKotlinIos*/`, each byte-equal to the committed
+  file. `git status app/schemas` clean afterwards.
+- Not shown: that the race cannot happen in some other task mix; the fix removes the shared write target, which is its cause.
+
+### S2: the CI step
+
+- **The branch, CI 47122542771 at `57e6ae5a8`: success on every job** (build 144310102369, Street map 144310102351, lint
+  144310102160, release compile 144310101678, cutter, map style, Worker; no-debug-sources skipped as on any branch). No `e:`
+  line. The new step printed **"Verified: app/schemas/ is exactly what the build exported."** Both other "Verified" lines as
+  before (198 modules, 2 NOTICE files). `unit-test-report`: 7658 tests, 0 failures, 24 skipped; OlderSdks 24/0; **7682 rows
+  equal to the baseline's**. Street map 1156 suites, 7652/0/24. Prediction met.
+- **The control, CI 47122552389 at `2c3069c70` (`WaypointEntity` gains `Index("name")`, version still 24): refused as
+  predicted.** Build job 144310131044: "Build the debug APK" success (`:shared:kspKotlinJvm` ran), then **"Check the Room schema
+  export is what is committed": failure**, `##[error]The Room schema the build exported differs from app/schemas/ as
+  committed:` and ` M app/schemas/com.zynergylabs.forager.app.data.local.ForagerDatabase/24.json` (`13 +++++++++++--`); "Run the
+  unit tests": skipped. (The always-run summary and upload steps then failed for want of test XML, as they would after any
+  earlier failure.) Locally the same KSP run rewrote `24.json` with identity hash `49c4539529b900c43e1119236f20e5ab` in place of
+  `e8c001f1…` and an `index_waypoints_name` entry. The Street-map job, which has no such step, ran the tests: "7628 tests
+  completed, 21 failed, 24 skipped" (not this control's subject; not predicted by name).
+- What the step relies on: a fresh build in which KSP runs. CI's build and configuration caches are off (RECORD -2242), so the
+  KSP task always runs there; an up-to-date or cache-restored KSP task would write nothing and the step would pass on a stale
+  tree (the reviewer's S2 point). Not a gap today; it becomes one if the build cache is turned on.
+
+### The new pin
+
+`shared/` changed. **Pin: `57e6ae5a881fa9bb25c3ea56e388d32fa691887c`** (the commit CI 47122542771 ran on);
+`git rev-parse 57e6ae5a8:shared` = **`a562112f17b7217d0236a30d7b08b23ef7b4acbb`**. The only change under `shared/` since
+`7f5e50e50` is `shared/build.gradle.kts`'s schema location; the sources are the same. Forager-iOS declares its own
+`shared/build.gradle.kts` (review N1), so for iOS this pin changes no file it compiles; its own Room and KSP setup needs the same
+care (one target exporting, or each to its own folder).
+
+### Disclosures for step 4
+
+- **Confirmed versus inferred:** confirmed by runs: the race (2 of 16) and its absence (0 of 20); the branch CI and the control's
+  refusal. Inferred: that the race is gone for every task mix (shown for the three-task build that raced).
+- **Could not determine:** nothing new beyond step 3's list.
+- **Premises that were wrong:** none in the dispatch. Mine: S1's local runs were done before I wrote the prediction section; said
+  so there, and only the CI checks were predicted.
+- **Decided beyond scope:** the control's choice of change (an added index, which compiles with no other edit); the step's
+  place (after the APK build, before the tests) so a schema change stops the job before the tests run; using the task type
+  `KspAATask` from the KSP plugin by name in the build script.
