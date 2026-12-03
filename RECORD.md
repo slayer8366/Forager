@@ -37744,3 +37744,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The leaves' tie test:** 596fd0341 on `shared-leaves`, one test file; run 47130001914 success on attempt 2 (outside failures in attempt 1). Hazel's local check, not re-derived: red with the heap's sift-up flipped while `TrackSelfJoinTest` stayed green.
 **Next:** `shared-leaves` merges `pre-main` in (the `shared/build.gradle.kts` conflict), CI with the metadata step, then its PR. Forager-iOS's database pin stays 57e6ae5a8 (its `shared` tree; `pre-main`'s `shared` now equals it unless the leaves merge first).
 **Notes:** Written by the port's planner by hand. Next free ID -2255.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2255
+**Timestamp:** 2026-12-03T17:08:32Z
+**Continues:** 2026-09-28-2253, 2026-09-28-2254
+**Title:** PR #523 merged: step 1's leaves in `:shared` on `pre-main`
+**The merge step:** Hazel merged `pre-main` (bead21f69) into `shared-leaves`, 258fff55f, the one conflict resolved by adding the coroutines line beside Room's in `shared/build.gradle.kts`. Verified by the planner: run 47141874220 success on attempt 2 (429s in attempt 1); the second metadata control 47141906514 failure on the planted `System` call; the build file differs from `pre-main`'s by those three lines only.
+**PR #523:** CI 47152835541 green on all 8 jobs on attempt 1. Merged, 3ee68aaa5; branch kept. `pre-main:shared` is c5672c53d07a…, the tree of 258fff55f.
+**For Forager-iOS:** pins 258fff55f (leaves and database together) or 57e6ae5a8 (the database alone, already in its dispatch).
+**Owed before `pre-main` reaches `main`:** the S22 check of -2243.
+**Notes:** Written by the port's planner by hand. Next free ID -2256.
