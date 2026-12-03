@@ -594,3 +594,111 @@ rows (passing now, not skipped).
 and pass in an ordinary build (a same-build round trip), so nothing is skipped and CI's allowlist is not touched. The
 other way, adding them to the allowlist, would be a change to `.github/workflows/ci.yml`, a CI change the owner rules on;
 it is not made.
+
+# Fixing the test memory leak: done
+
+Commits on `room3`: `d9851f953` (the prediction above), `42caaffdf` (tests off the wrapper), `5434ce837` (teardown
+closes). Test files and the test classpath only; **no main code changed**, no heap or fork setting changed, no CI file
+changed.
+
+## The second path, found
+
+A heap dump of the pre-fix build (`2faecc914`, one test process, 512 MB, `jcmd GC.heap_dump` 8 minutes in, 715 MB file)
+read with Shark 2.14 (shortest strong path from a GC root to every `ForagerDatabase_Impl` and `FungiIndexDatabase_Impl`):
+
+- **106 instances** on the plain wrapper path: `static RoomSupportSQLite.wrapperCache` → `WeakHashMap$Entry` →
+  `referent` (a test's own database);
+- **every other leaked one, the app's own databases, on the same root one step further:** `static
+  RoomSupportSQLite.wrapperCache` → … → `RoomDatabase.configuration` → `DatabaseConfiguration.context` →
+  `ForagerApplication.container` → `AppContainer.database` (and `AppContainer.fungiIndexDatabase`). A test database
+  cached by the wrapper holds its `Application` through its configuration's context, and the `Application` holds the
+  app's two databases (`AppContainer.kt:284, :299`).
+- What was left were the live run's own: one `Application` per Robolectric SDK sandbox, held by that sandbox's statics
+  (`RuntimeEnvironment.application`, `ConnectivityManager.sInstance`, `MapLibre.INSTANCE`, `WorkManagerImpl`,
+  Espresso), plus two through Android's `PropertyInvalidatedCache`.
+
+So the prediction's candidates (a thread-local, a suspended coroutine, Robolectric's SQLite shadow) were all wrong:
+**there was one leak, not two.** The "second path" was the wrapper cache reaching the `Application`. Nothing in Room 3's
+runtime or androidx.sqlite holds a database. (read from the dump)
+
+## The fix
+
+1. **`data/local/TestSql.kt` (new):** `RoomDatabase.testSql()` runs one statement on Room's own
+   `useWriterConnection`/`useReaderConnection` (`execSQL`, `query` as a `MatrixCursor`, `insert`, `version`) and keeps
+   nothing. All 28 `getSupportWrapper()` calls in 14 test files and `Phone`'s `sql` now use it.
+   `room3-sqlite-wrapper` is gone from the catalog and the test classpath.
+2. **Teardown:** every test that opens a database was checked, file by file. All closed it in `@After` or a `finally`
+   except two, which now close in `@After`:
+   - `ForagerDatabaseDestructiveFallbackTest`: the release case never closed the database whose first query throws, and
+     the debug case closed only on success.
+   - `BackupCrossBuildTest`: its phones closed only on success.
+
+   The app's own `AppContainer` databases are not closed by any test, at the baseline or now. With nothing holding their
+   `Application`, they are collected with it (the after-fix dump below). Closing them would need a close on
+   `AppContainer` (main code), so it was not done.
+
+## Evidence
+
+- **Heap at the same point, one test process, 512 MB, both started together, histogram 8 minutes after Gradle start:**
+
+  | build | heap | `ForagerDatabase_Impl` | `FungiIndexDatabase_Impl` | `Application` |
+  | --- | --- | --- | --- | --- |
+  | `d4475197b` (baseline) | 330 MB | 12 | 12 | 12 |
+  | `5434ce837` (fixed) | 305 MB | 10 | 10 | 10 |
+  | `2faecc914` (before, earlier run) | 474 MB | 189 | 84 | 84 |
+
+  Each count is the sum over the two Robolectric class loaders the histogram lists. The baseline's tree was freshly
+  checked out, so it spent its first minutes compiling and was at an earlier test at 8 minutes than the fixed build,
+  whose tree was already built: the comparison favours the baseline. An earlier pair (`42caaffdf`, wrapper removal
+  only) gave 314 MB and 10/10/10.
+- **The after-fix dump (`5434ce837`) has no path through `RoomSupportSQLite`.** Every retained database's path ends in a
+  live sandbox's statics (`RuntimeEnvironment.application`, `MapLibre.INSTANCE`, `ConnectivityManager.sInstance`,
+  `WorkManagerImpl`, Espresso's input injector, Compose's `WindowInsetsHolder.viewMap`), one per sandbox. (read with
+  Shark)
+- **The suite completes in one process at 512 MB:**
+  - `5434ce837`: 7657 tests, 24 skipped, in 11 min 52 s.
+  - `d4475197b`, run beside it: 7655 tests, 24 skipped.
+  - Both have the same five failures that only happen on this machine (step 3, item 1). Their row lists are identical
+    apart from the two `BackupCrossBuildTest` rows, which pass.
+  - `42caaffdf` also completed (7657 tests, the same five), against the `OutOfMemoryError` at about 5040 tests that
+    `bb176f5ac` and `2faecc914` reached in the same setup.
+- **CI run 47029778845 at `5434ce837`: success, every job.**
+  - Jobs: Build, test, publish APK 143991490067; Street map deleted 143991490174; lint 143991490264; release compile
+    143991490102; cutter, map style and Worker green. No-debug-sources skipped, as on any branch.
+  - No `e:` line.
+  - `testDebugUnitTest`: 7657 tests, 0 failures, 0 errors, 24 skipped. `testDebugUnitTestOlderSdks`: 24/0/0/0.
+    Street-map job: 7651 tests, 0 failures, 24 skipped.
+  - The sorted (task, class, name, outcome) list equals `bb176f5ac`'s (CI 47009290727) row for row, and the baseline's
+    (CI 46875499016), apart from the two `BackupCrossBuildTest` rows, which pass. No test renamed, none changed outcome.
+  - "Verified" twice: the test-only check, and the credits check (198 modules, 2 NOTICE files).
+  - Debug APK 84,603,132 bytes, 27 dex files: identical in size to `bb176f5ac`'s (the wrapper never reached the APK).
+
+## The skip allowlist
+
+Resolved without a CI change: since `328ed2c53` the two `BackupCrossBuildTest` cases run and pass in every ordinary build
+(each a same-build round trip), so nothing is skipped and the allowlist in `.github/workflows/ci.yml` is not touched.
+Adding the two cases to that allowlist instead would be a CI change and is not made. The 24 skips CI now reports are the
+baseline's 24 (the same allowlist entries).
+
+## Against the prediction
+
+| prediction | result |
+| --- | --- |
+| the second path is a thread-local, a suspended coroutine or Robolectric's SQLite shadow | **wrong:** it was the same wrapper cache, reaching the app's databases through the test database's `Application` |
+| 8-minute histogram in single digits, heap within about 10% of 297 MB | 10/10/10 and 305 MB (the baseline beside it: 12/12/12, 330 MB); within |
+| one-process run completes with the five local-only failures | met |
+| CI green, counts equal to `bb176f5ac` apart from the two harness rows | met |
+
+## Disclosures for this part
+
+- **Confirmed versus inferred:**
+  - Confirmed: the paths (Shark, both dumps), the counts and the runs above.
+  - Inferred: that the app's `AppContainer` databases need no explicit close in tests, because nothing retains them
+    after the fix and none was closed at the baseline.
+- **Could not determine:** nothing open.
+- **Premises that were wrong:** my prediction of a second, independent retention path.
+- **Decided beyond scope:**
+  - `TestSql`'s writes refresh Room's invalidation tracker, as 2.8.4's `openHelper` writes did not. No test changed
+    outcome.
+  - `TestSql.insert` throws on a failed insert, where `SupportSQLiteDatabase.insert` returned -1.
+  - Shark (Square's heap analyzer, Apache 2.0) was used locally to read the dumps. It is not in the repository.
