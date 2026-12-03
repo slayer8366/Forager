@@ -37542,3 +37542,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Merged:** `shared-civil-twilight` into `pre-main` with a merge commit, e2e7e3f18; branch kept. PR CI run 47008483574 green on all 8 jobs on attempt 2, after a Maven Central 429 on the build job's test dependency in attempt 1 (the rerun took the failed job only). `pre-main:shared` is d59ceb8de2ba…, the tree Forager-iOS pins.
 **Open:** the follow-ups of -2234 (the stale KDoc and the night-mode comments); `pre-main` to `main` not started.
 **Notes:** Written by the port's planner by hand. Next free ID -2239.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2239
+**Timestamp:** 2026-12-03T04:14:18Z
+**Continues:** 2026-09-28-2237, 2026-09-28-2236
+**Title:** Room 3 on `room3`: the test leak fixed in test code; CI green on every job
+**Commits:** d9851f953 (prediction, before the change), 42caaffdf (tests off `room3-sqlite-wrapper`), 5434ce837 (teardown closes), c2e2387c7 and 52831861b (results). Report `docs/audits/2026-12-03-room3-android.md`.
+**What the planner verified:** run 47029778845 at 5434ce837 success on attempt 1, every job green (the no-debug-sources job skipped, as on any branch); between 2faecc914 and 5434ce837 the only changes outside test sources and docs are the removal of the test-only `room3-sqlite-wrapper` from `app/build.gradle.kts` and the version catalog.
+**Hazel's findings, not re-derived:** one leak, not two (her prediction of a second path was wrong): a heap dump read with Shark put 105 retained databases in the wrapper's static cache and 16 more behind them through the test's `Application`; after the fix the heap at 8 minutes is 305 MB against the baseline's 330 MB, the one-process suite completes (7657 tests), and CI's test list equals the baseline's row for row apart from two passing `BackupCrossBuildTest` rows. The skip-allowlist failure is gone without a CI change. Two test teardowns now close their databases.
+**Not done:** an independent review; the merge into `pre-main` (the owner's word); `room3` is based on d4475197b, before #519.
+**Notes:** Written by the port's planner by hand. Next free ID -2240.
