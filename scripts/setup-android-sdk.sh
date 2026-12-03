@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the Android command-line tools and core SDK packages needed to
-# build this project (platform-tools, platform 37.1, build-tools 37.0.0).
+# build this project (platform-tools, platforms 37.1 and 37.0, build-tools 37.0.0 and 36.0.0).
 set -euo pipefail
 
 ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/opt/android-sdk}"
@@ -42,10 +42,16 @@ export PATH="$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/
 # it is a bound on the license count, not a buffer-size trick, so it is safe to
 # raise. Do not replace this with `yes` or any other unbounded writer.
 sdkmanager --sdk_root="$ANDROID_SDK_ROOT" --licenses > /dev/null <<< "$(printf 'y\n%.0s' {1..100})"
+# platforms;android-37.0 and build-tools;36.0.0: the Android Gradle plugin needs these for compileSdk = 37 and its
+# default build-tools, and installed them itself from dl.google.com in the middle of every CI build until they were
+# installed here (RECORD -2247: the owner chose "Push-only, save on success (Recommended)", the option that installs
+# them in this script; docs/audits/2026-12-03-ci-dependency-cache.md, section 15).
 sdkmanager --sdk_root="$ANDROID_SDK_ROOT" \
   "platform-tools" \
   "platforms;android-37.1" \
-  "build-tools;37.0.0"
+  "platforms;android-37.0" \
+  "build-tools;37.0.0" \
+  "build-tools;36.0.0"
 
 echo "Android SDK installed at $ANDROID_SDK_ROOT"
 echo "Add this to your shell profile:"
