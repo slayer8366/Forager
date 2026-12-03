@@ -37731,3 +37731,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-03-shared-leaves-review.md` on `shared-leaves`, 6c5070ff5, a fresh session on a different model. It re-derived: `GeoDistance` bit-identical to `Math.toRadians`/`toDegrees` over 20M inputs; `QueueEntryHeap` line for line with JDK 21's heap, 3.64M polls identical; `floorDiv` over 10M inputs; 19 of 19 unedited files with equal blob ids; the stability file declares nothing unstable stable. Should-fix: S1, no committed test guards the heap's tie order (the sift-up flipped from `>= 0` to `> 0` left every test green); S2, `shared/build.gradle.kts` conflicts with `shared-database` (both add a `sourceSets` block), the metadata step to be rerun after the merge.
 **The owner's words, 2026-12-03, verbatim choice:** **"Add the tie test, then merge (Recommended)"**: a committed tie case (or the differential test) shown red with the tie rule flipped; after #521 and #522 merge, `pre-main` merged in with the conflict resolved and CI rerun, the metadata step included; then a PR into `pre-main`, merged when green (rejected: "Merge without it").
 **Notes:** Written by the port's planner by hand. Next free ID -2254.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2254
+**Timestamp:** 2026-12-03T15:42:06Z
+**Continues:** 2026-09-28-2251, 2026-09-28-2250, 2026-09-28-2253
+**Title:** PR #521 (CI cache) and PR #522 (the shared database) merged into `pre-main`; the cache read by a PR; the leaves' tie test in
+**#521:** merged, 586cca5fc, PR CI 47125990479 green on attempt 1. `pre-main`'s first push run after it (47131510480) failed on two outside download failures (lint on a Maven Central 429; the Street-map job's Robolectric downloader, outside Gradle); its green jobs saved four entries (wrapper, build and release dependencies, Robolectric 652 MB); the red jobs saved none, as designed.
+**#522:** `pre-main` merged into `shared-database` by GitHub's update-branch (b4acbab8f; that merge commit carries GitHub's message, without the project trailer). PR CI 47131665008: attempt 1 red on a 429 with a cold cache (`pre-main`'s entries not yet saved); attempt 2 green on all 8 jobs, the build job restoring `pre-main`'s wrapper, dependency and Robolectric entries (the first evidence that a PR reads them). Merged, bead21f69; branch kept.
+**The leaves' tie test:** 596fd0341 on `shared-leaves`, one test file; run 47130001914 success on attempt 2 (outside failures in attempt 1). Hazel's local check, not re-derived: red with the heap's sift-up flipped while `TrackSelfJoinTest` stayed green.
+**Next:** `shared-leaves` merges `pre-main` in (the `shared/build.gradle.kts` conflict), CI with the metadata step, then its PR. Forager-iOS's database pin stays 57e6ae5a8 (its `shared` tree; `pre-main`'s `shared` now equals it unless the leaves merge first).
+**Notes:** Written by the port's planner by hand. Next free ID -2255.
