@@ -37603,3 +37603,41 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Merged:** `room3` into `pre-main` with a merge commit, 3d763ef31; branch kept. The fungi-asset test (360b18fa7, the review's S1) on the branch, CI 47042369741 green. PR CI run 47047940794 on the merged result green on all 8 jobs on attempt 2, after a Maven Central 429 on the Street-map job's Robolectric jar in attempt 1.
 **Before `pre-main` reaches `main`, required:** the S22 upgrade over the current release with real data, WorkManager's existing job database, the fungi asset on first launch (-2240).
 **Notes:** Written by the port's planner by hand. Next free ID -2244.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2244
+**Timestamp:** 2026-12-03T11:37:48Z
+**Continues:** 2026-09-28-2243
+**Title:** The owner: step 1's leaves and the shared database start in parallel
+**The owner's words, 2026-12-03, verbatim choice:** asked which step 1 pieces start next, from research R-1's proposed order: **"Leaves + shared database (Recommended)"** (rejected: "Leaves only first", "Shared database first").
+**Notes:** Written by the port's planner by hand. Next free ID -2245.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2245
+**Timestamp:** 2026-12-03T11:38:08Z
+**Continues:** 2026-09-28-2244
+**Title:** Dispatch 2026-12-03-03: step 1's leaves (layers 0 to 2 of R-1) into `:shared`
+**Change:** on `shared-leaves`: the track models, `GeoDistance`, `AlertDelivery`, `BarometricHeight`, the sampler, `NetworkProviderFix`, `TrackRepository`, `MovingPace`, `LiveHeight`, `TrackSelfJoin` into `:shared`, with only the edits a pre-build report names.
+**Scope boundary:** no test moves; a build change (for example for Compose stability) only on the planner's word after the report.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** E1, E2 (in `GeoDistance` and `TrackSelfJoin`), E3 and the verifiers; the pin for Forager-iOS.
+**Dispatch-file:** prompts/preserved/2026-12-03-03-shared-leaves.md
+**Notes:** Written by the port's planner by hand. Next free ID -2246.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2246
+**Timestamp:** 2026-12-03T11:38:28Z
+**Continues:** 2026-09-28-2244, 2026-09-28-2243
+**Title:** Dispatch 2026-12-03-04: the database's entities and migrations into `:shared` on Room 3, a pre-build report first
+**Change:** none yet: a report on branch `shared-database` (and a throwaway `shared-database-probe` if needed) on what moving the 18 entities, 21 migrations and `ForagerDatabase` into `:shared` takes, including whether `:shared` needs an Android target.
+**Scope boundary:** the report and a throwaway probe only; the build change is the owner's.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** the report with the shapes and a recommendation, taken to the owner.
+**Dispatch-file:** prompts/preserved/2026-12-03-04-shared-database.md
+**Notes:** Written by the port's planner by hand. Next free ID -2247.
