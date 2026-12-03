@@ -538,6 +538,14 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Classes that moved to :shared, which is not built with the Compose compiler, arrive here with no $stable field, and
+// Compose would treat them as unstable. This file lists the ones that were stable while they lived in :app (measured,
+// docs/audits/2026-12-03-shared-leaves.md, section 5). The owner: "Accept all four (Recommended)", accepting that 10
+// :app classes still read unstable (RECORD -2248). A class moved to :shared later is added here only if it was stable.
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability-shared.conf"))
+}
+
 dependencies {
     // BRouter v1.7.10, vendored (third_party/brouter): the trail router behind domain/routing/TrailRouter.
     implementation(project(":brouter"))

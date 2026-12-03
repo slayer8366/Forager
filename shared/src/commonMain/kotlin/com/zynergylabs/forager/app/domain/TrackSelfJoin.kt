@@ -2,7 +2,6 @@ package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.TrackPoint
-import java.util.PriorityQueue
 import kotlin.math.floor
 
 /**
@@ -75,7 +74,7 @@ fun joinedTrackHome(points: List<TrackPoint>, epsilonMeters: Double = SELF_JOIN_
     joinedTrackRoute(points, epsilonMeters).let { JoinedTrackHome(meters = it.meters, joinEdgeCount = it.joinEdgeCount, joinsOnRoute = it.joinsOnRoute) }
 
 /** See [JoinedTrackRoute] and [joinedTrackHome]: the search, with the route it found. */
-internal fun joinedTrackRoute(points: List<TrackPoint>, epsilonMeters: Double = SELF_JOIN_EPSILON_METERS): JoinedTrackRoute {
+fun joinedTrackRoute(points: List<TrackPoint>, epsilonMeters: Double = SELF_JOIN_EPSILON_METERS): JoinedTrackRoute {
     require(points.isNotEmpty()) { "joinedTrackHome needs at least one point" }
     require(epsilonMeters >= 0.0) { "epsilonMeters must not be negative, was $epsilonMeters" }
     val n = points.size
@@ -120,7 +119,7 @@ internal fun joinedTrackRoute(points: List<TrackPoint>, epsilonMeters: Double = 
     val previous = IntArray(n) { -1 }
     val previousViaJoin = BooleanArray(n)
     distance[source] = 0.0
-    val queue = PriorityQueue<QueueEntry>()
+    val queue = QueueEntryHeap()
     queue.add(QueueEntry(0.0, source))
     while (queue.isNotEmpty()) {
         val entry = queue.poll()!!
@@ -160,7 +159,7 @@ internal fun joinedTrackRoute(points: List<TrackPoint>, epsilonMeters: Double = 
  * The search is the one [joinedTrackHome] always ran; it returns the predecessor chain it already
  * held, and [joinedTrackHome] is this with the chain dropped, so the two cannot differ.
  */
-internal data class JoinedTrackRoute(
+data class JoinedTrackRoute(
     val meters: Double,
     val joinEdgeCount: Int,
     val joinsOnRoute: Int,
@@ -181,6 +180,55 @@ private class Join(val to: Int, val meters: Double)
 
 private class QueueEntry(val distance: Double, val node: Int) : Comparable<QueueEntry> {
     override fun compareTo(other: QueueEntry): Int = distance.compareTo(other.distance)
+}
+
+/**
+ * `java.util.PriorityQueue`'s binary heap as JDK 21 implements it (`offer`'s sift-up, `poll`'s sift-down), ported line
+ * for line so that entries come out in exactly its order, ties included: which of two equally distant entries is taken
+ * first decides [JoinedTrackRoute.route] and [JoinedTrackRoute.joinsOnRoute] when two routes home are equally long.
+ */
+private class QueueEntryHeap {
+    private val es = ArrayList<QueueEntry>()
+
+    fun isNotEmpty(): Boolean = es.isNotEmpty()
+
+    fun add(x: QueueEntry) {
+        var k = es.size
+        es.add(x)
+        while (k > 0) {
+            val parent = (k - 1) ushr 1
+            val e = es[parent]
+            if (x.compareTo(e) >= 0) break
+            es[k] = e
+            k = parent
+        }
+        es[k] = x
+    }
+
+    fun poll(): QueueEntry? {
+        if (es.isEmpty()) return null
+        val result = es[0]
+        val n = es.size - 1
+        val x = es.removeAt(n)
+        if (n > 0) {
+            var k = 0
+            val half = n ushr 1
+            while (k < half) {
+                var child = (k shl 1) + 1
+                var c = es[child]
+                val right = child + 1
+                if (right < n && c.compareTo(es[right]) > 0) {
+                    child = right
+                    c = es[child]
+                }
+                if (x.compareTo(c) <= 0) break
+                es[k] = c
+                k = child
+            }
+            es[k] = x
+        }
+        return result
+    }
 }
 
 /** The grid cell is this much wider than ε — see [joinedTrackHome], "Cost". */

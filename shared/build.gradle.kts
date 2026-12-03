@@ -49,6 +49,9 @@ kotlin {
                 // Room 3 (androidx.room3) at the catalog's version. `:app` resolves it to its Android artifact; `:shared`
                 // compiles against the `jvm` one, which has the same signatures for everything the generated code calls.
                 implementation(libs.androidx.room.runtime)
+                // Flow and StateFlow in PressureProvider, RecordingHalts and LiveHeight (dispatch 2026-12-03-03; the owner:
+                // "Accept all four (Recommended)", RECORD -2248). The catalog's version, the one :app already resolves.
+                implementation(libs.kotlinx.coroutines.core)
             }
         }
     }

@@ -49,7 +49,7 @@ import kotlin.math.pow
  * across a gap is the barometer's own, measured at both ends. A point before a walk's first reading or after its last
  * has nothing on one side to bridge from, and gets `null`.
  */
-internal fun barometricHeights(points: List<TrackPoint>): List<Double?> {
+fun barometricHeights(points: List<TrackPoint>): List<Double?> {
     val times = points.map { it.timestampEpochMillis }
 
     val baro: List<Double?> = bridgedAcrossGaps(
