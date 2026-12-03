@@ -37555,3 +37555,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Hazel's findings, not re-derived:** one leak, not two (her prediction of a second path was wrong): a heap dump read with Shark put 105 retained databases in the wrapper's static cache and 16 more behind them through the test's `Application`; after the fix the heap at 8 minutes is 305 MB against the baseline's 330 MB, the one-process suite completes (7657 tests), and CI's test list equals the baseline's row for row apart from two passing `BackupCrossBuildTest` rows. The skip-allowlist failure is gone without a CI change. Two test teardowns now close their databases.
 **Not done:** an independent review; the merge into `pre-main` (the owner's word); `room3` is based on d4475197b, before #519.
 **Notes:** Written by the port's planner by hand. Next free ID -2240.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2240
+**Timestamp:** 2026-12-03T05:22:35Z
+**Continues:** 2026-09-28-2239
+**Title:** The Room 3 review, nothing blocking; the owner: a fungi-asset test, a PR, the merge; the S22 check before promotion to `main`
+**The review:** `docs/audits/2026-12-03-room3-review.md` on `room3`, 16124b194, a fresh session on a different model, from git and CI. Blocking: none. Should-fix: S1, no test opens the shipped fungi database through Room 3's `createFromAsset` with `AndroidSQLiteDriver` (`FungiIndexDatabase.kt:48`-`:53`); S2, the merged result has not been through CI. Notes: the two-build backup run is local only (CI runs a same-build round trip); the planted control shows the schema-validation path only; WAL mode not asserted; `useWriterConnection` is not reentrant. A trial merge with `pre-main` e2e7e3f18 is clean (read by the planner).
+**The owner's words, 2026-12-03, verbatim choice:** **"Fungi test, PR, merge; S22 later (Recommended)"**: Hazel adds a Robolectric test opening the real fungi asset; a PR into `pre-main` whose CI checks the merged result; merge when green; the S22 upgrade check (real data, WorkManager, fungi first launch) runs before `pre-main` is promoted to `main` (rejected: "Fungi test, PR, S22, then merge", "PR and merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2241.
