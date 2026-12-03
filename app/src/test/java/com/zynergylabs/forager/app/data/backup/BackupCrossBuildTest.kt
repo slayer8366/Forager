@@ -6,6 +6,7 @@ import com.zynergylabs.forager.app.domain.RestoreMode
 import java.io.ByteArrayInputStream
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +39,16 @@ class BackupCrossBuildTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
+    // Every phone's database is closed after the case, pass or fail (the owner, RECORD -2237).
+    private val phones = mutableListOf<Phone>()
+
+    private fun phone(name: String) = Phone(context, name, tmp.root).also { phones += it }
+
+    @After
+    fun tearDown() {
+        phones.forEach { it.close() }
+    }
+
     @Test
     fun `write - a full journal's archive, its dump, its photo files and its closed database file`() {
         val dir = System.getenv("FORAGER_CROSS_BUILD_WRITE")?.let(::File) ?: tmp.newFolder("cross")
@@ -57,12 +68,12 @@ class BackupCrossBuildTest {
     /** The writing side: see the class doc. */
     private fun writeTo(dir: File) {
         dir.mkdirs()
-        val phone = Phone(context, "cross-write.db", tmp.root)
+        val phone = phone("cross-write.db")
         phone.seedFullJournal()
         File(dir, ARCHIVE).writeBytes(phone.backUp())
         File(dir, DUMP).writeText(render(phone.dump()))
         phone.close()
-        val selfRestored = Phone(context, "cross-self-restore.db", tmp.root)
+        val selfRestored = phone("cross-self-restore.db")
         runBlocking { selfRestored.service.restore(ByteArrayInputStream(File(dir, ARCHIVE).readBytes()), RestoreMode.REPLACE) }.getOrThrow()
         File(dir, RESTORED).writeText(render(selfRestored.dump()))
         File(dir, FILES).writeText(render(selfRestored.files()))
@@ -77,7 +88,7 @@ class BackupCrossBuildTest {
         val expectedDump = File(dir, DUMP).readText()
         val expectedRestore = File(dir, RESTORED).readText()
 
-        val restored = Phone(context, "cross-read.db", tmp.root)
+        val restored = phone("cross-read.db")
         runBlocking { restored.service.restore(ByteArrayInputStream(File(dir, ARCHIVE).readBytes()), RestoreMode.REPLACE) }.getOrThrow()
         assertEquals("tables after restoring the other build's archive", expectedRestore, render(restored.dump()))
         assertEquals("photo files after restoring the other build's archive", File(dir, FILES).readText(), render(restored.files()))
@@ -86,7 +97,7 @@ class BackupCrossBuildTest {
         val inPlace = context.getDatabasePath("cross-in-place.db")
         inPlace.parentFile?.mkdirs()
         File(dir, LIVE).copyTo(inPlace, overwrite = true)
-        val updated = Phone(context, "cross-in-place.db", tmp.root)
+        val updated = phone("cross-in-place.db")
         assertEquals("tables in the other build's database file, opened in place", expectedDump, render(updated.dump()))
         updated.close()
     }
