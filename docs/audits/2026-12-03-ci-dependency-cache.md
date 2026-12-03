@@ -300,8 +300,8 @@ network before the check (section 15).
 **Confirmed vs inferred.** Confirmed from run logs: everything in sections 12 to 16 with a run and job. Inferred: that
 the lint, release-compile and street-removable jobs need no network from Gradle when warm (their warm logs show no
 download, no 429; they were not run offline); that kind B (plugin not found) is a network answer: it happened on a cold
-home in run 47054891099 and in none of the nine warm Gradle-job starts that restored a full entry, which fits, but
-proves nothing about its cause.
+home in run 47054891099 and in none of the eight Gradle jobs of warm runs 47061162101 and 47079008125, which fits,
+but proves nothing about its cause.
 
 **Could not determine.** How the enhanced provider decides what a failed job's save contains (closed source; the
 pruning is observed, not read). Whether GitHub's eviction reached entries in the order I give (inferred from
