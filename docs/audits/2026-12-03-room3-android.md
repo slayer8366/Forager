@@ -548,3 +548,49 @@ best-effort checkpoint. Local Gradle on this machine for the cross-build runs, t
 diagnosis (CPU only; the coder profile says CI only for the app). Rerunning the failed jobs of 47012968136 once after an
 OOM, under the owner's earlier ruling for test-JVM memory, rather than only for the outside failure it also carried.
 Not done, left for the planner: any fix for the OOM.
+
+# Fixing the test memory leak: mechanism prediction, before the fix
+
+The owner, verbatim (RECORD -2237 on `records-after-173`): **"Fix the leak (Recommended)"**: tests stop reading through
+Room 3's caching wrapper, test databases are closed in teardown, the second retention path is found; shown by the heap
+staying near the baseline's and the suite completing in one process; no heap change. Written before any change.
+
+**What the two paths are thought to be.**
+1. *The wrapper cache* (certain, read): `getSupportWrapper()` keeps every database it is called on for the life of the
+   JVM (section "The out-of-memory failure"). 114 sessions at 8 minutes.
+2. *The rest* (not yet known): 189 − 114 ≈ 75 `ForagerDatabase_Impl` and all 84 `FungiIndexDatabase_Impl`. No test passes
+   a `FungiIndexDatabase` to the wrapper, and only two test files build one themselves (`LocalFungiIndexRepositoryTest`,
+   which closes it, and `GenerateFungiIndexDbAsset`, skipped). The app itself builds one of each per `AppContainer`
+   (`AppContainer.kt:284, :299`), so 84 `FungiIndexDatabase_Impl` beside 84 `Application` points at **the app's own
+   databases, built by every Robolectric test that starts the app, never closed, and now kept alive** after their
+   `Application` should have been dropped. Room 2 left the same databases unclosed, but nothing outlived the test.
+   Candidates, in the order I will look: a static or thread-local in Room 3 or androidx.sqlite 2.7.1 (a
+   `ThreadLocal` on a long-lived `Dispatchers.IO` thread, such as Room 3's `suspendingTransactionContext`), a coroutine
+   still suspended on a database's scope (an invalidation-tracker or `Flow` collector), or Robolectric's SQLite shadow
+   holding connections Room 3 opened differently. Prediction: one shortest path, shared by most of the 75 and the 84.
+
+**How the second path will be found.** A heap dump (`-XX:+HeapDumpOnOutOfMemoryError`, or `jcmd GC.heap_dump` at the same
+point) of the one-process run *after* the wrapper is gone, read with Square's Shark library (the heap analyzer inside
+LeakCanary; it reads JVM `.hprof` files) to print the shortest strong path from a GC root to a retained
+`FungiIndexDatabase_Impl` and to a retained `ForagerDatabase_Impl`. The fix follows the path, not a guess.
+
+**The fix, in this order, test files only unless the path ends in main code** (said here first if it does):
+1. Replace every `getSupportWrapper()` in the tests (28 calls in 14 files and `Phone`'s `sql`) with a small test-only
+   reader, `RoomDatabase.testSql()`, which does the same `execSQL`, `query` (as a `Cursor`), `insert` and `version` on Room
+   3's own `useWriterConnection`/`useReaderConnection` and keeps no reference after the call. Its writes refresh the
+   invalidation tracker, as 2.8.4's `openHelper` writes did not (inferred to matter to no test; the counts will say).
+   `room3-sqlite-wrapper` then leaves the test classpath.
+2. Close the databases the tests do not close, in teardown, where the path says they are held: if they are the app's
+   own, through the test that started the app (its `AppContainer`), not by changing how the app opens them.
+3. Whatever the heap dump shows the second path needs.
+
+**Evidence predicted.** At the same point of the one-process local run (8 minutes), the class histogram shows
+`ForagerDatabase_Impl`, `FungiIndexDatabase_Impl` and `Application` in single digits, as the baseline's 8/8/8, and the heap
+near the baseline's 297 MB (within about 10%). The one-process run completes, 7657 tests, with the same five local-only
+failures as the baseline and nothing else. CI green on all jobs, with counts equal to `bb176f5ac`'s except the two harness
+rows (passing now, not skipped).
+
+**The skip-allowlist failure at `bb176f5ac`** is already resolved on `room3`: since `328ed2c53` the two harness cases run
+and pass in an ordinary build (a same-build round trip), so nothing is skipped and CI's allowlist is not touched. The
+other way, adding them to the allowlist, would be a change to `.github/workflows/ci.yml`, a CI change the owner rules on;
+it is not made.
