@@ -729,4 +729,14 @@ The owner, verbatim (RECORD -2240 on `records-after-173`): **"Fungi test, PR, me
   `sortedBy`: "lion's mane" sorts before "lion's-mane". The database opened and the rows read correctly in that run; I
   fixed the expectation, not the code.
 - **Count change:** `testDebugUnitTest` goes from 7657 to 7658, the one new case.
-- **CI:** below.
+- **CI run 47042369741 at `360b18fa7`: success on every job.**
+  - Attempt 1:
+    - The Street-map-deleted job (144033651666) failed on the known outside failure: "Plugin [id:
+      'org.jetbrains.kotlin.android', version: '2.4.21', apply: false] was not found".
+    - Every other job was green: "Build, test, publish APK" 144033651629, lint, release compile, cutter, map style,
+      Worker. No-debug-sources was skipped, as on any branch.
+  - Attempt 2 (failed jobs re-run): Street-map-deleted job 144042055659 success, 7652 tests, 0 failures, 24 skipped.
+  - No `e:` line.
+  - `testDebugUnitTest`: 7658 tests, 0 failures, 0 errors, 24 skipped. `testDebugUnitTestOlderSdks`: 24/0/0/0.
+  - The row list equals `5434ce837`'s (CI 47029778845) plus the one new row, which passes.
+  - "Verified" twice: no test-only class in the APK; credits cover 198 modules and 2 NOTICE files.
