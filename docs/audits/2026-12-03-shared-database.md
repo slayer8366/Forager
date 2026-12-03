@@ -476,3 +476,32 @@ Running the common metadata compile and the iOS KSP and klib compiles locally (C
 CI run's failed jobs once after outside failures, and not a third time for the control's build job. The comment block added
 to `shared/build.gradle.kts` and the KDoc of `ALL_MIGRATIONS` updated for "public". Committing with the hazel-ct clone's
 identity (this clone had none) and the dispatch's trailer.
+
+---
+
+# Step 4: S1 and S2 from the review (prediction for the CI checks, written before those runs)
+
+The owner, verbatim (RECORD -2250 on `records-after-173`, read at `4f4515c46`): **"Fix S1 and S2, then PR and merge
+(Recommended)"**: "the schema exported from `kspJvm` only; a CI step failing if `app/schemas` changes; then a PR into
+`pre-main`, merged when green" (rejected: "PR and merge now", "Fix S1 only"). Review: `docs/audits/2026-12-03-shared-database-review.md`
+(427aac862). `origin/pre-main` still `3d763ef31`.
+
+**Order, stated plainly:** S1's local runs (the race reproduced on `427aac862`, then the fix's 20 runs) were done before this
+section was written; their results are in the results section below and are not predictions. What follows predicts the CI
+runs only.
+
+- **S1, the change:** `shared/build.gradle.kts`'s single `ksp { arg("room.schemaLocation", …) }` becomes a per-task option:
+  `kspKotlinJvm` writes `app/schemas`, every other KSP task of `:shared` writes `shared/build/room-schemas/<task>/`.
+  `shared/` changes, so there is a new pin.
+- **S2, the change:** a step "Check the Room schema export is what is committed" in the existing `build` job of
+  `.github/workflows/ci.yml`, after "Verify the version on the built APK" and before "Run the unit tests": `git status
+  --porcelain --untracked-files=all -- app/schemas` must be empty (a modified file or an untracked one fails it).
+- **Prediction, the branch's CI:** every job green, the new step printing "Verified: app/schemas/ is exactly what the build
+  exported."; counts and the 7682 rows as in step 3 (nothing in `:app` or the tests changes).
+- **Prediction, the control** (`shared-database-schema-check-revert`, throwaway, never merged): one schema-relevant change to
+  an entity with no version bump: `WaypointEntity`'s `@Entity` gains one more index, `Index("name")`, which compiles with no
+  other edit. Room's export rewrites `24.json` (new index entry and a new identity hash), so **the new step fails the build job
+  with "The Room schema the build exported differs from app/schemas/ as committed:" and ` M app/schemas/…/24.json`**, and the
+  unit-test step does not run in that job. The Street-map job (no such step) will run the tests, and the migration tests that
+  validate against `24.json` or open a migrated database will fail there on the changed hash; their names are not predicted,
+  since they are not this control's subject.
