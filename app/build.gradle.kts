@@ -566,6 +566,10 @@ dependencies {
     // itself is gone — see that plan doc and git history for the swap.
     implementation(libs.maplibre.android.sdk)
     implementation(libs.androidx.room.runtime)
+    constraints {
+        // WorkManager's own Room 2 runtime, held where the app's Room 2.8.4 pin used to put it (gradle/libs.versions.toml).
+        implementation(libs.androidx.workmanager.room2.runtime)
+    }
     ksp(libs.androidx.room.compiler)
     implementation(libs.nga.mgrs)
     implementation(libs.androidx.datastore.preferences)
