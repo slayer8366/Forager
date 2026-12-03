@@ -178,3 +178,144 @@ always "before compile": #519's 429 hit at `:app:testDebugUnitTest`, after 24 ta
 merge); Robolectric's cache writes restricted the same way (the size limit made it necessary); the offline proof also
 cuts the network with a namespace, not only `--offline`, because `--offline` does not stop the wrapper or Robolectric's
 own fetcher. No index row in `docs/audits/README.md`: recent dispatches add theirs at merge.
+
+# The change and the evidence (written after step 2 and step 3)
+
+## 10. The change, as built
+
+`983697f87` on `ci-cache`, `.github/workflows/ci.yml` only (+42, -5): `cache-read-only: ${{ github.event_name ==
+'pull_request' }}` on the four `setup-gradle` steps; the Robolectric `actions/cache` step in the build and
+street-removable jobs split into `actions/cache/restore` and `actions/cache/save` (`if: success() &&
+github.event_name != 'pull_request' && steps.robolectric.outputs.cache-hit != 'true'`), same pinned SHA, path and
+key. Each change carries a comment citing RECORD -2241. No Gradle file, version, test or SDK script changed.
+
+## 11. Runs (all `workflow_dispatch`, started by me)
+
+| Run | Branch, commit | What it is | Result |
+| --- | --- | --- | --- |
+| 47027925628 | `pre-main` e2e7e3f18 (push) | baseline | green, attempt 1 |
+| 47054856638 | `ci-cache` 983697f87 | **cold** | green, attempt 1 |
+| 47061162101 | `ci-cache` 983697f87 | **warm** | green, attempt 1 |
+| 47054891099 | `ci-cache-offline-check` 983697f87 | that branch's cold run | attempt 1: lint and build failed, plugin not found (kind B, cold home); attempt 2 (failed jobs only): green |
+| 47061165920 | offline branch ec2ac0022 | offline check 1 | build failed: plugin not found offline; lint failed: Maven Central 429 |
+| 47065362180 | offline branch 94b80b255 | online, ci-cache's workflow | green |
+| 47068946649 | offline branch 04cc11ebe | offline check 2 | build failed: "Failed to find target with hash string 'android-37.0'" |
+| 47071759489 | offline branch fbcfc4913 | offline check 3 (SDK packages pre-installed) | build failed: kotlin-stdlib, "No cached version available for offline mode" |
+| 47075232277 | offline branch 43a9b3860 | online, ci-cache's workflow | green |
+| **47079008125** | offline branch **c2b828964** | **offline check 4** | **green, every job** |
+
+`ci-cache-offline-check` is throwaway and never to be merged; its workflow differs from `ci-cache`'s only in the
+build job (an added step and the two Gradle commands).
+
+## 12. Cold against warm (build job 144075575149 against 144096731137; the other three Gradle jobs alike)
+
+- Cold: "cache-read-only: false", "Gradle User Home cache not found. Will initialize empty.", "Cache not found for
+  input keys: robolectric-Linux-bd9d37...", "Downloading https://services.gradle.org/distributions/gradle-9.7.0-bin.zip"
+  in all four jobs; entries saved at job end.
+- Warm: "Cache hit for: gradle-home-v2|Linux-X64|build[b8a35c...]-983697f87..." (7 MB) and the entries it references:
+  dependencies 745 MB, transforms 408 MB, wrapper zips 143 MB, instrumented jars, Kotlin and Groovy DSL;
+  "Cache hit for: robolectric-Linux-bd9d37..." (622 MB). **No** "Downloading https://services.gradle.org" line in any of
+  the four jobs, no 429, no plugin failure.
+- Time, assembleDebug: baseline 4m 39s, cold 4m 3s, warm 3m 3s; release-compile 4m 42s, 5m 33s, 3m 11s. The test
+  invocation's time is dominated by the tests (18m 24s, 16m 43s, 22m 28s) and tells nothing about the cache.
+
+## 13. Counts and task outcomes against the baseline
+
+- Build job: 7679 tests in 1160 suites (testDebugUnitTest 1154 result files, testDebugUnitTestOlderSdks 6), 0 failures,
+  0 errors, 24 skipped, in the baseline, the cold, the warm and the offline run. The per-suite table rows of the warm
+  run and of offline run 47079008125 each equal the baseline's, 1160 of 1160, 0 differing lines.
+- Street-removable: 7649 in 1154 suites, 24 skipped, baseline, cold and warm.
+- Every `> Task` line, sorted, warm against baseline: 0 differing lines in build (112 lines), street-removable (112),
+  lint (47), release-compile (75). The offline run's build job against the baseline: 0 differing (112). `FROM-CACHE`:
+  0 in every log. The split stays "46 executed" then "24 executed, 17 up-to-date"; the 17 are tasks assembleDebug ran
+  one step earlier in the same job, identical in the baseline.
+
+## 14. The offline proof (run 47079008125, build job 144157692779)
+
+Restored `gradle-home-...build...-43a9b3860...` (written by green run 47075232277) and the Robolectric entry. The
+throwaway step printed "Outside the namespace: HTTP 429" (Maven Central was refusing this runner at 09:45:13Z), then,
+inside a network namespace with only loopback, "curl: (6) Could not resolve host: repo.maven.apache.org" and "inside:
+user runner, HOME=/home/runner", with the wrapper distribution present. Both Gradle invocations then ran as
+`./gradlew --offline` inside such a namespace, each preceded by the same failing control: "BUILD SUCCESSFUL in 2m 7s,
+46 actionable tasks: 46 executed", then "BUILD SUCCESSFUL in 18m 51s, 41 actionable tasks: 24 executed, 17 up-to-date",
+7679 tests, 0 failures, 24 skipped. So for the build job, the wrapper, every plugin, every dependency and Robolectric's
+android-all jars came from the cache; nothing in either invocation could reach a network. Not shown for the other
+three Gradle jobs (inferred from their warm logs only).
+
+One difference from the real workflow, made in the throwaway branch only: two SDK packages were installed with the
+network before the check (section 15).
+
+## 15. What still reaches the network on a warm run, and would a 429 there still fail it
+
+- **AGP installs two SDK packages itself during the first Gradle invocation of every Gradle job**: "Installing Android
+  SDK Platform 37.0" and "Installing Android SDK Build-Tools 36" (warm run, all four jobs: two "Checking the license
+  for package" lines each; baseline the same). `compileSdk = 37` (`app/build.gradle.kts:243`) needs `android-37.0`, and
+  the script installs `platforms;android-37.1` and `build-tools;37.0.0` (`setup-android-sdk.sh:45`-`:48`). From
+  dl.google.com, not cached. **An outage or 429 there still fails the job**, inside the Gradle step. Offline check 2
+  failed on exactly this.
+- The SDK script itself (dl.google.com: command-line tools and three packages): uncached by design (`ci.yml:131`-`:136`);
+  a failure there still fails the job.
+- The GitHub cache service, action downloads, `npm ci` (registry.npmjs.org), the BRouter jar and map-style assets
+  (github.com, codeload.github.com). Not Gradle's; unchanged.
+- Gradle itself: nothing, for the build job (section 14). A Maven Central 429 at the moment of a warm build job did
+  not fail it (section 14, the outside control).
+
+## 16. Cache sizes, as GitHub reports them
+
+- One ref's full set, `ci-cache` after its warm run: 14 entries, **4.44 GB** (dependencies 687 MB to 883 MB per job,
+  four different sets; transforms 367 MB to 427 MB per job; wrapper 150 MB shared; Robolectric 652 MB; four small
+  home entries).
+- Repository total after these runs: **10.23 GB in 49 entries, every one of them on `ci-cache-offline-check`
+  (10.68 GB listed)**. GitHub evicted everything else, least recently used first: the 12 Robolectric entries that
+  existed before (`pre-main`, `room3`, `refs/pull/520/merge` and others) between about 07:25Z and 08:00Z, and
+  `ci-cache`'s own entries by about 09:50Z. Each run at a new commit writes a new home entry and new transforms or
+  dependencies entries when their content differs, so one busy branch alone fills the 10 GB.
+
+## 17. Two properties of this design found by the evidence, for the planner and the owner
+
+1. **A failed job still saves, and what it saves is worse than what it restored.** Run 47054891099's attempt 1 failed at
+   configuration and saved a home that referenced a 903-byte dependencies entry; the rerun could not replace it,
+   because the home key ends in the commit SHA ("entry with key already exists"). Offline check 2 failed early and
+   saved a dependencies entry of 132 MB, pruned from the 745 MB it restored, under a newer key; the next run restored
+   that and lacked kotlin-stdlib. setup-gradle (basic and enhanced alike, `cache-service-basic.ts` and the run logs)
+   has no "save only on success" input. On `pre-main` this means: one failed push job leaves every PR into `pre-main`
+   restoring a thin entry, so downloading again as today, until the next green push. Not worse than before the change,
+   but the protection is gone for that stretch.
+2. **Size.** About 4.4 GB per writing ref against a 10 GB repository limit. As built, every "Run this branch" run writes
+   (section 6, item 1), so two or three active branches evict `pre-main`'s entries, which is the cache PRs read.
+   Options, not chosen: (a) as built; (b) only pushes write (`main`, `pre-main`, `dev`); "Run this branch" then reads
+   only its own ref and `main`, so it stays cold, and this change could not have been shown warm before merge;
+   (c) (b) plus fewer per-job copies, for example one job writing and the others reading (not tried, size unverified).
+
+## 18. Predictions scored (section 8)
+
+- Cold run: **held** (not found, wrapper download, saves, Robolectric miss then save).
+- Warm run: **held** (restores, no wrapper download, counts and task lines equal to baseline, no FROM-CACHE).
+- Offline run succeeds: **held only on the fourth attempt.** Wrong about why it could fail: I named the wrapper and a
+  test needing the network; the real causes were a failed earlier job's saved entry (twice) and AGP's own SDK installs.
+- What still reaches the network: **incomplete**: I missed AGP's SDK installs inside the Gradle step.
+
+## 19. Disclosures for sections 10 to 18
+
+**Confirmed vs inferred.** Confirmed from run logs: everything in sections 12 to 16 with a run and job. Inferred: that
+the lint, release-compile and street-removable jobs need no network from Gradle when warm (their warm logs show no
+download, no 429; they were not run offline); that kind B (plugin not found) is a network answer: it happened on a cold
+home in run 47054891099 and in none of the nine warm Gradle-job starts that restored a full entry, which fits, but
+proves nothing about its cause.
+
+**Could not determine.** How the enhanced provider decides what a failed job's save contains (closed source; the
+pruning is observed, not read). Whether GitHub's eviction reached entries in the order I give (inferred from
+`last_accessed_at` and the listing before and after, not from an eviction log).
+
+**Premises that were wrong.** Mine, in section 8: the wrapper as the likely offline failure (it was restored every time);
+"what still reaches the network" without AGP's SDK installs. The dispatch's expectation that a warm `--offline` run of
+the build job's invocation can succeed as the workflow stands: it cannot, because `--offline` stops AGP's SDK
+installs; it succeeded only with the two packages installed first, on the throwaway branch.
+
+**Decided beyond scope.** The offline check also cut the network with a namespace; two SDK packages were installed on
+the throwaway branch before the check; the throwaway branch took six runs, which filled the repository's cache quota and
+caused the evictions in section 16 (its entries remain; deleting them, and the branch, is the owner's or planner's
+call). One push of mine was refused: a non-fast-forward on `ci-cache-offline-check` after a mistyped `git revert`
+left me amending a local copy of the already-pushed ec2ac0022 (message only, no content change); I reset that branch
+to the remote and continued, nothing lost and no force push. No change was made to the design after the evidence: the
+two properties in section 17 are reported, not fixed.
