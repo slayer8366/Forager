@@ -37591,3 +37591,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** a warm run whose Gradle invocation succeeds with `--offline`; test counts equal to the baseline; no test or compile task from cache; the cache's size.
 **Dispatch-file:** prompts/preserved/2026-12-03-02-ci-dependency-cache.md
 **Notes:** Written by the port's planner by hand. Next free ID -2243.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2243
+**Timestamp:** 2026-12-03T07:04:59Z
+**Continues:** 2026-09-28-2240, 2026-09-28-2236
+**Title:** PR #520 merged: Room 3.0.3 for Android's database code on `pre-main`
+**The owner's word:** "Fungi test, PR, merge; S22 later (Recommended)" (-2240).
+**Merged:** `room3` into `pre-main` with a merge commit, 3d763ef31; branch kept. The fungi-asset test (360b18fa7, the review's S1) on the branch, CI 47042369741 green. PR CI run 47047940794 on the merged result green on all 8 jobs on attempt 2, after a Maven Central 429 on the Street-map job's Robolectric jar in attempt 1.
+**Before `pre-main` reaches `main`, required:** the S22 upgrade over the current release with real data, WorkManager's existing job database, the fungi asset on first launch (-2240).
+**Notes:** Written by the port's planner by hand. Next free ID -2244.
