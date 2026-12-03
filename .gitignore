@@ -10,6 +10,7 @@
 .cxx
 local.properties
 /app/build
+/shared/build
 
 # A track export is a precise trace of where someone walked. The repository is public; no GPX
 # ever goes in it (owner decision, timestamp-filter dispatch). The four exports behind

@@ -6,6 +6,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
+import com.zynergylabs.forager.app.data.local.create
 import com.zynergylabs.forager.app.data.local.MigrationTestFile
 import com.zynergylabs.forager.app.data.local.SchemaAssets
 import com.zynergylabs.forager.app.domain.ErrorLog
