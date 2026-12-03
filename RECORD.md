@@ -37566,3 +37566,28 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-03-room3-review.md` on `room3`, 16124b194, a fresh session on a different model, from git and CI. Blocking: none. Should-fix: S1, no test opens the shipped fungi database through Room 3's `createFromAsset` with `AndroidSQLiteDriver` (`FungiIndexDatabase.kt:48`-`:53`); S2, the merged result has not been through CI. Notes: the two-build backup run is local only (CI runs a same-build round trip); the planted control shows the schema-validation path only; WAL mode not asserted; `useWriterConnection` is not reentrant. A trial merge with `pre-main` e2e7e3f18 is clean (read by the planner).
 **The owner's words, 2026-12-03, verbatim choice:** **"Fungi test, PR, merge; S22 later (Recommended)"**: Hazel adds a Robolectric test opening the real fungi asset; a PR into `pre-main` whose CI checks the merged result; merge when green; the S22 upgrade check (real data, WorkManager, fungi first launch) runs before `pre-main` is promoted to `main` (rejected: "Fungi test, PR, S22, then merge", "PR and merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2241.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2241
+**Timestamp:** 2026-12-03T06:56:45Z
+**Continues:** 2026-09-28-2230, 2026-09-28-2240
+**Title:** The owner: cache dependencies in CI to end the 429 and plugin-download failures
+**The owner's words, 2026-12-03, verbatim:** "Go ahead and cache dependencies in CI to end those", after the planner reported the seventh such failure across the two repositories (here: the plugin "was not found" of -2230, PR #519's and PR #520's Robolectric jar 429s, the fungi-test run's plugin failure).
+**Found by the planner:** `ci.yml:115`-`:117` already uses `setup-gradle`, which writes its cache only from the default branch `main`; work lands on `pre-main`, so runs start cold (PR #519's build job: "Gradle User Home cache not found. Will initialize empty.").
+**Notes:** Written by the port's planner by hand. Next free ID -2242.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2242
+**Timestamp:** 2026-12-03T06:57:05Z
+**Continues:** 2026-09-28-2241
+**Title:** Dispatch 2026-12-03-02: CI's dependency cache written where work lands, proven with an offline run
+**Change:** workflow files on `ci-cache` from `pre-main`.
+**Scope boundary:** no Gradle file, version, test or SDK-script change; Gradle's build and configuration caches stay off.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** a warm run whose Gradle invocation succeeds with `--offline`; test counts equal to the baseline; no test or compile task from cache; the cache's size.
+**Dispatch-file:** prompts/preserved/2026-12-03-02-ci-dependency-cache.md
+**Notes:** Written by the port's planner by hand. Next free ID -2243.
