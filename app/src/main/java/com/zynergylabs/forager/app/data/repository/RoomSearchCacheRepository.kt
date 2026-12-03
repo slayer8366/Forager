@@ -132,12 +132,12 @@ private fun CachedSearchEntity.toRegion() = Region(lat = lat, lng = lng, radiusK
  */
 private fun CachedSearchEntity.toFilter(): TaxonFilter = when {
     filterIconicTaxonName != null -> TaxonFilter.IconicCategory(
-        iconicTaxonName = filterIconicTaxonName,
+        iconicTaxonName = filterIconicTaxonName!!, // PROBE: the branch condition excluded null
         label = filterLabel,
         excludedTaxonId = filterExcludedTaxonId,
     )
 
-    filterTaxonId != null -> TaxonFilter.SpecificTaxon(taxonId = filterTaxonId, label = filterLabel)
+    filterTaxonId != null -> TaxonFilter.SpecificTaxon(taxonId = filterTaxonId!!, label = filterLabel) // PROBE: the branch condition excluded null
 
     else -> error("Cached search '$key' stores neither an iconic taxon name nor a taxon id.")
 }

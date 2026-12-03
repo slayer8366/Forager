@@ -322,7 +322,7 @@ private fun MushroomLogEntryEntity.toDomain(photos: List<LogPhotoEntity>): Mushr
     id = id,
     // lat/lng are stored and read together — see MushroomLogEntryEntity.lat's own doc comment for
     // why null is only ever a paired state, never one set without the other.
-    foundAt = if (lat != null && lng != null) LatLng(lat = lat, lng = lng) else null,
+    foundAt = lat?.let { la -> lng?.let { ln -> LatLng(lat = la, lng = ln) } }, // PROBE: no smart cast across modules
     foundOn = LocalDate.parse(foundOn),
     cap = CapSection(
         shape = capShape.toObservedEnum<CapShape>(),
@@ -379,7 +379,7 @@ private fun MushroomLogEntryEntity.toDomain(photos: List<LogPhotoEntity>): Mushr
             null -> Observed.NotObserved
             else -> Observed.Recorded(
                 SporePrint(
-                    color = sporePrintColorFrom(sporePrintColorKind, sporePrintOtherText),
+                    color = sporePrintColorFrom(sporePrintColorKind!!, sporePrintOtherText), // PROBE: `when` above has excluded null
                     readOn = LocalDate.parse(
                         sporePrintReadOn ?: error("Spore print recorded with no readOn date on entry '$id'"),
                     ),

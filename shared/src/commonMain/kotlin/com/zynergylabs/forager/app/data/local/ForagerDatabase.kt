@@ -1,11 +1,9 @@
 package com.zynergylabs.forager.app.data.local
 
-import android.content.Context
+import androidx.room3.ConstructedBy
 import androidx.room3.Database
-import androidx.room3.Room
 import androidx.room3.RoomDatabase
-import androidx.sqlite.driver.AndroidSQLiteDriver
-import com.zynergylabs.forager.app.BuildConfig
+import androidx.room3.RoomDatabaseConstructor
 
 /**
  * The app's only local database, holding planned trips, the offline search cache, and the
@@ -220,6 +218,7 @@ import com.zynergylabs.forager.app.BuildConfig
     version = 24,
     exportSchema = true,
 )
+@ConstructedBy(ForagerDatabaseConstructor::class)
 abstract class ForagerDatabase : RoomDatabase() {
     abstract fun plannedTripDao(): PlannedTripDao
 
@@ -238,41 +237,6 @@ abstract class ForagerDatabase : RoomDatabase() {
     abstract fun cartographyEntryDao(): CartographyEntryDao
 
     companion object {
-        // The driver (Room 3, dispatch 2026-12-03-01): AndroidSQLiteDriver, the platform's own SQLite, the one Room 2.8.4 reached
-        // through its open helper and the one RoomJournalBackup folds and reads snapshots with. Room 3 picks it by default on
-        // Android; it is named here so the choice is visible. Not the bundled driver, which would ship a second SQLite in the APK.
-        /**
-         * [isDebug] defaults to [BuildConfig.DEBUG] — the parameter exists so a test can force the
-         * release path (`isDebug = false`) against a real missing-migration scenario without needing
-         * an actual release build variant, not so a caller has a reason to override it.
-         */
-        fun create(context: Context, isDebug: Boolean = BuildConfig.DEBUG, name: String = DATABASE_NAME): ForagerDatabase {
-            val builder = Room.databaseBuilder(
-                context.applicationContext,
-                ForagerDatabase::class.java,
-                name,
-            ).setDriver(AndroidSQLiteDriver()).addMigrations(*ALL_MIGRATIONS)
-            // Debug-only — see this class's own doc comment ("Destructive fallback, debug-only") for
-            // why release must never wipe a database instead of crashing on a missing migration.
-            if (isDebug) {
-                builder.fallbackToDestructiveMigration(true)
-            }
-            return builder.build()
-        }
-
-        /**
-         * A database opened over the file at [absolutePath], for **restoring a backup**: the registered
-         * migrations run on that file (a scratch copy, never the live database) and there is **no
-         * destructive fallback in any build**. The debug fallback would answer a missing migration by
-         * silently handing back an empty database, which for a restore is the worst outcome: the user's
-         * backup would be "restored" into nothing. A missing path throws instead.
-         */
-        fun openForRestore(context: Context, absolutePath: String): ForagerDatabase =
-            Room.databaseBuilder(context.applicationContext, ForagerDatabase::class.java, absolutePath)
-                .setDriver(AndroidSQLiteDriver())
-                .addMigrations(*ALL_MIGRATIONS)
-                .build()
-
         /** The file name of the app's database under `databases/` (the backup snapshots exactly this file). */
         const val DATABASE_NAME = "forager.db"
 
@@ -281,7 +245,7 @@ abstract class ForagerDatabase : RoomDatabase() {
          * Internal, not private (dispatch 2026-09-28-658, F9), so the migration tests open their databases with this
          * list rather than each restating it: a test then migrates through exactly what the app registers.
          */
-        internal val ALL_MIGRATIONS = arrayOf(
+        val ALL_MIGRATIONS = arrayOf(
             MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
             MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15,
             MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
@@ -291,4 +255,10 @@ abstract class ForagerDatabase : RoomDatabase() {
         /** The schema version this build writes and can restore up to; the source of truth is the `@Database` annotation's `version`. */
         const val SCHEMA_VERSION = 24
     }
+}
+
+/** PROBE (shared-database-probe, throwaway): Room's KSP processor writes the `actual` for each target (here, `jvm`). */
+@Suppress("KotlinNoActualForExpect", "NO_ACTUAL_FOR_EXPECT")
+expect object ForagerDatabaseConstructor : RoomDatabaseConstructor<ForagerDatabase> {
+    override fun initialize(): ForagerDatabase
 }
