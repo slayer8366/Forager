@@ -15,7 +15,7 @@ import androidx.room3.PrimaryKey
  * decision; the join is done in code), an index because [WaypointDao.getForTrack] filters on it.
  * See [com.zynergylabs.forager.app.domain.model.Waypoint.trackId] for what the link means.
  */
-@Entity(tableName = "waypoints", indices = [Index("createdAtEpochMillis"), Index("trackId")])
+@Entity(tableName = "waypoints", indices = [Index("createdAtEpochMillis"), Index("trackId"), Index("name")])
 data class WaypointEntity(
     @PrimaryKey val id: String,
     val lat: Double,
