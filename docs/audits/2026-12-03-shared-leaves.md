@@ -531,3 +531,184 @@ after; a throwaway run showing the metadata compile refuses a JVM-only call; do 
    invokes; the bytecode of composables whose parameters are now certain-stable (no run-time `$stable` read); the 10
    classes' `<clinit>`; the version string and code; debug inline-scope names in the moved classes, as in the third
    piece. Nothing in resources or the manifest beyond the version.
+
+## 15. The move, as built
+
+- **`767dd6ee8396c0b6e2e4aa1a48ea9fc9a2032900`** on `shared-leaves`, after `699e137e3` (sections 13 and 14, pushed
+  first). `git diff --stat -M 699e137e3 767dd6ee8`: 31 files, the 24 renames, `SystemCurrentTimeProvider.kt` added,
+  `app/compose-stability-shared.conf` added, and `ci.yml`, `app/build.gradle.kts`, `gradle/libs.versions.toml`,
+  `shared/build.gradle.kts`, `TrackRecordingViewModelTest.kt` edited. Against the originals, only five moved files
+  differ: `AlertDelivery.kt` (one line), `BarometricHeight.kt` (one keyword), `CurrentTimeProvider.kt` (the object
+  removed), `GeoDistance.kt` and `TrackSelfJoin.kt` (sections 3.1, 3.2, 3.4); the other 19 are byte-identical renames;
+  the object's eight lines in the new file are the original's text. (read, `diff` of each against `HEAD~` blobs)
+- Built locally first: `:shared:compileCommonMainKotlinMetadata :shared:jvmJar :app:compileDebugUnitTestKotlin`, BUILD
+  SUCCESSFUL, no `e:` line.
+- **For Forager-iOS to pin:** commit **`767dd6ee8396c0b6e2e4aa1a48ea9fc9a2032900`** (CI run 47111528610), `git rev-parse
+  767dd6ee8:shared` = **`51a2cecd0ebd3caeba371cfa94b5b36315b1606b`**. The report commits after it change nothing under
+  `shared/`.
+- **Merge note:** `shared/build.gradle.kts` here gains a `sourceSets { commonMain.dependencies { … } }` block; the
+  database dispatch's branch `shared-database` changes the same file (RECORD -2248's order of merging applies). This
+  branch's `ci.yml` is `pre-main`'s; the `ci-cache` branch also changes `ci.yml`.
+
+## 16. Evidence (step 3), against the predictions of section 14
+
+### Runs, all `workflow_dispatch` started by hand
+
+- **Baseline, run 47111626441**, branch `shared-leaves-baseline` (a throwaway pointer at `66293fa4e`, the report
+  commit, whose code is `pre-main`'s). Success on attempt 2; attempt 1's Street (144271649026) and lint (144271649117)
+  failed at dependency resolution, "Received status code 429" from Maven Central for Robolectric's
+  `nativeruntime-dist-compat-1.0.18.jar`. Read: build 144288724706, Street 144288632132, release 144288723496, lint
+  144288632987 (artifact 15725082793).
+  **Why a separate branch:** my first baseline, 47110861111 on `shared-leaves` itself, was cancelled when I started
+  the move run on the same branch: `ci.yml:43`-`:45` cancels an in-progress run of the same ref. Not read.
+- **Move, run 47111528610**, `shared-leaves` at `767dd6ee8`. **Success on attempt 4.** Attempt 1: build (144271481258)
+  failed on the same 429 and release (144271480769) on "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21',
+  apply: false] was not found"; attempt 2 (failed jobs only): release green (144288614289), build (144288614997) the
+  plugin error; attempt 3: build (144295281436) the plugin error again; attempt 4: build 144304539343 green. Each
+  failure was at dependency or plugin resolution, before any compile of this branch's code; every rerun was "failed
+  jobs only". Read: build 144304539343 (artifacts 15732546539 tests, 15731789357 APK), Street 144271481389, release
+  144288614289, lint 144271481169 (artifact 15722472206).
+- **Planted, run 47111760450**, `shared-leaves-revert` at `e77d2e683`. Failure, as planted, attempt 1.
+- **Metadata control, run 47111770862**, `shared-leaves-metadata-control` at `d719d957e`. Failure, as planted,
+  attempt 1.
+
+Scripts (scratch, not committed): `cases.py` and `cmp.py` (per-case list and comparison), `dexdiff.py` and
+`methdiff.py` (class and method diffs of `dexdump -d` with addresses, pool indices and offsets removed), the lint
+comparison, `ReadStable.java`, `stab.py`. Downloads each in its own directory; Python with `-I`.
+
+### 1. Compile lines: **held, except two warnings not predicted**
+
+No ` e: ` line in any job of the baseline, move or planted runs. Unsuffixed in the move run: `:shared:compileKotlinJvm`,
+`:shared:jvmJar`, `:app:compileDebugKotlin` (build and Street), `:app:compileDebugUnitTestKotlin`,
+`:app:compileReleaseKotlin`; no `FROM-CACHE` anywhere. Actionable tasks equal job for job: build "46: 46 executed" and
+"41: 24 executed, 17 up-to-date"; Street 46 and "41: 15 executed, 26 up-to-date"; release 62; lint 35. The new step:
+"3 actionable tasks: 3 executed", `BUILD SUCCESSFUL in 4s`. Release and lint `w:` lines identical.
+**Not predicted:** in build and Street, two Kotlin warnings are gone, "Unnecessary non-null assertion (!!) on a
+non-null receiver of type 'SundownAlertDetail'" at `SundownWatchTest.kt:131` and `SundownWatchLineTest.kt:110`. Each is
+a second `x.sundown!!` after a first: with `Alert` in another module the first no longer smart-casts the property, so
+the second is no longer redundant. The same mechanism as the test line of section 6, harmless here. The build job also
+has two new Gradle `w:` lines, from the new step's own output (the plugin deprecation and the disabled iOS test task).
+
+### 2. E1, per-case list: **held**
+
+7,682 rows in both (7,634 pass and 24 skipped in `testDebugUnitTest`, 24 pass in `testDebugUnitTestOlderSdks`); no row
+only on either side. Control, same script: row 100's outcome flipped and row 200 deleted, detected as 2 and 1 rows.
+Street "1156 suites: {'tests': 7652, 'failures': 0, 'errors': 0, 'skipped': 24}" in both.
+
+### 3. E2, the planted changes: **held, exactly as predicted**
+
+`shared-leaves-revert`, one commit on the move commit: P1 and P2 of section 14, item 6. Compile log read first: build
+job 144272079902, no ` e: ` line, `:shared:compileKotlinJvm`, `:app:compileDebugKotlin`, `:app:compileDebugUnitTestKotlin`
+unsuffixed; then "7658 tests completed, 12 failed, 24 skipped". The per-case list differs from the baseline's in exactly
+12 rows, all `testDebugUnitTest`, pass to failure, **the twelve named in section 14**, with these messages:
+- P1: `GeoDistanceTest` "every circlePolygonPoints ring point sits the requested radius from the centre",
+  "expected:<10000.0> but was:<10010.000000000877>" (`GeoDistanceTest.kt:221`, inside the case at `:215`).
+- P2: `TrackSelfJoinTest` `:60`, `:105`, `:150`, `:339`, `:359`, `:374` "expected:<1> but was:<2>"; `:74`
+  "expected:<20> but was:<40>"; `:130` "expected:<272> but was:<544>"; `PathHomeTest` `:56` and `:79`, and
+  `TrackRecordingViewModelTest` `:473`, "expected:<1> but was:<2>".
+Street (144272079961): "7628 tests completed, 12 failed", the same twelve by name. Every red is one these edits
+produce. Neither run went red anywhere else. The branch stays on the remote, never merged. The real branch still holds
+the unplanted lines (`origin/shared-leaves`: `EARTH_MEAN_RADIUS_METERS` with no `* 1.001`, `joinsOnRoute++`); the
+two branches differ in those two lines only (`git diff --stat`).
+
+### 4. E3, where the classes are: **held**
+
+Both debug APKs: 27 dex files. Class names 46,788 in the base and 46,789 in the move, the one more being
+`QueueEntryHeap`. The 69 classes from the moved files sat in `classes12.dex` (58) and `classes21.dex` (11) and now sit
+with `QueueEntryHeap` in `classes2.dex`, which holds 80 classes: these 70 and `:shared`'s earlier 10, no `:app` class.
+`classes12.dex` 3,318 to 3,260, `classes21.dex` 244 to 233. No other class changed dex file.
+`SystemCurrentTimeProvider` stays in `classes12.dex`; it differs only in its debug line numbers (new file).
+**Names:** the base has ten `invoke-virtual` sites naming `GeoDistance.metersPerDegree$Forager_app_debug`; the move has
+ten naming `metersPerDegree`, one of them in `classes2.dex` (`TrackSelfJoinKt`) and none naming the old name. `Kept`'s
+getters: `getAnchor$Forager_app_debug` to `getAnchor$Forager_shared`. (read, `dexdump`)
+
+### 5. `$stable`, measured again (local, on `767dd6ee8`, against the base): **held**
+
+Same method as section 5 (Compose reports by a local-only block, and every `:app` class's `$stable` read by
+`ReadStable`): 1,180 `:app` classes, no load error; the 35 moved classes are gone from `:app`. **Of the 48, 38 read `0`
+as in the base and 10 read `8`**, exactly the ten named in section 14 item 4. No other `:app` class differs from the base.
+**The 24 composables, 31 parameters:** 27 parameters (`LatLng` 10, `Region` 7, `Waypoint` 8, plus two `LatLng?` with a
+default) go from "decided at run time" to `stable`, and the 4 `Track` parameters to `unstable` (`Track` was `8` in the
+base, so unstable then too). Metrics: skippable composables 995 to 994, known-stable arguments 18,727 to 18,767,
+known-unstable 126 to 132. The one composable lost its skip path is a lambda inside `TrackExportList`
+(`TrackExportPanelKt.TrackExportList$lambda$3$0$0`, one `skipToGroupEnd` fewer in the dex); why that one: not
+determined.
+
+### 6. The test line still guards: **held**
+
+Scratch test (not committed) in `TrackRecordingViewModelTest.kt` on `767dd6ee8`, calling the fake's `getForDay(5_000,
+10_000)` with five tracks: ended before the day, ended at its start, open, inside, starting after. On the committed
+line: passed (1 test, 0 failures). With the line planted as `it == null || true`: compile log clean, failed with
+"expected:<[endedAtStart, inside, open]> but was:<[endedAtStart, endedBefore, inside, open]>". The file was then
+restored from a copy saved before the plant, and the committed line confirmed present.
+
+### 7. The metadata compile in CI, and its control: **held**
+
+Move run, build job: the step ran `:shared:compileCommonMainKotlinMetadata`, `BUILD SUCCESSFUL in 4s`. Control run,
+build job 144272116013: "Build the debug APK" `BUILD SUCCESSFUL in 3m 51s` (the `jvm` compile accepted the call), then
+the new step `e: …/shared/src/commonMain/…/CurrentTimeProvider.kt:23:40 Unresolved reference 'System'.`, `:shared:
+compileCommonMainKotlinMetadata FAILED`, the job failed. The control branch stays on the remote, never merged.
+
+### 8. Verifiers, jobs, standard library: **held**
+
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath" and "Verified: no test-only class
+or manifest entry in app-debug.apk." in build and Street of both runs. Lint: 15 issues, identical by (id, severity,
+message, locations). Release, Street, route cutter, map style, tile worker green. Local
+`:app:dependencies --configuration releaseRuntimeClasspath` at `767dd6ee8` resolves the base's 198 coordinates exactly,
+`kotlin-stdlib` 2.4.21.
+
+### 9. What else the debug APK differs in: **held, plus one change not predicted**
+
+666 entries each; 13 differ by CRC: the manifest (version) and 12 dex files. Class by class (normalized `dexdump -d`),
+142 classes differ: the 70 moved ones (module encoding, debug names) and 72 others, which are, by method:
+- `<clinit>` of 39 `:app` classes: the run-time `$stable` read of a moved class gone, now a constant (the 10 read `8`;
+  the rest `0` or an `or` with one fewer term);
+- the ten `metersPerDegree` invokes (item 4);
+- 52 composable methods (Compose's code for parameters now certain-stable: across them `Composer.changedInstance`
+  calls 156 to 118, `changed` 114 to 117, 47 `$stable` reads of `LatLng`, `Region`, `Track` and `Waypoint` gone; every
+  other call's count unchanged), and `SystemCurrentTimeProvider`'s and `TurnSide`'s debug line tables;
+- the version: `BuildConfig`, `AppUserAgent`, the settings footer string.
+- **Not predicted: `ShortRecordingKt.isOwnMarkerOf`** (`domain/ShortRecording.kt:32`): `trackId != null && trackId in
+  recordingIds`. With `Waypoint` in another module, `trackId` is no longer smart-cast to `String`, so `in` resolves to
+  the standard library's `Iterable<T>.contains` (`CollectionsKt.contains`) instead of `Set.contains`, and `getTrackId()`
+  is read twice. Same result: `Waypoint.trackId` is a `val` with no custom getter, and `CollectionsKt.contains` calls
+  `Collection.contains` when the receiver is a `Collection` (read, `javap -c` of `kotlin-stdlib-2.4.21`), which a `Set`
+  is. A behaviour change it is not; a mechanism change it is, the third instance of the cross-module smart cast
+  (with section 6 and item 1). No other non-composable method changed beyond the lists above (`methdiff.py`).
+
+### Predictions scored
+
+Items 2 to 8 of section 14 held as written, E2 to the message. Item 1 held but for two test-source warnings that
+disappeared (one cause: the lost smart cast). Item 9 held but for `isOwnMarkerOf`, the same cause, same result.
+Not predicted: the cancelled first baseline (concurrency on one ref), and four outside failures (Maven Central's 429
+twice, the Kotlin plugin "was not found" three times), each cleared by rerunning failed jobs only.
+
+## 17. What this does not show, and what I could not verify
+
+- **Anything on a phone.** JVM tests and APKs read as files; no device, no R8, no signed release. Android's libcore
+  `Math` and `PriorityQueue` (section 3) still not read.
+- **iOS compilation** of these files: the iOS repository's half. Shown: the common-metadata compile, locally and now in
+  CI.
+- **The run-time effect of the 10 unstable classes and of the composables' new code** (extra recomposition, by
+  inference): not measured on a screen.
+- **Why the `TrackExportList` lambda lost its skip path:** not determined.
+
+## 18. Disclosures for sections 13 to 17
+
+**Confirmed against inferred.** Confirmed by reading: every run, job, artifact and count above; both APKs' dex
+layout, names, invokes and class differences; the local `$stable` values and reports; the classpath; the stdlib's
+`contains`. Inferred: that the composables' changes and the lost skip path change work, not output; that
+`isOwnMarkerOf` is unchanged in result (from the code, not a test written for it, though its existing tests passed).
+
+**Could not determine.** As section 17.
+
+**Premises that were wrong.** Mine: "no task added" and "`w:` lines equal" (item 1) missed the lost smart cast's effect
+on two warnings; "nothing else differs" (item 9) missed `isOwnMarkerOf`. And starting the move run on the same branch
+as the baseline cancelled the baseline, which `ci.yml`'s concurrency rule says plainly.
+
+**Decided beyond scope.**
+- The baseline ran on a throwaway branch, `shared-leaves-baseline` (at `66293fa4e`), left on the remote, never merged.
+- The work ran in a separate worktree of this clone, because its main checkout is on another session's `ci-cache`.
+- Local measuring in scratch worktrees (Compose reports block, the scratch guard test and its plant), not committed;
+  the scratch worktrees are removed at the end.
+- Reruns: move attempts 2 to 4 and baseline attempt 2, each "failed jobs only", each after an outside error.
