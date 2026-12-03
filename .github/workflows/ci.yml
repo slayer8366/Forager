@@ -112,16 +112,24 @@ jobs:
           java-version: "21"
 
       - name: Set up Gradle
-        # Caches ~/.gradle (dependencies, wrapper distribution, build cache). Writes the cache
-        # only from main by default, so a PR run reads a warm cache without poisoning it.
+        # Caches ~/.gradle (dependencies and plugins). The action's default writes only from the default
+        # branch, main, where work does not land, so no run ever wrote one (RECORD -2241). Gradle's build cache is
+        # not turned on (gradle.properties), so tasks still execute.
         uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          # RECORD -2241 ("cache dependencies in CI"): every push and "Run this branch" run writes its own ref's
+          # cache; pull requests only read. docs/audits/2026-12-03-ci-dependency-cache.md.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
-      - name: Cache Robolectric's android-all jars
+      - name: Restore Robolectric's android-all jars
+        id: robolectric
         # Robolectric fetches an instrumented android-all jar (~100 MB) into the local Maven
         # repository on first use. Cached rather than skipped: the layout tests are the only
         # thing in this project that measures the Compose tree, and a CI run that quietly
         # dropped them would report a smaller test count and still look green.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        # Restore and save are split (RECORD -2241): a single actions/cache step saved on every event, so every PR
+        # that changed the version catalog stored its own ~622 MB copy. Saved below, never from a pull request.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -516,6 +524,14 @@ jobs:
               sys.exit("Test results are not clean: " + "; ".join(problems) + ".")
           PY
 
+      - name: Save Robolectric's android-all jars
+        # RECORD -2241: not from a pull request, and only on a miss; on success, as actions/cache's own save was.
+        if: success() && github.event_name != 'pull_request' && steps.robolectric.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
+
       - name: Upload the debug APK
         # if: always() -- matches "Upload the test report" below. assembleDebug (and the
         # version check right after it) already ran and produced a real, installable APK by
@@ -562,7 +578,13 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # RECORD -2241 ("cache dependencies in CI"): every push and "Run this branch" run writes its own ref's
+          # cache; pull requests only read. docs/audits/2026-12-03-ci-dependency-cache.md.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - id: robolectric
+        # RECORD -2241: restore always; saved below only off pull requests, as for the Gradle cache.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -616,6 +638,13 @@ jobs:
               sys.exit(f"{needed} did not run")
           if totals["tests"] == 0 or totals["failures"] or totals["errors"]:
               sys.exit(f"not green without the Street map: {totals}")
+      - name: Save Robolectric's android-all jars
+        # RECORD -2241: not from a pull request, and only on a miss; on success, as actions/cache's own save was.
+        if: success() && github.event_name != 'pull_request' && steps.robolectric.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
 
   # Android lint on the debug variant (production release T3; dispatch 2026-10-17-03, owner's go RECORD -1195).
   # A separate job, so the build job above is unchanged. lintDebug fails on any error (lint's abortOnError default)
@@ -642,6 +671,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          # RECORD -2241 ("cache dependencies in CI"): every push and "Run this branch" run writes its own ref's
+          # cache; pull requests only read. docs/audits/2026-12-03-ci-dependency-cache.md.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Install the Android SDK with the repo's own setup script
         run: ./scripts/setup-android-sdk.sh
@@ -693,6 +726,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          # RECORD -2241 ("cache dependencies in CI"): every push and "Run this branch" run writes its own ref's
+          # cache; pull requests only read. docs/audits/2026-12-03-ci-dependency-cache.md.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Install the Android SDK with the repo's own setup script
         run: ./scripts/setup-android-sdk.sh
