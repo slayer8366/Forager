@@ -364,3 +364,90 @@ Gradle job logs two "Checking the license for package" lines (AGP installing Pla
 4. **No SDK download inside Gradle** in runs 2 and 3: no "Checking the license for package" or "Installing Android SDK"
    line inside any Gradle step; the setup script's step lists the two new packages.
 5. Afterwards I delete every cache entry these runs wrote on `ci-cache`.
+
+## 22. The rework as built
+
+`5be82ed76` (`.github/workflows/ci.yml` and `scripts/setup-android-sdk.sh` only), as in section 20. The workflow-level
+`CACHE_WRITER` holds the one condition; each Gradle job has the two restore steps after `setup-gradle`
+(`cache-disabled: true`) and the save steps after its last check, before its uploads. `5fb4c6d5d` reverts the two
+throwaway commits, so the branch's workflow is `5be82ed76`'s (`git diff 5be82ed76 5fb4c6d5d -- .github scripts`:
+empty).
+
+## 23. Runs (all `workflow_dispatch` on `ci-cache`)
+
+| Run | Commit | Workflow | Result |
+| --- | --- | --- | --- |
+| 47110617203 | 4a591bab7 (throwaway) | saving forced on for `ci-cache`; planted `exit 1` before the saves in each Gradle job | build, lint, release-compile failed at the planted step; street-removable failed earlier at configuration, "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] was not found" (cold, outside) |
+| 47115927409 | 2ad11b3d6 (throwaway) | saving forced on, no planted failure | attempt 1: release-compile failed at configuration, the same plugin error (outside); rerun of that job only, attempt 2: green |
+| **47121182905** | **5fb4c6d5d** | **the workflow to merge** | **green, attempt 1** |
+
+## 24. A failed job saves nothing (run 47110617203)
+
+Job steps (GitHub's step list): build 144268103540, "Build the debug APK" success, "Run the unit tests" success, planted
+step failure, "Save the Gradle distribution" skipped, "Save Gradle's downloaded plugins and dependencies" skipped, "Save
+Robolectric's android-all jars" skipped. Lint 144268103590 and release-compile 144268103044: their Gradle step success,
+planted step failure, both saves skipped. Street-removable 144268103474: Gradle failed, all three saves skipped. After the
+run, `actions/caches?ref=refs/heads/ci-cache`: **0 entries**. The saves were allowed (forced) and the Gradle work had
+filled `~/.gradle`; the only thing that kept them from running was the job's failure. Run 47115927409's release-compile
+attempt 1 (144286798417) is a second, unplanted instance: Gradle failed, both saves skipped.
+
+## 25. A green job saves; a following run restores
+
+- Run 47115927409, cold: every restore "Cache not found"; the wrapper download in each job; then "Cache saved with key:
+  gradle-deps-Linux-build-bf864c...", the same for street-removable and lint, then release-compile's on its rerun;
+  the distribution saved once (lint), the other jobs' distribution saves "Unable to reserve cache ... another job may be
+  creating this cache" (a warning; those jobs green). Robolectric saved once (street-removable).
+- Run 47121182905, the workflow to merge: "Cache hit for" and "Cache restored from key" for the distribution and the
+  job's dependency entry in all four Gradle jobs and Robolectric in build and street-removable; **no** "Downloading
+  https://services.gradle.org"; every save step **skipped** (exact hit, and `CACHE_WRITER` false on a branch run).
+
+## 26. Counts and tasks against baseline 47055022653
+
+Run 47121182905: build 7682 tests in 1162 suites, 0 failures, 24 skipped, per-suite rows 0 differing; street-removable
+7652 in 1156, 24 skipped. Every `> Task` line, sorted, against the baseline: 0 differing in build (112), street-removable
+(112), lint (47), release-compile (75). `FROM-CACHE`: 0. 429: 0.
+
+## 27. No SDK download from inside Gradle
+
+Baseline: 2 "Checking the license for package" lines in each Gradle job (AGP installing Platform 37.0 and Build-Tools
+36). Runs 47115927409 and 47121182905: **0** in every Gradle job, and no "Installing Android SDK" line after "Welcome to
+Gradle". The setup script's step now shows two Build-Tools and two Platform 37 installs (run 47110617203, build job).
+The build compiles against `compileSdk = 37` without AGP installing anything, so `android-37.0` is the script's.
+
+## 28. Sizes, and the cleanup
+
+One writing ref's full set, as written by run 47115927409: 6 entries, **3.94 GB** (dependencies: build 0.78, street-removable
+0.78, lint 0.89, release-compile 0.69 GB; distribution 0.15 GB; Robolectric 0.65 GB). Two writing refs (`pre-main`,
+`main`): about 7.9 GB of 10 GB. **All 6 entries deleted** after run 47121182905 (`actions/caches?ref=refs/heads/ci-cache`:
+0). Note: until this merges, other branches' runs under the old workflow still write a 0.65 GB Robolectric copy each
+(11 entries, 7.2 GB at the time of the cleanup), and those can evict `pre-main`'s entries once they exist.
+
+## 29. Predictions scored (section 21)
+
+1 held (all saves skipped, no entry). 2 held, with an outside failure on one job and its rerun. 3 held. 4 held. 5 done.
+Not predicted: the plugin-not-found failure twice more on a cold home (47110617203 street-removable, 47115927409
+release-compile), none in the warm run.
+
+## 30. Disclosures for sections 20 to 29
+
+**Confirmed vs inferred.** Confirmed from the runs: everything in sections 24 to 28. Inferred, not run: the push-only
+condition on a real push to `pre-main` (a branch cannot produce `github.event_name == 'push'` with `refs/heads/pre-main`;
+the save logic was shown with the condition forced, and `CACHE_WRITER` false on a branch run was shown by the skipped
+saves in 47121182905); that a PR into `pre-main` reads `pre-main`'s entries (GitHub's scope rule, section 5, not
+exercised); that warm jobs need no network from Gradle with this narrower cache (no offline run this time: transforms and
+compiled scripts are no longer cached, and they need no download, but this is not proven by a namespace run as in
+section 14).
+
+**Could not determine.** Whether setup-gradle's wrapper-jar validation contacts the network (it reported "All Gradle
+Wrapper jars are valid"; not traced). How large `modules-2` grows across version changes: the restore-keys carry the old
+files forward and nothing prunes them except Gradle's own periodic cleanup of unused files.
+
+**Premises that were wrong.** My section 20 size estimate (about 4 GB) held at 3.94 GB. None of the planner's premises
+in the message failed. One correction to my own earlier wording: the SDK script now installs four platform and
+build-tools packages; the README and STATUS still name only 37.1 and 37.0.0 (not changed: outside "workflow files and
+the SDK script").
+
+**Decided beyond scope.** setup-gradle kept, with its cache disabled, for wrapper validation and the job summary.
+The distribution cached in its own shared entry; dependencies per job; transforms not cached; lock files and
+`gc.properties` excluded. `dev` pushes do not write (the owner's option names `pre-main` and `main`). The restore steps
+also read `main`'s entries on branch runs once `main` has some (GitHub's scope; not blocked).
