@@ -705,3 +705,28 @@ baseline's 24 (the same allowlist entries).
     outcome.
   - `TestSql.insert` throws on a failed insert, where `SupportSQLiteDatabase.insert` returned -1.
   - Shark (Square's heap analyzer, Apache 2.0) was used locally to read the dumps. It is not in the repository.
+
+# The shipped fungi index through Room 3 (review S1; RECORD -2240)
+
+The owner, verbatim (RECORD -2240 on `records-after-173`): **"Fungi test, PR, merge; S22 later (Recommended)"**.
+
+- **The test:** `data/local/fungiindex/FungiIndexShippedAssetTest.kt`, a test file only.
+  - It deletes any earlier copy, then opens the database through the production `FungiIndexDatabase.create(context)`:
+    Room 3's `createFromAsset` over `AndroidSQLiteDriver`, `FungiIndexDatabase.kt:48-53`.
+  - That opening copies the real shipped asset `app/src/main/assets/databases/fungi_index.db` (sha256 `c1c51dd7…d123`)
+    and checks its identity hash.
+  - It then asserts a known row through the production DAO: `searchByNormalizedName("lions mane mushroom")` returns
+    exactly the two `Hericium erinaceus` common names, taxon 49158, 10,028 observations.
+  - It asserts both row counts: 11,257 taxa and 44,183 names.
+  - The figures were read from the asset with `sqlite3`.
+- **Shown to fail (locally, not committed):**
+  - I saved a copy of `FungiIndexDatabase.kt`, then changed its `ASSET_PATH` to `databases/fungi_index_missing.db`.
+  - The run compiled (no `e:` line), and the case failed with `java.io.FileNotFoundException:
+    databases/fungi_index_missing.db`: red for the right reason, through `createFromAsset`.
+  - The file was restored from the saved copy, not from git; `git diff` on it is empty afterwards.
+  - The case then passed again, beside `LocalFungiIndexRepositoryTest` (11 of 11).
+- **My own first slip:** the first run was red because I had the expected order of the two names wrong after
+  `sortedBy`: "lion's mane" sorts before "lion's-mane". The database opened and the rows read correctly in that run; I
+  fixed the expectation, not the code.
+- **Count change:** `testDebugUnitTest` goes from 7657 to 7658, the one new case.
+- **CI:** below.
