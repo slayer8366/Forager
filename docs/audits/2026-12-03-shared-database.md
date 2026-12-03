@@ -368,3 +368,7 @@ not touched; RECORD -2248 says whichever merges second merges `pre-main` in firs
     (the dependency lines are accepted), but the iOS compile and KSP tasks cannot run here: Kotlin/Native's Apple targets
     need a macOS host, and Gradle reports them as disabled or skipped. So Forager cannot show it; what Forager-iOS must
     show is in step 3.
+
+**Correction to item 10, before any run:** its last sentence is garbled. The prediction is that the control's `24.json`
+**stays byte-equal** (the export comes from the entities, which the plant does not touch); nothing about it is predicted to
+differ.
