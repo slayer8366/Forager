@@ -130,14 +130,19 @@ private fun CachedSearchEntity.toRegion() = Region(lat = lat, lng = lng, radiusK
  * [toEntity], so it is a corrupt row: it throws rather than guessing a filter, and the caller
  * turns that into a logged cache miss (see [RoomSearchCacheRepository]).
  */
-private fun CachedSearchEntity.toFilter(): TaxonFilter = when {
-    filterIconicTaxonName != null -> TaxonFilter.IconicCategory(
-        iconicTaxonName = filterIconicTaxonName,
-        label = filterLabel,
-        excludedTaxonId = filterExcludedTaxonId,
-    )
+private fun CachedSearchEntity.toFilter(): TaxonFilter {
+    // Read into locals: the entity lives in :shared, and Kotlin does not smart-cast another module's public properties.
+    val iconicTaxonName = filterIconicTaxonName
+    val taxonId = filterTaxonId
+    return when {
+        iconicTaxonName != null -> TaxonFilter.IconicCategory(
+            iconicTaxonName = iconicTaxonName,
+            label = filterLabel,
+            excludedTaxonId = filterExcludedTaxonId,
+        )
 
-    filterTaxonId != null -> TaxonFilter.SpecificTaxon(taxonId = filterTaxonId, label = filterLabel)
+        taxonId != null -> TaxonFilter.SpecificTaxon(taxonId = taxonId, label = filterLabel)
 
-    else -> error("Cached search '$key' stores neither an iconic taxon name nor a taxon id.")
+        else -> error("Cached search '$key' stores neither an iconic taxon name nor a taxon id.")
+    }
 }

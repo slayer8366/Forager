@@ -13,10 +13,18 @@
 //
 // No tests live here: the Android tests of what moves stay in `:app` by name, so CI's test list and counts cannot
 // silently drop (the proposal's finding F3, and `.github/workflows/ci.yml` reads XML from `app/` only).
+//
+// The database (dispatch 2026-12-03-04; the owner, "Shape B (Recommended)", RECORD -2248): `ForagerDatabase`, its 18
+// entities, 8 DAOs and 21 migrations live in `commonMain`, and Room's compiler runs here on KSP, once per target. The
+// Android app takes the `jvm` target's generated code: its source is the same text Room generates for an Android target,
+// and it compiles to the same bytecode (docs/audits/2026-12-03-shared-database.md, section 3).
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
+    // Room's compiler. Without a version for the same reason as the Kotlin plugin: the root build puts KSP on the
+    // classpath (`alias(libs.plugins.ksp) apply false`) at the catalog's `ksp` version.
+    id("com.google.devtools.ksp")
 }
 
 kotlin {
@@ -28,4 +36,34 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
+
+    compilerOptions {
+        // `ForagerDatabaseConstructor` is an `expect object` whose `actual` Room's KSP writes for each target (Room requires
+        // it on a non-Android target). Kotlin marks expect/actual classes Beta and warns on each; this accepts that.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    sourceSets {
+        commonMain {
+            dependencies {
+                // Room 3 (androidx.room3) at the catalog's version. `:app` resolves it to its Android artifact; `:shared`
+                // compiles against the `jvm` one, which has the same signatures for everything the generated code calls.
+                implementation(libs.androidx.room.runtime)
+            }
+        }
+    }
+}
+
+// Room's compiler for each target. The iOS two cannot run on Linux (Kotlin/Native's Apple targets need a macOS host), so
+// in this repository only `kspJvm` runs; the iOS repository's build runs the other two.
+dependencies {
+    add("kspJvm", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+}
+
+// The schema export stays where it has always been, so app/schemas/ remains the one copy: the migration tests read it
+// there, and it must come out byte for byte the same (`24.json`, identity hash e8c001f1a8a70ffbc9b34c7818d045c5).
+ksp {
+    arg("room.schemaLocation", rootProject.file("app/schemas").path)
 }
