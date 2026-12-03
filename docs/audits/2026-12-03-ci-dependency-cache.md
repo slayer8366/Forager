@@ -319,3 +319,48 @@ call). One push of mine was refused: a non-fast-forward on `ci-cache-offline-che
 left me amending a local copy of the already-pushed ec2ac0022 (message only, no content change); I reset that branch
 to the remote and continued, nothing lost and no force push. No change was made to the design after the evidence: the
 two properties in section 17 are reported, not fixed.
+
+# The rework (RECORD -2247): design and prediction, written before the change
+
+The owner, 2026-12-03, chose verbatim "Push-only, save on success (Recommended)" (rejected: "Keep as built"), and
+"Delete them (Recommended)" for `ci-cache-offline-check` and its cache entries (done by the planner). `ci-cache` has
+`origin/pre-main` 3d763ef31 merged in (b83f70426). New baseline: `pre-main`'s push run at 3d763ef31, **47055022653**,
+green on attempt 1: build job 7682 tests in 1162 suites, 24 skipped; street-removable 7652 in 1156, 24 skipped; every
+Gradle job logs two "Checking the license for package" lines (AGP installing Platform 37.0 and Build-Tools 36).
+
+## 20. Design
+
+- **setup-gradle stays, with `cache-disabled: true`**, for its wrapper-jar validation ("All Gradle Wrapper jars are
+  valid" in every run) and its job summary. It no longer restores or saves anything.
+- **Two `actions/cache/restore` steps per Gradle job** (same pinned SHA 55cc8345, v6.1.0): the Gradle distribution
+  (`~/.gradle/wrapper/dists`, key on `gradle-wrapper.properties`, shared by the four jobs) and the downloaded plugins and
+  dependencies (`~/.gradle/caches/modules-2` without its lock files and `gc.properties`, one key per job on the version
+  catalog, every `*.gradle.kts`, `gradle.properties` and the wrapper properties; restore-keys by job prefix). Transforms,
+  compiled build scripts and the build cache are not cached: they are rebuilt locally and need no network. Gradle's
+  build cache stays off.
+- **Save steps at the end of each Gradle job**, after its last check and before its uploads:
+  `if: success() && env.CACHE_WRITER == 'true' && <that restore's cache-hit> != 'true'`, where the workflow-level
+  `CACHE_WRITER` is true only for a push to `pre-main` or `main`. `success()` there means every earlier step of the job
+  succeeded. Robolectric's save takes the same condition.
+- Who reads: a push run on `pre-main` its own and `main`'s; a PR into `pre-main` `pre-main`'s (and `main`'s); a branch
+  run its own ref's (never written, so none) and `main`'s, which exist only once `main` has had a green push after this
+  merges. So branch runs stay cold, as the owner's option says, until `main` holds entries.
+- **The SDK script** adds `platforms;android-37.0` and `build-tools;36.0.0`, the two packages AGP installed itself
+  (baseline logs: "Install Android SDK Platform 37.0 (revision 2)", "Install Android SDK Build-Tools 36 v.36.0.0").
+- **Size per writing ref** (predicted): four dependency sets 0.69 to 0.88 GB, one distribution 0.15 GB, Robolectric
+  0.65 GB: about 4 GB, transforms no longer included. Two writing refs, about 8 GB, under 10 GB.
+
+## 21. Evidence plan and prediction
+
+1. **A failing run does not save** (throwaway commit: `CACHE_WRITER` forced true for `ci-cache`, and a planted `exit 1`
+   step after the Gradle work and before the saves in each Gradle job). Predicted: every Gradle job fails at the planted
+   step, every save step is skipped (the job's step list says so), and the cache listing shows no new entry for `ci-cache`.
+2. **A green run saves** (throwaway: the planted failure removed, saving still forced). Predicted: cold restores ("Cache
+   not found"), the wrapper download, and one save per restore (wrapper saved once; the other three jobs' wrapper saves
+   warn "unable to reserve").
+3. **A following run restores** (the forcing reverted, so the workflow is the one to merge). Predicted: exact hits on
+   every restore, no wrapper download, no save step runs (cache-hit is true, and `CACHE_WRITER` is false), test counts
+   and task lines equal to 47055022653, no `FROM-CACHE`.
+4. **No SDK download inside Gradle** in runs 2 and 3: no "Checking the license for package" or "Installing Android SDK"
+   line inside any Gradle step; the setup script's step lists the two new packages.
+5. Afterwards I delete every cache entry these runs wrote on `ci-cache`.
