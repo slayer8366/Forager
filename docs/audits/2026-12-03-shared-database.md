@@ -96,7 +96,24 @@ signatures. (run) `room3-runtime-jvm` is only `:shared`'s own compile classpath.
   --rerun` wrote it again to `app/schemas/…/24.json`: 43,099 bytes, `cmp` equal, sha256
   `cc77e08156b4fe00e3e79bb4830f6fafee8e536695a2df4ff7d9a3e00dac9ba6` both; `git status app/schemas` clean. The 20 other schema
   files were not touched (`sha256sum -c`). (run)
-- **CI on the probe:** CI_RESULT
+- **CI on the probe: run 47098846961 at `fb3ed105e`, success on every job on attempt 2.** (read)
+  - Attempt 1: "Release compiles and packages" (144226960098) failed on the known outside failure, "Plugin [id:
+    'org.jetbrains.kotlin.android', version: '2.4.21', apply: false] was not found"; "Build, test, publish APK"
+    (144226960547) built the APK and printed both "Verified" lines, then its test tasks failed to start on a Maven Central
+    **429** downloading Robolectric's `nativeruntime-dist-compat-1.0.18.jar` (no test ran). Every other job green, including
+    "The app builds and its tests pass with the Street map deleted" (144226960670): **1156 suites, 7652 tests, 0 failures,
+    0 errors, 24 skipped**, the same as the baseline's job 144076121768. Failed jobs re-run once.
+  - Attempt 2: release compile 144243368129 success; "Build, test, publish APK" 144243368635 success; lint, Street map
+    (144243445639), cutter, map style and Worker success; no-debug-sources skipped, as on any branch. **No `e:` line.**
+  - From its `unit-test-report` artifact against the baseline's (47055022653): `testDebugUnitTest` **7658 tests, 0
+    failures, 0 errors, 24 skipped** in 1156 files, `testDebugUnitTestOlderSdks` **24/0/0/0** in 6, both equal to the
+    baseline; the sorted (task, class, name, outcome) lists, **7682 rows each, are equal** row for row.
+  - "Verified: no test-only class or manifest entry in app-debug.apk." and "Verified: credits/software.json covers all
+    **198** modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files they carry." (both, as at the baseline).
+  - CI's `app-debug-apk`: 84,603,132 bytes, as the baseline's.
+  - What this does not show: a control. A green list equal to the baseline's says the move broke nothing the tests see;
+    it does not show the tests can see the move. The migration tests' power to fail on a schema change was shown on Room 3
+    (`room3-revert`, 24 named reds, Room 3 report item 5); not repeated on the probe.
 
 So **an Android target is not needed** for Room's sake. Section 5 prices it anyway, as shape C.
 
@@ -236,12 +253,12 @@ staying in `app/schemas/`.
 ### Confirmed versus inferred
 Confirmed by a run: the generated-source equality (9 of 9 files), the bytecode equality (203 classes, `$stable` aside), the
 resolved module set, the 148 local database tests, the APK's dex layout and size, `24.json` byte-equal, the 5 smart-cast
-errors, the 36 lost `$stable` fields; CI as recorded in section 3.4. Confirmed by reading: the file list and dependencies,
+errors, the 36 lost `$stable` fields; CI run 47098846961 (7682 test rows equal to the baseline's, both "Verified", every job green on attempt 2). Confirmed by reading: the file list and dependencies,
 the callers, that no composable holds a database type. Inferred: that the DAOs must move (from how Room generates
 `ForagerDatabase_Impl`); shape C's costs; that iOS's KSP writes the same `24.json` for iosArm64.
 
 ### Could not determine
-Anything on a phone. The iOS half: iosArm64 at all, and whether `:shared` with Room still builds in the iOS repository's
+Anything on a phone. Whether the probe's tests could fail on a moved-schema mistake (no control was planted on the probe). The iOS half: iosArm64 at all, and whether `:shared` with Room still builds in the iOS repository's
 workflow as it stands (its `kspIos*` lines are not in the probe). Shape A's `24.json` (KSP over class files). Whether the
 `$stable` filter in section 3.2 hid a difference in a `return`/`iconst`/`bipush`/`sipush`-only line.
 
@@ -255,4 +272,4 @@ the DAOs. None changes the answer to the target question.
 Running the probe's DAOs and builders, not only the schema. The bytecode comparison against a worktree build of
 `3d763ef31` (CPU, this machine; the coder profile says CI only for the app, the session's instructions allow CPU builds). Local
 Gradle for the schema check, the dex reading and the 148 tests; CI on the probe for the full counts. Rerunning the probe
-CI's release job alone after the known "Plugin … was not found" outside failure.
+CI's two failed jobs once, after the known "Plugin … was not found" failure and a Maven Central 429, both outside.
