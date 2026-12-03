@@ -55,6 +55,10 @@ env:
   # The one place the build-tools version is named in CI. It has to match the version
   # scripts/setup-android-sdk.sh installs; the aapt2 step fails loudly if it does not.
   BUILD_TOOLS_VERSION: "37.0.0"
+  # Who writes the dependency caches (RECORD -2247, the owner chose "Push-only, save on success (Recommended)"): a push
+  # to pre-main or main, and only from a job whose every step succeeded. Pull requests into pre-main read pre-main's entries; branch runs
+  # read only their own ref's (none) and main's. docs/audits/2026-12-03-ci-dependency-cache.md.
+  CACHE_WRITER: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/pre-main' || github.ref == 'refs/heads/main') }}
 
 jobs:
   no-debug-sources:
@@ -112,16 +116,42 @@ jobs:
           java-version: "21"
 
       - name: Set up Gradle
-        # Caches ~/.gradle (dependencies, wrapper distribution, build cache). Writes the cache
-        # only from main by default, so a PR run reads a warm cache without poisoning it.
+        # Kept for its wrapper-jar check and job summary, with its own cache off (RECORD -2247, the owner chose "Push-only,
+        # save on success (Recommended)"): it also saved after a failed job, and that save replaced the cache with a thinner one
+        # (docs/audits/2026-12-03-ci-dependency-cache.md, section 17). The two restore steps below take its place.
         uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          cache-disabled: true
+      - name: Restore the Gradle distribution
+        id: gradle-wrapper
+        # RECORD -2247: every run reads; only a green push to pre-main or main writes (CACHE_WRITER, the save steps below).
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Restore Gradle's downloaded plugins and dependencies
+        id: gradle-deps
+        # RECORD -2247. One entry per job, since each job resolves a different set. After a version change the key misses,
+        # the job's last entry is restored and only what is new is downloaded. Transforms and compiled scripts are not
+        # cached: they are rebuilt locally and need no network.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-deps-${{ runner.os }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-deps-${{ runner.os }}-${{ github.job }}-
 
-      - name: Cache Robolectric's android-all jars
+      - name: Restore Robolectric's android-all jars
+        id: robolectric
         # Robolectric fetches an instrumented android-all jar (~100 MB) into the local Maven
         # repository on first use. Cached rather than skipped: the layout tests are the only
         # thing in this project that measures the Compose tree, and a CI run that quietly
         # dropped them would report a smaller test count and still look green.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        # Restore and save are split (RECORD -2241, -2247): a single actions/cache step saved on every event, so every PR
+        # that changed the version catalog stored its own ~622 MB copy. Saved below, as the Gradle caches are.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -533,6 +563,31 @@ jobs:
               sys.exit("Test results are not clean: " + "; ".join(problems) + ".")
           PY
 
+      - name: Save the Gradle distribution
+        # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle-wrapper.outputs.cache-primary-key }}
+      - name: Save Gradle's downloaded plugins and dependencies
+        # RECORD -2247: as above.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: ${{ steps.gradle-deps.outputs.cache-primary-key }}
+      - name: Save Robolectric's android-all jars
+        # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
+        if: success() && env.CACHE_WRITER == 'true' && steps.robolectric.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
+
       - name: Upload the debug APK
         # if: always() -- matches "Upload the test report" below. assembleDebug (and the
         # version check right after it) already ran and produced a real, installable APK by
@@ -578,8 +633,36 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Set up Gradle
+        # Kept for its wrapper-jar check and job summary, with its own cache off (RECORD -2247, the owner chose "Push-only,
+        # save on success (Recommended)"): it also saved after a failed job, and that save replaced the cache with a thinner one
+        # (docs/audits/2026-12-03-ci-dependency-cache.md, section 17). The two restore steps below take its place.
+        uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          cache-disabled: true
+      - name: Restore the Gradle distribution
+        id: gradle-wrapper
+        # RECORD -2247: every run reads; only a green push to pre-main or main writes (CACHE_WRITER, the save steps below).
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Restore Gradle's downloaded plugins and dependencies
+        id: gradle-deps
+        # RECORD -2247. One entry per job, since each job resolves a different set. After a version change the key misses,
+        # the job's last entry is restored and only what is new is downloaded. Transforms and compiled scripts are not
+        # cached: they are rebuilt locally and need no network.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-deps-${{ runner.os }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-deps-${{ runner.os }}-${{ github.job }}-
+      - id: robolectric
+        # RECORD -2241, -2247: restore always; saved below as the Gradle caches are.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -633,6 +716,30 @@ jobs:
               sys.exit(f"{needed} did not run")
           if totals["tests"] == 0 or totals["failures"] or totals["errors"]:
               sys.exit(f"not green without the Street map: {totals}")
+      - name: Save the Gradle distribution
+        # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle-wrapper.outputs.cache-primary-key }}
+      - name: Save Gradle's downloaded plugins and dependencies
+        # RECORD -2247: as above.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: ${{ steps.gradle-deps.outputs.cache-primary-key }}
+      - name: Save Robolectric's android-all jars
+        # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
+        if: success() && env.CACHE_WRITER == 'true' && steps.robolectric.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
 
   # Android lint on the debug variant (production release T3; dispatch 2026-10-17-03, owner's go RECORD -1195).
   # A separate job, so the build job above is unchanged. lintDebug fails on any error (lint's abortOnError default)
@@ -658,7 +765,32 @@ jobs:
           java-version: "21"
 
       - name: Set up Gradle
+        # Kept for its wrapper-jar check and job summary, with its own cache off (RECORD -2247, the owner chose "Push-only,
+        # save on success (Recommended)"): it also saved after a failed job, and that save replaced the cache with a thinner one
+        # (docs/audits/2026-12-03-ci-dependency-cache.md, section 17). The two restore steps below take its place.
         uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          cache-disabled: true
+      - name: Restore the Gradle distribution
+        id: gradle-wrapper
+        # RECORD -2247: every run reads; only a green push to pre-main or main writes (CACHE_WRITER, the save steps below).
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Restore Gradle's downloaded plugins and dependencies
+        id: gradle-deps
+        # RECORD -2247. One entry per job, since each job resolves a different set. After a version change the key misses,
+        # the job's last entry is restored and only what is new is downloaded. Transforms and compiled scripts are not
+        # cached: they are rebuilt locally and need no network.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-deps-${{ runner.os }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-deps-${{ runner.os }}-${{ github.job }}-
 
       - name: Install the Android SDK with the repo's own setup script
         run: ./scripts/setup-android-sdk.sh
@@ -669,6 +801,24 @@ jobs:
           set -euo pipefail
           mkdir -p app/build
           ./gradlew --stacktrace --console=plain lintDebug 2>&1 | tee app/build/lint-gradle.log
+
+      - name: Save the Gradle distribution
+        # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle-wrapper.outputs.cache-primary-key }}
+      - name: Save Gradle's downloaded plugins and dependencies
+        # RECORD -2247: as above.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: ${{ steps.gradle-deps.outputs.cache-primary-key }}
 
       - name: Upload the lint reports
         # if: always(), so a failing run still leaves the report that says why.
@@ -709,7 +859,32 @@ jobs:
           java-version: "21"
 
       - name: Set up Gradle
+        # Kept for its wrapper-jar check and job summary, with its own cache off (RECORD -2247, the owner chose "Push-only,
+        # save on success (Recommended)"): it also saved after a failed job, and that save replaced the cache with a thinner one
+        # (docs/audits/2026-12-03-ci-dependency-cache.md, section 17). The two restore steps below take its place.
         uses: gradle/actions/setup-gradle@67621b124fd2e251c5e8a0e6e3b91318f2287669 # v6.3.0
+        with:
+          cache-disabled: true
+      - name: Restore the Gradle distribution
+        id: gradle-wrapper
+        # RECORD -2247: every run reads; only a green push to pre-main or main writes (CACHE_WRITER, the save steps below).
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Restore Gradle's downloaded plugins and dependencies
+        id: gradle-deps
+        # RECORD -2247. One entry per job, since each job resolves a different set. After a version change the key misses,
+        # the job's last entry is restored and only what is new is downloaded. Transforms and compiled scripts are not
+        # cached: they are rebuilt locally and need no network.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-deps-${{ runner.os }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-deps-${{ runner.os }}-${{ github.job }}-
 
       - name: Install the Android SDK with the repo's own setup script
         run: ./scripts/setup-android-sdk.sh
@@ -755,6 +930,24 @@ jobs:
             echo
             for f in $apks $bundles; do echo "- \`$f\` ($(stat -c %s "$f") bytes)"; done
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the Gradle distribution
+        # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle-wrapper.outputs.cache-primary-key }}
+      - name: Save Gradle's downloaded plugins and dependencies
+        # RECORD -2247: as above.
+        if: success() && env.CACHE_WRITER == 'true' && steps.gradle-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/*.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: ${{ steps.gradle-deps.outputs.cache-primary-key }}
 
       - name: Upload the release compile log
         # if: always(), so a failing run still leaves the log that says why.
