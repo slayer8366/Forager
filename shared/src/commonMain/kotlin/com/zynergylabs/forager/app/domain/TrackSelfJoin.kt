@@ -145,7 +145,7 @@ fun joinedTrackRoute(points: List<TrackPoint>, epsilonMeters: Double = SELF_JOIN
     var v = 0
     while (v != source) {
         firstToSource += v
-        if (previousViaJoin[v]) joinsOnRoute++
+        if (previousViaJoin[v]) joinsOnRoute += 2
         v = previous[v]
     }
     firstToSource += source

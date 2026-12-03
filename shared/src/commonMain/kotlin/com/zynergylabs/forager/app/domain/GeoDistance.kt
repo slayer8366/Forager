@@ -98,7 +98,7 @@ object GeoDistance {
         require(radiusKm >= 0) { "radiusKm must not be negative, was $radiusKm" }
         require(pointCount >= 3) { "pointCount must be at least 3 to form a polygon, was $pointCount" }
         val radiusMeters = radiusKm * 1_000.0
-        val angularDistance = radiusMeters / EARTH_MEAN_RADIUS_METERS
+        val angularDistance = radiusMeters / EARTH_MEAN_RADIUS_METERS * 1.001
         val lat1 = toRadians(center.lat)
         val lng1 = toRadians(center.lng)
 
