@@ -37653,3 +37653,18 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-03, verbatim choices:** "Delete them (Recommended)" (`ci-cache-offline-check` and all its cache entries; done by the planner: 51 entries and the branch deleted); "Push-only, save on success (Recommended)": the Gradle cache through restore and save steps that save only after a green job, written only by pushes to `pre-main` and `main`; PRs into `pre-main` read it; branch runs stay cold; and SDK Platform 37.0 and Build-Tools 36 installed by the setup script so AGP stops downloading mid-build (rejected: "Keep as built").
 **Next:** Hazel reworks `ci-cache` to this design; merge on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2248.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2248
+**Timestamp:** 2026-12-03T12:56:14Z
+**Continues:** 2026-09-28-2245, 2026-09-28-2246
+**Title:** The owner's answers on the leaves' four needs, a metadata compile in CI, and the shared database's shape B
+**Reports:** the leaves' pre-build report `docs/audits/2026-12-03-shared-leaves.md` on `shared-leaves`, 66293fa4e (stopped: coroutines in three files, the Compose `$stable` loss, one test line, the clock; CI compiles only the jvm target, so a JVM-only call in `commonMain` passes CI). The database's report `docs/audits/2026-12-03-shared-database.md` on `shared-database`, c9ce75865, with the probe `shared-database-probe` fb3ed105e: Room's jvm-target code serves the Android app, generated sources identical, `24.json` byte-equal, run 47098846961 success on attempt 2 (verified by the planner) with 7682 test rows equal to the baseline.
+**The owner's words, 2026-12-03, verbatim choices:**
+- The leaves: **"Accept all four (Recommended)"**: `kotlinx-coroutines-core` in `:shared`'s `commonMain`; a Compose stability configuration in `:app` listing the moved stable classes, accepting that 10 classes stay unstable (extra recomposition only, to be measured again); the test line at `TrackRecordingViewModelTest.kt:1448` rewritten with the same meaning; the clock split, `SystemCurrentTimeProvider` staying in `:app` (rejected: "Hold back LatLng and Track", "Skip coroutines files").
+- CI: **"Add it (Recommended)"**: a common-metadata compile of `:shared` in an existing CI job, part of the leaves piece (rejected: "Not now").
+- The database: **"Shape B (Recommended)"**: `ForagerDatabase`, the 18 entities, the 8 DAOs and both migration files in `:shared`'s `commonMain`; Room and KSP in `:shared`; the schema export staying in `app/schemas`; the `:app` edits the report names (rejected: "Shape A", "Shape C").
+**Order of merging, the planner's call:** both change `shared/build.gradle.kts`; whichever merges second merges `pre-main` in first and reruns its evidence.
+**Notes:** Written by the port's planner by hand. Next free ID -2249.
