@@ -146,6 +146,12 @@ jobs:
           FORAGER_ROUTING_APP_KEY: ${{ secrets.FORAGER_ROUTING_APP_KEY }}
         run: ./gradlew --stacktrace assembleDebug
 
+      - name: Compile :shared's common code against the common standard library
+        # The debug build above compiles :shared for its jvm target only, and that compile sees the JDK: a java.* or
+        # Math call in commonMain passes it and fails only on iOS. This compile is the check on this side (dispatch
+        # 2026-12-03-03; the owner: "Add it (Recommended)", RECORD -2248). docs/audits/2026-12-03-shared-leaves.md.
+        run: ./gradlew --stacktrace :shared:compileCommonMainKotlinMetadata
+
       - name: Verify the version on the built APK
         # The evidence that fetch-depth: 0 took effect, read out of the artifact rather than
         # assumed from the YAML. Two independent things are checked: that the build did not

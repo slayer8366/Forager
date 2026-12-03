@@ -85,7 +85,7 @@ data class SundownAlertDetail(
      * The heads-up cannot reach this: once leave-by has passed, the leave-by alert fires in its place.
      */
     val leaveByHasPassed: Boolean
-        get() = decidedAtEpochMillis != null && Math.floorDiv(leaveByAtEpochMillis, 60_000L) < Math.floorDiv(decidedAtEpochMillis, 60_000L)
+        get() = decidedAtEpochMillis != null && leaveByAtEpochMillis.floorDiv(60_000L) < decidedAtEpochMillis.floorDiv(60_000L)
 }
 
 /**

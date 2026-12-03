@@ -28,4 +28,11 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
+    sourceSets {
+        commonMain.dependencies {
+            // Flow and StateFlow in PressureProvider, RecordingHalts and LiveHeight (dispatch 2026-12-03-03; the owner:
+            // "Accept all four (Recommended)", RECORD -2248). The catalog's version, the one :app already resolves.
+            implementation(libs.kotlinx.coroutines.core)
+        }
+    }
 }

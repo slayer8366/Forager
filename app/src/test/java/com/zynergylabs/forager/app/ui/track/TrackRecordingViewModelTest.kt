@@ -1445,7 +1445,7 @@ private class InMemoryTrackRepository : TrackRepository {
         Result.success(
             tracks.values.filter { track ->
                 track.startedAtEpochMillis < dayEndExclusiveEpochMillis &&
-                    (track.endedAtEpochMillis == null || track.endedAtEpochMillis >= dayStartInclusiveEpochMillis)
+                    track.endedAtEpochMillis.let { it == null || it >= dayStartInclusiveEpochMillis }
             },
         )
 

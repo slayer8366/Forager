@@ -3,6 +3,7 @@ package com.zynergylabs.forager.app.domain
 import com.zynergylabs.forager.app.domain.model.GeoBoundingBox
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Region
+import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -35,10 +36,10 @@ object GeoDistance {
 
     /** Haversine great-circle distance between [a] and [b], in metres. */
     fun metersBetween(a: LatLng, b: LatLng): Double {
-        val lat1 = Math.toRadians(a.lat)
-        val lat2 = Math.toRadians(b.lat)
-        val halfDLat = Math.toRadians(b.lat - a.lat) / 2
-        val halfDLng = Math.toRadians(b.lng - a.lng) / 2
+        val lat1 = toRadians(a.lat)
+        val lat2 = toRadians(b.lat)
+        val halfDLat = toRadians(b.lat - a.lat) / 2
+        val halfDLng = toRadians(b.lng - a.lng) / 2
 
         val h = sin(halfDLat) * sin(halfDLat) +
             cos(lat1) * cos(lat2) * sin(halfDLng) * sin(halfDLng)
@@ -70,12 +71,12 @@ object GeoDistance {
         require(radiusKm >= 0) { "radiusKm must not be negative, was $radiusKm" }
         val radiusMeters = radiusKm * 1_000.0
 
-        val latSpanDegrees = Math.toDegrees(radiusMeters / EARTH_MEAN_RADIUS_METERS)
+        val latSpanDegrees = toDegrees(radiusMeters / EARTH_MEAN_RADIUS_METERS)
         val north = (center.lat + latSpanDegrees).coerceAtMost(90.0)
         val south = (center.lat - latSpanDegrees).coerceAtLeast(-90.0)
 
-        val cosLat = cos(Math.toRadians(center.lat.coerceIn(-90.0, 90.0))).coerceAtLeast(MIN_COS_LAT)
-        val lngSpanDegrees = Math.toDegrees(radiusMeters / (EARTH_MEAN_RADIUS_METERS * cosLat))
+        val cosLat = cos(toRadians(center.lat.coerceIn(-90.0, 90.0))).coerceAtLeast(MIN_COS_LAT)
+        val lngSpanDegrees = toDegrees(radiusMeters / (EARTH_MEAN_RADIUS_METERS * cosLat))
         val east = normalizeLongitudeDegrees(center.lng + lngSpanDegrees)
         val west = normalizeLongitudeDegrees(center.lng - lngSpanDegrees)
 
@@ -98,17 +99,17 @@ object GeoDistance {
         require(pointCount >= 3) { "pointCount must be at least 3 to form a polygon, was $pointCount" }
         val radiusMeters = radiusKm * 1_000.0
         val angularDistance = radiusMeters / EARTH_MEAN_RADIUS_METERS
-        val lat1 = Math.toRadians(center.lat)
-        val lng1 = Math.toRadians(center.lng)
+        val lat1 = toRadians(center.lat)
+        val lng1 = toRadians(center.lng)
 
         val ring = (0 until pointCount).map { index ->
-            val bearing = Math.toRadians(index * 360.0 / pointCount)
+            val bearing = toRadians(index * 360.0 / pointCount)
             val lat2 = asin(sin(lat1) * cos(angularDistance) + cos(lat1) * sin(angularDistance) * cos(bearing))
             val lng2 = lng1 + atan2(
                 sin(bearing) * sin(angularDistance) * cos(lat1),
                 cos(angularDistance) - sin(lat1) * sin(lat2),
             )
-            LatLng(lat = Math.toDegrees(lat2), lng = Math.toDegrees(lng2))
+            LatLng(lat = toDegrees(lat2), lng = toDegrees(lng2))
         }
         return ring + ring.first()
     }
@@ -151,13 +152,13 @@ object GeoDistance {
      * Item 2) — not this function, and no longer "a UI-layer concern" as this used to say.
      */
     fun initialBearingDegrees(from: LatLng, to: LatLng): Double {
-        val lat1 = Math.toRadians(from.lat)
-        val lat2 = Math.toRadians(to.lat)
-        val dLng = Math.toRadians(to.lng - from.lng)
+        val lat1 = toRadians(from.lat)
+        val lat2 = toRadians(to.lat)
+        val dLng = toRadians(to.lng - from.lng)
 
         val y = sin(dLng) * cos(lat2)
         val x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLng)
-        val bearing = Math.toDegrees(atan2(y, x))
+        val bearing = toDegrees(atan2(y, x))
         return (bearing + 360.0) % 360.0
     }
 
@@ -174,12 +175,22 @@ object GeoDistance {
      * `TrackSelfJoin`, `RouteHome` and `OffTrackJudge` each computed by hand, in the same
      * expression, so each caller's results are unchanged to the bit.
      */
-    internal fun metersPerDegree(aboutLatDegrees: Double): MetersPerDegree {
-        val metersPerDegreeLat = Math.PI * EARTH_MEAN_RADIUS_METERS / 180.0
-        return MetersPerDegree(lat = metersPerDegreeLat, lng = metersPerDegreeLat * cos(Math.toRadians(aboutLatDegrees)))
+    fun metersPerDegree(aboutLatDegrees: Double): MetersPerDegree {
+        val metersPerDegreeLat = PI * EARTH_MEAN_RADIUS_METERS / 180.0
+        return MetersPerDegree(lat = metersPerDegreeLat, lng = metersPerDegreeLat * cos(toRadians(aboutLatDegrees)))
     }
 
-    private val MIN_COS_LAT = cos(Math.toRadians(89.9))
+    private val MIN_COS_LAT = cos(toRadians(89.9))
+
+    /** `java.lang.Math.toRadians` as JDK 21 computes it: one multiplication by this constant, so every result is the same to the bit. */
+    private const val DEGREES_TO_RADIANS = 0.017453292519943295
+
+    /** `java.lang.Math.toDegrees` as JDK 21 computes it, the same way. */
+    private const val RADIANS_TO_DEGREES = 57.29577951308232
+
+    private fun toRadians(degrees: Double): Double = degrees * DEGREES_TO_RADIANS
+
+    private fun toDegrees(radians: Double): Double = radians * RADIANS_TO_DEGREES
 
     private fun normalizeLongitudeDegrees(lngDegrees: Double): Double {
         var normalized = lngDegrees % 360.0
@@ -190,4 +201,4 @@ object GeoDistance {
 }
 
 /** What [GeoDistance.metersPerDegree] gives: metres per degree of latitude, and of longitude at the latitude it was asked about. */
-internal data class MetersPerDegree(val lat: Double, val lng: Double)
+data class MetersPerDegree(val lat: Double, val lng: Double)
