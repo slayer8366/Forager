@@ -273,3 +273,98 @@ Running the probe's DAOs and builders, not only the schema. The bytecode compari
 `3d763ef31` (CPU, this machine; the coder profile says CI only for the app, the session's instructions allow CPU builds). Local
 Gradle for the schema check, the dex reading and the 148 tests; CI on the probe for the full counts. Rerunning the probe
 CI's two failed jobs once, after the known "Plugin … was not found" failure and a Maven Central 429, both outside.
+
+---
+
+# Step 2: building shape B, mechanism prediction (written before any build change)
+
+The owner, verbatim (RECORD -2248 on `records-after-173`, read at `673a35efd`): the database, **"Shape B (Recommended)"**:
+"`ForagerDatabase`, the 18 entities, the 8 DAOs and both migration files in `:shared`'s `commonMain`; Room and KSP in
+`:shared`; the schema export staying in `app/schemas`; the `:app` edits the report names" (rejected: "Shape A", "Shape C").
+The planner's dispatch adds the five differences from the probe named in section 8. Base: `origin/pre-main` is still
+`3d763ef31` after `git fetch`, so nothing is merged in first. `shared-leaves` (also changing `shared/build.gradle.kts`) is
+not touched; RECORD -2248 says whichever merges second merges `pre-main` in first and reruns its evidence.
+
+## What will change
+
+- `git mv` of the 21 files of section 4.1 to `shared/…/data/local/`, package unchanged; the only edits inside them:
+  `CachedSearchEntity.kt` loses its two domain imports and `cachedSearchKey` (to `app/…/data/local/CachedSearchKey.kt`,
+  unchanged); `ForagerDatabase.kt` loses `create`, `openForRestore` and three imports, gains `@ConstructedBy` and the
+  `expect object`, `ALL_MIGRATIONS` loses `internal`, and the class KDoc's links to `[create]` and `[BuildConfig.DEBUG]`
+  become plain code text naming where they now are.
+- `app/…/data/local/ForagerDatabaseBuilders.kt`: the two builders as companion extensions, **bodies and KDoc unchanged**.
+- Imports of `create`/`openForRestore` in `AppContainer.kt`, `data/backup/RoomJournalBackup.kt`, test
+  `data/backup/JournalBackupTestSupport.kt`.
+- The five smart casts with local `val`s (no `!!`).
+- `shared/build.gradle.kts`: KSP plugin; `implementation(libs.androidx.room.runtime)` in `commonMain`; `kspJvm`,
+  `kspIosArm64`, `kspIosSimulatorArm64` on `libs.androidx.room.compiler`; `room.schemaLocation` = `app/schemas`;
+  `-Xexpect-actual-classes`. `.gitignore`: `/shared/build`.
+
+## Predictions, one per check
+
+1. **Compile:** no `e:` line locally or on CI. The two "expect/actual classes are Beta" `w:` lines of the probe are gone;
+   the 21 "parameter … named 'connection'" `w:` lines remain (they were there before the move). New: `:shared`'s common
+   metadata compile (`compileCommonMainKotlinMetadata`), which CI does not run, succeeds locally, because nothing moved
+   calls a JVM-only API (the moved files import only `androidx.room3`, `androidx.sqlite` and `kotlinx.coroutines.flow`).
+2. **Generated sources:** the 9 files from `:shared:kspKotlinJvm` equal `:app:kspDebugKotlin`'s at `3d763ef31` (`diff`
+   empty), plus `ForagerDatabaseConstructor.kt`.
+3. **Bytecode:** the 203 class files common to both compare equal apart from `$stable`, as in the probe; the companion
+   differs by losing the builders.
+4. **Resolved modules:** `:app`'s `releaseRuntimeClasspath` resolves the same module set as at `3d763ef31`; no
+   `room3-runtime-jvm`.
+5. **`app/schemas/`:** with `24.json` moved aside, `:shared:kspKotlinJvm --rerun` writes it byte-equal (43,099 bytes,
+   sha256 `cc77e08156b4fe00e3e79bb4830f6fafee8e536695a2df4ff7d9a3e00dac9ba6`); the other 20 files unchanged
+   (`sha256sum -c`); `git status app/schemas` clean.
+6. **Tests (CI):** `testDebugUnitTest` 7658 tests, 0 failures, 0 errors, 24 skipped; `testDebugUnitTestOlderSdks` 24/0;
+   the 7682 (task, class, name, outcome) rows equal the baseline 47055022653's; Street-map job 7652/0/24. Mechanism: the
+   tests are unchanged but for one import, and the classes they reach are the same bytecode.
+7. **Dex:** debug APK 27 `classes*.dex`, size 84,603,132 bytes as the baseline's; `ForagerDatabase`,
+   `ForagerDatabase_Impl`, `MigrationsKt`, the entities and DAOs in the dex holding `:shared`'s `CivilTwilight`;
+   `ForagerDatabaseBuildersKt` and `FungiIndexDatabase_Impl` in `:app`'s.
+8. **Verifiers:** "Verified: no test-only class …" and "Verified: credits/software.json covers all 198 modules …, and
+   reproduces all 2 NOTICE files" (module set unchanged, item 4). Lint green.
+9. **`$stable`:** the same 36 classes lose it as in section 7; the five `CachedSearchPayload` classes keep it; no file
+   under `ui/` imports `data.local`.
+10. **Planted control** on `shared-database-revert`, cut from the build commit, never merged: in `MIGRATION_23_24`
+    (now `shared/…/data/local/MigrationRouteTrips.kt`) `linkedTripId TEXT` becomes `linkedTripId INTEGER`, one column, the
+    plant Room 3's control used (`room3-revert` 1233a7a8f), so that its CI run 47009598124 names the expected reds. The
+    migration still runs (an `ALTER TABLE` and an index on it succeed); only Room's schema validation, now in
+    `:shared`-generated code, can catch it. **Predicted reds, 24, each "Migration didn't properly handle:
+    planned_trip_route_stops"** (`IllegalStateException`, or inside the backup's `BackupException: restore failed`), no `e:`:
+    - `SchemaMigrationTest`: "23 to 24 - route stops gain two null link columns with indexes, every value carried"; "4 to 24
+      - the full chain, validated against 24_json, every seeded value survives".
+    - `RouteStopLinkMigrationTest`: "routes and stops saved at 23, on a database that came from 22, every one survives 23
+      to 24 with no link"; "a stop saved from now on keeps its link, and deleting the waypoint or trip clears it while the
+      stop stays".
+    - `PlannedTripRouteMigrationTest`: "after the migration an undated trip with a route saves and reads back as the same
+      value"; "three trips in a real version 22 database keep every field, their dates included, after the migration".
+    - `OlderBackupRestoreTo24Test`: "a backup made at schema 23, routes included, restores into 24 with every record
+      surviving and no link"; "a backup made at schema 22 restores into 24 through openForRestore with every record
+      surviving".
+    - `JournalBackupTest`: "a backup from schema 16 restores through the registered migration, gaining an empty path
+      table"; "a backup from schema 15 restores through the registered migration, on a scratch copy"; "an older backup's
+      migration runs on a scratch copy and never on the live database".
+    - `CartographyEntryShownOnMapMigrationTest`: "after 15 to 16, setShownOnMap sets that column alone, and a save carries
+      it"; "every entry survives 15 to 16 with every field and decision, and reads shownOnMap false".
+    - One each: `CartographyEntryMigrationTest` "a pre-existing mushroom log entry survives the 10 to 11 migration intact,
+      and every new cartography_entry table round-trips through the real repository"; `DayScopedIndexMigrationTest`
+      "pre-existing rows in all four indexed tables survive the 9 to 10 migration, and the new day-scoped queries find
+      them"; `LogPhotoMigrationTest` "an existing entry-photo relationship survives as a cross-reference, and a new photo
+      can be shared between two entries"; `MushroomLogDraftMigrationTest` "a pre-existing entry survives the 8 to 9
+      migration intact and is marked committed, never draft"; `MushroomLogEntryMigrationTest` "a pre-existing entry keeps
+      its coordinates, and a new entry saved with no location round-trips as null"; `MushroomLogMigrationTest` "planned
+      trips and cached searches survive the 3 to 4 migration intact, and the new tables are usable";
+      `OfflineRegionMigrationTest` "planned trips and mushroom log entries survive the 5 to 6 migration intact,
+      offlineRegionId is null for the pre-existing entry, and offline_regions is usable";
+      `TrackOriginWaypointMigrationTest` "pre-existing tracks and waypoints survive the 12 to 13 migration with null links,
+      and the new columns round-trip"; `TrackPointSpeedMigrationTest` "a pre-existing point survives 14 to 15 with no
+      speed, and points with and without speed round-trip"; `TrackWaypointMigrationTest` "planned trips and mushroom log
+      entries survive the 4 to 5 migration intact, and the new tables are usable"; `WaypointDesignationMigrationTest` "a
+      pre-existing linked waypoint survives 13 to 14 with no designation, and designated waypoints round-trip".
+    - Counts: `testDebugUnitTest` 7658 tests, 24 failures, 24 skipped; OlderSdks 24/0; Street-map job 24 failures. Also
+      predicted on the control: `24.json` written by its KSP differs from the committed file (the plant changes no entity,
+      so **not** predicted: it stays byte-equal, because the export comes from the entities, not the migrations).
+11. **iOS KSP:** Forager's build runs on Linux. Prediction: `kspIosArm64`/`kspIosSimulatorArm64` exist as configurations
+    (the dependency lines are accepted), but the iOS compile and KSP tasks cannot run here: Kotlin/Native's Apple targets
+    need a macOS host, and Gradle reports them as disabled or skipped. So Forager cannot show it; what Forager-iOS must
+    show is in step 3.
