@@ -119,9 +119,6 @@ androidx-room-compiler = { group = "androidx.room3", name = "room3-compiler", ve
 # Test-only: MigrationTestHelper, so migrations are asserted against the schema files Room exports
 # to app/schemas/ rather than against hand-written fixtures. Same pinned room version.
 androidx-room-testing = { group = "androidx.room3", name = "room3-testing", version.ref = "room" }
-# Test-only: RoomDatabase.getSupportWrapper(), the SupportSQLiteDatabase view the tests read and seed through (Room 3 has no
-# openHelper). The app itself does not use it: its backup and offline-region code is written on SQLiteConnection.
-androidx-room-sqlite-wrapper = { group = "androidx.room3", name = "room3-sqlite-wrapper", version.ref = "room" }
 # Test-only. Versions come from the Compose BOM, which the unit-test classpath also imports, so
 # the test artifacts can never drift from the Compose the app is built against.
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }

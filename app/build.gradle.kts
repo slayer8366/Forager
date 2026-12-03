@@ -625,7 +625,6 @@ dependencies {
     // through the Instrumentation context's AssetManager; how app/schemas/ reaches that under
     // Robolectric is what MigrationSchemaProbeTest establishes.
     testImplementation(libs.androidx.room.testing)
-    testImplementation(libs.androidx.room.sqlite.wrapper)
 }
 
 /**

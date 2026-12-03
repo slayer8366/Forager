@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room3.support.getSupportWrapper
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
 import androidx.room3.Database
 import androidx.room3.Room
@@ -68,9 +68,9 @@ class TrackOriginWaypointMigrationTest {
             // true pre-migration shape; the index goes first, or dropping the column it references
             // fails with "no such column". See the fixture-reuse audit named in this class's doc
             // comment — this is the documented treatment, not leftover debugging.
-            legacyDb.getSupportWrapper().execSQL("DROP INDEX `index_waypoints_trackId`")
-            legacyDb.getSupportWrapper().execSQL("ALTER TABLE `waypoints` DROP COLUMN `trackId`")
-            legacyDb.getSupportWrapper().execSQL("ALTER TABLE `tracks` DROP COLUMN `originWaypointId`")
+            legacyDb.testSql().execSQL("DROP INDEX `index_waypoints_trackId`")
+            legacyDb.testSql().execSQL("ALTER TABLE `waypoints` DROP COLUMN `trackId`")
+            legacyDb.testSql().execSQL("ALTER TABLE `tracks` DROP COLUMN `originWaypointId`")
         } finally {
             legacyDb.close()
         }

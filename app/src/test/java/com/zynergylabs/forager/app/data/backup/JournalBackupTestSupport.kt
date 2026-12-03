@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.data.backup
 
-import androidx.room3.support.getSupportWrapper
+import com.zynergylabs.forager.app.data.local.testSql
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -44,7 +44,7 @@ internal class Phone(
         errorLog = ErrorLog { _, message, error -> logged += "$message :: ${error.message}" },
         hooks = hooks,
     )
-    private val sql get() = database.getSupportWrapper()
+    private val sql get() = database.testSql()
     private var counter = 0
 
     /**

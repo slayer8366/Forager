@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room3.support.getSupportWrapper
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
 import androidx.room3.Database
 import androidx.room3.Room
@@ -55,7 +55,7 @@ class WaypointDesignationMigrationTest {
             // The shared WaypointEntity now declares `designation`, which a real version-13 install
             // never had — dropped so the file reaches MIGRATION_13_14 in its true shape. No index on
             // it, so the column alone goes.
-            legacyDb.getSupportWrapper().execSQL("ALTER TABLE `waypoints` DROP COLUMN `designation`")
+            legacyDb.testSql().execSQL("ALTER TABLE `waypoints` DROP COLUMN `designation`")
         } finally {
             legacyDb.close()
         }

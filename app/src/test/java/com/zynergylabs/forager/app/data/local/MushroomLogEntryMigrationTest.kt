@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room3.support.getSupportWrapper
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
 import androidx.room3.Database
 import androidx.room3.Room
@@ -72,7 +72,7 @@ class MushroomLogEntryMigrationTest {
             // `SELECT entryId, id FROM log_photos` doesn't fail with "no such column" further down
             // the same migration chain. See LogPhotoMigrationTest's own doc comment for the
             // general reasoning.
-            legacyDb.getSupportWrapper().execSQL("ALTER TABLE `log_photos` ADD COLUMN `entryId` TEXT")
+            legacyDb.testSql().execSQL("ALTER TABLE `log_photos` ADD COLUMN `entryId` TEXT")
         } finally {
             legacyDb.close()
         }

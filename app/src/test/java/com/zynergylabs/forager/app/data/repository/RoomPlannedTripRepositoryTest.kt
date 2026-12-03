@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.data.repository
 
-import androidx.room3.support.getSupportWrapper
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
 import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
@@ -145,7 +145,7 @@ class RoomPlannedTripRepositoryTest {
     }
 
     private fun rowCount(table: String): Int =
-        database.getSupportWrapper().query("SELECT COUNT(*) FROM `$table`").use { it.moveToFirst(); it.getInt(0) }
+        database.testSql().query("SELECT COUNT(*) FROM `$table`").use { it.moveToFirst(); it.getInt(0) }
 
     private val a = LatLng(45.2, -122.5)
     private val b = LatLng(45.22, -122.52)

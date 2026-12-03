@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room3.support.getSupportWrapper
+import com.zynergylabs.forager.app.data.local.testSql
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -85,7 +85,7 @@ class RouteStopLinkMigrationTest {
 
         assertEquals(listOf(PLAIN_TRIP, ROUTE_ONE, ROUTE_TWO).sortedBy { it.id }, repository.getAll().getOrThrow().sortedBy { it.id })
         assertEquals("every old stop reads back with no link", listOf<RouteStopLink?>(null, null, null, null, null), repository.getAll().getOrThrow().flatMap { it.route?.stops.orEmpty() }.map { it.link })
-        assertEquals("five stop rows, none lost", 5L, database!!.getSupportWrapper().query("SELECT COUNT(*) FROM planned_trip_route_stops").use { it.moveToFirst(); it.getLong(0) })
+        assertEquals("five stop rows, none lost", 5L, database!!.testSql().query("SELECT COUNT(*) FROM planned_trip_route_stops").use { it.moveToFirst(); it.getLong(0) })
         assertEquals("nothing was refused", emptyList<String>(), logged)
     }
 
@@ -116,7 +116,7 @@ class RouteStopLinkMigrationTest {
         val unlinked = linked.route!!.stops.map { it.copy(link = null) }
         assertEquals("the stops stay, names and spots unchanged, with the links cleared", unlinked, after.route!!.stops)
         assertEquals("the legs are untouched", linked.route!!.legs, after.route!!.legs)
-        assertEquals("both columns are NULL on disk", 0L, db.getSupportWrapper().query("SELECT COUNT(*) FROM planned_trip_route_stops WHERE linkedWaypointId IS NOT NULL OR linkedTripId IS NOT NULL").use { it.moveToFirst(); it.getLong(0) })
+        assertEquals("both columns are NULL on disk", 0L, db.testSql().query("SELECT COUNT(*) FROM planned_trip_route_stops WHERE linkedWaypointId IS NOT NULL OR linkedTripId IS NOT NULL").use { it.moveToFirst(); it.getLong(0) })
         assertEquals("nothing was refused", emptyList<String>(), logged)
     }
 
