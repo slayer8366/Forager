@@ -442,3 +442,92 @@ written against the baseline before step 3).
 coroutines line, the configuration file, the plugin probe), the scratch test and the scratch-only test-line rewrite,
 all named in section 10, none committed; they were needed to measure what the dispatch asked to be measured. The trial
 applied my proposed edits, including option (a) for the clock, to see them compile; none is chosen by that.
+
+# The move: the owner's answers, then the mechanism prediction, written before the move
+
+The owner's words, RECORD -2248 on `records-after-173` (read from the file), verbatim choices: the leaves, **"Accept
+all four (Recommended)"**: "`kotlinx-coroutines-core` in `:shared`'s `commonMain`; a Compose stability configuration
+in `:app` listing the moved stable classes, accepting that 10 classes stay unstable (extra recomposition only, to be
+measured again); the test line at `TrackRecordingViewModelTest.kt:1448` rewritten with the same meaning; the clock
+split, `SystemCurrentTimeProvider` staying in `:app`". CI: **"Add it (Recommended)"**: "a common-metadata compile of
+`:shared` in an existing CI job, part of the leaves piece". Relayed by the planner with: show the rewritten test line
+would still fail on the case it guards; measure the 48, the 24 composables and the 31 parameters again, before and
+after; a throwaway run showing the metadata compile refuses a JVM-only call; do not touch `shared-database`.
+
+## 13. Base, and what the move commit will hold
+
+- `origin/pre-main` is still `3d763ef31`; `shared-leaves` is `66293fa4e` (this report). Nothing to merge. (read)
+- **Worktree note.** This clone's main checkout was found on `ci-cache` at `4a591bab7`, a branch this session never
+  checked out after cutting `shared-leaves`; another session is using it. I did not touch it, and work in a separate
+  worktree of the same clone on `shared-leaves`. (read, `git worktree list`)
+- The move commit, exactly: `git mv` of the 24 files of section 2 to `shared/src/commonMain/kotlin/...` (packages
+  unchanged); the edits of sections 3.1 to 3.4 as written there; the clock split of 3.5 (a) (new
+  `app/.../domain/SystemCurrentTimeProvider.kt`, the object and its KDoc unchanged); `gradle/libs.versions.toml` gains
+  `kotlinx-coroutines-core` at `version.ref = "kotlinxCoroutines"` and `shared/build.gradle.kts` a `commonMain`
+  dependency on it; `app/compose-stability-shared.conf` with the 29 classes of section 5 and a `composeCompiler {
+  stabilityConfigurationFiles }` block in `app/build.gradle.kts`; `TrackRecordingViewModelTest.kt:1448` as
+  `track.endedAtEpochMillis.let { it == null || it >= dayStartInclusiveEpochMillis }`; and a CI step in the `build` job,
+  after "Build the debug APK": `./gradlew --stacktrace :shared:compileCommonMainKotlinMetadata`.
+
+## 14. Mechanism prediction (nothing below has run on the move commit)
+
+1. **Compile lines.** No ` e: ` line in any job. `:shared:compileKotlinJvm`, `:shared:jvmJar`, `:app:compileDebugKotlin`,
+   `:app:compileDebugUnitTestKotlin`, `:app:compileReleaseKotlin` run unsuffixed. Actionable-task counts of every
+   existing Gradle invocation equal the baseline's job for job (no task added or removed: a dependency and a compiler
+   option are inputs). The new step is a separate invocation whose count is read, not predicted; it ends `BUILD
+   SUCCESSFUL`. Sorted `w:` lines for Kotlin sources equal the baseline's (the trial: equal).
+2. **E1.** The sorted (task, class, name, outcome) rows of both unit-test tasks equal the baseline's (run 47110861111 at
+   `66293fa4e`) row for row; a control (one outcome flipped, one row deleted) fails with 2 and 1 rows. Street's counts
+   equal. The test-line rewrite changes no name and no count.
+3. **E3.** 69 classes leave `:app`'s dex and 70 sit in the dex holding `:shared`'s classes (the 69 and
+   `QueueEntryHeap`); that dex holds no `:app` class; `SystemCurrentTimeProvider` stays in an `:app` dex; the dex file
+   count is unchanged. `metersPerDegree$Forager_app_debug` becomes `metersPerDegree` at its definition and ten invoke
+   sites (nine in `:app`'s dex, one, `TrackSelfJoinKt`, in `:shared`'s); `LiveHeight$Kept`'s six internal getters carry
+   `$Forager_shared`.
+4. **`$stable`, measured again locally on the move commit against the base, the same way as section 5:** the 35 moved
+   classes have no `$stable`; of the 48 classes of section 11, 38 read `0` as in the base and exactly 10 read `8`
+   (`CachedSearchSummary`, `ConditionsSummary`, `WalkMarks`, `CrowdedList`, `RouteStop`, `ReturnRoute.Ahead`,
+   `MapBubbleContent.WaypointContent`, `AccessWayMouths.Mouth`, `StreetDropOff.Choice.Found`, `StreetDropOff.Tried`);
+   every other `:app` class reads as in the base. The 24 composables' 31 parameters read `stable` in the report (base:
+   decided at run time), except the four `Track` parameters, which read `unstable` (base: decided at run time, `Track`
+   reading `8`).
+5. **The test line still guards.** No existing test reaches the fake's `getForDay` (`grep`: no call in
+   `TrackRecordingViewModelTest.kt`, and `ui/track/` never calls `getForDay`), so no existing test can fail on it. A
+   scratch test (not committed) calling the fake's `getForDay` with a track that ended before the day's start, and one
+   still open, will pass on the rewritten line and fail on a planted `it == null || true`, build log read first.
+6. **E2, on `shared-leaves-revert` from the move commit, two plants in one commit:**
+   - **P1, `GeoDistance.circlePolygonPoints`:** `val angularDistance = radiusMeters / EARTH_MEAN_RADIUS_METERS * 1.001`.
+     Its one production caller is `offlineRegionCirclesFeatureCollection` (`OverlayFeatures.kt:218`). **Red, one:**
+     `GeoDistanceTest` "every circlePolygonPoints ring point sits the requested radius from the centre", "expected:<10000.0>
+     but was:<10010.0…>" (1 m tolerance, 10 m off). **Green:** the other five ring cases (closure, count, zero radius,
+     the two rejections), `SightingsMapOverlayDataTest` (its expectation is built from the same function, `:514`),
+     `MapLayerFeatureIdTest` (ids only).
+   - **P2, `TrackSelfJoin`:** `if (previousViaJoin[v]) joinsOnRoute++` becomes `joinsOnRoute += 2`; every non-zero count
+     doubles, a zero stays zero, `meters` and the route are untouched. No production code reads the count (`git grep`:
+     only `PathHome.kt:122` and `RouteHome.kt:170` copy it). **Reds, eleven**, the first failing assertion of each:
+     `TrackSelfJoinTest` "the switchback closes at 10 m and not below - the floor the constant sits on" (`:60`,
+     "expected:<1> but was:<2>"); "at 12 m the switchback reads the report's 228 m through more joins" (`:74`, 20 / 40);
+     "the loop reads its full retrace until the rim is regained, never the chord" (`:105`, 1 / 2); "the distant
+     walker's outbound track is the full retrace at 10 m - and would not be at 12" (`:130`, 272 / 544); "on the return
+     leg the way home decreases at every point and reaches zero at the car" (`:150`, 1 / 2); "the patch collapses to its
+     straight line at 10 m" (`:339`); "a patch 100 m from the car reads the approach plus the straight line" (`:359`);
+     "parallel legs join at 9 point 5 m apart and not at 10 point 5" (`:374`); `PathHomeTest` "a doubled-back track is
+     joined at the points the walker re-occupied and reads the ground still ahead" (`:56`) and "parallel legs 15 m
+     apart are not joined - 8 m apart they are" (`:79`); `TrackRecordingViewModelTest` "path home is computed by the poll
+     while returning, over the joined track, and cleared when the return stops" (`:473`). **Green:** the other five
+     `TrackSelfJoinTest` cases (the `> 0` check at `:234` still holds), every `RouteHomeTest` case (none asserts the
+     count).
+   - So **twelve reds, all in `testDebugUnitTest`**, none in `testDebugUnitTestOlderSdks` (its class list,
+     `gradle/older-sdk-tests.gradle.kts`, holds none of these); the same twelve in the Street job. A red outside the
+     twelve is a miss and will be reported as one.
+7. **The metadata compile's control,** a throwaway branch `shared-leaves-metadata-control` from the move commit with
+   `System.currentTimeMillis()` added to a `commonMain` file: in its `build` job "Build the debug APK" is green (the
+   `jvm` compile accepts it, as in section 2) and the new step fails with `e: …Unresolved reference 'System'`. On the
+   real branch the step is green.
+8. **Verifiers.** Both "Verified" lines in build and Street with the baseline's module count; lint's issues equal;
+   release, route cutter, map style, tile worker green; `kotlin-stdlib` 2.4.21 and the resolved release classpath
+   equal (local `:app:dependencies`).
+9. **What else the debug APK differs in:** the two dex files the classes leave and join; the renamed method and its
+   invokes; the bytecode of composables whose parameters are now certain-stable (no run-time `$stable` read); the 10
+   classes' `<clinit>`; the version string and code; debug inline-scope names in the moved classes, as in the third
+   piece. Nothing in resources or the manifest beyond the version.
