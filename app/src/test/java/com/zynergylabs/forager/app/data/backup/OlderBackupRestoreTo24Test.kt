@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.data.backup
 
+import com.zynergylabs.forager.app.data.local.testSql
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -59,7 +60,7 @@ class OlderBackupRestoreTo24Test {
         runBlocking { b.service.restore(ByteArrayInputStream(archive), RestoreMode.REPLACE) }.getOrThrow()
 
         assertEquals("nothing was logged as refused or dropped: ${b.logged}", emptyList<String>(), b.logged)
-        val restoredVersion = b.database.openHelper.readableDatabase.version
+        val restoredVersion = b.database.testSql().version
         assertEquals("the phone is at this build's schema", 24, restoredVersion)
         val regionId = b.scalar("SELECT id FROM offline_regions") ?: "NULL"
         for ((table, rows) in seeded) {
@@ -84,7 +85,7 @@ class OlderBackupRestoreTo24Test {
     private fun buildBackup(version: Int): Pair<ByteArray, Map<String, List<Map<String, String>>>> {
         val helper = OlderBackup.helper()
         val name = "made-at-$version.db"
-        helper.createDatabase(name, version).use { db ->
+        helper(name).createDatabase(version).use { db ->
             for ((table, fields) in SchemaAssets.entities(version)) {
                 if (table !in JOURNAL_TABLE_NAMES) continue
                 val cv = ContentValues()
@@ -115,7 +116,7 @@ class OlderBackupRestoreTo24Test {
     }
 
     private fun Phone.rows(table: String, columns: List<String>): List<Map<String, String>> =
-        database.openHelper.readableDatabase.query("SELECT ${columns.joinToString { "`$it`" }} FROM `$table`").use { it.allRows() }
+        database.testSql().query("SELECT ${columns.joinToString { "`$it`" }} FROM `$table`").use { it.allRows() }
 
     private fun Cursor.allRows(): List<Map<String, String>> = buildList {
         while (moveToNext()) add((0 until columnCount).associate { getColumnName(it) to cellText(it) })

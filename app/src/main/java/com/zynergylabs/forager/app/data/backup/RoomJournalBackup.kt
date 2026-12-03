@@ -4,6 +4,11 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import androidx.room3.PooledConnection
+import androidx.room3.Transactor
+import androidx.room3.useReaderConnection
+import androidx.room3.useWriterConnection
+import androidx.sqlite.SQLiteStatement
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.domain.BackupException
 import com.zynergylabs.forager.app.domain.BackupReport
@@ -88,7 +93,7 @@ class RoomJournalBackup(
     }
 
     /** Runs [block]; anything it throws (other than cancellation) is logged with [what] and returned as a [BackupException] failure. */
-    private inline fun <T> attempt(what: String, block: () -> T): Result<T> = try {
+    private suspend inline fun <T> attempt(what: String, block: () -> T): Result<T> = try {
         Result.success(block())
     } catch (e: CancellationException) {
         throw e
@@ -102,7 +107,7 @@ class RoomJournalBackup(
 
     // ---- back up -------------------------------------------------------------------------------
 
-    private fun doBackUp(sink: OutputStream, policy: UnreadablePhotoPolicy): BackupReport {
+    private suspend fun doBackUp(sink: OutputStream, policy: UnreadablePhotoPolicy): BackupReport {
         val scratch = newScratch("backup")
         try {
             val snapshot = File(scratch, BackupManifest.DATABASE_ENTRY)
@@ -146,24 +151,25 @@ class RoomJournalBackup(
 
     private fun describe(path: String, file: File) = ManifestFile(path, BackupArchive.sha256Hex(file), file.length())
 
-    private fun takeSnapshot(target: File) {
-        val sql = database.openHelper.writableDatabase
+    private suspend fun takeSnapshot(target: File) {
         try {
-            sql.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+            database.useWriterConnection { it.firstRowOrNull("PRAGMA wal_checkpoint(TRUNCATE)") { } }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Best effort: it only keeps the WAL small. The locked copy below is what makes the snapshot consistent.
             errorLog.w(TAG, "backup: the checkpoint before the snapshot failed; copying the WAL as well", e)
         }
         val walFile = File(databaseFile.path + "-wal")
         val targetWal = File(target.path + "-wal")
-        database.runInTransaction(Runnable {
+        writeTransaction {
             // Take the write lock now: a statement that changes nothing still takes it, and from here to the end
             // of the transaction no other writer can commit, so nothing can checkpoint underneath the copy.
-            sql.execSQL("DELETE FROM cached_searches WHERE 0")
+            execute("DELETE FROM cached_searches WHERE 0")
             hooks.snapshotLockHeld()
             databaseFile.copyTo(target, overwrite = true)
             if (walFile.exists()) walFile.copyTo(targetWal, overwrite = true)
-        })
+        }
         // Fold the copy into one file: opening it replays the copied WAL; then checkpoint and drop the WAL mode.
         SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
             db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
@@ -195,7 +201,7 @@ class RoomJournalBackup(
 
     // ---- restore -------------------------------------------------------------------------------
 
-    private fun doRestore(source: InputStream, mode: RestoreMode): RestoreReport {
+    private suspend fun doRestore(source: InputStream, mode: RestoreMode): RestoreReport {
         val scratch = newScratch("restore")
         try {
             val staged = BackupArchive.stage(source, File(scratch, "staged"))
@@ -229,10 +235,11 @@ class RoomJournalBackup(
     }
 
     /** Opens the scratch copy with Room, which runs the registered migrations up to this build's schema and checks the result against it; then closes it. */
-    private fun migrateOnScratchCopy(file: File) {
+    private suspend fun migrateOnScratchCopy(file: File) {
         val scratchDb = ForagerDatabase.openForRestore(context, file.absolutePath)
         try {
-            scratchDb.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+            // The first connection opens the copy, which is when Room runs the migrations and validates the result.
+            scratchDb.useWriterConnection { it.firstRowOrNull("PRAGMA wal_checkpoint(TRUNCATE)") { } }
         } finally {
             scratchDb.close()
         }
@@ -240,10 +247,9 @@ class RoomJournalBackup(
         File(file.path + "-shm").delete()
     }
 
-    private fun replace(staged: StagedBackup, backupDb: SQLiteDatabase): RestoreReport {
+    private suspend fun replace(staged: StagedBackup, backupDb: SQLiteDatabase): RestoreReport {
         val photos = PhotoFileJournal(filesDir, errorLog)
-        val sql = database.openHelper.writableDatabase
-        val oldPhotoPaths = sql.query(PHOTO_FILES_QUERY).use { c -> buildSet { while (c.moveToNext()) addPhotoFiles(c) } }
+        val oldPhotoPaths = database.useReaderConnection { it.allRows(PHOTO_FILES_QUERY) { s -> photoFilesOf(s) } }.flatten().toSet()
         val newPhotoPaths = photoFilePaths(backupDb).toSet()
         var inserted = 0
         var skipped = 0
@@ -251,24 +257,24 @@ class RoomJournalBackup(
         try {
             for ((path, file) in staged.photoFiles) photos.place(path, file)
             hooks.afterPhotosCopied()
-            database.runInTransaction(Runnable {
+            writeTransaction {
                 // An incoming region that is one the phone already has (owner 3.1) keeps the phone's own row, and so its id,
                 // which may be a live MapLibre region's; nothing is inserted for it and every reference follows to that id.
-                val matches = matchingRegions(backupDb, sql)
+                val matches = matchingRegions(backupDb, this)
                 val keep = matches.values.toSet()
                 for (spec in JournalTables.journal) {
-                    if (spec.name == OFFLINE_REGIONS && keep.isNotEmpty()) sql.execSQL("DELETE FROM `${spec.name}` WHERE id NOT IN (${keep.joinToString(",")})")
-                    else sql.execSQL("DELETE FROM `${spec.name}`")
+                    if (spec.name == OFFLINE_REGIONS && keep.isNotEmpty()) execute("DELETE FROM `${spec.name}` WHERE id NOT IN (${keep.joinToString(",")})")
+                    else execute("DELETE FROM `${spec.name}`")
                 }
                 // Every other restored region gets a fresh id by the rule Merge uses, negative, so that a later MapLibre download
                 // arriving with the backup's old id can never overwrite a restored row (owner, "2 A"). Every reference in the
                 // restored data follows it. The ids count down from below the lowest region that is left (-1 when none is).
                 val regionIdMap = HashMap<String, String>()
                 for ((old, phoneId) in matches) regionIdMap[old] = phoneId.toString()
-                var nextRegionId = minOf(-1L, (sql.query("SELECT MIN(id) FROM offline_regions").use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L }) - 1)
+                var nextRegionId = minOf(-1L, (firstRowOrNull("SELECT MIN(id) FROM offline_regions") { s -> if (s.isNull(0)) null else s.getLong(0) } ?: 0L) - 1)
                 val refsSeen = HashSet<Pair<String, String>>()
                 for (spec in JournalTables.journal) {
-                    inserted += copyAll(backupDb, sql, spec.name, dropKey = null) { values ->
+                    inserted += copyAll(backupDb, this, spec.name, dropKey = null) { values ->
                         when (spec.name) {
                             OFFLINE_REGIONS -> {
                                 val old = values.getAsString("id")
@@ -304,7 +310,7 @@ class RoomJournalBackup(
                     }
                 }
                 hooks.afterRowsWritten()
-            })
+            }
         } catch (t: Throwable) {
             photos.rollback()
             throw t
@@ -314,9 +320,8 @@ class RoomJournalBackup(
         return RestoreReport(RestoreMode.REPLACE, rowsInserted = inserted, recordsSkipped = skipped, rowsDropped = dropped, photoFilesAdded = photos.placedCount)
     }
 
-    private fun merge(staged: StagedBackup, backupDb: SQLiteDatabase): RestoreReport {
+    private suspend fun merge(staged: StagedBackup, backupDb: SQLiteDatabase): RestoreReport {
         val photos = PhotoFileJournal(filesDir, errorLog)
-        val sql = database.openHelper.writableDatabase
         var inserted = 0
         var skipped = 0
         var dropped = 0
@@ -324,19 +329,19 @@ class RoomJournalBackup(
         val photoSpec = JournalTables.journal.first { it.name == "log_photos" }
         val candidatePhotos = backupDb.rawQuery("SELECT id, relativePath, rawRelativePath FROM log_photos", null).use { c ->
             buildList { while (c.moveToNext()) add(c.getString(0) to listOfNotNull(c.getString(1), c.getString(2))) }
-        }.filter { (id, _) -> !existsIn(sql, photoSpec.name, "id", id) }
+        }.let { all -> database.useReaderConnection { connection -> all.filter { (id, _) -> !connection.existsIn(photoSpec.name, "id", id) } } }
         try {
             for ((_, paths) in candidatePhotos) for (path in paths) staged.photoFiles[path]?.let { photos.place(path, it) }
             hooks.afterPhotosCopied()
-            database.runInTransaction(Runnable {
+            writeTransaction {
                 val insertedKeys = HashMap<String, MutableSet<String>>()
                 // Each incoming offline region gets a new id (owner, "2 A"); this maps the backup's id to it, and is the only
                 // way a reference to a region is resolved on the way in (never by the backup's number, which on this phone can
                 // name a different region).
                 val regionIdMap = HashMap<String, String>()
-                var nextRegionId = minOf(-1L, (sql.query("SELECT MIN(id) FROM offline_regions").use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L }) - 1)
+                var nextRegionId = minOf(-1L, (firstRowOrNull("SELECT MIN(id) FROM offline_regions") { s -> if (s.isNull(0)) null else s.getLong(0) } ?: 0L) - 1)
                 // An incoming region that is one the phone already has (owner 3.1) is skipped, and its references follow to the phone's.
-                val regionMatches = matchingRegions(backupDb, sql)
+                val regionMatches = matchingRegions(backupDb, this)
                 for ((old, phoneId) in regionMatches) regionIdMap[old] = phoneId.toString()
                 for (spec in JournalTables.journal.filter { it.kind == JournalTables.Kind.RECORD }) {
                     val keys = insertedKeys.getOrPut(spec.name) { HashSet() }
@@ -348,14 +353,14 @@ class RoomJournalBackup(
                             } else if (spec.name == OFFLINE_REGIONS) {
                                 val newId = nextRegionId--
                                 val values = c.toValues(dropColumn = null).also { it.put("id", newId) }
-                                insertRow(sql, spec.name, values)
+                                insertRow(spec.name, values)
                                 regionIdMap[key.single()] = newId.toString()
                                 keys += newId.toString()
                                 inserted++
-                            } else if (existsIn(sql, spec.name, spec.keyColumns.single(), key.single())) {
+                            } else if (existsIn(spec.name, spec.keyColumns.single(), key.single())) {
                                 skipped++
                             } else {
-                                insertRow(sql, spec.name, c.toValues(dropColumn = null))
+                                insertRow(spec.name, c.toValues(dropColumn = null))
                                 keys += key.single()
                                 inserted++
                             }
@@ -365,16 +370,16 @@ class RoomJournalBackup(
                 // A nullable link on a record this merge inserted, to a record that is on neither phone, becomes NULL.
                 for (spec in JournalTables.journal.filter { it.kind == JournalTables.Kind.RECORD && it.softLinks.isNotEmpty() }) {
                     for (link in spec.softLinks) for (key in insertedKeys.getValue(spec.name)) {
-                        val target = sql.query("SELECT `${link.column}` FROM `${spec.name}` WHERE `${spec.keyColumns.single()}` = ?", arrayOf<Any?>(key)).use { c ->
-                            if (c.moveToFirst() && !c.isNull(0)) c.getString(0) else null
+                        val target = firstRowOrNull("SELECT `${link.column}` FROM `${spec.name}` WHERE `${spec.keyColumns.single()}` = ?", key) { s ->
+                            if (s.isNull(0)) null else s.getText(0)
                         }
                         if (target == null) continue
                         if (link.table == OFFLINE_REGIONS) {
                             // The backup's region number, resolved only through what this merge inserted: to the new id, or nowhere.
                             val mapped = regionIdMap[target]
-                            sql.execSQL("UPDATE `${spec.name}` SET `${link.column}` = ? WHERE `${spec.keyColumns.single()}` = ?", arrayOf<Any?>(mapped?.toLong(), key))
-                        } else if (!existsIn(sql, link.table, link.targetKey, target)) {
-                            sql.execSQL("UPDATE `${spec.name}` SET `${link.column}` = NULL WHERE `${spec.keyColumns.single()}` = ?", arrayOf<Any?>(key))
+                            execute("UPDATE `${spec.name}` SET `${link.column}` = ? WHERE `${spec.keyColumns.single()}` = ?", mapped?.toLong(), key)
+                        } else if (!existsIn(link.table, link.targetKey, target)) {
+                            execute("UPDATE `${spec.name}` SET `${link.column}` = NULL WHERE `${spec.keyColumns.single()}` = ?", key)
                         }
                     }
                 }
@@ -394,7 +399,7 @@ class RoomJournalBackup(
                                     if (mapped != null) values.put(need.column, mapped.toLong())
                                     mapped == null
                                 } else {
-                                    !existsIn(sql, need.table, need.targetKey, value)
+                                    !existsIn(need.table, need.targetKey, value)
                                 }
                             }
                             if (dangling) {
@@ -403,33 +408,34 @@ class RoomJournalBackup(
                                 continue
                             }
                             // Two incoming regions that both matched one of the phone's give a second ref to the same pair: one is enough.
-                            if (spec.needs.any { it.table == OFFLINE_REGIONS } && existsWithKey(sql, spec, values)) {
+                            if (spec.needs.any { it.table == OFFLINE_REGIONS } && existsWithKey(spec, values)) {
                                 skipped++
                                 continue
                             }
-                            insertRow(sql, spec.name, values)
+                            insertRow(spec.name, values)
                             inserted++
                         }
                     }
                 }
                 hooks.afterRowsWritten()
-            })
+            }
         } catch (t: Throwable) {
             photos.rollback()
             throw t
         }
         photos.commit()
         // A photo file was copied ahead of its row; if the row did not get inserted after all, the file goes.
-        for ((id, paths) in candidatePhotos) if (!existsIn(sql, photoSpec.name, "id", id)) paths.forEach { photos.deleteOld(it) }
+        val notInserted = database.useReaderConnection { connection -> candidatePhotos.filter { (id, _) -> !connection.existsIn(photoSpec.name, "id", id) } }
+        for ((_, paths) in notInserted) paths.forEach { photos.deleteOld(it) }
         return RestoreReport(RestoreMode.MERGE, rowsInserted = inserted, recordsSkipped = skipped, rowsDropped = dropped, photoFilesAdded = photos.placedCount)
     }
 
     // ---- rows ----------------------------------------------------------------------------------
 
     /** Every row of [table] in [from], verbatim, into [into], except those [transform] returns false for (it may also change the values). Returns how many were inserted. */
-    private fun copyAll(
+    private suspend fun copyAll(
         from: SQLiteDatabase,
-        into: androidx.sqlite.db.SupportSQLiteDatabase,
+        into: PooledConnection,
         table: String,
         dropKey: String?,
         transform: (ContentValues) -> Boolean = { true },
@@ -439,7 +445,7 @@ class RoomJournalBackup(
             while (c.moveToNext()) {
                 val values = c.toValues(dropKey)
                 if (!transform(values)) continue
-                insertRow(into, table, values)
+                into.insertRow(table, values)
                 n++
             }
         }
@@ -449,22 +455,23 @@ class RoomJournalBackup(
     /**
      * One row, inserted with plain SQL so that a failure **throws with SQLite's own message**. `SupportSQLiteDatabase.insert`
      * swallows the exception and returns -1, which is also the row id of a row inserted under the id -1 (a region a Merge
-     * gave a new id), so its return value cannot say whether an insert worked.
+     * gave a new id), so its return value cannot say whether an insert worked. (Since Room 3 the statement runs on the
+     * writer connection, and a failed step throws in the same way.)
      */
-    private fun insertRow(into: androidx.sqlite.db.SupportSQLiteDatabase, table: String, values: ContentValues) {
+    private suspend fun PooledConnection.insertRow(table: String, values: ContentValues) {
         val columns = values.keySet().toList()
         val sql = "INSERT INTO `$table` (${columns.joinToString(", ") { "`$it`" }}) VALUES (${columns.joinToString(", ") { "?" }})"
-        into.execSQL(sql, Array<Any?>(columns.size) { values.get(columns[it]) })
+        execute(sql, *Array<Any?>(columns.size) { values.get(columns[it]) })
     }
 
     /**
      * For each region in [backupDb], the id of the phone's own region it is (same name, centre within 1 m and radius: [sameOfflineRegion]),
      * keyed by the backup's id as a string; a region with no match is absent. Reads only. The first matching phone region wins.
      */
-    private fun matchingRegions(backupDb: SQLiteDatabase, sql: androidx.sqlite.db.SupportSQLiteDatabase): Map<String, Long> {
+    private suspend fun matchingRegions(backupDb: SQLiteDatabase, sql: PooledConnection): Map<String, Long> {
         class Region(val id: Long, val name: String, val lat: Double, val lng: Double, val radiusKm: Int)
         val query = "SELECT id, name, lat, lng, radiusKm FROM offline_regions ORDER BY id"
-        val onPhone = sql.query(query).use { c -> buildList { while (c.moveToNext()) add(Region(c.getLong(0), c.getString(1), c.getDouble(2), c.getDouble(3), c.getInt(4))) } }
+        val onPhone = sql.allRows(query) { s -> Region(s.getLong(0), s.getText(1), s.getDouble(2), s.getDouble(3), s.getInt(4)) }
         if (onPhone.isEmpty()) return emptyMap()
         val incoming = backupDb.rawQuery(query, null).use { c -> buildList { while (c.moveToNext()) add(Region(c.getLong(0), c.getString(1), c.getDouble(2), c.getDouble(3), c.getInt(4))) } }
         val matches = LinkedHashMap<String, Long>()
@@ -475,15 +482,26 @@ class RoomJournalBackup(
         return matches
     }
 
-    private fun existsWithKey(sql: androidx.sqlite.db.SupportSQLiteDatabase, spec: JournalTables.TableSpec, values: ContentValues): Boolean {
+    private suspend fun PooledConnection.existsWithKey(spec: JournalTables.TableSpec, values: ContentValues): Boolean {
         val where = spec.keyColumns.joinToString(" AND ") { "`$it` = ?" }
-        return sql.query("SELECT 1 FROM `${spec.name}` WHERE $where LIMIT 1", spec.keyColumns.map { values.get(it) }.toTypedArray()).use { it.moveToFirst() }
+        return firstRowOrNull("SELECT 1 FROM `${spec.name}` WHERE $where LIMIT 1", *spec.keyColumns.map { values.get(it) }.toTypedArray()) { } != null
     }
 
     private fun keyOf(c: Cursor, spec: JournalTables.TableSpec): List<String> = spec.keyColumns.map { c.getString(c.getColumnIndexOrThrow(it)) }
 
-    private fun existsIn(sql: androidx.sqlite.db.SupportSQLiteDatabase, table: String, column: String, value: String): Boolean =
-        sql.query("SELECT 1 FROM `$table` WHERE `$column` = ? LIMIT 1", arrayOf<Any?>(value)).use { it.moveToFirst() }
+    private suspend fun PooledConnection.existsIn(table: String, column: String, value: String): Boolean =
+        firstRowOrNull("SELECT 1 FROM `$table` WHERE `$column` = ? LIMIT 1", value) { } != null
+
+    /**
+     * One IMMEDIATE transaction on the live database's writer connection (Room 3, dispatch 2026-12-03-01). Room 2.8.4's
+     * `runInTransaction`, which this replaces, began `BEGIN IMMEDIATE` under WAL and refreshed the invalidation tracker after
+     * the commit; `useWriterConnection` does the second, so observers hear of a restore as before. A throw rolls back.
+     */
+    private suspend fun writeTransaction(block: suspend PooledConnection.() -> Unit) {
+        database.useWriterConnection { connection ->
+            connection.withTransaction(Transactor.SQLiteTransactionType.IMMEDIATE) { block() }
+        }
+    }
 
     private fun Cursor.toValues(dropColumn: String?): ContentValues {
         val cv = ContentValues()
@@ -521,6 +539,51 @@ class RoomJournalBackup(
  * database, and a restore migrates the backup's copy first (`migrateOnScratchCopy`).
  */
 internal const val PHOTO_FILES_QUERY = "SELECT relativePath, rawRelativePath FROM log_photos"
+
+/** The photo files one [PHOTO_FILES_QUERY] row names, read from a statement on the live database. */
+private fun photoFilesOf(s: SQLiteStatement): List<String> = listOfNotNull(s.getText(0), if (s.isNull(1)) null else s.getText(1))
+
+/** Runs [sql] with [args] bound in order; any rows it returns are ignored. */
+private suspend fun PooledConnection.execute(sql: String, vararg args: Any?) {
+    usePrepared(sql) { s ->
+        s.bindAll(args)
+        s.step()
+    }
+}
+
+/** [row] of the first row [sql] returns, or null when it returns none. */
+private suspend fun <T> PooledConnection.firstRowOrNull(sql: String, vararg args: Any?, row: (SQLiteStatement) -> T): T? =
+    usePrepared(sql) { s ->
+        s.bindAll(args)
+        if (s.step()) row(s) else null
+    }
+
+/** [row] of every row [sql] returns, in order. */
+private suspend fun <T> PooledConnection.allRows(sql: String, vararg args: Any?, row: (SQLiteStatement) -> T): List<T> =
+    usePrepared(sql) { s ->
+        s.bindAll(args)
+        buildList { while (s.step()) add(row(s)) }
+    }
+
+/** Binds each value by its type, as `ContentValues` holds them and as `SupportSQLiteDatabase.execSQL` bound them. */
+private fun SQLiteStatement.bindAll(args: Array<out Any?>) {
+    args.forEachIndexed { i, value ->
+        val index = i + 1
+        when (value) {
+            null -> bindNull(index)
+            is Long -> bindLong(index, value)
+            is Int -> bindLong(index, value.toLong())
+            is Short -> bindLong(index, value.toLong())
+            is Byte -> bindLong(index, value.toLong())
+            is Boolean -> bindLong(index, if (value) 1L else 0L)
+            is Double -> bindDouble(index, value)
+            is Float -> bindDouble(index, value.toDouble())
+            is String -> bindText(index, value)
+            is ByteArray -> bindBlob(index, value)
+            else -> throw IllegalArgumentException("cannot bind a ${value::class.java.name} at index $index")
+        }
+    }
+}
 
 private fun MutableCollection<String>.addPhotoFiles(c: android.database.Cursor) {
     add(c.getString(0))

@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.availability
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
@@ -32,7 +33,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
@@ -219,8 +220,7 @@ internal abstract class JournalEntriesOnMapHarness {
     protected fun setScreen(vararg entries: CartographyEntry) {
         val directExecutor = java.util.concurrent.Executor { it.run() }
         database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Application>(), ForagerDatabase::class.java)
-            .setQueryExecutor(directExecutor)
-            .setTransactionExecutor(directExecutor)
+            .setQueryCoroutineContext(directExecutor.asCoroutineDispatcher())
             .allowMainThreadQueries()
             .build()
         val room = RoomCartographyEntryRepository(database.cartographyEntryDao())

@@ -1,9 +1,9 @@
 package com.zynergylabs.forager.app.data.local
 
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
 import com.zynergylabs.forager.app.data.repository.RoomMushroomLogRepository

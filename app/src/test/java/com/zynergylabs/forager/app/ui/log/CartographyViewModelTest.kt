@@ -1,7 +1,8 @@
 package com.zynergylabs.forager.app.ui.log
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
@@ -99,8 +100,7 @@ class CartographyViewModelTest {
             ApplicationProvider.getApplicationContext<Application>(),
             ForagerDatabase::class.java,
         )
-            .setQueryExecutor(directExecutor)
-            .setTransactionExecutor(directExecutor)
+            .setQueryCoroutineContext(directExecutor.asCoroutineDispatcher())
             .build()
 
         val cartographyEntryRepository = RoomCartographyEntryRepository(database.cartographyEntryDao())

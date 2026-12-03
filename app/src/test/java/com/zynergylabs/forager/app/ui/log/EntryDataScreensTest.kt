@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.log
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.compose.runtime.CompositionLocalProvider
 import com.zynergylabs.forager.app.ui.availability.FixedOffsetSeaLevelConverter
 import com.zynergylabs.forager.app.ui.format.LocalSeaLevelConverter
@@ -29,7 +30,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
@@ -132,8 +133,7 @@ class EntryDataScreensTest {
     private fun setScreen(mode: CartographyEntryMode = CartographyEntryMode.EDIT, heights: Boolean = true, mapData: CartographyEntryMapData = EMPTY_MAP_DATA) {
         val directExecutor = java.util.concurrent.Executor { it.run() }
         database = Room.inMemoryDatabaseBuilder(context, ForagerDatabase::class.java)
-            .setQueryExecutor(directExecutor)
-            .setTransactionExecutor(directExecutor)
+            .setQueryCoroutineContext(directExecutor.asCoroutineDispatcher())
             .allowMainThreadQueries()
             .build()
         entryRepository = RoomCartographyEntryRepository(database.cartographyEntryDao())

@@ -1,7 +1,7 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room.Entity
-import androidx.room.Index
+import androidx.room3.Entity
+import androidx.room3.Index
 
 /**
  * A planned trip's route, on disk (dispatch 2026-10-30-02, step 1; schema 23, [MIGRATION_22_23]). Two tables keyed by
