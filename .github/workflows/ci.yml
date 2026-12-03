@@ -547,8 +547,6 @@ jobs:
               sys.exit("Test results are not clean: " + "; ".join(problems) + ".")
           PY
 
-      - name: THROWAWAY planted failure (reverted next), after the Gradle work and before the saves
-        run: exit 1
       - name: Save the Gradle distribution
         # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
         if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
@@ -702,8 +700,6 @@ jobs:
               sys.exit(f"{needed} did not run")
           if totals["tests"] == 0 or totals["failures"] or totals["errors"]:
               sys.exit(f"not green without the Street map: {totals}")
-      - name: THROWAWAY planted failure (reverted next), after the Gradle work and before the saves
-        run: exit 1
       - name: Save the Gradle distribution
         # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
         if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
@@ -790,8 +786,6 @@ jobs:
           mkdir -p app/build
           ./gradlew --stacktrace --console=plain lintDebug 2>&1 | tee app/build/lint-gradle.log
 
-      - name: THROWAWAY planted failure (reverted next), after the Gradle work and before the saves
-        run: exit 1
       - name: Save the Gradle distribution
         # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
         if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
@@ -921,8 +915,6 @@ jobs:
             for f in $apks $bundles; do echo "- \`$f\` ($(stat -c %s "$f") bytes)"; done
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: THROWAWAY planted failure (reverted next), after the Gradle work and before the saves
-        run: exit 1
       - name: Save the Gradle distribution
         # RECORD -2247: only after every step above succeeded, only on a push to pre-main or main, only on a miss.
         if: success() && env.CACHE_WRITER == 'true' && steps.gradle-wrapper.outputs.cache-hit != 'true'
