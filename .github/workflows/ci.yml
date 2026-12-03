@@ -58,8 +58,7 @@ env:
   # Who writes the dependency caches (RECORD -2247, the owner chose "Push-only, save on success (Recommended)"): a push
   # to pre-main or main, and only from a job whose every step succeeded. Pull requests into pre-main read pre-main's entries; branch runs
   # read only their own ref's (none) and main's. docs/audits/2026-12-03-ci-dependency-cache.md.
-  # THROWAWAY (reverted next): saving forced on for ci-cache, so one run can show the save path.
-  CACHE_WRITER: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/pre-main' || github.ref == 'refs/heads/main')) || github.ref == 'refs/heads/ci-cache' }}
+  CACHE_WRITER: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/pre-main' || github.ref == 'refs/heads/main') }}
 
 jobs:
   no-debug-sources:
