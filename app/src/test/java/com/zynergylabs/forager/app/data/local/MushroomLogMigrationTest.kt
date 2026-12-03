@@ -1,9 +1,9 @@
 package com.zynergylabs.forager.app.data.local
 
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.repository.RoomMushroomLogRepository
 import com.zynergylabs.forager.app.domain.model.LatLng
@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The migration this feature cannot ship without — see [ForagerDatabase]'s doc comment on why
- * version 4 uses a real [androidx.room.migration.Migration] rather than
+ * version 4 uses a real [androidx.room3.migration.Migration] rather than
  * `fallbackToDestructiveMigration()`: field notes are irreplaceable, and a version-3 device (one
  * already holding real [PlannedTripEntity]/[CachedSearchEntity] rows) upgrading to this app version
  * must keep them, not silently lose them because no explicit 3→4 path existed.

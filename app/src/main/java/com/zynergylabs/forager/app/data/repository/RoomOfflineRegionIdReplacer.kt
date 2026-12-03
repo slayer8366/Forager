@@ -1,5 +1,8 @@
 package com.zynergylabs.forager.app.data.repository
 
+import androidx.room3.PooledConnection
+import androidx.room3.Transactor
+import androidx.room3.useWriterConnection
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,13 +19,24 @@ class RoomOfflineRegionIdReplacer(private val database: ForagerDatabase) {
     suspend fun replace(oldId: Long, newId: Long): Result<Unit> = runCatchingCancellable {
         if (oldId == newId) return@runCatchingCancellable
         withContext(Dispatchers.IO) {
-            val sql = database.openHelper.writableDatabase
-            database.runInTransaction(Runnable {
-                sql.execSQL("UPDATE mushroom_log_entries SET offlineRegionId = ? WHERE offlineRegionId = ?", arrayOf<Any?>(newId, oldId))
-                sql.execSQL("UPDATE OR IGNORE cartography_entry_offline_region_refs SET offlineRegionId = ? WHERE offlineRegionId = ?", arrayOf<Any?>(newId, oldId))
-                sql.execSQL("DELETE FROM cartography_entry_offline_region_refs WHERE offlineRegionId = ?", arrayOf<Any?>(oldId))
-                sql.execSQL("DELETE FROM offline_regions WHERE id = ?", arrayOf<Any?>(oldId))
-            })
+            // One IMMEDIATE transaction on the writer connection (Room 3, dispatch 2026-12-03-01): what Room 2's runInTransaction
+            // began under WAL, and useWriterConnection refreshes the invalidation tracker afterwards as runInTransaction did.
+            database.useWriterConnection { connection ->
+                connection.withTransaction(Transactor.SQLiteTransactionType.IMMEDIATE) {
+                    execute("UPDATE mushroom_log_entries SET offlineRegionId = ? WHERE offlineRegionId = ?", newId, oldId)
+                    execute("UPDATE OR IGNORE cartography_entry_offline_region_refs SET offlineRegionId = ? WHERE offlineRegionId = ?", newId, oldId)
+                    execute("DELETE FROM cartography_entry_offline_region_refs WHERE offlineRegionId = ?", oldId)
+                    execute("DELETE FROM offline_regions WHERE id = ?", oldId)
+                }
+            }
         }
+    }
+}
+
+/** Runs one statement with [args] bound as Longs, the only kind this file binds. */
+private suspend fun PooledConnection.execute(sql: String, vararg args: Long) {
+    usePrepared(sql) { statement ->
+        args.forEachIndexed { i, value -> statement.bindLong(i + 1, value) }
+        statement.step()
     }
 }

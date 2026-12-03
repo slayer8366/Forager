@@ -3,9 +3,7 @@ package com.zynergylabs.forager.app.data.local
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import com.zynergylabs.forager.app.data.repository.RoomPlannedTripRepository
 import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.model.LatLng
@@ -36,14 +34,14 @@ import org.robolectric.annotation.Config
 class PlannedTripRouteMigrationTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
-    private lateinit var helper: MigrationTestHelper
+    private lateinit var helper: MigrationTestFile
     private var database: ForagerDatabase? = null
     private val logged = mutableListOf<String>()
 
     @Before
     fun setUp() {
         SchemaAssets.install(context.assets)
-        helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), ForagerDatabase::class.java)
+        helper = MigrationTestFile(NAME)
     }
 
     @After
@@ -53,7 +51,7 @@ class PlannedTripRouteMigrationTest {
 
     @Test
     fun `three trips in a real version 22 database keep every field, their dates included, after the migration`() = runBlocking {
-        helper.createDatabase(NAME, 22).use { db ->
+        helper.createDatabase(22).use { db ->
             TRIPS.forEach { trip ->
                 val cv = ContentValues().apply {
                     put("id", trip.id); put("name", trip.name); put("lat", trip.location.lat); put("lng", trip.location.lng)
@@ -71,7 +69,7 @@ class PlannedTripRouteMigrationTest {
 
     @Test
     fun `after the migration an undated trip with a route saves and reads back as the same value`() = runBlocking {
-        helper.createDatabase(NAME, 22).close()
+        helper.createDatabase(22).close()
         val repository = openRepository()
 
         repository.save(ROUTE_TRIP).getOrThrow()

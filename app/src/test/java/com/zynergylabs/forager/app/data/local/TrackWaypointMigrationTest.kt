@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.repository.RoomMushroomLogRepository
 import com.zynergylabs.forager.app.data.repository.RoomTrackRepository
@@ -74,8 +75,8 @@ class TrackWaypointMigrationTest {
             // referenced fails with "no such column." This is not leftover debugging — see
             // docs/audits/2026-08-24-migration-fixture-entity-reuse-pitfall.md for why any future
             // migration that alters an existing entity will need the same treatment here.
-            legacyDb.openHelper.writableDatabase.execSQL("DROP INDEX `index_mushroom_log_entries_offlineRegionId`")
-            legacyDb.openHelper.writableDatabase.execSQL("ALTER TABLE `mushroom_log_entries` DROP COLUMN `offlineRegionId`")
+            legacyDb.testSql().execSQL("DROP INDEX `index_mushroom_log_entries_offlineRegionId`")
+            legacyDb.testSql().execSQL("ALTER TABLE `mushroom_log_entries` DROP COLUMN `offlineRegionId`")
 
             // The legacy-fixture problem's third occurrence, in the opposite direction: LogPhotoEntity
             // no longer declares entryId as of MIGRATION_7_8 (gallery ownership), so this "legacy"
@@ -84,7 +85,7 @@ class TrackWaypointMigrationTest {
             // leaked away) so MIGRATION_7_8's own `SELECT entryId, id FROM log_photos` doesn't fail
             // with "no such column" further down the same migration chain. See LogPhotoMigrationTest's
             // own doc comment for the general reasoning.
-            legacyDb.openHelper.writableDatabase.execSQL("ALTER TABLE `log_photos` ADD COLUMN `entryId` TEXT")
+            legacyDb.testSql().execSQL("ALTER TABLE `log_photos` ADD COLUMN `entryId` TEXT")
         } finally {
             legacyDb.close()
         }

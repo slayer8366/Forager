@@ -1,7 +1,8 @@
 package com.zynergylabs.forager.app.data.repository
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.domain.Alert
@@ -94,8 +95,7 @@ class NetworkFixExclusionPerConsumerTest {
         Dispatchers.setMain(dispatcher)
         val direct = java.util.concurrent.Executor { it.run() }
         database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Application>(), ForagerDatabase::class.java)
-            .setQueryExecutor(direct)
-            .setTransactionExecutor(direct)
+            .setQueryCoroutineContext(direct.asCoroutineDispatcher())
             .build()
         trackRepository = RoomTrackRepository(database.trackDao())
     }
@@ -103,7 +103,7 @@ class NetworkFixExclusionPerConsumerTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
-        if (database.isOpen) database.close()
+        database.close() // Room 3 has no isOpen; its close() does nothing on a closed database (dispatch 2026-12-03-01)
     }
 
     private suspend fun seedTrack(id: String = "t1"): Track {

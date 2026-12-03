@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.repository.RoomMushroomLogRepository
 import com.zynergylabs.forager.app.domain.model.LatLng
@@ -77,8 +78,8 @@ class LogPhotoMigrationTest {
             // migration that alters an existing entity needs the same treatment here. No DROP
             // needed first this time (unlike the offlineRegionId case) — there's no leaked index
             // referencing entryId to conflict with adding it back.
-            legacyDb.openHelper.writableDatabase.execSQL("ALTER TABLE `log_photos` ADD COLUMN `entryId` TEXT")
-            legacyDb.openHelper.writableDatabase.execSQL(
+            legacyDb.testSql().execSQL("ALTER TABLE `log_photos` ADD COLUMN `entryId` TEXT")
+            legacyDb.testSql().execSQL(
                 "INSERT INTO `log_photos` (`id`, `relativePath`, `entryId`) VALUES ('legacy-photo', 'photos/legacy-photo.jpg', 'entry-1')",
             )
         } finally {

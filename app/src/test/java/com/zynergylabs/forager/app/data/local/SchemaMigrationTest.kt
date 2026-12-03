@@ -4,11 +4,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
-import androidx.room.migration.Migration
-import androidx.room.testing.MigrationTestHelper
+import androidx.room3.migration.Migration
+import androidx.room3.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.FileOutputStream
 import java.util.zip.ZipEntry
@@ -54,12 +53,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class SchemaMigrationTest {
 
-    private lateinit var helper: MigrationTestHelper
-
     @Before
     fun setUp() {
         SchemaAssets.install(ApplicationProvider.getApplicationContext<Context>().assets)
-        helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), ForagerDatabase::class.java)
     }
 
     // ---- one migration at a time --------------------------------------------------------------
@@ -243,9 +239,9 @@ class SchemaMigrationTest {
 
     // The chain now ends at 24, the current version (dispatch 2026-11-06-05, Amendment 2; it ended at 23 before MIGRATION_23_24).
     @Test fun `4 to 24 - the full chain, validated against 24_json, every seeded value survives`() {
-        val name = "chain.db"
-        val seeded = helper.createDatabase(name, 4).use { db -> seedEveryTable(db, 4, mapOf("mushroom_log_entries" to mapOf("lat" to 45.4301, "lng" to -122.2869))) }
-        val db = helper.runMigrationsAndValidate(name, 24, true, *ForagerDatabase.ALL_MIGRATIONS)
+        val file = MigrationTestFile("chain.db")
+        val seeded = file.createDatabase(4).use { db -> seedEveryTable(db, 4, mapOf("mushroom_log_entries" to mapOf("lat" to 45.4301, "lng" to -122.2869))) }
+        val db = file.runMigrationsAndValidate(24, *ForagerDatabase.ALL_MIGRATIONS)
         try {
             assertEverySeededValueSurvived(db, seeded, 4, 24)
             assertEquals(0L, db.scalar("SELECT isDraft FROM mushroom_log_entries"))
@@ -262,9 +258,9 @@ class SchemaMigrationTest {
         filledNewTables: Map<String, Long> = emptyMap(),
         extra: (SupportSQLiteDatabase) -> Unit = {},
     ) {
-        val name = "m$from.db"
-        val seeded = helper.createDatabase(name, from).use { db -> seedEveryTable(db, from, overrides) }
-        val db = helper.runMigrationsAndValidate(name, to, true, migration) // validates the result against to.json
+        val file = MigrationTestFile("m$from.db")
+        val seeded = file.createDatabase(from).use { db -> seedEveryTable(db, from, overrides) }
+        val db = file.runMigrationsAndValidate(to, migration) // validates the result against to.json, unknown tables included
         try {
             assertEverySeededValueSurvived(db, seeded, from, to)
             for (table in SchemaAssets.tables(to) - seeded.keys) {

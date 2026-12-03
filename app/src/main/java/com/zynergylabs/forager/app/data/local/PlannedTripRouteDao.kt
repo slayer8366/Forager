@@ -1,10 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Transaction
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import androidx.room3.Transaction
 
 /**
  * Planned trips with their routes (dispatch 2026-10-30-02, step 1). A DAO of its own rather than new methods on

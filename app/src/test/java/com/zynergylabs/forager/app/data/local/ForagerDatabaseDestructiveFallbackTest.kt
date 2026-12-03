@@ -1,9 +1,9 @@
 package com.zynergylabs.forager.app.data.local
 
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -45,8 +45,15 @@ class ForagerDatabaseDestructiveFallbackTest {
         dbFile.delete()
     }
 
+    // Every database a case opens is closed here, after the case, pass or fail (the owner, RECORD -2237: "test databases
+    // are closed in teardown"): the release case's database is never closed by its own body, because opening it throws.
+    private val opened = mutableListOf<RoomDatabase>()
+
+    private fun <T : RoomDatabase> T.closedAfterTheTest(): T = also { opened += it }
+
     @After
     fun tearDown() {
+        opened.forEach { it.close() }
         dbFile.delete()
     }
 
@@ -60,7 +67,7 @@ class ForagerDatabaseDestructiveFallbackTest {
         // Room opens the connection (and runs its migration check) lazily on first access, not at
         // build() — a plain create() call with no query would pass this test regardless of isDebug.
         assertThrows(IllegalStateException::class.java) {
-            runBlocking { ForagerDatabase.create(context, isDebug = false).plannedTripDao().getAll() }
+            runBlocking { ForagerDatabase.create(context, isDebug = false).closedAfterTheTest().plannedTripDao().getAll() }
         }
     }
 
@@ -73,7 +80,7 @@ class ForagerDatabaseDestructiveFallbackTest {
 
         // Must not throw. If it does, this test fails with that exception, which is the point:
         // proving isDebug actually branches behavior, not that it's inert.
-        val migrated = ForagerDatabase.create(context, isDebug = true)
+        val migrated = ForagerDatabase.create(context, isDebug = true).closedAfterTheTest()
         assertTrue(
             "the destructive fallback must actually have wiped the old schema, not coincidentally opened it",
             migrated.plannedTripDao().getAll().isEmpty(),

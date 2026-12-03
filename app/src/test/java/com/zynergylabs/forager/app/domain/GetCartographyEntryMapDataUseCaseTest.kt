@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.domain
 
+import com.zynergylabs.forager.app.data.local.testSql
 import com.zynergylabs.forager.app.domain.model.RecordPolyline
 import com.zynergylabs.forager.app.domain.model.RecordPoint
 import android.app.Application
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomKeptTrackPathRepository
@@ -377,7 +378,7 @@ class GetCartographyEntryMapDataUseCaseTest {
 
     /** A saved-path row as the delete-time copy writes it, seeded directly so these tests do not depend on that copy. */
     private fun savePath(entryId: String, trackId: String, path: List<LatLng>) {
-        database.openHelper.writableDatabase.execSQL(
+        database.testSql().execSQL(
             "INSERT OR REPLACE INTO cartography_entry_track_paths (entryId, trackId, path) VALUES (?, ?, ?)",
             arrayOf<Any?>(entryId, trackId, TrackPathCodec.encode(path)),
         )

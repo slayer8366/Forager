@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
+import com.zynergylabs.forager.app.data.local.testSql
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.repository.RoomTrackRepository
 import com.zynergylabs.forager.app.domain.model.Track
@@ -60,8 +61,8 @@ class TrackPointSpeedMigrationTest {
             )
             // The shared TrackPointEntity now declares both speed columns, which a real version-14
             // install never had — dropped so the file reaches MIGRATION_14_15 in its true shape.
-            legacyDb.openHelper.writableDatabase.execSQL("ALTER TABLE `track_points` DROP COLUMN `speedMetersPerSecond`")
-            legacyDb.openHelper.writableDatabase.execSQL("ALTER TABLE `track_points` DROP COLUMN `speedAccuracyMetersPerSecond`")
+            legacyDb.testSql().execSQL("ALTER TABLE `track_points` DROP COLUMN `speedMetersPerSecond`")
+            legacyDb.testSql().execSQL("ALTER TABLE `track_points` DROP COLUMN `speedAccuracyMetersPerSecond`")
         } finally {
             legacyDb.close()
         }

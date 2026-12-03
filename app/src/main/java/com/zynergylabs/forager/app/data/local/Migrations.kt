@@ -1,7 +1,8 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 /**
  * Adds the mushroom log's two tables (`mushroom_log_entries`, `log_photos`) on top of version 3's
@@ -17,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * pre-existing rows survive and the new tables are queryable.
  */
 val MIGRATION_3_4: Migration = object : Migration(3, 4) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS `mushroom_log_entries` (
@@ -99,7 +100,7 @@ val MIGRATION_3_4: Migration = object : Migration(3, 4) {
  * one [TrackPointEntity]'s `@Index` declares, rather than flagging a schema mismatch.
  */
 val MIGRATION_4_5: Migration = object : Migration(4, 5) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS `tracks` (
@@ -168,7 +169,7 @@ val MIGRATION_4_5: Migration = object : Migration(4, 5) {
  * cascading delete) would do exactly that.
  */
 val MIGRATION_5_6: Migration = object : Migration(5, 6) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS `offline_regions` (
@@ -210,7 +211,7 @@ val MIGRATION_5_6: Migration = object : Migration(5, 6) {
  * table (SQLite indices don't survive a table drop) and explicitly recreated on the new one below.
  */
 val MIGRATION_6_7: Migration = object : Migration(6, 7) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `mushroom_log_entries_new` (
@@ -357,7 +358,7 @@ val MIGRATION_6_7: Migration = object : Migration(6, 7) {
  * particular shape of migration shouldn't need it.
  */
 val MIGRATION_7_8: Migration = object : Migration(7, 8) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `log_photos_new` (
@@ -444,7 +445,7 @@ val MIGRATION_7_8: Migration = object : Migration(7, 8) {
  * none needed the treatment.
  */
 val MIGRATION_8_9: Migration = object : Migration(8, 9) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `mushroom_log_entries_new` (
@@ -564,7 +565,7 @@ val MIGRATION_8_9: Migration = object : Migration(8, 9) {
  * name against what the `@Index` annotation declares, not just that *an* index covers the column.
  */
 val MIGRATION_9_10: Migration = object : Migration(9, 10) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_mushroom_log_entries_foundOn` " +
                 "ON `mushroom_log_entries` (`foundOn`)",
@@ -617,7 +618,7 @@ val MIGRATION_9_10: Migration = object : Migration(9, 10) {
  * own doc comment) — every kept-item ref column is a plain, unconstrained, indexed id.
  */
 val MIGRATION_10_11: Migration = object : Migration(10, 11) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS `cartography_entries` (
@@ -744,7 +745,7 @@ val MIGRATION_10_11: Migration = object : Migration(10, 11) {
  * names this exact failure mode).
  */
 val MIGRATION_11_12: Migration = object : Migration(11, 12) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `log_photos_new` (
@@ -792,7 +793,7 @@ val MIGRATION_11_12: Migration = object : Migration(11, 12) {
  * `TrackOriginWaypointMigrationTest` from a real version-12 file.
  */
 val MIGRATION_12_13: Migration = object : Migration(12, 13) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `waypoints_new` (
@@ -857,7 +858,7 @@ val MIGRATION_12_13: Migration = object : Migration(12, 13) {
  * from a real version-13 file.
  */
 val MIGRATION_13_14: Migration = object : Migration(13, 14) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `waypoints_new` (
@@ -906,7 +907,7 @@ val MIGRATION_13_14: Migration = object : Migration(13, 14) {
  * `TrackPointSpeedMigrationTest` from a real version-14 file.
  */
 val MIGRATION_14_15: Migration = object : Migration(14, 15) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `track_points_new` (
@@ -950,7 +951,7 @@ val MIGRATION_14_15: Migration = object : Migration(14, 15) {
  * test with this appended to its chain.
  */
 val MIGRATION_15_16: Migration = object : Migration(15, 16) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `cartography_entries_new` (
@@ -989,7 +990,7 @@ val MIGRATION_15_16: Migration = object : Migration(15, 16) {
  * existing row is read or rewritten.
  */
 val MIGRATION_16_17: Migration = object : Migration(16, 17) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS `cartography_entry_track_paths` (
@@ -1021,7 +1022,7 @@ val MIGRATION_16_17: Migration = object : Migration(16, 17) {
  * SQL is `18.json`'s `createSql`; [SchemaMigrationTest] validates the result against that file.
  */
 val MIGRATION_17_18: Migration = object : Migration(17, 18) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `tracks_new` (
@@ -1066,7 +1067,7 @@ val MIGRATION_17_18: Migration = object : Migration(17, 18) {
  * against that file.
  */
 val MIGRATION_18_19: Migration = object : Migration(18, 19) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `cached_searches_new` (
@@ -1112,7 +1113,7 @@ val MIGRATION_18_19: Migration = object : Migration(18, 19) {
  * `guidance-text`, at 19, above `main`'s 18; no `MIGRATION_19_*` anywhere) on 2026-10-08 before being claimed; re-check at build.
  */
 val MIGRATION_19_20: Migration = object : Migration(19, 20) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `mushroom_log_entries_new` (
@@ -1200,7 +1201,7 @@ val MIGRATION_19_20: Migration = object : Migration(19, 20) {
  * when this was built; re-check before merge (RECORD -867).
  */
 val MIGRATION_20_21: Migration = object : Migration(20, 21) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `track_points_new` (
@@ -1241,7 +1242,7 @@ val MIGRATION_20_21: Migration = object : Migration(20, 21) {
  * on every remote branch (2026-10-15); re-check before merge.
  */
 val MIGRATION_21_22: Migration = object : Migration(21, 22) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `log_photos_new` (

@@ -1,7 +1,8 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 /**
  * Version 22 to 23: a planned trip can carry a route, and its date becomes optional (dispatch 2026-10-30-02, step 1;
@@ -19,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * step 4b brings its own migration, 23 to 24 (Amendment 1, H3).
  */
 val MIGRATION_22_23: Migration = object : Migration(22, 23) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL(
             """
             CREATE TABLE `planned_trips_new` (
@@ -75,7 +76,7 @@ val MIGRATION_22_23: Migration = object : Migration(22, 23) {
  * finds only the dispatch's records commit; no ForagerDatabase on any origin branch is above 23).
  */
 val MIGRATION_23_24: Migration = object : Migration(23, 24) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+    override suspend fun migrate(db: SQLiteConnection) {
         db.execSQL("ALTER TABLE `planned_trip_route_stops` ADD COLUMN `linkedWaypointId` TEXT")
         db.execSQL("ALTER TABLE `planned_trip_route_stops` ADD COLUMN `linkedTripId` TEXT")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_planned_trip_route_stops_linkedWaypointId` ON `planned_trip_route_stops` (`linkedWaypointId`)")
