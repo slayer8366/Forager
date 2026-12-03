@@ -64,6 +64,18 @@ dependencies {
 
 // The schema export stays where it has always been, so app/schemas/ remains the one copy: the migration tests read it
 // there, and it must come out byte for byte the same (`24.json`, identity hash e8c001f1a8a70ffbc9b34c7818d045c5).
-ksp {
-    arg("room.schemaLocation", rootProject.file("app/schemas").path)
+//
+// Only the `jvm` target's KSP writes it there (the owner, "Fix S1 and S2, then PR and merge (Recommended)", RECORD -2250).
+// With one shared location the three KSP tasks raced to write a missing file (the first build after a version bump),
+// and one read another's half-written JSON ("JsonDecodingException … 'EOF'", 2 builds in 16 with the file removed;
+// docs/audits/2026-12-03-shared-database.md, step 4). Every other KSP task (the iOS two, and any test compilation's)
+// exports to its own folder under build/, which nothing reads. The schema is the same for every target: Room derives it
+// from the entities in commonMain (each iOS target's export was byte-equal to the jvm one, step 3 item 11).
+tasks.withType<com.google.devtools.ksp.gradle.KspAATask>().configureEach {
+    val schemaLocation = if (name == "kspKotlinJvm") {
+        rootProject.file("app/schemas").path
+    } else {
+        layout.buildDirectory.dir("room-schemas/$name").get().asFile.path
+    }
+    kspConfig.processorOptions.put("room.schemaLocation", schemaLocation)
 }

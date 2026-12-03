@@ -204,6 +204,23 @@ jobs:
             echo "| commit count | \`$expected_code\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Check the Room schema export is what is committed
+        # The owner, "Fix S1 and S2, then PR and merge (Recommended)" (RECORD -2250; docs/audits/2026-12-03-shared-database.md,
+        # step 4). Building the APK above ran :shared's Room compiler (kspKotlinJvm) on a fresh checkout, which writes
+        # ForagerDatabase's schema to app/schemas/. An entity changed without a version bump rewrites the committed
+        # N.json; a bump without its exported file adds an untracked one. Either is a difference here. git status, not
+        # git diff alone, so that an untracked file counts too.
+        run: |
+          set -euo pipefail
+          changes="$(git status --porcelain --untracked-files=all -- app/schemas)"
+          if [ -n "$changes" ]; then
+            echo "::error::The Room schema the build exported differs from app/schemas/ as committed:"
+            printf '%s\n' "$changes"
+            git --no-pager diff --stat -- app/schemas
+            exit 1
+          fi
+          echo "Verified: app/schemas/ is exactly what the build exported."
+
       - name: Run the unit tests
         # TESTS is only ever non-empty on a workflow_dispatch run (inputs.tests is empty on push
         # and pull_request), and an empty or blank filter runs the same command as before the
