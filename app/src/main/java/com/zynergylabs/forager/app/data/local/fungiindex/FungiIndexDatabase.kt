@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.data.local.fungiindex
 
 import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.driver.AndroidSQLiteDriver
 
 /**
  * The bundled, read-only fungi name-search index — deliberately a separate database from
@@ -47,6 +48,7 @@ abstract class FungiIndexDatabase : RoomDatabase() {
                 FungiIndexDatabase::class.java,
                 "fungi_index.db",
             )
+                .setDriver(AndroidSQLiteDriver()) // as ForagerDatabase's (Room 3, dispatch 2026-12-03-01)
                 .createFromAsset(ASSET_PATH)
                 .build()
         }

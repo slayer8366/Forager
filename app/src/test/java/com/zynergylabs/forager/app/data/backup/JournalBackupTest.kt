@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.data.backup
 
+import androidx.room3.support.getSupportWrapper
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
@@ -654,7 +655,7 @@ class JournalBackupTest {
     private val keptPath = listOf(com.zynergylabs.forager.app.domain.model.LatLng(45.2, -122.5), com.zynergylabs.forager.app.domain.model.LatLng(45.21, -122.51))
 
     private fun Phone.savedPath(entryId: String, trackId: String): List<com.zynergylabs.forager.app.domain.model.LatLng>? =
-        database.openHelper.readableDatabase.query("SELECT path FROM cartography_entry_track_paths WHERE entryId = ? AND trackId = ?", arrayOf<Any?>(entryId, trackId)).use { c ->
+        database.getSupportWrapper().query("SELECT path FROM cartography_entry_track_paths WHERE entryId = ? AND trackId = ?", arrayOf<Any?>(entryId, trackId)).use { c ->
             if (c.moveToFirst()) com.zynergylabs.forager.app.domain.TrackPathCodec.decode(c.getBlob(0)) else null
         }
 
@@ -791,7 +792,7 @@ class JournalBackupTest {
         val old = OlderBackup.build(helper, tmp.root, version = 15)
         var liveVersionDuringRestore = -1
         lateinit var b: Phone
-        b = phone(RoomJournalBackupHooks(afterPhotosCopied = { liveVersionDuringRestore = b.database.openHelper.readableDatabase.version }))
+        b = phone(RoomJournalBackupHooks(afterPhotosCopied = { liveVersionDuringRestore = b.database.getSupportWrapper().version }))
 
         b.restore(old.archive, RestoreMode.REPLACE).getOrThrow()
 

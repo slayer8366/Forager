@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.availability
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.compose.ui.test.onAllNodesWithTag
 import android.app.Application
 import android.content.ComponentName
@@ -25,7 +26,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.lifecycle.Lifecycle
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
@@ -197,8 +198,7 @@ internal abstract class EntrySaveFailureHarness {
     protected fun setScreen() {
         val directExecutor = java.util.concurrent.Executor { it.run() }
         database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Application>(), ForagerDatabase::class.java)
-            .setQueryExecutor(directExecutor)
-            .setTransactionExecutor(directExecutor)
+            .setQueryCoroutineContext(directExecutor.asCoroutineDispatcher())
             .allowMainThreadQueries()
             .build()
         val room = RoomCartographyEntryRepository(database.cartographyEntryDao())

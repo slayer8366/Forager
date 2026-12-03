@@ -1,11 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
+import androidx.room3.support.getSupportWrapper
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import com.zynergylabs.forager.app.data.repository.RoomPlannedTripRepository
 import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.TrackPathCodec
@@ -41,14 +40,14 @@ import org.robolectric.annotation.Config
 class RouteStopLinkMigrationTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
-    private lateinit var helper: MigrationTestHelper
+    private lateinit var helper: MigrationTestFile
     private var database: ForagerDatabase? = null
     private val logged = mutableListOf<String>()
 
     @Before
     fun setUp() {
         SchemaAssets.install(context.assets)
-        helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), ForagerDatabase::class.java)
+        helper = MigrationTestFile(NAME)
     }
 
     @After
@@ -58,10 +57,10 @@ class RouteStopLinkMigrationTest {
 
     @Test
     fun `routes and stops saved at 23, on a database that came from 22, every one survives 23 to 24 with no link`() = runBlocking {
-        helper.createDatabase(NAME, 22).use { db ->
+        helper.createDatabase(22).use { db ->
             insertTrip(db, PLAIN_TRIP.id, PLAIN_TRIP.name, PLAIN_TRIP.location, PLAIN_TRIP.date.toString())
         }
-        helper.runMigrationsAndValidate(NAME, 23, true, MIGRATION_22_23).use { db ->
+        helper.runMigrationsAndValidate(23, MIGRATION_22_23).use { db ->
             for (trip in listOf(ROUTE_ONE, ROUTE_TWO)) {
                 insertTrip(db, trip.id, trip.name, trip.location, trip.date?.toString())
                 val route = trip.route!!
@@ -86,13 +85,13 @@ class RouteStopLinkMigrationTest {
 
         assertEquals(listOf(PLAIN_TRIP, ROUTE_ONE, ROUTE_TWO).sortedBy { it.id }, repository.getAll().getOrThrow().sortedBy { it.id })
         assertEquals("every old stop reads back with no link", listOf<RouteStopLink?>(null, null, null, null, null), repository.getAll().getOrThrow().flatMap { it.route?.stops.orEmpty() }.map { it.link })
-        assertEquals("five stop rows, none lost", 5L, database!!.openHelper.readableDatabase.query("SELECT COUNT(*) FROM planned_trip_route_stops").use { it.moveToFirst(); it.getLong(0) })
+        assertEquals("five stop rows, none lost", 5L, database!!.getSupportWrapper().query("SELECT COUNT(*) FROM planned_trip_route_stops").use { it.moveToFirst(); it.getLong(0) })
         assertEquals("nothing was refused", emptyList<String>(), logged)
     }
 
     @Test
     fun `a stop saved from now on keeps its link, and deleting the waypoint or trip clears it while the stop stays`() = runBlocking {
-        helper.createDatabase(NAME, 22).close()
+        helper.createDatabase(22).close()
         val repository = openRepository()
         val db = database!!
         db.waypointDao().upsert(WaypointEntity(id = "wp-creek", lat = A.lat, lng = A.lng, altitude = null, name = "Creek pin", note = "", createdAtEpochMillis = 1L))
@@ -117,7 +116,7 @@ class RouteStopLinkMigrationTest {
         val unlinked = linked.route!!.stops.map { it.copy(link = null) }
         assertEquals("the stops stay, names and spots unchanged, with the links cleared", unlinked, after.route!!.stops)
         assertEquals("the legs are untouched", linked.route!!.legs, after.route!!.legs)
-        assertEquals("both columns are NULL on disk", 0L, db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM planned_trip_route_stops WHERE linkedWaypointId IS NOT NULL OR linkedTripId IS NOT NULL").use { it.moveToFirst(); it.getLong(0) })
+        assertEquals("both columns are NULL on disk", 0L, db.getSupportWrapper().query("SELECT COUNT(*) FROM planned_trip_route_stops WHERE linkedWaypointId IS NOT NULL OR linkedTripId IS NOT NULL").use { it.moveToFirst(); it.getLong(0) })
         assertEquals("nothing was refused", emptyList<String>(), logged)
     }
 

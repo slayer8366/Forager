@@ -1,0 +1,93 @@
+package com.zynergylabs.forager.app.data.backup
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.zynergylabs.forager.app.domain.RestoreMode
+import java.io.ByteArrayInputStream
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Backup both ways across two builds of the app (dispatch 2026-12-03-01, step 3 items 3 and 4; the owner, Forager-iOS RECORD
+ * -245: backup across the apps, "Yes, both ways"). One build **writes** a full journal's archive, the dump of its tables and
+ * photo files, its closed database file, and what restoring that archive on an empty phone of the same build gives (a restore
+ * gives offline regions new ids, so a restore is compared with a restore); another build **reads** that folder: it restores the
+ * archive (Replace) on an empty phone and must reach exactly what the writing build reached, tables and photo files, then opens
+ * the database file in place, as an app update would, and must read back the writing phone's own dump.
+ *
+ * Run by hand, never in an ordinary run: both cases are skipped unless `FORAGER_CROSS_BUILD_WRITE` or
+ * `FORAGER_CROSS_BUILD_READ` names a folder (environment variables, so neither build needs a build-file change; run Gradle with
+ * `--no-daemon` so the test JVM sees them). The class names nothing that differs between Room 2.8.4 and Room 3.0.3, so the same
+ * file compiles in a build of either; that is how it was run against `d4475197b` and the Room 3 branch (the report,
+ * `docs/audits/2026-12-03-room3-android.md`).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class BackupCrossBuildTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun `write - a full journal's archive, its dump, its photo files and its closed database file`() {
+        val dir = System.getenv("FORAGER_CROSS_BUILD_WRITE")?.let(::File)
+        assumeTrue("FORAGER_CROSS_BUILD_WRITE names no folder", dir != null)
+        dir!!.mkdirs()
+        val phone = Phone(context, "cross-write.db", tmp.root)
+        phone.seedFullJournal()
+        File(dir, ARCHIVE).writeBytes(phone.backUp())
+        File(dir, DUMP).writeText(render(phone.dump()))
+        phone.close()
+        val selfRestored = Phone(context, "cross-self-restore.db", tmp.root)
+        runBlocking { selfRestored.service.restore(ByteArrayInputStream(File(dir, ARCHIVE).readBytes()), RestoreMode.REPLACE) }.getOrThrow()
+        File(dir, RESTORED).writeText(render(selfRestored.dump()))
+        File(dir, FILES).writeText(render(selfRestored.files()))
+        selfRestored.close()
+        // Closed, so the WAL has been checkpointed into the file: this is the file an update finds on the phone.
+        phone.databaseFile.copyTo(File(dir, LIVE), overwrite = true)
+    }
+
+    @Test
+    fun `read - the other build's archive restores whole, and its database file opens in place with every row`() {
+        val dir = System.getenv("FORAGER_CROSS_BUILD_READ")?.let(::File)
+        assumeTrue("FORAGER_CROSS_BUILD_READ names no folder", dir != null)
+        val expectedDump = File(dir, DUMP).readText()
+        val expectedRestore = File(dir!!, RESTORED).readText()
+
+        val restored = Phone(context, "cross-read.db", tmp.root)
+        runBlocking { restored.service.restore(ByteArrayInputStream(File(dir, ARCHIVE).readBytes()), RestoreMode.REPLACE) }.getOrThrow()
+        assertEquals("tables after restoring the other build's archive", expectedRestore, render(restored.dump()))
+        assertEquals("photo files after restoring the other build's archive", File(dir, FILES).readText(), render(restored.files()))
+        restored.close()
+
+        val inPlace = context.getDatabasePath("cross-in-place.db")
+        inPlace.parentFile?.mkdirs()
+        File(dir, LIVE).copyTo(inPlace, overwrite = true)
+        val updated = Phone(context, "cross-in-place.db", tmp.root)
+        assertEquals("tables in the other build's database file, opened in place", expectedDump, render(updated.dump()))
+        updated.close()
+    }
+
+    private fun render(dump: Map<String, Any>): String =
+        dump.toSortedMap().entries.joinToString("\n") { (key, value) ->
+            if (value is List<*>) value.joinToString("\n") { "$key\t$it" } else "$key\t$value"
+        } + "\n"
+
+    private companion object {
+        const val ARCHIVE = "archive.zip"
+        const val DUMP = "dump.txt"
+        const val FILES = "files.txt"
+        const val LIVE = "live.db"
+        const val RESTORED = "restored.txt"
+    }
+}

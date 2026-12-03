@@ -1,7 +1,7 @@
 package com.zynergylabs.forager.app.data.local.fungiindex
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 
 /**
  * One row per fungi taxon in the bundled search index (`data/species-index/` at the repo root;

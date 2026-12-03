@@ -566,7 +566,6 @@ dependencies {
     // itself is gone — see that plan doc and git history for the swap.
     implementation(libs.maplibre.android.sdk)
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.nga.mgrs)
     implementation(libs.androidx.datastore.preferences)
@@ -622,6 +621,7 @@ dependencies {
     // through the Instrumentation context's AssetManager; how app/schemas/ reaches that under
     // Robolectric is what MigrationSchemaProbeTest establishes.
     testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.room.sqlite.wrapper)
 }
 
 /**

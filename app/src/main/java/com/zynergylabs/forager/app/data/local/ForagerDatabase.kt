@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
 import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.zynergylabs.forager.app.BuildConfig
 
 /**
@@ -11,9 +12,9 @@ import com.zynergylabs.forager.app.BuildConfig
  * mushroom log.
  *
  * [version] 2 adds `planned_trips.name` (see [PlannedTripEntity.name]) — the first real schema
- * change this database has had. The judgment call it raises — write a real [androidx.room.migration.Migration]
+ * change this database has had. The judgment call it raises — write a real [androidx.room3.migration.Migration]
  * to keep any version-1 rows already on a device, or fall back to
- * [androidx.room.RoomDatabase.Builder.fallbackToDestructiveMigration] and drop them — was put to
+ * [androidx.room3.RoomDatabase.Builder.fallbackToDestructiveMigration] and drop them — was put to
  * the user rather than decided silently, per CLAUDE.md. Their answer: the only version-1 data in
  * the wild is their own on-device testing, not anything worth preserving, so
  * `fallbackToDestructiveMigration()` is used here instead of a hand-written migration — simpler,
@@ -237,6 +238,9 @@ abstract class ForagerDatabase : RoomDatabase() {
     abstract fun cartographyEntryDao(): CartographyEntryDao
 
     companion object {
+        // The driver (Room 3, dispatch 2026-12-03-01): AndroidSQLiteDriver, the platform's own SQLite, the one Room 2.8.4 reached
+        // through its open helper and the one RoomJournalBackup folds and reads snapshots with. Room 3 picks it by default on
+        // Android; it is named here so the choice is visible. Not the bundled driver, which would ship a second SQLite in the APK.
         /**
          * [isDebug] defaults to [BuildConfig.DEBUG] — the parameter exists so a test can force the
          * release path (`isDebug = false`) against a real missing-migration scenario without needing
@@ -247,7 +251,7 @@ abstract class ForagerDatabase : RoomDatabase() {
                 context.applicationContext,
                 ForagerDatabase::class.java,
                 name,
-            ).addMigrations(*ALL_MIGRATIONS)
+            ).setDriver(AndroidSQLiteDriver()).addMigrations(*ALL_MIGRATIONS)
             // Debug-only — see this class's own doc comment ("Destructive fallback, debug-only") for
             // why release must never wipe a database instead of crashing on a missing migration.
             if (isDebug) {
@@ -265,6 +269,7 @@ abstract class ForagerDatabase : RoomDatabase() {
          */
         fun openForRestore(context: Context, absolutePath: String): ForagerDatabase =
             Room.databaseBuilder(context.applicationContext, ForagerDatabase::class.java, absolutePath)
+                .setDriver(AndroidSQLiteDriver())
                 .addMigrations(*ALL_MIGRATIONS)
                 .build()
 

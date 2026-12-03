@@ -1,11 +1,12 @@
 package com.zynergylabs.forager.app.ui.log
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
@@ -67,8 +68,7 @@ class CartographyEntryPendingDeleteTest {
         Dispatchers.setMain(dispatcher)
         val directExecutor = java.util.concurrent.Executor { it.run() }
         database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Application>(), ForagerDatabase::class.java)
-            .setQueryExecutor(directExecutor)
-            .setTransactionExecutor(directExecutor)
+            .setQueryCoroutineContext(directExecutor.asCoroutineDispatcher())
             .build()
         repository = RecordingCartographyEntryRepository(RoomCartographyEntryRepository(database.cartographyEntryDao()))
     }

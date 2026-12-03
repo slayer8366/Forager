@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.availability
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
@@ -32,7 +33,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
@@ -205,8 +206,7 @@ class DrawerBackOverJournalTest {
         // the calling thread, so a ViewModel write has landed by the time waitForIdle returns.
         val directExecutor = java.util.concurrent.Executor { it.run() }
         database = Room.inMemoryDatabaseBuilder(context, ForagerDatabase::class.java)
-            .setQueryExecutor(directExecutor)
-            .setTransactionExecutor(directExecutor)
+            .setQueryCoroutineContext(directExecutor.asCoroutineDispatcher())
             .allowMainThreadQueries()
             .build()
         logRepository = RoomMushroomLogRepository(database.mushroomLogDao())

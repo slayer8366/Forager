@@ -1,7 +1,8 @@
 package com.zynergylabs.forager.app.domain
 
+import androidx.room3.support.getSupportWrapper
 import android.app.Application
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
@@ -249,10 +250,10 @@ class TrackDeleteEntryRefsTest {
     private data class SavedPath(val entryId: String, val trackId: String, val path: List<LatLng>)
 
     /** The rows of `cartography_entry_track_paths`, read straight from SQL and decoded, in key order: the table's own content, not the repository's reading of it. */
-    private fun savedPaths(): List<SavedPath> = database.openHelper.readableDatabase
+    private fun savedPaths(): List<SavedPath> = database.getSupportWrapper()
         .query("SELECT entryId, trackId, path FROM cartography_entry_track_paths ORDER BY entryId, trackId").use { c ->
             buildList { while (c.moveToNext()) add(SavedPath(c.getString(0), c.getString(1), TrackPathCodec.decode(c.getBlob(2)))) }
         }
 
-    private fun count(sql: String): Long = database.openHelper.readableDatabase.query(sql).use { c -> c.moveToFirst(); c.getLong(0) }
+    private fun count(sql: String): Long = database.getSupportWrapper().query(sql).use { c -> c.moveToFirst(); c.getLong(0) }
 }

@@ -1,10 +1,12 @@
 package com.zynergylabs.forager.app.data.backup
 
+import androidx.room3.support.getSupportWrapper
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import com.zynergylabs.forager.app.data.local.ForagerDatabase
+import com.zynergylabs.forager.app.data.local.MigrationTestFile
 import com.zynergylabs.forager.app.data.local.SchemaAssets
 import com.zynergylabs.forager.app.domain.ErrorLog
 import java.io.ByteArrayInputStream
@@ -42,7 +44,7 @@ internal class Phone(
         errorLog = ErrorLog { _, message, error -> logged += "$message :: ${error.message}" },
         hooks = hooks,
     )
-    private val sql get() = database.openHelper.writableDatabase
+    private val sql get() = database.getSupportWrapper()
     private var counter = 0
 
     /**
@@ -220,15 +222,16 @@ internal fun manifestJson(schemaVersion: Int, files: Map<String, ByteArray>, for
 /** A backup taken by an older app: a real database at an older schema version, built from that version's `N.json`, in an archive. */
 internal class OlderBackup(val archive: ByteArray) {
     companion object {
-        fun helper(): androidx.room.testing.MigrationTestHelper {
+        /** Room 3's helper takes one file per helper (dispatch 2026-12-03-01): this installs the schemas and names the factory. */
+        fun helper(): (String) -> MigrationTestFile {
             SchemaAssets.install(androidx.test.core.app.ApplicationProvider.getApplicationContext<Context>().assets)
-            return androidx.room.testing.MigrationTestHelper(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation(), ForagerDatabase::class.java)
+            return { name -> MigrationTestFile(name) }
         }
 
-        fun build(helper: androidx.room.testing.MigrationTestHelper, root: File, version: Int): OlderBackup {
+        fun build(helper: (String) -> MigrationTestFile, root: File, version: Int): OlderBackup {
             val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<Context>()
             val name = "older-$version.db"
-            helper.createDatabase(name, version).use { db ->
+            helper(name).createDatabase(version).use { db ->
                 for ((table, fields) in SchemaAssets.entities(version)) {
                     val cv = ContentValues()
                     for (f in fields) when {

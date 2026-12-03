@@ -1,9 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
+import androidx.room3.support.getSupportWrapper
 import android.app.Application
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.zynergylabs.forager.app.data.repository.RoomCartographyEntryRepository
 import com.zynergylabs.forager.app.domain.model.CartographyEntry
@@ -80,11 +81,11 @@ class CartographyEntryShownOnMapMigrationTest {
             listOf(saved, savedWordless, draft).forEach { legacyRepository.save(it).getOrThrow() }
             // The shared CartographyEntryEntity now declares shownOnMap, which a real version-15
             // install never had — dropped so the file reaches MIGRATION_15_16 in its true shape.
-            legacyDb.openHelper.writableDatabase.execSQL("ALTER TABLE `cartography_entries` DROP COLUMN `shownOnMap`")
+            legacyDb.getSupportWrapper().execSQL("ALTER TABLE `cartography_entries` DROP COLUMN `shownOnMap`")
             // Likewise the fixture must list CartographyEntryTrackPathEntity, because the shared DAO now has queries
             // against it (F3) and Room checks them against the fixture's schema; a real version-15 install had no
             // such table, so it is dropped (its index goes with it) and MIGRATION_16_17 creates it, as it would on a phone.
-            legacyDb.openHelper.writableDatabase.execSQL("DROP TABLE `cartography_entry_track_paths`")
+            legacyDb.getSupportWrapper().execSQL("DROP TABLE `cartography_entry_track_paths`")
         } finally {
             legacyDb.close()
         }
@@ -107,7 +108,7 @@ class CartographyEntryShownOnMapMigrationTest {
             assertEquals(3, all.size)
             all.forEach { assertFalse("${it.id} reads shownOnMap false after the migration", it.shownOnMap) }
             // The rebuilt table's column, read directly: 0 on every row, not NULL.
-            migrated.openHelper.readableDatabase.query("SELECT COUNT(*) FROM cartography_entries WHERE shownOnMap = 0").use { c ->
+            migrated.getSupportWrapper().query("SELECT COUNT(*) FROM cartography_entries WHERE shownOnMap = 0").use { c ->
                 assertTrue(c.moveToFirst())
                 assertEquals(3, c.getInt(0))
             }

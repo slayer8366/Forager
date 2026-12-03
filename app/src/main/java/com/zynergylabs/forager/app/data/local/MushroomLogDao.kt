@@ -1,10 +1,10 @@
 package com.zynergylabs.forager.app.data.local
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Transaction
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import androidx.room3.Transaction
 
 /**
  * Room access to the entry table, the gallery's photo table, and the cross-reference table linking
