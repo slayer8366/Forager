@@ -37668,3 +37668,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - The database: **"Shape B (Recommended)"**: `ForagerDatabase`, the 18 entities, the 8 DAOs and both migration files in `:shared`'s `commonMain`; Room and KSP in `:shared`; the schema export staying in `app/schemas`; the `:app` edits the report names (rejected: "Shape A", "Shape C").
 **Order of merging, the planner's call:** both change `shared/build.gradle.kts`; whichever merges second merges `pre-main` in first and reruns its evidence.
 **Notes:** Written by the port's planner by hand. Next free ID -2249.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2249
+**Timestamp:** 2026-12-03T13:53:12Z
+**Continues:** 2026-09-28-2248, 2026-09-28-2246
+**Title:** The shared database built as shape B on `shared-database`; every check met; iOS KSP runs on Linux
+**Commits:** 237f5d7e1 (prediction), e6ee68c3e (a correction before any build), 7f5e50e50 (the build), 2f266ae1b (evidence); control `shared-database-revert` a71e42e7d, never merged.
+**What the planner verified:** run 47111050380 at 7f5e50e50 success on attempt 2 (a Maven Central 429 in attempt 1); the control's Street-map job: "7628 tests completed, 24 failed, 24 skipped"; `7f5e50e50:shared` is c0d9f2cdc15d…; `app/schemas` unchanged against 3d763ef31.
+**The coder's findings, not re-derived:** generated sources equal `:app`'s at the base; 203 class files differ only in Compose's `$stable`; `:app` resolves the same 199 modules, no `room3-runtime-jvm`; 7682 test rows equal to the baseline; 27 dex files; 36 classes lose `$stable`, none held by a composable. The control's main job counts are missing (two outside failures; not run a third time). The coder's prediction was wrong in a useful way: Kotlin 2.4.21 runs the iOS KSP and klib compiles on Linux, writing `24.json` byte-equal; only linking and simulator tests need a Mac.
+**For Forager-iOS:** pin 7f5e50e50, tree c0d9f2cdc15d…; its RECORD -269.
+**Next:** an independent review; the PR into `pre-main` on the owner's word, after or before `shared-leaves` (the second merges `pre-main` in first, -2248).
+**Notes:** Written by the port's planner by hand. Next free ID -2250.
