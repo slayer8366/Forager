@@ -38052,3 +38052,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verdict:** "PASS WITH ITEMS": no crash, no lost records in normal use, no wrong position, direction or time, nothing unfinished. Heads main 137b1427c, pre-main d3149e27e (167 ahead); CI at the exact head 47388826941 green. Three items matter most: (1) Room 3 may set `PRAGMA synchronous = NORMAL` with WAL where the platform's open helper chose the mode before (read from class-file strings; not verified), so a hard power loss could cost the last writes; (2) backup, restore and "Download again" run on rewritten code no phone has run; (4) the November search-failure change (PR #516) and its open items ship with this promotion. Others: (3) the upgrade check started from debug builds, not the Play build, and no migration ran; (5) the moved recording, alert and position code has not been walked on a phone; (6) the ten unstable classes, accepted; (7) known bugs, and three phone observations not in the list; (8) documents (`docs/audits/README.md` behind by 20 reports, `CLAUDE.md` silent on `:shared`, the QA philosophy's citations of the old database path); (9) the signed build from `pre-main` has never run.
 **For the owner:** what to close before the promotion; the promotion itself is not asked for.
 **Notes:** Written by the port's planner by hand. Next free ID -2280.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2280
+**Timestamp:** 2026-12-04T18:09:47Z
+**Continues:** 2026-09-28-2279, 2026-09-28-2278, 2026-09-28-2248
+**Title:** The owner: settle the sync mode and run backup and restore on the S26 before the promotion; F's replay on a made-up walk; the three classes covered by the earlier ruling
+**F's pre-build report:** `docs/audits/2026-12-04-shared-way-back.md` on `shared-way-back`, 9ccd8cb26: the closure is exactly the seven files; moved unedited, the metadata compile passes; one `internal` (`smoothedGpsHeights`) to make public; no smart casts broken; 11 classes leave `:app`, 7 stable added to the stability file leave three `:app` classes unstable (`AvailabilityScreenNavigation`, `MapOverlayContent`, `RouteOnMap`).
+**The owner's words, 2026-12-04, verbatim choices:**
+- The audit's items to close before the promotion: **"Settle the sync mode (Recommended)"** and **"Backup/restore on the S26 (Recommended)"** (not chosen: "Fix the documents", "Field walk on the S22").
+- F's replay walk: **"Made-up seeded walk (Recommended)"** (rejected: "One of your recorded walks", "Leave it to iOS's half").
+- The three more unstable classes: **"Accept all four (your ruling)"**, offered first as the ruling of -2248 as it stands (rejected: "Not these three").
+**Notes:** Written by the port's planner by hand. Next free ID -2281.
