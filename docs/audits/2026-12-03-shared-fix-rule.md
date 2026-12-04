@@ -554,3 +554,31 @@ class differences; the local `$stable` values and reports. Inferred: that the co
 - The baseline ran on a throwaway branch, `shared-fix-rule-baseline`; `shared-fix-rule-revert` stays on the remote. Both
   never merged.
 - The scratch worktrees (base, trial, revert) are removed at the end.
+
+## 18. The review's S2 tests (RECORD -2260)
+
+The owner, RECORD -2260 on `records-after-173` (read from the file), verbatim choice: **"Add S2 tests, then PR and merge
+(Recommended)"**. The review: `docs/audits/2026-12-03-shared-fix-rule-review.md`, `a1395328c`.
+
+- **`46b258f10`** on `shared-fix-rule`: three cases added to `CoreLocationFixTest` (11 to 14), nothing else.
+  `git rev-parse 46b258f10:shared` = `1c701b232488d7a0ae7ad4efacef69f5f607805b`, unchanged, so **the pin stays
+  `7e0ec11ec` / `1c701b232…`** (the later commit is also a valid pin with the same tree).
+  - "an infinite accuracy is coarse and keeps its milliseconds": `+Infinity` gives `CORE_LOCATION_COARSE`, `+183` ms kept.
+  - "a negative timestamp with milliseconds is rounded down to the earlier second": `-1_500` to `-2_000`, `-1` to
+    `-1_000`, `-1_000` unchanged.
+  - "a negative zero accuracy passes as zero does": `-0f` gives `CORE_LOCATION`, the time on the whole second.
+- **Shown to bite, locally, never committed** (the class run alone after each edit; compile log read first, no `e:` line;
+  `CoreLocationFix.kt` restored from a copy saved before the edits, `git diff -- shared/` empty afterwards, both
+  original lines confirmed present):
+  - `floorDiv` replaced by `/` (`timestampEpochMillis / 1_000L * 1_000L`): 14 tests, 1 failed, the negative timestamp
+    case, "expected:<-2000> but was:<-1000>". No other case sees it (every other time is after 1970).
+  - `horizontalAccuracyMeters < 0f` replaced by `<= 0f`: 14 tests, 2 failed, "a negative zero accuracy passes as zero
+    does" and "a fix at 0 m may act", each a `NullPointerException` at the `!!` (the rule returned no fix).
+  - Not shown: a wrong implementation the infinite case alone would catch. `+Infinity` passes through the `<=` test as
+    any large number does, so any mutant I tried that breaks it also breaks "just over 20 m".
+- **CI, run 47251611197 at `46b258f10`:** attempt 1, every job green except lint (144768491804), which failed at
+  `:app:generateDebugUnitTestLintModel` on "Received status code 429 from server: Too Many Requests" from Maven Central
+  for `nativeruntime-dist-compat-1.0.18.jar`, before any lint ran; failed jobs rerun, attempt 2 lint (144781390091)
+  green, **run success**. No ` e: ` line. Per-case list (artifact `unit-test-report`) against the move run's: 7,694 to
+  7,697, every earlier row equal, the three new rows `pass`; `CoreLocationFixTest` "tests=14 failures=0". Street
+  (144768491718): "1158 suites: {'tests': 7667, 'failures': 0, …}", three more.
