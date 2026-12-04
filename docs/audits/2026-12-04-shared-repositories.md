@@ -552,3 +552,59 @@ renames) is mine and is recorded there.
 - `write` moved into `AndroidMadeDatabase` so both writers run the same text.
 - The throwaway branches `shared-repositories-baseline` and `shared-repositories-revert` stay on the remote, never merged.
   The scratch worktrees (base, trial, revert) are removed at the end; the emulator was stopped.
+
+## 18. The review's S1 and S2 (RECORD -2270)
+
+The review: `docs/audits/2026-12-04-shared-repositories-review.md`, `b40046720`. The owner, RECORD -2270 on
+`records-after-173` (read from the file), verbatim choice: **"Fix S1 and S2, keep S3, merge (Recommended)"**. `add60ad06` is
+kept as it is (S3).
+
+**`5f3d8a895c3cfaedffd0038ad1bb277204b4dbdc`** on `shared-repositories`. `git rev-parse 5f3d8a895:shared` =
+`eaed8b350fccfa6c84358019fc42b87947c9199e`, unchanged, and both fixture files are unchanged, so **the pin's shared tree and
+fixtures stand**; `5f3d8a895` is the newer commit to pin if Forager-iOS wants the README and the corrected writer with them.
+
+- **S1, provenance:** `app/src/test/resources/fixtures/android-made-database/README.md`: the AVD, image, fingerprint, SQLite
+  version and header bytes of both files, both SHA-256s, the commands to regenerate the emulator file, and that the
+  Robolectric byte check includes the version stamp at bytes 96-99 (so a Robolectric SQLite upgrade turns it red; the review's
+  N1). It is a test resource: on the unit-test classpath, not in the APK.
+- **S1, CI:** a step "Compile the instrumented tests" (`./gradlew --stacktrace :app:assembleDebugAndroidTest`, compile only)
+  in the build job of `.github/workflows/ci.yml`, after the metadata step. A failure there stops the job before the unit tests
+  (the steps after it are skipped), as a failed metadata step already does.
+- **S2:** `AndroidMadeDatabase.write` takes the database's `File` and, after `PRAGMA wal_checkpoint(TRUNCATE)`, checks
+  `busy == 0` and that the `-wal` file is absent or empty **with the database still open** (a successful TRUNCATE leaves it at
+  0 bytes). The `walFrames == copied` check, 0 == 0 after any TRUNCATE, is gone; the KDoc says why. Both copies of the file
+  changed together (the identical-source test). The two tests' own after-close `-wal` checks are kept.
+
+**S2 shown red, locally** (the class run alone, compile log clean, the file restored from a copy saved before, and
+`wal_checkpoint(TRUNCATE)` confirmed back): `TRUNCATE` planted as `PASSIVE` in the `src/test` copy (frames copied, WAL not
+reset). "the committed Robolectric fixture is exactly what Android's driver writes here" failed with "the WAL still holds
+366712 bytes after the checkpoint, database open"; "the emulator writer's values are these, byte for byte" failed too, as it
+must when one copy is edited; the other three passed. Under the same plant the old check would have compared two equal
+counts, since PASSIVE with no reader copies every frame (inferred from SQLite's documentation of the pragma; not run).
+
+**The writers re-run with the new check:** Robolectric's wrote the committed bytes (the class green, locally and in CI). The
+emulator (`Labs_API37`, the same image and fingerprint, wiped and rebooted) wrote `forager-emulator.db` twice, both `cmp`-equal
+to the committed file (SHA-256 `f835ed4c…c463`, SQLite 3.50.6). On the first boot of this session the instrumentation reported
+"Process crashed" and wrote nothing (I started it with no pause after `sys.boot_completed`; cause not determined); the next
+boot, with a 30 s pause, ran cleanly both times. Recorded in the README.
+
+**CI.**
+- **Run 47285144695** at `5f3d8a895`: attempt 1, every job green except Street (144879909836), whose
+  `testDebugUnitTestOlderSdks` failed 2 class set-ups (`AlertDeliveryOutcomeTest`, `AndroidAlertDeliveryTest`) at
+  Robolectric's `MavenArtifactFetcher.java:129` on an `IOException` fetching an android-all jar: an outside failure, no
+  test ran in them. Failed jobs rerun; Street 144889567008 green, **run success on attempt 2**. Build 144879909424: no
+  ` e: ` line; the new step "BUILD SUCCESSFUL in 15s", "62 actionable tasks: 44 executed, 18 up-to-date"; Kotlin `w:` lines
+  equal as a set to the move run's (1,704); the three "Verified" lines; the unit-test step now "42 actionable tasks: 14
+  executed, 28 up-to-date" (24 and 18 before: the androidTest compile builds tasks the tests reuse). Per-case list: 7,702
+  rows, equal to the move run's row for row, all `pass` or `skipped`. Street: "1159 suites: {'tests': 7672, 'failures': 0, …}".
+- **Control, run 47285152459**, throwaway `shared-repositories-androidtest-control` at `081dd1398` (one commit on
+  `5f3d8a895`: `val name: Int = "forager-emulator.db"` in `AndroidMadeDatabaseOnEmulatorTest.kt`, never to merge): build job
+  144879934749 failed at step 11, "Compile the instrumented tests", with "e: …AndroidMadeDatabaseOnEmulatorTest.kt:43:23
+  Initializer type mismatch: expected 'Int', actual 'String'" and two follow-on `e:` lines at `:44` and `:46`, "BUILD FAILED
+  in 15s"; the steps before it (APK, metadata) succeeded; unit tests skipped. Every other job green. So the step sees the
+  `androidTest` source and fails on it.
+
+**Disclosures.** Confirmed: everything above from runs, logs, artifacts and local runs. Inferred: what the old check would
+have done under the plant. Could not determine: the one emulator crash. Premises that were wrong: none. Decided beyond scope:
+the README's place inside the fixtures folder (so it travels with the files); the step's place in the build job; the `File`
+parameter added to `write`; the control branch stays on the remote, never merged.
