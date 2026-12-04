@@ -384,3 +384,116 @@ at the pin.
 - **Item 5, `$stable`:** re-measured on the move commit, as the owner's -2248 asks ("to be measured again"): expected as
   trial 2.
 - **The pin:** the move commit, its `shared` tree, and the fixture's path at it.
+
+## 17. The move, as built
+
+- **`46807420d42ed16f4a3c12ba5bd1418f97849dfb`** on `shared-way-back`. `git diff --stat -M d3149e27e 46807420d`, outside
+  `docs/`: 11 files: the seven renames, `PathHome.kt` (1 comment line), `TrackHeights.kt` (`internal` removed with its
+  KDoc line, 2 comment lines rewrapped), `compose-stability-shared.conf` (+7), the two test files and the fixture. (read)
+- **A commit boundary went wrong, and is left as it is.** The seven `git mv` renames were staged in the working tree
+  when I committed sections 15 and 16, and that commit (`7ef7e75bb`) took the whole index: it holds the report **and the
+  seven renames, unedited**. It was pushed before I saw it. Not rewritten (CLAUDE.md, "Push before you tidy": nothing
+  pushed is reset or amended). So `7ef7e75bb` alone does not compile its unit tests (the two `smoothedGpsHeights` errors
+  of section 2); `46807420d` completes the move, and its message says so. The prediction's text was written before any
+  build of the commit, but it did not land in a commit free of the move; what it predicted had been measured on the
+  working tree, as section 16 says.
+- **For Forager-iOS to pin:** commit **`46807420d42ed16f4a3c12ba5bd1418f97849dfb`** (CI run 47398090800, green on attempt 1),
+  `git rev-parse 46807420d:shared` = **`445fcf3738ed92fc92bbdfa79e5b10aecf493f6b`**. The replay at the same commit:
+  `app/src/test/java/com/zynergylabs/forager/app/domain/WayBackReplayWalk.kt` (blob `941f6ff3…`) and
+  `app/src/test/resources/fixtures/way-back-replay/way-back-replay.tsv` (blob `0926f52b…`, walk digest
+  `5e0fff138ed56d1b`). The report commit after it changes nothing outside `docs/`.
+
+## 18. Evidence, against sections 11 and 16
+
+### Runs, all `workflow_dispatch` started by hand
+
+- **Baseline, run 47398085917**, `shared-way-back-baseline` (a throwaway pointer at `9ccd8cb26`: the pre-build report on
+  `pre-main`'s code). Success on attempt 1, all 7 jobs. Read: build 145268885701, Street 145268885417, release
+  145268885656, lint 145268884993.
+- **Move, run 47398090800**, `shared-way-back` at `46807420d`. **Success on attempt 1**, all 7 jobs. Read: build
+  145268899548, Street 145268899313, release 145268899698, lint 145268899069.
+- **Planted, run 47398095538**, `shared-way-back-revert` at `e9e501623` (one commit on the move: P1 and P2, never merged).
+  Failure, as planted. Build job 145268918262 (attempt 1) read. Street: attempt 1 (145268917827) failed before any test,
+  "Could not get resource '…/nativeruntime-dist-compat-1.0.18.jar'" (Maven Central); attempt 2 (145282730643, that job
+  alone rerun) failed in plugin resolution, "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] was not
+  found"; attempt 3 (145286982242) ran the tests and is the one read. Its `testDebugUnitTestOlderSdks` lost two classes
+  to Robolectric's own download ("`AlertDeliveryOutcomeTest` and `AndroidAlertDeliveryTest` classMethod FAILED …
+  MavenArtifactFetcher.java:129 … IOException"), the outside failure E's run saw; not rerun again, since the planted
+  reds it exists for are all readable in its `testDebugUnitTest`.
+
+Scripts (scratch, not committed): `cases.py`, `cmp.py`, `dexdiff.py`, `ReadStable.java`, `stab.py`; job logs and
+artifacts through `gh`.
+
+### 1. Compile: **held**
+No ` e: ` line in any job of the three runs. Kotlin `w:` lines for `:app` sources, sorted, equal job for job: build 1,660
+and 1,660, Street 1,654 and 1,654, release 27 and 27, lint 27 and 27. Actionable tasks equal job for job (build 47, 4,
+62, 42; Street 47, 42; release 63; lint 36); no `FROM-CACHE`.
+
+### 2. E1, per-case list: **held**
+Baseline 7,704 rows (7,680 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); move 7,708: every baseline row present
+with the same outcome; the only new rows are `WayBackReplayTest`'s 4, all `pass`, in `testDebugUnitTest`. Control (row
+100 flipped, row 200 deleted): detected. Street "1160 suites: {'tests': 7674, 'failures': 0, …}" to "1161 suites:
+{'tests': 7678, 'failures': 0, …}", four more. The swipe-away test seen failing once locally (section 16) passed in both
+runs; the five machine-only sundown-line tests passed in both.
+
+### 3. E2, the planted changes: **held exactly**
+Build job: no ` e: ` line; "7684 tests completed, 8 failed, 24 skipped": `PathHomeTest` ×2, `RouteHomeTest` ×3,
+`SundownWatchWayHomeTest` ×1, `WayBackReplayTest` "the committed replay results are exactly what the walk computes" and
+"the walk reaches a long self-join and a counted hop and a far hop and a measured climb": the eight of section 16, by
+name, and nothing else. Street (attempt 3): no ` e: ` line, "7654 tests completed, 8 failed" in `testDebugUnitTest`, the
+same eight; the two older-SDK download failures above are not plant reds. The revert branch stays on the remote, never
+merged; it and the move differ in the two plant lines only.
+
+### 4. E3, where the classes are: **held**
+Both debug APKs: 27 dex files, 46,794 class names, the same names. The 27 classes of the seven files moved from
+`classes12.dex` to `classes2.dex`, which holds `:shared`'s classes (`GeoDistance`, `ReturnWatch` there in both): 353 to 380.
+Normalized `dexdump` differs for 27 classes: 17 of the moved ones (their `$stable` and `@StabilityInferred` gone), the 7
+stability-only classes of section 6, and the version classes `BuildConfig`, `AppUserAgent`, `AvailabilitySettingsUiKt`.
+No D8 lambda renumbered.
+
+### 5. `$stable` and Compose, re-measured on the move commit (-2248's "to be measured again"): **held**
+A clean worktree at `46807420d` with a local reports block (restored after): `ReadStable` 1,118 classes, no load error,
+**equal to trial 2 line for line**: the 11 moved classes gone; `AvailabilityScreenNavigation`, `MapOverlayContent`,
+`RouteOnMap` `0` to `8`; every other class as the base. Reports: `WaypointRouteShown` `runtime` to `stable`; 475
+composables, no parameter changed; skippable 994, known-stable 18,786, unknown 1,069, known-unstable 132.
+
+### 6. `:app` bytecode: **held**
+Class files at `46807420d` against the base: 9 differ: the 7 of section 6 (stability only) and `AppUserAgent`,
+`AvailabilitySettingsUiKt` (the version string); 27 gone; none added.
+
+### 7. Verifiers, jobs: **held**
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath…", "Verified: no test-only class or
+manifest entry in app-debug.apk." in build and Street of both runs; "Verified: app/schemas/ is exactly what the build
+exported." in both builds. Lint: 16 issues each, identical by id, severity, message and location. Release, Street, route
+cutter, map style, tile worker green.
+
+### 8. The metadata and instrumented-test steps: **held**
+`:shared:compileCommonMainKotlinMetadata` BUILD SUCCESSFUL in the build job of both runs (4 s, 6 s); `:app:assembleDebugAndroidTest`
+BUILD SUCCESSFUL in both (12 s, 20 s).
+
+### Predictions scored
+Every item of sections 11 and 16 held as written: E2's eight reds exactly, in both jobs. Not predicted: three outside
+download failures in the planted run's Street job, two of them rerun.
+
+## 19. Disclosures for sections 15 to 18
+
+**Confirmed against inferred.** Confirmed by reading: every run, job, artifact and count above, both APKs' dex layout,
+both lint reports. By measuring locally: `$stable` and the reports on the move commit, the class files, the replay's
+controls, the common-metadata probe of the generator. Inferred: that the iOS side's rows will agree within the
+tolerance (`GeoDistance` and the barometer's `pow` on Kotlin/Native); that the stability-only class changes are work,
+not output.
+
+**Could not determine.** The iOS rows, and so whether 1 mm is enough or more than needed. Why the swipe-away test failed
+once locally (an `await` with a timeout during a full parallel run; it passed every other time).
+
+**Premises that were wrong.** Mine: the self-join assertion as first written (`joinsOnRoute > 0`) passed on any
+straight leg, since points 4.4 m apart join their second neighbours within 10 m; it was changed, before the fixture was
+committed, to a route jump of more than 20 points. And the first lead schedule never made a hop between 20 and 25 m, so
+P1 did not change the rows; the fifth-point moment was added so it does (section 15).
+
+**Decided beyond scope.**
+- The walk's shape, seed, origin, moments, the 19 columns and the tolerances for the two times and the speed (the
+  planner gave the 1 mm for metres).
+- `sameWithin` lives in the common generator file, so both sides compare with one rule.
+- The commit boundary of section 17, not rewritten.
+- `shared-way-back-baseline` and `shared-way-back-revert` stay on the remote, never merged.
