@@ -81,7 +81,7 @@ pass it. The column-name check (`:52`) is a name filter only. What actually keep
 `WayBackReplayWalk.COLUMNS`; a later column added by someone else is unchecked. Suggest also asserting every non-header
 cell is either an integer, a boolean, an enum name or a `-1`-or-nonnegative number below, say, 10,000 with no value in
 `[44, 46]` or `[-123, -121]` (the made-up place's degrees). Cheap, and it covers the "reconstructs a place" class
-directly. The shipped file is clean (read: the largest cell is a milliseconds count, 469,715; the largest metre is 609).
+directly. The shipped file is clean (read: the largest metres cell is 649.97, the largest milliseconds cell 810,553).
 
 **S3. `sameWithin`'s controls cover six of 19 columns.** The control test (`:81` to `:92`) shifts `trackMeters`, `route`,
 `lookaheadIndex`, `hopBand` only. Nothing asserts that `walkingMillis`, `climbAllowanceMillis`, `speedMetersPerSecond`,
@@ -93,7 +93,7 @@ column, takes ten lines.
 
 **N1. Cases the replay does not reach.** In the 42 rows `aimsAtRouteEnd` is always `false`; the only withheld route kind
 is `OFF_ROUTE`; the track is barometric throughout, so `WayBackClimb.NoBarometer` and the zero allowance are never
-compared; `climbMeters` is `0.0` for all but 7 rows (the way back is mostly descending). The dispatch asks for hysteresis,
+compared; `climbMeters` is `0.0` for all but 6 rows (the way back is mostly descending). The dispatch asks for hysteresis,
 joins and lookahead, and those are covered; these are the gaps for a later iOS comparison to know about. The report's
 section 12 or 19 does not list them.
 
