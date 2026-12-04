@@ -34,8 +34,8 @@ data class CoreLocationFixTreatment(val provider: FixProvider, val timestampEpoc
  */
 fun coreLocationFixTreatment(horizontalAccuracyMeters: Float, timestampEpochMillis: Long): CoreLocationFixTreatment? {
     if (horizontalAccuracyMeters.isNaN() || horizontalAccuracyMeters < 0f) return null
-    return if (horizontalAccuracyMeters <= CORE_LOCATION_MAX_ACCURACY_METERS) {
-        CoreLocationFixTreatment(FixProvider.CORE_LOCATION, timestampEpochMillis.floorDiv(1_000L) * 1_000L)
+    return if (horizontalAccuracyMeters < CORE_LOCATION_MAX_ACCURACY_METERS) {
+        CoreLocationFixTreatment(FixProvider.CORE_LOCATION, (timestampEpochMillis + 999L).floorDiv(1_000L) * 1_000L)
     } else {
         CoreLocationFixTreatment(FixProvider.CORE_LOCATION_COARSE, timestampEpochMillis)
     }

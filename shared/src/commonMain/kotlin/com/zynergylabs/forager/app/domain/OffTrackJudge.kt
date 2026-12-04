@@ -97,7 +97,7 @@ class OffTrackJudge(path: List<TrackPoint>) {
             onSinceMillis = null
             val since = offSinceMillis ?: t.also { offSinceMillis = it; offReadings = 0 }
             offReadings++
-            if (armed && t - since >= OFF_TRACK_HOLD_MILLIS && offReadings >= OFF_TRACK_MIN_READINGS) {
+            if (armed && t - since >= OFF_TRACK_HOLD_MILLIS && offReadings >= 1) {
                 armed = false
                 offTrack = true
                 alert = true
