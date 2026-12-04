@@ -176,7 +176,7 @@ fun routeHome(track: Track, current: LatLng, origin: Waypoint?, previousHopBand:
 
     val last = nodes.lastIndex
     val walkerPlace = (0..last).firstOrNull { alongMeters[it] >= hopMeters } ?: last
-    val chosen = lookaheadIndex(nodes, alongMeters, walkerPlace, hopMeters + ROUTE_LOOKAHEAD_METERS, current)
+    val chosen = lookaheadIndex(nodes, alongMeters, walkerPlace, ROUTE_LOOKAHEAD_METERS, current)
 
     return RouteHome.Ahead(
         lookahead = nodes[chosen],

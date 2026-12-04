@@ -137,7 +137,7 @@ fun nextHopBand(previous: HopBand, hopMeters: Double): HopBand {
     if (far) return HopBand.FAR
     val counted = when (previous) {
         HopBand.NONE -> hopMeters > HOP_ENTER_ABOVE_METERS
-        else -> hopMeters >= HOP_LEAVE_BELOW_METERS
+        else -> hopMeters > HOP_ENTER_ABOVE_METERS
     }
     return if (counted) HopBand.COUNTED else HopBand.NONE
 }
