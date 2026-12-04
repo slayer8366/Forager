@@ -62,6 +62,29 @@ class CoreLocationFixTest {
         assertEquals(WHOLE_SECOND, coreLocationFixTreatment(50f, WHOLE_SECOND)!!.timestampEpochMillis)
     }
 
+    /** The review's S2 (RECORD -2260): the three edges no case covered. */
+    @Test
+    fun `an infinite accuracy is coarse and keeps its milliseconds`() {
+        val treated = coreLocationFixTreatment(Float.POSITIVE_INFINITY, WHOLE_SECOND + 183L)!!
+        assertEquals(FixProvider.CORE_LOCATION_COARSE, treated.provider)
+        assertEquals(WHOLE_SECOND + 183L, treated.timestampEpochMillis)
+    }
+
+    /** Before 1970 the second below is the more negative one: rounding down is toward negative infinity, not toward zero. */
+    @Test
+    fun `a negative timestamp with milliseconds is rounded down to the earlier second`() {
+        assertEquals(-2_000L, coreLocationFixTreatment(5f, -1_500L)!!.timestampEpochMillis)
+        assertEquals(-1_000L, coreLocationFixTreatment(5f, -1L)!!.timestampEpochMillis)
+        assertEquals(-1_000L, coreLocationFixTreatment(5f, -1_000L)!!.timestampEpochMillis)
+    }
+
+    @Test
+    fun `a negative zero accuracy passes as zero does`() {
+        val treated = coreLocationFixTreatment(-0f, WHOLE_SECOND + 183L)!!
+        assertEquals(FixProvider.CORE_LOCATION, treated.provider)
+        assertEquals(WHOLE_SECOND, treated.timestampEpochMillis)
+    }
+
     @Test
     fun `the live gate takes a passing fix and refuses a coarse one well under its 50 m`() {
         assertTrue(acceptLiveFix(update(19f, WHOLE_SECOND + 640L)))
