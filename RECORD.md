@@ -37965,3 +37965,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-04-shared-return-watch-review.md` on `shared-return-watch`, d016535a3 and 720cadf3a, a fresh session on a different model. Every changed line diffed; the 8 lock regions and their returns untouched; the interface's truth table unchanged; atomicfu 0.28.0's `SynchronizedObject` is a typealias to `java.lang.Object` and `synchronized` an inline monitor, so reentrancy is unchanged; the new test deterministic with the lock (6 of 6 green locally) and red without it in CI; no conflict with `pre-main` or `shared-repositories`. Should-fix, comment-only: S1, `ReturnTrail`'s KDoc should say `isHeadingBackAlong` is called with the watch's lock held, so implementations must be quick, pure and take no lock; S2, `ReturnWatch.kt`'s KDoc links names `:shared` cannot see.
 **The owner's words, 2026-12-04, verbatim choice:** **"Fix the comments, then PR and merge (Recommended)"** (rejected: "PR and merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2273.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2273
+**Timestamp:** 2026-12-04T08:06:19Z
+**Continues:** 2026-09-28-2270, 2026-09-28-2269
+**Title:** PR #525 merged: the repositories in `:shared` with the Android-made fixtures on `pre-main`
+**S1 and S2 (5f3d8a895, report section 18):** a README beside the fixtures (AVD, image, fingerprint, SQLite versions and header bytes, sha256s, how to regenerate); a compile-only `:app:assembleDebugAndroidTest` step in the build job; the dead frame-count assertion replaced by a checked checkpoint and an empty `-wal`. Verified by the planner: run 47285144695 success on attempt 2 (a Robolectric download in attempt 1); the control 47285152459 failure at the new step on a planted type error; `5f3d8a895:shared` unchanged (eaed8b350fcc…). The coder's local check, not re-derived: the new assertion red on a planted PASSIVE checkpoint.
+**PR #525:** CI 47291263951 green on all 8 jobs on attempt 1. Merged, 163efcecd; branch kept; add60ad06 (non-compiling) kept in history by the owner's choice.
+**Notes:** Written by the port's planner by hand. Next free ID -2274.
