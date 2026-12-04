@@ -1,7 +1,6 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.Track
-import java.util.UUID
 
 /**
  * Starts a new, empty track and persists it immediately — the same "exists in storage from the
@@ -14,8 +13,8 @@ import java.util.UUID
  */
 class StartTrackUseCase(
     private val repository: TrackRepository,
-    private val currentTime: CurrentTimeProvider = SystemCurrentTimeProvider,
-    private val idGenerator: () -> String = { UUID.randomUUID().toString() },
+    private val currentTime: CurrentTimeProvider,
+    private val idGenerator: () -> String,
 ) {
     suspend operator fun invoke(name: String? = null): Result<Track> {
         val track = Track(

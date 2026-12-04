@@ -120,7 +120,7 @@ class OffTrackJudge(path: List<TrackPoint>) {
  * error is far below the fixes'. [OffTrackJudge]'s, made top-level unchanged so the quiet off-trail state
  * (`wayhome/WayHomeOffTrail`, plan step 7 PR 3) measures the same way.
  */
-internal fun metersToPolyline(p: LatLng, line: List<LatLng>): Double {
+fun metersToPolyline(p: LatLng, line: List<LatLng>): Double {
     if (line.size == 1) return GeoDistance.metersBetween(p, line[0])
     val (metersPerDegreeLat, metersPerDegreeLng) = GeoDistance.metersPerDegree(p.lat)
     var best = Double.MAX_VALUE

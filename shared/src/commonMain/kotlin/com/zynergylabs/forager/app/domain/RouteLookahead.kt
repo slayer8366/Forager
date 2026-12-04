@@ -15,7 +15,7 @@ import kotlin.math.hypot
  * node for which every node from [walkerPlace] up to it lies within [SELF_JOIN_EPSILON_METERS] of the straight line
  * from [current].
  */
-internal fun lookaheadIndex(nodes: List<LatLng>, alongMeters: DoubleArray, walkerPlace: Int, wantedAlongMeters: Double, current: LatLng): Int {
+fun lookaheadIndex(nodes: List<LatLng>, alongMeters: DoubleArray, walkerPlace: Int, wantedAlongMeters: Double, current: LatLng): Int {
     val last = nodes.lastIndex
     val wanted = (walkerPlace..last).firstOrNull { alongMeters[it] >= wantedAlongMeters } ?: last
     var chosen = walkerPlace

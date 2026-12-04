@@ -432,9 +432,9 @@ class AppContainer(context: Context, processStartedAtEpochMillis: Long) {
     // through ForagerApplication.container, the same way every other Android-layer class in this
     // app reaches its dependencies; there is no separate service-scoped graph.
     val trackRepository: TrackRepository = RoomTrackRepository(database.trackDao())
-    val startTrackUseCase = StartTrackUseCase(trackRepository)
+    val startTrackUseCase = StartTrackUseCase(trackRepository, SystemCurrentTimeProvider, { java.util.UUID.randomUUID().toString() })
     val recordTrackPointsUseCase = RecordTrackPointsUseCase(trackRepository)
-    val endTrackUseCase = EndTrackUseCase(trackRepository)
+    val endTrackUseCase = EndTrackUseCase(trackRepository, SystemCurrentTimeProvider)
     val getTracksUseCase = GetTracksUseCase(trackRepository)
 
     // Map layers L0b, B2: every saved record the Maps tab draws, through the read paths the Journal
