@@ -38094,3 +38094,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pin 46807420d, tree 445fcf3738ed…, replay generator `app/src/test/java/com/zynergylabs/forager/app/domain/WayBackReplayWalk.kt` and the fixture above.
 **Next:** an independent review; the PR into `pre-main` on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2283.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2283
+**Timestamp:** 2026-12-04T19:53:39Z
+**Continues:** 2026-09-28-2282
+**Title:** F's review, nothing blocking; the owner: fix the replay's two test gaps and its missing cases, keep the non-compiling commit, merge
+**The review:** `docs/audits/2026-12-04-shared-way-back-review.md` on `shared-way-back`, c4052d8e4 and dde720e8a, a fresh session on a different model. Five files byte-identical, two with only the named edits; the fixture holds no position (the generator's origin is a round made-up point, nothing in the file recovers a place); the replay covers hysteresis, joins, lookahead, off-route and far; SplitMix64 on `ULong`, no `Random`, no float formatting; the stability lines declare nothing unstable stable. Should-fix: S1, 7ef7e75bb does not compile its tests (a bisect hazard); S2, the no-position test matches exact coordinate strings only; S3, the comparison's control covers 4 of 19 columns. Notes: the walk never reaches `aimsAtRouteEnd`, a withheld kind other than OFF_ROUTE, or the no-barometer zero allowance, and has no deliberate near-tie.
+**The owner's words, 2026-12-04, verbatim choice:** **"Fix S2, S3 + cases, keep S1, merge (Recommended)"**: a range or shape check on every cell (S2); a control per column (S3); the walk extended to reach the end-of-route aim, the no-barometer allowance and a near-tie; 7ef7e75bb kept; then the PR and the merge (rejected: "Fix S2 and S3, keep S1, merge", "Merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2284.
