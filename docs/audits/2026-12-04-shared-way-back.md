@@ -499,3 +499,62 @@ P1 did not change the rows; the fifth-point moment was added so it does (section
 - `sameWithin` lives in the common generator file, so both sides compare with one rule.
 - The commit boundary of section 17, not rewritten.
 - `shared-way-back-baseline` and `shared-way-back-revert` stay on the remote, never merged.
+
+# The review's S2 and S3, and the replay's missing cases (written before the change)
+
+The independent review (`docs/audits/2026-12-04-shared-way-back-review.md`, `c4052d8e4`, `dde720e8a`): no blocker, three
+should-fix (S1 to S3), five notes. The owner's word, Forager RECORD -2283, relayed by the planner (verbatim): **"Fix S2,
+S3 + cases, keep S1, merge (Recommended)"**. The planner's terms: S2, the no-position test checks every cell's range and
+shape, so no cell can hold a latitude- or longitude-like value or a pair that reconstructs one, shown red on a planted
+offset coordinate; S3, the comparison's control covers every column, each changed alone refused; the walk extended so
+the replay reaches `aimsAtRouteEnd` true, the no-barometer zero allowance, a withheld kind other than `OFF_ROUTE` if the
+code allows it, and a deliberate near-tie, each named in the fixture's rows; the fixture regenerated and held by the
+file-equality test; `7ef7e75bb` kept (S1); this report section committed before anything is staged, and
+`git diff --cached --stat` read before every commit.
+
+## 20. What changes, and the prediction
+
+**Only test sources and the fixture change** (`WayBackReplayWalk.kt`, `WayBackReplayTest.kt`, `way-back-replay.tsv`).
+Nothing under `shared/` or `app/src/main`, so **the pin's `shared` tree stays `445fcf3738ed92fc92bbdfa79e5b10aecf493f6b`**
+and only the fixture's blob and the commit change.
+
+**A case column.** Each row gains a first column, `case`, naming why it is there (20 columns in all):
+- `walk`: the 41 moments of section 15, unchanged in their inputs.
+- `aims-at-end`: two moments before them, after 2 and 4 points, where the route home is shorter than the hop plus 25 m,
+  so the needle aims at the start itself (`aimsAtRouteEnd` true).
+- `no-barometer`: the same walk with every pressure removed, at 3 moments (64, 154 and 258 points): heights not
+  barometric, so `WayBackClimb.NoBarometer` (written `-1.0` in both climb columns) and a zero climb allowance.
+- `no-usable-points`: a track with no point: `routeHome` withholds with `NO_USABLE_POINTS`, `pathHome` gives none, and
+  `returnWalkingTime` withholds with `NO_USABLE_POINTS` (the code's only other withheld kind: `RouteWithheldReason` has two
+  values, read). And `one-usable-point`: one kept point with three excluded, where `routeHome` still routes but
+  `returnWalkingTime` withholds (`hasNoUsablePoints`, `NetworkProviderFix.kt:107`).
+- `near-tie`: a second, jitter-free walk round a rectangle (east, north, west, south back to the start, then north and
+  east again to the far corner), so from its last point two ways home along the track differ only in which east-west
+  side they take: at 45° the upper side is shorter by about 0.2 mm in 44 m (the cosine of latitude). That margin is
+  far below the 1 mm tolerance and far above a last bit; the second pass also lies exactly on the first, so the search
+  meets equal-length alternatives as well. The test computes the two sides' lengths and asserts they differ by more than
+  0 and less than 1 mm.
+
+**S2, the shape check.** A check per column of what a cell may hold: whole numbers (`points`, `joinsOnRoute`,
+`lookaheadIndex`, the two times: `-1` or not negative); the route (`-` or whole numbers below `points`); names from the
+closed sets (bands, kinds, reasons, cases); a boolean; metres and speed (`-1.0`, or from 0 to 10,000). Then, over every
+number in a row: none in the made-up place's degree bands (44.9 to 45.1, and -122.1 to -121.9, or their absolute
+values), none between 0 and 0.01 exclusive (a degree offset across this walk is under 0.01°), no cell equal within 1e-9
+to any latitude or longitude of the walks, and **no pair of cells whose sum or difference is within 1e-9 of one**. The
+check is a function, run on the committed file (no finding) and, in the same test class, on planted copies that must each
+be caught: a walk latitude in a cell; a degree offset of a point from the start in a cell; two cells that add up to a
+point's latitude; and a new column holding a longitude.
+
+**S3, every column.** One wrong value per column, all 20, each refused alone by `sameWithin`; and for the tolerance columns
+the bound itself: 0.9 mm accepted and 1.1 mm refused for every metres column, the speed's one part in a million, and the
+two times at their bound accepted and one past it refused.
+
+**Prediction** (written before any of it is built):
+1. `WayBackReplayTest` holds 6 tests (the file equality; the shape check on the committed file; the planted copies caught;
+   the named cases; every column refused; the tolerance bounds), all pass locally and in CI.
+2. The rows hold each named case with its property: `aimsAtRouteEnd` true in both `aims-at-end` rows; `-1.0` climb and 0
+   allowance in the 3 `no-barometer` rows; `NO_USABLE_POINTS` in `no-usable-points` (route kind and time) and in
+   `one-usable-point` (time only); the `near-tie` rows' sides differing by less than 1 mm.
+3. CI on the new tip green on all jobs (an outside download failure rerun by its job only); E1 against the move run: every
+   row the same, `WayBackReplayTest`'s 4 rows replaced by its 6 (the two renamed or added named in section 21).
+4. `git rev-parse <tip>:shared` = `445fcf3738ed92fc92bbdfa79e5b10aecf493f6b`.
