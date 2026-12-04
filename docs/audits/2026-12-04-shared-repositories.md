@@ -331,3 +331,99 @@ for the same values. Anything on iOS: the iOS compile and reading of this file a
   text.
 - The fixture's location, name and WAL mode (Q2, Q3).
 - Nothing moved on the branch before this report.
+
+# The move: the owner's answer, the emulator's fixture, then the mechanism prediction, written before the move
+
+The owner's words, RECORD -2268 on `records-after-173` (read from the file), verbatim choice: **"Emulator file + Robolectric
+check (Recommended)"**: "a fixture written on the Android emulator (Android's own SQLite), committed and read back by every
+CI run; plus the Robolectric writer kept as a byte-for-byte CI check on Forager's write path, its file beside the
+emulator's" (rejected: "Emulator-written file", "Robolectric file only"). The planner's technical calls in the same entry:
+the fixture in WAL mode (Q2), the directory `app/src/test/resources/fixtures/android-made-database/` (Q3), the read-back
+test and the third plant kept. The planner also reran `pre-main`'s failed push job (section 1).
+
+## 12. The emulator's file (measured, before any commit)
+
+- **The writer:** `app/src/androidTest/.../data/repository/AndroidMadeDatabaseOnEmulatorTest.kt` (new, 58 lines): the app's
+  own builder (`ForagerDatabase.create(context, isDebug = false, name = "forager-emulator.db")`), then
+  `AndroidMadeDatabase.write`, then `sqlite_version()`, close, the `-wal` checked absent or empty, and the device, SQLite
+  version, length and SHA-256 logged. `AndroidMadeDatabase.kt` exists twice, byte for byte, in `app/src/test/` and
+  `app/src/androidTest/` (the two source sets cannot see each other without a build change); a unit test fails if they
+  differ (section 13). Run by `adb shell am instrument` after `:app:installDebug :app:installDebugAndroidTest`, not by
+  `connectedDebugAndroidTest`, which uninstalls the app and its database at the end; the file pulled with `adb exec-out
+  run-as com.zynergylabs.forager.app cat databases/forager-emulator.db`.
+- **The image:** AVD `Labs_API37`, `system-images/android-37.2/google_apis_playstore_ps16k/x86_64` (Google APIs PlayStore,
+  16 KB page size), booted headless with `-wipe-data -no-snapshot`, KVM, `swiftshader_indirect`. Fingerprint
+  `google/sdk_gphone16k_x86_64/emu64xa16k:17/CP41.260831.015/16516427:user/dev-keys`, `SDK_INT` 37.
+- **Its SQLite:** `sqlite_version()` **3.50.6**; header bytes 96-99 **3050006**. Android's own library in that image.
+- **The file:** 249,856 bytes, SHA-256 **`f835ed4ce3e2015b3e1b50170f7b437cbbfc35607771301634bf901ce940c463`**, WAL mode
+  (bytes 18-19 `2 2`), change counter 4.
+- **Two runs, identical bytes:** each run deletes the file and writes it again; the on-device SHA-256 logged and the pulled
+  file's were the same in both runs, and `cmp` of the two pulled files is silent. (The first attempt never ran the test:
+  `runBlocking` returned `Log.i`'s `Int`, so JUnit refused a non-`void` test method; fixed with `: Unit` before either
+  counted run.)
+- **Against Robolectric's file** (written by the branch's unit test, SHA-256 `ec1fd87e…41c3`, the same bytes as the trial's,
+  three runs): **the two files differ in 2 bytes, 98 and 99**, the low half of the SQLite version number (3044003 against
+  3050006). Every table's rows and the whole `sqlite_master` are equal (read with Python's `sqlite3`, immutable). So on
+  these values Android's own SQLite 3.50.6 and Robolectric's 3.44.3 lay the file out identically; only the version stamp
+  differs.
+- **How the committed file is fixed in place:** CI cannot write it, so it is committed once
+  (`app/src/test/resources/fixtures/android-made-database/forager-emulator.db`) and the unit test "the committed emulator
+  fixture is the file the emulator wrote" holds it to the SHA-256 above; another test reads it back through the shared
+  repositories on every run. Changing it means running the emulator test again and updating the hash in the same commit.
+
+## 13. What the move commit will hold, and the prediction
+
+The move commit, exactly:
+- `git mv` of the four files to `shared/src/commonMain/kotlin/...`, packages unchanged; `internal` removed from
+  `runCatchingCancellable` (`RunCatchingCancellable.kt:18`). Nothing else under `app/src/main` or `shared/`.
+- New, `app/src/test/.../data/repository/`: `AndroidMadeDatabase.kt` (126 lines: the values and `write`) and
+  `AndroidMadeDatabaseTest.kt` (5 tests): "the committed Robolectric fixture is exactly what Android's driver writes here";
+  "the committed emulator fixture is the file the emulator wrote"; "the emulator fixture reads back through the shared
+  repositories"; "the Robolectric fixture reads back through the shared repositories"; "the emulator writer's values are
+  these, byte for byte".
+- New, `app/src/androidTest/.../data/repository/`: `AndroidMadeDatabase.kt` (the same bytes) and
+  `AndroidMadeDatabaseOnEmulatorTest.kt`.
+- New: `app/src/test/resources/fixtures/android-made-database/forager-emulator.db` and `forager-robolectric.db`. (Q3's
+  directory; the two names are mine, so neither file can be mistaken for the other.)
+
+**Local controls, never committed** (the class run alone, compile log clean, both files restored from copies saved
+before and their hashes re-read): `WALK_ENDED_AT` changed in the `androidTest` copy only, and byte 99 of the emulator file
+flipped: "the emulator writer's values are these, byte for byte" and "the committed emulator fixture is the file the
+emulator wrote" failed, each with its own message; the other three passed (byte 99 is the version stamp, which SQLite does
+not read back).
+
+**Prediction** (section 8 stands, with these changes):
+1. **Compile:** as section 8 item 1. The `androidTest` sources are not compiled by any CI job (inferred: no job runs an
+   `AndroidTest` task, `.github/workflows/ci.yml` read); lint's issues predicted equal (inferred, not run locally; lint may
+   read `androidTest` sources).
+2. **E1:** every baseline row equal; the only new rows are `AndroidMadeDatabaseTest`'s **5**, all `pass`, in
+   `testDebugUnitTest` only. **The byte test passing in CI** is the first evidence that CI's runner writes the bytes this
+   machine wrote; if it fails, that is a stop. Street: five more tests, no failure.
+3. **E2, `shared-repositories-revert` from the move commit, P1 + P2 + P3 of section 8 in one commit. Pre-registered reds,
+   21, all `testDebugUnitTest`, none in `testDebugUnitTestOlderSdks`** (from the trial's local run, section 8 item 7, with
+   its two fixture rows replaced by this class's three):
+   - P1 (12 − 1 + 2): `RoomTrackRepositoryTest` "reads exclude sub-second points, count them, and leave the stored rows
+     untouched", "getFullRecord returns every stored point with its verdict, unlike getById's filtered read";
+     `NetworkFixExclusionPerConsumerTest` "GPX export writes the survivors…", "Records - GetTracksUseCase and the row
+     subtitle see the survivors…", "the derived trip, the entry map, and trip-report coverage all see the survivors", "the
+     live breadcrumb poll sees the survivors", "the repository returns the survivors with the excluded count…";
+     `GetCartographyEntryMapDataUseCaseTest` "a kept track whose every stored point is excluded at the read seam…";
+     `ImportGpxUseCaseTest` "importing the app's own export gives back the same points…"; `TrackDeleteEntryRefsTest` "the
+     saved path is the read-seam-filtered path in timestamp order, not the stored rows"; `CartographyViewModelTest` "opening
+     an entry recomputes a kept track's snapshot from the filtered track and writes it back"; and `AndroidMadeDatabaseTest`
+     "the emulator fixture reads back…" and "the Robolectric fixture reads back…" (P2 reaches these two as well).
+   - P2: `RoomWaypointRepositoryTest` "an origin waypoint's designation persists and survives renaming it";
+     `WaypointDesignationMigrationTest` "a pre-existing linked waypoint survives 13 to 14 with no designation, and
+     designated waypoints round-trip"; `CartographyViewModelTest` "starting a new entry leaves out a short recording's own
+     Start and End markers, and keeps a waypoint saved during it"; `EntryDataScreensTest` "an item new since the last save
+     is flagged at the top, and Include settles it", "the panel opens on its summary, with its groups closed and the
+     owner's words", "touches across an item's switch change that item only".
+   - P3: `AndroidMadeDatabaseTest` "the committed Robolectric fixture is exactly what Android's driver writes here" (first
+     differing byte named) and `RoomTrackRepositoryTest` "a point's pressure round-trips, and a point without one reads
+     back null".
+   - Green: the emulator hash test and the identical-source test (no plant touches either), every other row. Street: the
+     same 21. A red outside these 21, or one of them green, is a miss and will be reported as one.
+4. **E3:** the 24 classes leave `:app`'s dex files for the one holding `:shared`'s; 27 dex files. Test sources add nothing
+   to the APK.
+5. **`$stable`, `:app` bytecode, verifiers, metadata step, pin:** as section 8 items 4 to 9; the pin carries both fixture
+   paths.
