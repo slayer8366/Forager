@@ -37830,3 +37830,27 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **PR #524:** CI 47256521863 green on all 8 jobs on attempt 1. Merged, 30fb22c9a; branch kept.
 **For Forager-iOS:** `pre-main` now holds D; G re-pins to this merge.
 **Notes:** Written by the port's planner by hand. Next free ID -2262.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2262
+**Timestamp:** 2026-12-04T04:59:02Z
+**Continues:** 2026-09-28-2261
+**Title:** The owner: step 1's E (`ReturnWatch`) and H (the iOS repositories) start in parallel
+**The owner's words, 2026-12-04, verbatim choice:** **"E + H in parallel (Recommended)"** (rejected: "E then F", "H + I").
+**Notes:** Written by the port's planner by hand. Next free ID -2263.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2263
+**Timestamp:** 2026-12-04T04:59:22Z
+**Continues:** 2026-09-28-2262
+**Title:** Dispatch 2026-12-04-01: `ReturnWatch` into `:shared`, a pre-build report with the split's and the lock's options first
+**Change:** none yet: a report on branch `shared-return-watch`.
+**Scope boundary:** the report only; the split and the lock are the owner's choice.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** the report with the options and a recommendation, taken to the owner.
+**Dispatch-file:** prompts/preserved/2026-12-04-01-return-watch.md
+**Notes:** Written by the port's planner by hand. Next free ID -2264.
