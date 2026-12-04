@@ -287,3 +287,100 @@ whether any stored walk exists for option (b), or where.
 **Decided beyond scope.** The two plants' places and forms (chosen to hit an owner's ruling in each file: the hop band's
 hysteresis, the lookahead from the walker's assumed place); the two KDoc links in section 10 (comment-only, after E's
 review); section 8's comparison list and tolerance, proposed only.
+
+# The move: the owner's answers, the replay's design, and the prediction's additions, written before the move
+
+The owner's words, Forager RECORD -2280, relayed by the planner (verbatim choices): Q1 **"Made-up seeded walk
+(Recommended)"** (rejected: "One of your recorded walks", "Leave it to iOS's half"); Q2 **"Accept all four (your
+ruling)"**, offered first as -2248's ruling as it stands (rejected: "Not these three"). The planner's go: the replay's
+design added here before building (the seed, what is compared, the 1 mm tolerance, where Android's results live for
+Forager-iOS to fetch at a pin, a check that the committed results equal what the test computes), then the move, the
+replay and the evidence as section 11, and the pin. `origin/pre-main` is still `d3149e27e` (fetched); nothing to merge.
+
+## 15. The replay's design
+
+**Two new test-source files and one fixture, all in `:app`'s test tree** (no test lives in `:shared`):
+
+- `app/src/test/java/com/zynergylabs/forager/app/domain/WayBackReplayWalk.kt` (about 280 lines): the walk, the replay and
+  the comparison. **Common Kotlin only**: no `java.*` import, no JVM API, so the iOS repository copies it unchanged at the
+  pin. Checked (measured): copied for one compile into `shared/src/commonMain`, `:shared:compileCommonMainKotlinMetadata`
+  passed with no `e:` and no warning on it, then the copy was removed.
+- `app/src/test/java/com/zynergylabs/forager/app/domain/WayBackReplayTest.kt`: four JUnit 4 tests (below); it reads the
+  fixture through the class loader and writes what it computed to `app/build/way-back-replay/`, the only JVM-only parts.
+  No test name holds a character Kotlin/Native refuses (scanned).
+- **The fixture, Android's results: `app/src/test/resources/fixtures/way-back-replay/way-back-replay.tsv`** (47 lines,
+  about 13 KB), fetched by Forager-iOS with `git show <pin>:app/src/test/resources/fixtures/way-back-replay/way-back-replay.tsv`
+  beside the generator at the same pin.
+
+**The walk.** Seed **`20261204`**, a SplitMix64 generator over unsigned 64-bit integers. 258 points from a made-up place
+(45.0, -122.0, the round figures the unit tests already use), one about every 5 s (`5,000 ms` plus up to ±400 ms drawn
+from the seed), about 4.4 m apart. Nine legs: north 60 steps climbing 30 m; east 30; south 30 down 9 m; west 45, across
+its own way out (the loop closes and the track joins itself); north 20; east 2 steps, under 10 m (the switchback's
+turn); south 20 beside the leg before; west 25 and back east 25 along the same line (an out-and-back). Each step adds
+±3 micro-degrees of jitter from the seed to each axis. **Everything is integers until one exact multiplication by 1e-6
+per coordinate**, heights are whole decimetres, pressure is `(1,013,250 − 12 × decimetres) / 1000` hPa as a `Float`, so
+the walk is the same bits on any platform. GPS altitude carries ±2 m of jitter; every point has a pressure (a barometric
+track). The origin waypoint is 30 micro-degrees south and 20 east of the first point (about 3.7 m).
+- **`walkDigest`**: FNV-1a 64 over every point's raw bits (latitude, longitude, altitude, time, pressure), in the file's
+  header (`5e0fff138ed56d1b`), so the iOS side checks it generated this walk before comparing anything.
+
+**The moments.** After every sixth point from the tenth (41 moments), the walker is ahead of the stored track by one
+point; by six every fifth moment (a counted hop, about 26 m); by five the moment after (about 22 m, counted only through
+the band's hysteresis); by fifteen every eleventh (far, the route withheld). The hop bands are carried from moment to
+moment as the callers carry them (`pathHome`'s band into `pathHome` and `returnWalkingTime`, `routeHome`'s into
+`routeHome`). At each: `joinedTrackRoute`, `pathHome`, `routeHome`, `returnWalkingTime` (fresh fix).
+
+**What is compared, one row a moment (19 columns, no position):** the points so far; the route home's point indices;
+`joinsOnRoute`; `trackMeters`, `hopMeters`, `hopBand`, `originLegMeters`; the climb and descent along the way back; the
+route's kind (ahead, or why withheld), `routeMeters`, the lookahead's index along the route, `lookaheadAlongRouteMeters`,
+`aimsAtRouteEnd`, the route's hop band; `walkingMillis`, `climbAllowanceMillis`, the pace's speed, the degrade or
+withhold reasons.
+
+**The tolerance (`sameWithin`, in the common file, so both sides use the same rule):** every metres column within
+**1 mm**; the speed within one part in a million; `walkingMillis` within what 1 mm moves it at the row's own speed plus
+1 ms of rounding; `climbAllowanceMillis` within 2.2 s/m × 1 mm plus 1 ms; every index, count, band, kind, boolean and
+reason **exactly**. Android's own check is stricter: the committed text must equal what the test computes, byte for byte.
+
+**The four tests:**
+1. "the committed replay results are exactly what the walk computes": text equality with the committed file; on failure
+   it names the first differing line, and the computed file is in `app/build/way-back-replay/` to copy over the fixture
+   when a rule is changed on purpose.
+2. "the committed results hold no position of the walk": no value in the file equals any of the walk's or the origin's
+   latitudes or longitudes as Kotlin writes them; no column is named for one.
+3. "the walk reaches a long self-join and a counted hop and a far hop and a measured climb": a route jump over more than
+   20 points (the loop or the switchback), a counted hop, a hop between 20 and 25 m still counted (hysteresis), a far hop
+   with the route withheld, a climb over 1 m and a climb allowance. So the sample holds the cases that could fail it.
+4. "the comparison accepts 0_9 mm and refuses 1_1 mm and any other route": `sameWithin` passes a row against itself and a
+   0.9 mm shift, and refuses a 1.1 mm shift, a shortened route, a moved lookahead and a changed band.
+
+**Controls, measured on the working tree before the move commit** (each from a copy saved first, restored, `sha256sum -c`
+OK): the fixture with one metre value changed by 0.5 m: test 1 red ("line 21"); with the origin's longitude
+`-121.99998` written into a row: tests 1 and 2 red ("coordinates found in the committed results: [-121.99998]"). A
+first attempt at that control used `45.00004`, which is not one of the walk's coordinates (the jitter moves every point),
+and test 2 stayed green, as it should; recorded because it shows the check matches values, not their look. P1 alone:
+test 1 red at line 11 and test 3 red ("…between 20 and 25 m and still counted: the band's hysteresis"); P2 alone: test 1
+red at line 6.
+
+**What it cannot show on this side:** the iOS rows. Their comparison is the iOS repository's half, with this file copied
+at the pin.
+
+## 16. The prediction, changed and added to (section 11 stands except as here)
+
+- **The move commit** also holds the two test files and the fixture of section 15. Nothing else beyond section 10.
+- **Item 2, E1:** every baseline row present with the same outcome; the only new rows are `WayBackReplayTest`'s 4, all
+  `pass`, in `testDebugUnitTest` only. Street: the baseline's counts plus 4. Locally on the move's tree (with
+  `--rerun-tasks`): 7,684 tests, the 5 machine-only failures, nothing else; `:app` warnings 1,660, the base's lines.
+  **Seen once locally, not reproduced:** `TrackRecordingServiceSwipeAwayTest` "Record, Return, the ViewModel cleared, then
+  a walk away from the start - the off-track notification is posted" failed in one full run of the move's tree
+  (`TrackRecordingServiceSwipeAwayTest.kt:231`, an `await` with a timeout) and passed in 5 runs of the class alone, in the
+  next full run, and in both plant runs. Not predicted to fail in CI; reported if it does, not touched.
+- **Item 3, E2:** the same two plants. **Reds, eight, certain:** section 11's six, plus `WayBackReplayTest` "the committed
+  replay results are exactly what the walk computes" ("the first line where the committed results differ … (line 6)",
+  P2's lookahead index) and "the walk reaches a long self-join and a counted hop and a far hop and a measured climb"
+  ("…between 20 and 25 m and still counted: the band's hysteresis", P1). Measured locally with both plants: those 8 and
+  the 5 machine-only. In the build job's `testDebugUnitTest` and in Street; none in `testDebugUnitTestOlderSdks`.
+  Possible, not predicted: the swipe-away test above.
+- **Item 4, E3:** unchanged; the new test classes are not in the APK.
+- **Item 5, `$stable`:** re-measured on the move commit, as the owner's -2248 asks ("to be measured again"): expected as
+  trial 2.
+- **The pin:** the move commit, its `shared` tree, and the fixture's path at it.
