@@ -574,8 +574,8 @@ The owner, RECORD -2260 on `records-after-173` (read from the file), verbatim ch
     case, "expected:<-2000> but was:<-1000>". No other case sees it (every other time is after 1970).
   - `horizontalAccuracyMeters < 0f` replaced by `<= 0f`: 14 tests, 2 failed, "a negative zero accuracy passes as zero
     does" and "a fix at 0 m may act", each a `NullPointerException` at the `!!` (the rule returned no fix).
-  - Not shown: a wrong implementation the infinite case alone would catch. `+Infinity` passes through the `<=` test as
-    any large number does, so any mutant I tried that breaks it also breaks "just over 20 m".
+  - Not tried: a wrong implementation for the infinite case. The planner named mutants for the other two only, and I
+    ran none for this one, so whether it catches anything "just over 20 m" does not is not shown.
 - **CI, run 47251611197 at `46b258f10`:** attempt 1, every job green except lint (144768491804), which failed at
   `:app:generateDebugUnitTestLintModel` on "Received status code 429 from server: Too Many Requests" from Maven Central
   for `nativeruntime-dist-compat-1.0.18.jar`, before any lint ran; failed jobs rerun, attempt 2 lint (144781390091)
