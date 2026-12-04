@@ -28,7 +28,7 @@ import com.zynergylabs.forager.app.domain.model.Waypoint
  * The straight line from the current position to that most recent point. The recorded track lags
  * the walker by the sampler's interval and the flush buffer, so some hop is always there. It is
  * in one of three bands ([HopBand]), and **the band has hysteresis** — the compass pattern
- * ([CompassTrustJudge]): asymmetric thresholds, enter above one figure and leave only below a
+ * (`:app`'s `CompassTrustJudge`): asymmetric thresholds, enter above one figure and leave only below a
  * lower one, so a walker hovering near a threshold does not see the number flicker.
  * - **Omitted** ([HopBand.NONE]): the hop is inside the noise of the fixes it is measured from.
  *   Entered from counted only below [HOP_LEAVE_BELOW_METERS].

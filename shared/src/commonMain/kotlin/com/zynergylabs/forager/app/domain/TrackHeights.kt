@@ -4,8 +4,9 @@ import com.zynergylabs.forager.app.domain.model.TrackPoint
 
 /**
  * The height the app reads for each of a walk's points, one per point, `null` where the point has none: what Climb
- * (and Descent) are computed from ([ComputeTrackStatisticsUseCase]) and what the height chart draws ([heightProfileOf]),
- * on the journal entry and the Records track sheet alike (RECORD -867, the owner: "Both places (Recommended)").
+ * (and Descent) are computed from ([ComputeTrackStatisticsUseCase]) and what the height chart draws (`:app`'s
+ * `heightProfileOf`), on the journal entry and the Records track sheet alike (RECORD -867, the owner: "Both places
+ * (Recommended)").
  *
  * Read-time only: nothing stored changes. A point's stored `altitude` stays the GPS height the phone reported, so a GPX
  * export is unchanged (RECORD -867).
@@ -34,8 +35,10 @@ fun trackHeights(points: List<TrackPoint>): List<Double?> =
  * Starting values, not measured ones (RECORD -867: "The sensor limits in step 0 are starting values, to be confirmed by
  * the device check"). What a 60-second window cannot remove is GPS height that wanders slowly over many minutes, which is
  * what the barometer is for.
+ *
+ * Public, not `internal`, since it moved to `:shared` (dispatch 2026-12-04-04): `:app`'s `BarometricHeightTest` reads it.
  */
-internal fun smoothedGpsHeights(points: List<TrackPoint>): List<Double?> {
+fun smoothedGpsHeights(points: List<TrackPoint>): List<Double?> {
     val heights = MutableList<Double?>(points.size) { null }
     var start = 0
     while (start < points.size) {
