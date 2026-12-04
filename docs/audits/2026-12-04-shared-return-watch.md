@@ -397,3 +397,164 @@ whatever the code (section 8) are left out; in CI they are predicted to pass.
 9. **The metadata step:** green on the move; section 2's trial 0 shows it refuses this piece unedited
    ("Unresolved reference 'synchronized'" eight times).
 10. **The pin:** the move commit and its `shared` tree, after its CI run is green.
+
+## 12. The move, as built
+
+- **`1f25c4c9cf5b1bb0603920a6fed5bc327fc64364`** on `shared-return-watch`, after `230ed2b96` (sections 10 and 11, pushed
+  first). `git diff --stat -M 230ed2b96 1f25c4c9c`: 6 files, the rename of `ReturnWatch.kt` (19 lines changed, as section
+  10 lists), `ReturnTrail.kt` and `ReturnWatchManyCallersTest.kt` added, `WayHomeOnCourse.kt` (14), `libs.versions.toml`
+  (3), `shared/build.gradle.kts` (2). No stability line. (read)
+- Built locally first, the same code uncommitted: `:shared:compileCommonMainKotlinMetadata :shared:jvmJar
+  :app:compileDebugKotlin :app:compileDebugUnitTestKotlin`, BUILD SUCCESSFUL, no `e:` line; `:app` warnings 1,660, the
+  base's lines.
+- **For Forager-iOS to pin:** commit **`1f25c4c9cf5b1bb0603920a6fed5bc327fc64364`** (CI run 47278472876, green on attempt
+  3), `git rev-parse 1f25c4c9c:shared` = **`cb770cf83547faba561e6bd6a9ef4cabff347c7a`**. The report commit after it
+  changes nothing under `shared/`; it also rewords the new test's KDoc to the rates measured in section 13 (comment lines
+  only).
+
+## 13. Evidence, against the predictions of section 11
+
+### Runs, all `workflow_dispatch` started by hand
+
+- **Baseline, run 47278292110**, `shared-return-watch-baseline` (a throwaway pointer at `b5d9f814c`, `pre-main`'s code).
+  Success on attempt 1. Read: build 144857338250, Street 144857338278, release 144857337964, lint 144857338374.
+- **Move, run 47278472876**, `shared-return-watch` at `1f25c4c9c`. **Success on attempt 3.** Attempt 1: build and lint
+  failed before any test ran, "Could not download nativeruntime-dist-compat-1.0.18.jar … Could not get resource
+  'https://repo.maven.apache.org/…'" (Maven Central; the fix-rule run saw the same jar refused with a 429). Attempt 2
+  (failed jobs rerun): lint green; build's `testDebugUnitTest` ran ("Task :app:testDebugUnitTest" with no failure) and its
+  `testDebugUnitTestOlderSdks` failed in Robolectric's own download, `AlertDeliveryOutcomeTest` and
+  `AndroidAlertDeliveryTest` "classMethod FAILED … MavenArtifactFetcher.java:129 … IOException". Attempt 3 (build alone):
+  green. Read: build 144877396807 (attempt 3), Street 144877463678 and release 144877398878 (attempt 1, green), lint
+  144877398892 (attempt 2). Two outside failures in a row, each in a different download, each before or outside any test
+  of this change; no code changed between attempts.
+- **Planted, run 47278476220**, `shared-return-watch-revert` at `e52506ffc` (one commit on the move: P1 and P2, never
+  merged). Failure, as planted, on attempt 1. Read: build 144857954411, Street 144857954233.
+
+Scripts (scratch, not committed): the leaves' `cases.py`, `cmp.py`, `dexdiff.py`; `ReadStable.java`, `stab.py`; job logs
+through the REST API; artifacts by id where a rerun left several of one name (the move's `unit-test-report` read is
+attempt 3's, its `ReturnWatchManyCallersTest` timestamp 06:56Z inside that job).
+
+### 1. Compile: **held**
+
+No ` e: ` line in any job of the three runs. Actionable tasks equal job for job: build "47 executed", the metadata step "4
+executed", tests "42: 24 executed, 18 up-to-date"; Street "47" and "42: 15 executed, 27 up-to-date"; release 63; lint 36.
+No `FROM-CACHE`. `:shared:compileCommonMainKotlinMetadata`: `BUILD SUCCESSFUL in 4s` on the move (3 s on the base). Kotlin
+`w:` lines for `:app` sources: build 1,660 and 1,660, Street 1,654 and 1,654, release and lint 27 and 27, sorted lines
+equal in each.
+
+### 2. E1, per-case list: **held**
+
+Baseline 7,697 rows (7,673 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); move 7,699: every baseline row present
+with the same outcome, and the only new rows are `ReturnWatchManyCallersTest`'s 2, both `pass`, in `testDebugUnitTest`.
+Control, same script (row 100 flipped, row 200 deleted): detected. Street "1158 suites: {'tests': 7667, 'failures': 0, …}"
+to "1159 suites: {'tests': 7669, 'failures': 0, …}", two more. The five sundown-line tests that fail on this machine pass
+in both CI runs.
+
+### 3. E2, the planted changes: **held, within the prediction**
+
+Build job (144857954411) log read first: no ` e: ` line; then "7675 tests completed, 8 failed, 24 skipped". Per-case list
+(7,699 rows): exactly eight failures, all `testDebugUnitTest`:
+- P1: the seven `ReturnWatchDottedLineTest` cases section 11 names, by name, and no other class.
+- P2: "eight threads keeping points at once lose none of them" (the certain one).
+- P2, not red here: "eight threads feeding the same stray at once deliver exactly one alert" (predicted "likely") and
+  `ReturnWatchTest`'s two-thread case (predicted "possible").
+
+Street (144857954233): no ` e: ` line, "7645 tests completed, 9 failed" and "1159 suites: {'tests': 7669, 'failures': 9,
+…}": the same eight, plus "eight threads feeding the same stray at once deliver exactly one alert". Both counts are inside
+"8 certain, up to 10"; every red is one its plant produces; nothing else went red. The revert branch stays on the remote,
+never merged; it and the move differ in the two plants only.
+
+**The new lock test, 10 and 10 on the move's code** (local, in-process compiler, every build log without an `e:` line):
+with the lock (the branch at `1f25c4c9c`), both new tests and both two-caller tests of `ReturnWatchTest` passed 10 runs of
+10; with the lock removed (the revert branch, whose P1 touches no test of these two classes), "eight threads keeping points
+at once lose none of them" **failed 10 of 10**, always in round 0 ("expected:<16000> but was:<…>"), and "… exactly one
+alert" failed 4 of 10 (8 of 10 in section 11's batch: 12 of 20 at this round count). `ReturnWatchTest`'s two-thread and
+toggling tests passed all 10 without the lock. So the owner's "red with the lock removed in 10 of 10 runs and green with
+it" is met by the kept-points test, in every local run and both CI jobs; the alert test is the decision's extra check, not
+that guarantee.
+
+### 4. E3, where the classes are: **held**
+
+Both debug APKs: 27 dex files; 46,793 class names in the base, 46,794 in the move (`ReturnTrail` new, none gone).
+`ReturnWatch`, `ReturnWatchState` and D8's `ReturnWatch$$ExternalSyntheticLambda0` and `…Lambda1` (its two default
+lambdas) moved from `classes12.dex` to `classes2.dex`, which holds `:shared`'s classes: 324 to 329 classes there, the four
+and `ReturnTrail`. Normalized `dexdump` differs for 10 classes: those moved four less `Lambda0`, `ReturnTrail`'s user
+`ShownTrail`, `WayHomeOnCourseKt` (line table only), `AppContainer` and its `ExternalSyntheticLambda12` (the lambda's
+return type, `ShownTrail` to `ReturnTrail`), and the version classes `BuildConfig`, `AppUserAgent`,
+`AvailabilitySettingsUiKt`. No lambda renumbered this time.
+
+### 5. `$stable` and Compose, measured on the move's code: **held**
+
+`ReadStable` on `1f25c4c9c`'s `:app` classes: 1,131 classes, no load error, every value equal to the base's; `ReturnWatch`
+(`8`) and `ReturnWatchState` (`0`) gone. Compose reports (a local, uncommitted reports block, restored afterwards): no
+class's stability changed, 475 composables with the same parameters, skippable 994, known-stable 18,786, unknown 1,069,
+unstable 132, all as the base. So no stability line is needed, and none was added (the planner's "only if the
+measurement needs it").
+
+### 6. `:app` bytecode: **held**
+
+Local class files against the base: 5 differ: `AppContainer` (the lambda's return type and one `checkcast` to
+`ReturnTrail`), `ShownTrail` (`implements ReturnTrail`, three getters no longer `final`, the method), `WayHomeOnCourseKt`
+(line table only, no instruction), `AppUserAgent` and `AvailabilitySettingsUiKt` (the version string,
+"1.0.5183+g30fb22c9" to "1.0.5186+g1f25c4c9"). `ReturnWatch` in `:shared`'s jar: 8 `monitorenter`, 21 `monitorexit`, the
+lock a `java.lang.Object`, no atomicfu reference.
+
+### 7. Verifiers, jobs: **held**
+
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files they
+carry.", "Verified: no test-only class or manifest entry in app-debug.apk." in build and Street of both runs, and "Verified:
+app/schemas/ is exactly what the build exported." in both builds. Lint: 15 issues each, identical by id, severity, message
+and locations. Release, Street, route cutter, map style, tile worker green.
+
+### 8. The dependency tree: **held**
+
+`:app:dependencies` (local) for `debugRuntimeClasspath` and `releaseRuntimeClasspath`: the resolved module set is the
+base's in both (hashes equal); the tree gains `org.jetbrains.kotlinx:atomicfu:0.28.0` under `project :shared` and lists it
+as `(*)` at its first transitive place, the only lines that differ. The runtime classpath's file set (the debug APK's
+input) equals the base's.
+
+### 9. The metadata step: **held**
+
+Green on the move (item 1). Section 2's trial 0: the step refuses this piece unedited (eight "Unresolved reference
+'synchronized'"), so it would have caught the JVM-only lock; the step's own control is the leaves' (run 47141906514), not
+repeated.
+
+### Predictions scored
+
+Items 1 to 9 of section 11 held as written. E2: eight reds in build, nine in Street, inside "8 certain, up to 10"; the
+"likely" alert test was red in one job of two. Not predicted: two outside download failures in the move run, both rerun.
+
+## 14. What this does not show
+
+- **The iOS compile and atomicfu's native lock:** the iOS repository's half. Shown: the common-metadata compile, locally
+  and in CI.
+- **The two-caller tests on iOS:** they use JVM threads and stay in `:app`; an iOS copy needs its own threads.
+- **A real race on a phone** between the main thread and the location callback (R-1's "what it cannot show" for E).
+- **The five sundown-line tests that fail on this machine** at `30fb22c9a` and on the move alike; CI passes them. Not
+  investigated.
+- **Pre-main's own push run at `30fb22c9a`** (47260390895) failed in the build job's SDK download ("Error on ZipFile unknown
+  archive") before building; not this branch's, reported only.
+
+## 15. Disclosures for sections 10 to 14
+
+**Confirmed against inferred.** Confirmed by reading: every run, job, artifact and count above, both APKs' dex layout, the
+lint reports; by measuring locally: `$stable`, the Compose reports, the class files, the dependency trees, the 10-and-10
+lock runs. Inferred: that the D8 lambda and line-table changes are no behaviour change (they are the same calls with a new
+declared type).
+
+**Could not determine.** As section 14; and why the alert test catches a missing lock only about half the time (its race
+needs two threads inside the judge's going-off reading at once, which eight threads hit in some runs and not others).
+
+**Premises that were wrong.** Mine: section 11 predicted the alert test "likely" red with the lock removed from an 8-of-10
+batch; on the move it was 4 of 10 locally and red in one CI job of two. The kept-points test, the one the owner's 10-of-10
+rests on, held every time.
+
+**Decided beyond scope.**
+- The interface's name and file (`ReturnTrail`, `ReturnTrail.kt`), the planner's to give me, stated in section 10 before
+  the move.
+- Two tests in the new class, not one: the kept-points test meets the owner's 10 of 10; the alert test is kept as a check on
+  the decision itself, with its rate stated in its KDoc.
+- The new test's KDoc reworded after the CI runs to the measured rates (comment lines only, `shared/` unchanged, pin
+  unchanged); the CI runs above ran the earlier wording.
+- `shared-return-watch-baseline` and `shared-return-watch-revert` stay on the remote, never merged. The scratch worktrees
+  are removed at the end.

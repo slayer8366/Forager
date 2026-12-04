@@ -21,8 +21,9 @@ import org.junit.Test
  * one list, so two threads adding at once overwrite a slot or throw. The second is the decision itself, the off-track
  * alert, with every thread feeding readings that can each be the one that goes off.
  *
- * Measured with the lock removed (docs/audits/2026-12-04-shared-return-watch.md, sections 11 and 13): the first failed 10 runs of 10, on its first round; the second
- * 8 of 10, so it is the decision's extra check, not the guarantee. With the lock, both passed 10 of 10.
+ * Measured with the lock removed (docs/audits/2026-12-04-shared-return-watch.md, sections 11 and 13): the first failed
+ * every run, 20 of 20 locally and both CI jobs, on its first round; the second 12 of 20 locally and one CI job of two, so
+ * it is the decision's extra check, not the guarantee. With the lock, both passed every run.
  *
  * The lock is the watch's own business, so this drives only its public calls. In production only two callers share it
  * (the service's collector and the ViewModel); more threads here make the same race show every run, nothing else.
