@@ -38066,3 +38066,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 - F's replay walk: **"Made-up seeded walk (Recommended)"** (rejected: "One of your recorded walks", "Leave it to iOS's half").
 - The three more unstable classes: **"Accept all four (your ruling)"**, offered first as the ruling of -2248 as it stands (rejected: "Not these three").
 **Notes:** Written by the port's planner by hand. Next free ID -2281.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2281
+**Timestamp:** 2026-12-04T18:10:26Z
+**Continues:** 2026-09-28-2280
+**Title:** Dispatch 2026-12-04-05: on the S26 Ultra, backup and restore across Room 2 and Room 3 both ways, "Download again", a scheduled backup, then the sync mode on each build
+**Change:** none in any repository: a device check on test data.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** counts equal after each restore in both directions, or what refuses and why; "Download again" and a scheduled backup seen; `PRAGMA synchronous` and `journal_mode` read through the app's connection on `main` and on `pre-main`.
+**Dispatch-file:** prompts/preserved/2026-12-04-05-s26-backup-and-sync-check.md
+**Notes:** Written by the port's planner by hand. Next free ID -2282.
