@@ -37992,3 +37992,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Copies of the phones' databases** pulled to the planner's scratchpad for counting were deleted after the comparison.
 **Still owed before `pre-main` reaches `main` (-2264):** the UX auditor's report; the owner's approval for public use. CI on `pre-main` green at 30fb22c9a after a rerun; 163efcecd's push run to be read.
 **Notes:** Written by the port's planner by hand. Next free ID -2275.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2275
+**Timestamp:** 2026-12-04T17:36:37Z
+**Continues:** 2026-09-28-2272, 2026-09-28-2271
+**Title:** PR #526 merged: step 1's E, `ReturnWatch` in `:shared`, on `pre-main`
+**The comment fixes:** 925218fa7 (comments only; `ReturnTrail`'s lock contract; links `:shared` cannot see), run 47290870858 success on attempt 2.
+**PR #526:** CI 47383980805 green on all 8 jobs on attempt 1. Merged, d3149e27e; branch kept.
+**For Forager-iOS:** `pre-main` now holds E as well; its pins move to this merge with E's iOS half.
+**Notes:** Written by the port's planner by hand. Next free ID -2276.
