@@ -558,3 +558,60 @@ two times at their bound accepted and one past it refused.
 3. CI on the new tip green on all jobs (an outside download failure rerun by its job only); E1 against the move run: every
    row the same, `WayBackReplayTest`'s 4 rows replaced by its 6 (the two renamed or added named in section 21).
 4. `git rev-parse <tip>:shared` = `445fcf3738ed92fc92bbdfa79e5b10aecf493f6b`.
+
+## 21. As built, the evidence, and the new pin
+
+- **`56321a21cdfe2578a48762cbe1fbaaf9f3529119`** on `shared-way-back`, after `1ee8de21e` (section 20, the report alone,
+  pushed first). `git diff --cached --stat` read before each commit: section 20's commit held the report alone (59
+  lines); this one held exactly `WayBackReplayTest.kt`, `WayBackReplayWalk.kt` and `way-back-replay.tsv`. Nothing under
+  `shared/` or `app/src/main` changed since `46807420d` (read, `git diff --stat`). `7ef7e75bb` kept (S1).
+- **The new pin, for Forager-iOS:** commit **`56321a21cdfe2578a48762cbe1fbaaf9f3529119`** (CI run 47413980186, green on
+  attempt 2), `git rev-parse 56321a21c:shared` = **`445fcf3738ed92fc92bbdfa79e5b10aecf493f6b`** (the same tree as
+  `46807420d`'s), the fixture `app/src/test/resources/fixtures/way-back-replay/way-back-replay.tsv` blob
+  **`d5eeefe4fc8b46faac91e44caf9610c736629271`**, the generator `WayBackReplayWalk.kt` blob `1b0db8eb5ee7…`. Header:
+  walk digest `5e0fff138ed56d1b` (unchanged), near-tie digest `fa494ddebde66c0d`, 20 columns, 53 rows.
+
+### The fixture's rows by case (read)
+`aims-at-end` 2 (after 2 and 4 points, `aimsAtRouteEnd` true); `walk` 42; `no-barometer` 3 (climb and descent `-1.0`,
+allowance `0`); `no-usable-points` 1 (route kind and time `NO_USABLE_POINTS`, route `-`); `one-usable-point` 1 (route
+`AHEAD` with route `0`, time `NO_USABLE_POINTS`); `near-tie` 2 (route `60,58,56,54,28,49,48,34,36,42,0`: home by the upper
+and left sides, through joins between the two coincident passes; the lower way is longer by under 1 mm, asserted in the
+test from the two sides' lengths).
+
+### Controls, local, before the commit
+The shape check's plants, each caught for its own reason (findings printed by a temporary `println`, the test file
+restored from a copy, `sha256sum -c` OK): a walk latitude in a metres cell ("45.001484 is in the place's degree bands",
+"… is a coordinate of the walks"); a degree offset in a metres cell ("0.0014839999999978204 is small enough to be a degree
+offset"); a pair ("40.0 and 5.001483999999998 reconstruct a coordinate"); a new column holding a longitude ("<-122.000003>
+is not that column's shape"). The first run of the shape check on the committed rows found "49.0 and 4.0 reconstruct a
+coordinate" (a `points` and a `joinsOnRoute` adding to the start's whole 45.0): whole-number cells add up to the
+made-up start's whole degrees all the time, so the coordinate and pair rules now use the coordinates that are not whole
+degrees, and the band and offset rules apply to the metres and speed columns; the whole start is left to the band rule.
+
+### CI, run 47413980186 (`workflow_dispatch`, `shared-way-back` at `56321a21c`)
+- Attempt 1: every job green but the build job, whose `testDebugUnitTestOlderSdks` lost three classes to Robolectric's own
+  download (`AlertDeliveryOutcomeTest`, `PhotoViewerSaveRawToFolderTest`, `PhotoViewerSaveToFolderTest`, "classMethod
+  FAILED … MavenArtifactFetcher.java:129 … IOException"); no ` e: ` line. Failed jobs rerun.
+- **Attempt 2: success, all 7 jobs.** Read: build 145338808391 (no ` e: `; `:app` `w:` 1,660; the three "Verified" lines;
+  the metadata and instrumented-test steps run), Street 145324718067 (attempt 1, green: "1161 suites: {'tests': 7680,
+  'failures': 0, …}", `w:` 1,654).
+- **E1 against the move run 47398090800:** 7,708 rows to 7,710; every row the same but `WayBackReplayTest`'s: its 3
+  renamed or replaced tests gone (the old no-position, comparison and walk-reaches tests) and 5 new, all six of the class
+  `pass` (artifact of attempt 2, the class's timestamp inside that job). Street 7,678 to 7,680.
+
+### Against section 20's prediction
+Items 1, 2 and 4 held as written. Item 3 held after one rerun of an outside failure. **Wrong in section 20 (and 15):**
+"the 41 moments" of `walk`; there are 42 (every sixth point from the tenth to the 256th), as the review counted; the
+test asserts 42.
+
+### Disclosures for sections 20 and 21
+**Confirmed against inferred.** Read: the runs, jobs, logs, the test report and the fixture's rows. Measured locally: the
+six tests, the four plants' findings. Inferred: that the iOS side will reproduce the near-tie's route (its margin is
+0.2 mm, far above a last bit, but the coincident second pass gives equal-length alternatives whose order on Kotlin/Native
+is the iOS repository's to see).
+**Could not determine.** The iOS rows.
+**Premises that were wrong.** The 41 above. The first shape check's pair rule over whole degrees, caught by its own run on
+the committed rows before the commit.
+**Decided beyond scope.** The case column (a 20th column) and its names; `one-usable-point` beside `no-usable-points`;
+the near-tie as a second, jitter-free walk; the shape rules' bounds (10,000 m, 10 m/s, bands of 0.1°, offsets under
+0.01°, 1e-9).
