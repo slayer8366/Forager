@@ -99,7 +99,6 @@ class RecordingSession(
                     // Dispatch 2026-09-28-658 (R1): each watch call is guarded, as the
                     // sundown tick is. A watch that throws on this fix loses this fix; the
                     // point is still sampled and saved, and the recording goes on.
-                    guardWatch("The return watch", candidate) { listener.returnOnFix(candidate, fix.provider) }
                     // Dispatch 2026-09-28-516: every raw fix to the sundown watch too, and
                     // an evaluation at once on the first, so a recording started past the
                     // leave-by time does not wait for the timer.
@@ -116,6 +115,7 @@ class RecordingSession(
                     }
                     // Dispatch 2026-10-24-10: every raw fix to the way home too, guarded as the others are.
                     guardWatch("The way-home watch", candidate) { listener.wayHomeOnFix(candidate, fix.provider) }
+                    guardWatch("The return watch", candidate) { listener.returnOnFix(candidate, fix.provider) }
                     if (sampler.shouldAccept(lastAccepted, candidate)) {
                         lastAccepted = candidate
                         // Dispatch 2026-09-28-425: the kept point to the watch too, which
@@ -129,7 +129,7 @@ class RecordingSession(
                         guardWatch("The recording line's kept point", candidate) { listener.recordingLineOnKeptPoint(trackId, candidate) }
                         val shouldFlush = bufferMutex.withLock {
                             pendingPoints += candidate
-                            pendingPoints.size >= FLUSH_BATCH_SIZE
+                            pendingPoints.size > FLUSH_BATCH_SIZE
                         }
                         if (shouldFlush) flush()
                     }
