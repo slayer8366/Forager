@@ -38151,3 +38151,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The report:** `docs/audits/2026-12-04-shared-recording-session.md` on `shared-recording-session`, acf21fe12. The loop read line by line at 2664a2dcb: no wake lock; a sticky restart resumes nothing; `onDestroy` writes no buffered points (at most 19 kept points or 30 s lost on a kill); the abandoned-track recovery is the first recording ViewModel's, not the service's. Shapes: A, the loop only (sampler, buffer, barometer reading, collector, 30 s flush, the per-fix guard) behind three small interfaces; B, A plus the watches and the stop order; C, a step machine without coroutines. A scratch trial of A: 101 tests, 0 failures; two controls each turned exactly their own tests red.
 **The owner's words, 2026-12-04, verbatim choices:** **"A: the loop only (Recommended)"** (rejected: "B: the whole recording", "C: a step machine"); the per-session buffer: **"Accept it (Recommended)"** (the suspected stop-then-start race closed, shown by a test the old code fails and the new passes; rejected: "Keep today's behaviour"); with it: **"Virtual-time tests (Recommended)"** (not chosen: "Abandoned-track recovery").
 **Notes:** Written by the port's planner by hand. Next free ID -2288.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2288
+**Timestamp:** 2026-12-04T23:54:49Z
+**Continues:** 2026-09-28-2287
+**Title:** From the iOS record screen's design, two owner rulings that change Android: Stop asks to confirm; the navigation X asks "Exit navigation?"
+**Source:** Forager-iOS RECORD -305 (the iOS designer's proposal `docs/design/2026-12-04-ios-record-screen.md` on Forager-iOS `design-j1`).
+**The owner's words, 2026-12-04, verbatim choices:** Stop: **"Confirm from the bottom"** (a bottom sheet "Stop recording" / "Keep recording", asked with the note that it would change Android too); the X while navigating: **"Option 1, but apply to Android also"** (option 1: "Ask 'Exit navigation?'"). Today on Android one tap stops and saves (`TrailheadControls.kt:124`), and the X ends navigation at once while the system Back asks.
+**Next:** a Forager dispatch for both, with the field-instrument and prior-art rules; not started.
+**Notes:** Written by the port's planner by hand. Next free ID -2289.
