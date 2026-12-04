@@ -37866,3 +37866,27 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **What governs, read by the planner:** `CLAUDE.md` on `pre-main`, line 310: "A promotion passes CI on pre-main, the UX auditor's report (a fresh session on a different model from the coder) against `docs/process/qa-philosophy.md`, and the owner's approval for public use."
 **Correction:** -2243, -2255 and the planner's messages to the owner named only the S22 check as owed before `pre-main` reaches `main`. Owed before that promotion: CI green on `pre-main`; the UX auditor's report against `docs/process/qa-philosophy.md` covering what `pre-main` has gained since `main` (among it Room 3, the shared module's pieces, the CI cache, the fix rule); the S22 upgrade check of -2243; and the owner's approval for public use. None is started; the promotion is not asked for.
 **Notes:** Written by the port's planner by hand. Next free ID -2265.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2265
+**Timestamp:** 2026-12-04T05:09:07Z
+**Continues:** 2026-09-28-2262
+**Title:** Step 1's H: the owner moves the track and waypoint repositories into `:shared`; iOS excludes its database from iCloud backup
+**Forager-iOS's report:** `docs/audits/2026-12-04-repositories-ios.md` on `app-repositories`, 751aacf: Android's repositories have no Android-only code and compiled unchanged for iOS in a local trial; only `TrackRepository` is shared today.
+**The owner's words, 2026-12-04, verbatim choices:** where the repositories live: **"Move them to :shared (Recommended)"** (Forager moves `RoomTrackRepository`, `RoomWaypointRepository` and `WaypointRepository` into `:shared`, plus a fixture database written by Android's own SQLite for iOS to read; rejected: "iOS writes its own"). The iOS database file and iCloud device backups: **"Exclude from iCloud backup"** (the database marked excluded; tracks stay on the phone and in Forager's own backup files; rejected: "Include in iCloud backup").
+**Notes:** Written by the port's planner by hand. Next free ID -2266.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2266
+**Timestamp:** 2026-12-04T05:09:27Z
+**Continues:** 2026-09-28-2265
+**Title:** Dispatch 2026-12-04-02: the repositories into `:shared`, with an Android-made fixture database for iOS
+**Change:** on `shared-repositories`: `RoomTrackRepository`, `RoomWaypointRepository`, `WaypointRepository` and `RunCatchingCancellable` into `:shared`; a fixture database written by a test on Android's SQLite, committed for Forager-iOS to fetch.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** a pre-build report; then E1, E2 (the timestamp read path, a waypoint read), E3, the verifiers, `$stable`, the metadata step; the pin and the fixture's path.
+**Dispatch-file:** prompts/preserved/2026-12-04-02-shared-repositories.md
+**Notes:** Written by the port's planner by hand. Next free ID -2267.
