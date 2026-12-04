@@ -37757,3 +37757,27 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pins 258fff55f (leaves and database together) or 57e6ae5a8 (the database alone, already in its dispatch).
 **Owed before `pre-main` reaches `main`:** the S22 check of -2243.
 **Notes:** Written by the port's planner by hand. Next free ID -2256.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2256
+**Timestamp:** 2026-12-04T00:37:01Z
+**Continues:** 2026-09-28-2255
+**Title:** The owner: step 1's D (the fix rule and the judge) and G (the iOS location adapter) start in parallel
+**The owner's words, 2026-12-03, verbatim choice:** **"D + G in parallel (Recommended)"** (rejected: "D, E, F in order", "G + H first"). D's Forager half moves layers 3 to 5 of R-1 and adds the iOS fix rule decided in Forager-iOS RECORD -249 (a new provider value, the 20 m threshold, passing fixes stored rounded to whole seconds).
+**Notes:** Written by the port's planner by hand. Next free ID -2257.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2257
+**Timestamp:** 2026-12-04T00:37:21Z
+**Continues:** 2026-09-28-2256
+**Title:** Dispatch 2026-12-03-05: the fix rule and the off-track judge into `:shared`, with the iOS provider value and rule
+**Change:** on `shared-fix-rule`: `FixProvider`, `LocationTracker`, `LiveFixGate`, `NavigationReadout`, `OffTrackJudge`, `ComputeReturnToStartUseCase` and their layer-3 needs into `:shared`; a new provider value and one shared function for an iOS fix's treatment.
+**Scope boundary:** Android's behaviour and stored data unchanged; a schema or backup change stops for the owner.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** a pre-build report; then E1, E2 (in `OffTrackJudge` and the new rule), E3, the verifiers, `$stable`, the metadata step; the pin.
+**Dispatch-file:** prompts/preserved/2026-12-03-05-shared-fix-rule.md
+**Notes:** Written by the port's planner by hand. Next free ID -2258.
