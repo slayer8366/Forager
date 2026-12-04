@@ -37976,3 +37976,19 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **S1 and S2 (5f3d8a895, report section 18):** a README beside the fixtures (AVD, image, fingerprint, SQLite versions and header bytes, sha256s, how to regenerate); a compile-only `:app:assembleDebugAndroidTest` step in the build job; the dead frame-count assertion replaced by a checked checkpoint and an empty `-wal`. Verified by the planner: run 47285144695 success on attempt 2 (a Robolectric download in attempt 1); the control 47285152459 failure at the new step on a planted type error; `5f3d8a895:shared` unchanged (eaed8b350fcc…). The coder's local check, not re-derived: the new assertion red on a planted PASSIVE checkpoint.
 **PR #525:** CI 47291263951 green on all 8 jobs on attempt 1. Merged, 163efcecd; branch kept; add60ad06 (non-compiling) kept in history by the owner's choice.
 **Notes:** Written by the port's planner by hand. Next free ID -2274.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2274
+**Timestamp:** 2026-12-04T17:09:25Z
+**Continues:** 2026-09-28-2243, 2026-09-28-2264
+**Title:** The phone upgrade check for Room 3 and the shared database, on the S22 and the S26 Ultra: data kept, the fungi index created from its asset
+**The owner's words, 2026-12-04, verbatim:** "S22 plugged in for device check"; on backing up first: "I don't care to back it up. It's not useful data"; "I have an S26 ultra to run the upgrade on"; "Run a fresh install from a debug and then do the upgrade"; "You can do the full run itself".
+**Builds:** `pre-main` 163efcecd as debug 1.0.5191 (marked dirty only by untracked brouter build output); `main` 137b1427c as debug 1.0.5032.
+**S22 (SM-S908U, Android 16), in place over the Dec 1 build 1.0.5107+gfafdc9de holding the owner's data:** before and after, `forager.db` version 24, identity hash e8c001f1…, every table's row count identical (8 tracks, 446 points, 27 waypoints, 4 planned trips, 2 offline regions, 5 cached searches), `integrity_check` ok; no crash; Room 3 folded the WAL on open and added `forager.db.lck`. WorkManager's database present with no scheduled work, unchanged.
+**S26 Ultra (SM-S948U, Android 17):** a fresh install of `main`'s debug build; the planner drove the app over adb (a track recorded indoors, a waypoint dropped, a trip planned); then 1.0.5191 installed over it: version 24, the same hash, every table's count identical (1 track, 1 point, 3 waypoints, 1 planned trip), no crash. The fungi database did not exist before the upgrade; Room 3 created it from the asset on first use: 11,257 taxa and 44,183 names, identity hash e36ca2f5…, `integrity_check` ok, equal to the asset apart from six header bytes SQLite writes on first open (WAL flags, change counter, version stamp).
+**Not checked on a phone:** a backup made and restored across builds (the owner declined a backup); a real scheduled backup through WorkManager (none was scheduled); the Play build's upgrade path (release-signed; only through Play after promotion).
+**Copies of the phones' databases** pulled to the planner's scratchpad for counting were deleted after the comparison.
+**Still owed before `pre-main` reaches `main` (-2264):** the UX auditor's report; the owner's approval for public use. CI on `pre-main` green at 30fb22c9a after a rerun; 163efcecd's push run to be read.
+**Notes:** Written by the port's planner by hand. Next free ID -2275.
