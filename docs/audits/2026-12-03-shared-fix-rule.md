@@ -340,3 +340,84 @@ file's content is meant to be a compile input (section 6, observed once); which 
 **Decided beyond scope.** The scratch worktrees and the local-only build-file block (Compose reports); the trial's
 placeholder rule (both its open parts are Q1 and Q2, chosen by nobody); downloading probe A's artifact from Forager-iOS
 (read only). Nothing moved on the branch.
+
+# The move: the owner's answers, then the mechanism prediction, written before the move
+
+The owner's words, RECORD -2258 on `records-after-173` (read from the file), verbatim choices: the provider an iOS fix
+over the threshold carries, **"A second new value (Recommended)"** ("a value that may not act, saying exactly what it is";
+rejected: "UNKNOWN"); the rounding, **"Round down (Recommended)"** ("a stored time never later than the fix's own";
+rejected: "Round to nearest"). The planner's technical calls in the same entry: Q3 (a), the defaults removed and
+`AppContainer` passing both; Q4, a negative or NaN accuracy returns no fix; Q5, the names `CORE_LOCATION` and
+`CORE_LOCATION_COARSE`, the file `CoreLocationFix.kt`, the tests in `:app`'s test tree; the eight classes added to the
+stability file. Relayed by the planner with: E2 reds named in `OffTrackJudge` and in the new rule, including a planted
+rounding-up and a planted threshold change; tests with probe A's fixture shape, exactly 20 m, just over, invalid
+accuracy, timestamps with and without milliseconds.
+
+## 12. Base, and what the move commit will hold
+
+- `origin/pre-main` is still `3ee68aaa5`; `shared-fix-rule` is `deef91cb6` (the report) plus this section. (read)
+- The move commit, exactly:
+  - `git mv` of the 12 files of section 2 to `shared/src/commonMain/kotlin/...`, packages unchanged;
+  - `OffTrackJudge.kt` and `RouteLookahead.kt`: `internal` removed from `metersToPolyline` and `lookaheadIndex` (3.1);
+  - `StartTrackUseCase.kt`: the `java.util.UUID` import and the three defaults removed; `EndTrackUseCase.kt`: its default
+    removed (3.2); `AppContainer.kt:435` and `:437` pass `SystemCurrentTimeProvider` and
+    `{ java.util.UUID.randomUUID().toString() }`, no import added;
+  - `FixProvider.kt`: `CORE_LOCATION` and `CORE_LOCATION_COARSE` appended after `UNKNOWN`, each with a one-line KDoc, and
+    one KDoc paragraph on the iOS values; `mayAct` true for `GPS` and `CORE_LOCATION`; `disagreesWithTimestampRule`'s
+    `when` pairs `CORE_LOCATION` with `GPS` and `CORE_LOCATION_COARSE` with `NETWORK` (a coarse fix keeps its
+    milliseconds, so its stored point reads as a network fix, as the owner's "keeps its milliseconds" means it to);
+  - new `shared/.../domain/CoreLocationFix.kt` (42 lines): `CORE_LOCATION_MAX_ACCURACY_METERS = 20f`,
+    `CoreLocationFixTreatment`, `coreLocationFixTreatment` (at or under 20 m: `CORE_LOCATION`, timestamp
+    `floorDiv(1_000) * 1_000`; over: `CORE_LOCATION_COARSE`, timestamp unchanged; negative or NaN: `null`);
+  - new `app/src/test/.../domain/CoreLocationFixTest.kt` (222 lines, 11 tests, JUnit 4, no name with a character
+    Kotlin/Native refuses): the threshold is 20; exactly 20 m acts; 0 m acts; the next `Float` above 20 m is coarse and
+    keeps `+183` ms; -1, -infinity and NaN give `null`; `+1`, `+183`, `+500`, `+999` ms round down to the same second;
+    whole seconds unchanged, passing or coarse; the live gate takes 19 m and refuses a coarse 21 m; no rule-made fix
+    disagrees with the timestamp rule; a coarse point is left out by `excludeNetworkProviderFixes`; probe A's 94 fixes
+    (the artifact's rows with their printed times and accuracies) all read as network fixes before the rule and none
+    after it, 94 kept;
+  - `app/compose-stability-shared.conf`: the 8 classes of section 6.
+
+## 13. Mechanism prediction (nothing below has run on the move commit)
+
+What informs it: the trial of section 10, rebuilt with the final code, and one local run of the whole unit suite with the
+three plants below applied (Gradle, `testDebugUnitTest`, in the scratch worktree, compile log clean, plants then restored
+from copies saved before and confirmed absent). That local run also showed **five tests failing locally whatever the
+code**: `RouteCardOnNavigationCardFont20EveningTest`, `RouteCardOnNavigationCardShortFont20EveningTest`,
+`RouteCardOnNavigationCardShortFont20AfterSunsetTest`, `RouteCardSundownStepsAsideFont20Test` and
+`NextTurnRightPartSettlesTest`, each on a "precondition: … sundown line … expected:<0> but was:<1>", the same five on a
+clean `3ee68aaa5` worktree (measured), so a property of this machine, not of any change here; PR #523's CI was green on
+them. They are not touched and are left out of the reds below; in CI they are predicted to pass.
+
+1. **Compile.** No ` e: ` line in any job. `:shared:compileCommonMainKotlinMetadata` `BUILD SUCCESSFUL` in the `build`
+   job. Sorted `w:` lines for Kotlin sources in build and Street equal the baseline's but for
+   `LiveHeightTestSupport.kt:20:43` "Unnecessary non-null assertion" gone. Actionable-task counts equal the baseline's
+   job for job.
+2. **E1.** Against the baseline run 47241101271 (`shared-fix-rule-baseline` at `deef91cb6`, whose code is `pre-main`'s):
+   every baseline row present with the same outcome; the only rows not in the baseline are `CoreLocationFixTest`'s 11,
+   all `pass`, in `testDebugUnitTest` only (not in `testDebugUnitTestOlderSdks`). A control (one outcome flipped, one row
+   deleted) is detected. Street: its counts are the baseline's plus 11 tests, no failure.
+3. **E2, on a throwaway `shared-fix-rule-revert` from the move commit, one commit, three plants:**
+   - **P1, `OffTrackJudge.next`:** `offReadings >= OFF_TRACK_MIN_READINGS` becomes `offReadings >= 1`. **Red, one:**
+     `OffTrackJudgeTest` "three readings are needed, not only 15 s", "two readings 20 s apart are not enough"
+     (`OffTrackJudgeTest.kt:139`). The other eleven cases feed a reading a second, so they reach three readings by 15 s
+     and stay green; no other class sees it (local run).
+   - **P2, the threshold:** `horizontalAccuracyMeters <= CORE_LOCATION_MAX_ACCURACY_METERS` becomes `<`. **Red, one:**
+     `CoreLocationFixTest` "a fix at exactly 20 m may act", "expected:<CORE_LOCATION> but was:<CORE_LOCATION_COARSE>".
+     Green: "the threshold is the owner's 20 m" (the constant is unchanged), every other case (none other sits on 20).
+   - **P3, rounding up:** `timestampEpochMillis.floorDiv(1_000L) * 1_000L` becomes
+     `(timestampEpochMillis + 999L).floorDiv(1_000L) * 1_000L`. **Red, one:** `CoreLocationFixTest` "a passing timestamp
+     with milliseconds is rounded down to its own second and never up", "expected:<1796256069000> but
+     was:<1796256070000>". Green: the whole-second case (`+999` on a whole second floors back), probe A (still whole
+     seconds, still kept), the disagreement case.
+   - So **three reds in `testDebugUnitTest`** in the build job and the same three in Street, none in
+     `testDebugUnitTestOlderSdks`. A red outside the three is a miss and will be reported as one.
+4. **E3.** 29 `:app` classes leave the APK's `:app` dex files and sit, with `CoreLocationFixKt` and
+   `CoreLocationFixTreatment`, in the dex holding `:shared`'s classes, which holds no `:app` class; dex file count
+   unchanged. `FixProvider` has five constants.
+5. **`$stable`,** measured again locally on the move commit against the base as in section 6: every `:app` class equal;
+   the 11 moved classes have none; the 12 parameters read `stable`; skippable 994.
+6. **`:app` bytecode:** the 18 classes of section 6 differ, nothing else (compared again on the move commit's classes).
+7. **Verifiers.** Both "Verified" lines in build and Street with the baseline's module count; lint's issues equal;
+   release, route cutter, map style, tile worker green.
+8. **The pin:** the move commit and its `shared` tree, after its CI run is green.
