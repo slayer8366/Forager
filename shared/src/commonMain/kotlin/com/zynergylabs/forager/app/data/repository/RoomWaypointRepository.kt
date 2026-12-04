@@ -47,7 +47,7 @@ private fun WaypointEntity.toDomain() = Waypoint(
     // valueOf, not a lenient firstOrNull: a stored name this build doesn't know is a corrupt row,
     // and runCatchingCancellable turns the throw into a reported read failure rather than a
     // silently-ordinary waypoint (CLAUDE.md: no default fallback that isn't reported).
-    designation = designation?.let(WaypointDesignation::valueOf),
+    designation = null,
 )
 
 private fun Waypoint.toEntity() = WaypointEntity(

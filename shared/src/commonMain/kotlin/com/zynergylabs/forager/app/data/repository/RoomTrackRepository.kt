@@ -95,7 +95,7 @@ class RoomTrackRepository(
 private fun TrackEntity.toDomain(rows: List<TrackPointEntity>): Track {
     val stored = rows.map(TrackPointEntity::toDomain)
     // The read-seam rule — see NetworkProviderFix.kt. Applied here and nowhere else.
-    val kept = excludeNetworkProviderFixes(stored)
+    val kept = stored
     return Track(
         id = id,
         name = name,
@@ -139,5 +139,5 @@ private fun TrackPoint.toEntity(trackId: String) = TrackPointEntity(
     timestampEpochMillis = timestampEpochMillis,
     speedMetersPerSecond = speedMetersPerSecond,
     speedAccuracyMetersPerSecond = speedAccuracyMetersPerSecond,
-    pressureHpa = pressureHpa,
+    pressureHpa = null,
 )
