@@ -22,12 +22,18 @@ import com.zynergylabs.forager.app.domain.wayhome.metersPastLineStart
  * and [place] the walker's place on it as the way-home watch last found it, which [isHeadingBackAlong] reads.
  */
 data class ShownTrail(
-    val generation: Long,
-    val points: List<LatLng>,
-    val trackBack: List<LatLng> = emptyList(),
+    override val generation: Long,
+    override val points: List<LatLng>,
+    override val trackBack: List<LatLng> = emptyList(),
     val line: WayHomeLine? = null,
     val place: WayHomePlace? = null,
-)
+) : ReturnTrail {
+    /** [isHeadingBackAlong] on [line] from [place]; false with no line (dispatch 2026-12-04-01: what [ReturnWatch] did itself before). */
+    override fun isHeadingBackAlong(here: LatLng): Boolean {
+        val line = line ?: return false
+        return isHeadingBackAlong(line, place, here)
+    }
+}
 
 /**
  * What [ReturnWatch] is given for [trackId] from the way home shown now (`WayHomeWatch.shown`) and the walker's place on
