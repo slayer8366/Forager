@@ -569,7 +569,7 @@ two times at their bound accepted and one past it refused.
   attempt 2), `git rev-parse 56321a21c:shared` = **`445fcf3738ed92fc92bbdfa79e5b10aecf493f6b`** (the same tree as
   `46807420d`'s), the fixture `app/src/test/resources/fixtures/way-back-replay/way-back-replay.tsv` blob
   **`d5eeefe4fc8b46faac91e44caf9610c736629271`**, the generator `WayBackReplayWalk.kt` blob `1b0db8eb5ee7…`. Header:
-  walk digest `5e0fff138ed56d1b` (unchanged), near-tie digest `fa494ddebde66c0d`, 20 columns, 53 rows.
+  walk digest `5e0fff138ed56d1b` (unchanged), near-tie digest `fa494ddebde66c0d`, 20 columns, 51 rows (6 header lines before them; counted).
 
 ### The fixture's rows by case (read)
 `aims-at-end` 2 (after 2 and 4 points, `aimsAtRouteEnd` true); `walk` 42; `no-barometer` 3 (climb and descent `-1.0`,
