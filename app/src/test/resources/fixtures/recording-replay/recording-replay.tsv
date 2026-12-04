@@ -1,0 +1,448 @@
+# The recording loop's replayed walk: RecordingReplayWalk through TrackRecordingService. No positions.
+# seed 20261205
+# fixes 350
+# mode HIGH_ACCURACY
+# fix: index, ms since start, provider, accuracy, pressure age ms, calls (! threw, =answer)
+# write: ms since start, track, fix index:pressure for each point
+# stored: fix index, pressure
+fix	0	1038	GPS	4.0	-	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	1	1905	GPS	4.0	-	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	2	2757	GPS	4.0	-	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	3	3743	GPS	4.0	-	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	4	4741	GPS	4.0	-	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	5	5760	GPS	4.0	-	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	6	6809	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	7	7679	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	8	8786	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	9	9848	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	10	10851	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	11	11926	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	12	12859	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	13	13827	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	14	14891	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	15	15989	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	16	17110	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	17	17964	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	18	18964	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	19	19875	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	20	20878	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	21	22027	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	22	22902	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	23	24027	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	24	25083	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	25	26214	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	26	27102	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	27	28024	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	28	29043	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	30000	this	0:- 6:1012.6 11:1012.1 16:1011.6 22:1011.0 27:-
+fix	29	30056	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	30	31117	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	31	32202	GPS	4.0	1385	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	32	33319	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	33	34313	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	34	35377	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	35	36410	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	36	37360	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	37	38376	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	38	39442	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=true wayHomeOnFix
+fix	39	40370	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	40	41405	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	41	42424	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	42	43518	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	43	44630	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	44	45689	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	45	46569	GPS	4.0	2500	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	46	47538	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	47	48556	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	48	49532	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	49	50657	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	50	51590	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	51	52635	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	52	53727	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	53	54865	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	54	55843	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	55	56946	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	56	57960	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	57	58882	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	58	59903	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	60000	this	32:1010.0 37:1009.5 42:1013.0 47:1012.5 52:1012.0 57:1011.5
+fix	59	60852	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	60	61780	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	61	62749	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	62	63829	GPS	4.0	1380	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	63	64836	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	64	65692	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	65	66544	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	66	67515	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	67	68572	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	68	69684	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	69	70663	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	70	71580	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	71	72458	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	72	73496	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	73	74468	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	74	75338	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	75	76483	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	76	77539	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	77	78414	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	78	79537	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	79	80396	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	80	81466	GPS	4.0	300	returnOnFix! sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	81	82432	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	82	83363	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	83	84239	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	84	85325	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	85	86399	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	86	87469	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	87	88432	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	88	89548	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	90000	this	63:- 69:1010.3 75:1009.7 81:- 86:1012.6
+fix	89	90437	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	90	91353	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	91	92470	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	92	93359	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	93	94402	GPS	4.0	1343	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	94	95432	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	95	96369	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	96	97346	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	97	98249	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	98	99250	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	99	100140	GPS	4.0	2500	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	100	101034	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	101	101979	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	102	102871	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	103	103723	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	104	104633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	105	104733	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	106	104833	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	107	104933	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	108	105033	GPS	4.0	2500	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	109	105133	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	110	105233	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	111	105333	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	112	105433	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	113	105533	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	114	105633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	115	105733	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=true wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	116	105833	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	117	105933	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	118	106033	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	119	106133	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	120	106233	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	121	106333	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+write	106333	this	91:1012.1 97:1011.5 103:1010.9 105:1010.7 106:1010.6 107:1010.5 108:- 109:1010.3 110:1010.2 111:1010.1 112:1010.0 113:1009.9 114:1009.8 115:1009.7 116:1009.6 117:- 118:1009.4 119:1009.3 120:1013.2 121:1013.1
+fix	122	106433	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	123	106533	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	124	106633	GPS	4.0	400	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	125	107633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	126	108633	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	127	109633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	128	110633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	129	111633	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	130	112633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	131	113633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	132	114633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	133	115633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	134	116633	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	120000	this	122:1013.0 123:1012.9 124:1012.9
+fix	135	161633	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	136	162754	NETWORK	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	137	163739	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	138	164848	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	139	165720	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	140	166737	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	141	167849	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	142	168755	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	143	169746	GPS	45.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	144	170844	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	145	171824	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	146	172869	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	147	173766	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	148	174673	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	149	175614	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	150	176521	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	151	177458	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	152	178571	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	153	179644	NETWORK	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	180000	this	138:1011.4 144:- 150:1010.2
+fix	154	180495	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	155	181440	GPS	4.0	1245	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	156	182464	GPS	45.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	157	183379	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	158	184470	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	159	185559	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	160	186587	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	161	187476	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	162	188504	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	163	189599	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	164	190474	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	165	191599	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	166	192561	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	167	193635	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	168	194764	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	169	195823	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	170	196803	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	171	197734	GPS	4.0	2500	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	172	198715	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	173	199836	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	174	200942	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	175	201796	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	176	202901	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	177	203808	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	178	204666	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	179	205566	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	180	206590	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	181	207682	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	182	208830	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	183	209886	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+write	210000	this	157:1009.5 162:- 167:1012.5 172:1012.0 177:1011.5 183:1010.9
+fix	184	210998	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	185	211983	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	186	212910	GPS	4.0	1227	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	187	214035	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	188	215159	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	189	216200	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	190	217279	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	191	218389	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	192	219452	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=true wayHomeOnFix
+fix	193	220551	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	194	221428	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	195	222470	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	196	223607	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	197	224619	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	198	225663	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	199	226568	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	200	227437	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	201	228376	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	202	229458	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	203	230583	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	204	231437	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	205	232343	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	206	233488	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	207	234443	GPS	-	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	208	235389	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	209	236385	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	210	237415	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	211	238513	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	212	239663	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	240000	this	188:1010.4 193:1009.9 198:- 204:1012.8 210:1012.2
+fix	213	240700	GPS	4.0	300	returnOnFix! sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	214	241793	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	215	242901	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	216	243983	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	217	245035	GPS	4.0	3552	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	218	246147	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	219	247191	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	220	248146	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	221	249147	NETWORK	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	222	250174	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	223	251293	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	224	252202	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	225	253293	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	226	254361	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	227	255353	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	228	256482	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	229	257535	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	230	258555	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	231	259532	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	232	260596	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	233	261556	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	234	262496	GPS	45.0	2500	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	235	263347	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	236	264405	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	237	265455	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	238	266526	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	239	267545	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	240	268608	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	241	269745	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+write	270000	this	215:1011.7 220:1011.2 225:- 230:1010.2 236:1009.6 241:1013.1
+fix	242	270724	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	243	271608	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	244	272530	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	245	273638	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	246	274531	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	247	275501	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	248	276608	GPS	4.0	1407	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	249	277460	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	250	278401	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	251	279531	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	252	280601	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	253	281718	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	254	282713	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	255	283661	NETWORK	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	256	284666	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	257	285662	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	258	286513	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	259	287528	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	260	288673	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	261	289698	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	262	290712	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	263	291856	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	264	292855	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	265	293716	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	266	294706	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	267	295722	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	268	296711	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	269	297790	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=true wayHomeOnFix
+fix	270	298694	GPS	4.0	2500	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	271	299573	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	300000	this	248:1012.5 253:1011.9 259:1011.3 264:1010.8 270:-
+fix	272	300695	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	273	301552	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	274	302520	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	275	303439	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	276	304471	GPS	-	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	277	305341	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	278	306328	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	279	307250	GPS	4.0	1222	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	280	308242	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	281	309329	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	282	310443	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	283	311341	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	284	312451	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	285	313382	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	286	314479	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	287	315385	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	288	316451	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	289	317458	NETWORK	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	290	318598	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	291	319686	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	292	320645	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	293	321755	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	294	322765	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	295	323725	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	296	324805	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	297	325801	GPS	4.0	2500	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	298	326828	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	299	327828	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	300	328847	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	301	329867	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	330000	this	276:1009.6 282:1013.0 288:- 293:1011.9 298:1011.4
+fix	302	330939	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	303	332026	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	304	332952	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	305	334034	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	306	334961	NETWORK	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	307	335846	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	308	336993	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	309	337979	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	310	338891	GPS	4.0	1212	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	311	340019	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	312	341164	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	313	342215	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	314	343082	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	315	344161	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	316	345085	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	317	346100	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	318	347145	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	319	348115	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	320	349140	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	321	350226	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	322	351116	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	323	352088	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	324	352948	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	325	353860	GPS	45.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix
+fix	326	354847	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	327	355837	GPS	4.0	300	returnOnFix! sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	328	356785	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	329	357741	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	330	358738	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	331	359620	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	360000	this	303:1010.9 309:1010.3 314:1009.8 319:1009.3 326:1012.6
+fix	332	360695	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	333	361687	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	334	362731	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	335	363722	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=true wayHomeOnFix
+fix	336	364696	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	337	365591	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	338	366573	GPS	45.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	339	367512	GPS	4.0	300	returnOnFix sundownOnFix=true backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	340	368541	NETWORK	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	341	369416	GPS	4.0	1175	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	342	370428	GPS	4.0	2500	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	343	371550	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	344	372642	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix returnOnKeptPoint wayHomeOnKeptPoint recordingLineOnKeptPoint
+fix	345	373557	GPS	-	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	346	374513	GPS	4.0	300	returnOnFix! sundownOnFix=true backByOnFix=true wayHomeOnFix
+fix	347	375455	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	348	376351	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+fix	349	377397	GPS	4.0	300	returnOnFix sundownOnFix=false backByOnFix=false wayHomeOnFix
+write	377397	this	332:1012.0 339:1011.3 344:1010.8
+stored	0	-
+stored	6	1012.6
+stored	11	1012.1
+stored	16	1011.6
+stored	22	1011.0
+stored	27	-
+stored	32	1010.0
+stored	37	1009.5
+stored	42	1013.0
+stored	47	1012.5
+stored	52	1012.0
+stored	57	1011.5
+stored	63	-
+stored	69	1010.3
+stored	75	1009.7
+stored	81	-
+stored	86	1012.6
+stored	91	1012.1
+stored	97	1011.5
+stored	103	1010.9
+stored	105	1010.7
+stored	106	1010.6
+stored	107	1010.5
+stored	108	-
+stored	109	1010.3
+stored	110	1010.2
+stored	111	1010.1
+stored	112	1010.0
+stored	113	1009.9
+stored	114	1009.8
+stored	115	1009.7
+stored	116	1009.6
+stored	117	-
+stored	118	1009.4
+stored	119	1009.3
+stored	120	1013.2
+stored	121	1013.1
+stored	122	1013.0
+stored	123	1012.9
+stored	124	1012.9
+stored	138	1011.4
+stored	144	-
+stored	150	1010.2
+stored	157	1009.5
+stored	162	-
+stored	167	1012.5
+stored	172	1012.0
+stored	177	1011.5
+stored	183	1010.9
+stored	188	1010.4
+stored	193	1009.9
+stored	198	-
+stored	204	1012.8
+stored	210	1012.2
+stored	215	1011.7
+stored	220	1011.2
+stored	225	-
+stored	230	1010.2
+stored	236	1009.6
+stored	241	1013.1
+stored	248	1012.5
+stored	253	1011.9
+stored	259	1011.3
+stored	264	1010.8
+stored	270	-
+stored	276	1009.6
+stored	282	1013.0
+stored	288	-
+stored	293	1011.9
+stored	298	1011.4
+stored	303	1010.9
+stored	309	1010.3
+stored	314	1009.8
+stored	319	1009.3
+stored	326	1012.6
+stored	332	1012.0
+stored	339	1011.3
+stored	344	1010.8
