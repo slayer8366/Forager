@@ -15,7 +15,7 @@ import kotlinx.coroutines.CancellationException
  * `runCatching` wrapping a suspending call in `data/repository/` uses this instead, for the same
  * reason all of them, not just the one that happened to be visible in the UI.
  */
-internal inline fun <T> runCatchingCancellable(block: () -> T): Result<T> = try {
+inline fun <T> runCatchingCancellable(block: () -> T): Result<T> = try {
     Result.success(block())
 } catch (e: CancellationException) {
     throw e
