@@ -37902,3 +37902,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-04, verbatim choices:** the split: **"C: a small interface (Recommended)"** (rejected: "A: split WayHomeOnCourse"); the lock: **"atomicfu lock (Recommended)"** (rejected: "expect/actual"); the concurrency test: **"Yes, stronger test (Recommended)"** (a test designed to fail reliably without the lock, shown red with it removed in, say, 10 of 10 runs; rejected: "No").
 **The planner's technical calls (the owner may overrule):** atomicfu at 0.28.0 (what `:app` resolves; Forager-iOS's own build file pins its version); the interface's name and file the coder's, named in the prediction; one stability line for `ReturnWatchState` if the measurement needs it.
 **Notes:** Written by the port's planner by hand. Next free ID -2268.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2268
+**Timestamp:** 2026-12-04T06:04:57Z
+**Continues:** 2026-09-28-2266, 2026-09-28-2265
+**Title:** The repositories' pre-build report; the owner: an emulator-written fixture plus the Robolectric writer as a CI check
+**The report:** `docs/audits/2026-12-04-shared-repositories.md` on `shared-repositories`, 816905ba3. Measured in scratch builds: the four files move with one edit (`runCatchingCancellable` made public; it is `inline`, so no `:app` class file changes); 24 classes leave `:app`; `$stable` unchanged for every remaining `:app` class; a fixture written through the app's builder and the moved repositories is repeatable to the byte. The CI-runnable writer is Robolectric (NATIVE mode, SDK 36): Android's framework Java and `AndroidSQLiteDriver` over Robolectric's own Linux SQLite 3.44.3, not Android's.
+**The owner's words, 2026-12-04, verbatim choice:** **"Emulator file + Robolectric check (Recommended)"**: a fixture written on the Android emulator (Android's own SQLite), committed and read back by every CI run; plus the Robolectric writer kept as a byte-for-byte CI check on Forager's write path, its file beside the emulator's (rejected: "Emulator-written file", "Robolectric file only"). Asked first with the owner's own words as the first option, per `CLAUDE.md`'s rule on the owner's word.
+**The planner's technical calls:** the fixture stays in WAL mode as the live database is (iOS copies it before opening); the coder's path `app/src/test/resources/fixtures/android-made-database/`; the read-back test and the third plant kept.
+**Also:** `pre-main`'s push run 47260390895 at 30fb22c9a failed on a corrupt Build-Tools 36 download from Google before Gradle ("Error on ZipFile unknown archive"), an outside failure; the planner reran its failed job.
+**Notes:** Written by the port's planner by hand. Next free ID -2269.
