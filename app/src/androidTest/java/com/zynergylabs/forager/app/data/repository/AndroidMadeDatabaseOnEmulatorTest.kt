@@ -40,7 +40,7 @@ class AndroidMadeDatabaseOnEmulatorTest {
 
     @Test
     fun writesTheFixture(): Unit = runBlocking {
-        val name = "forager-emulator.db"
+        val name: Int = "forager-emulator.db"
         val file = context.getDatabasePath(name)
         for (f in listOf(file, File(file.path + "-wal"), File(file.path + "-shm"), File(file.path + "-journal"))) f.delete()
         val database = ForagerDatabase.create(context, isDebug = false, name = name)
