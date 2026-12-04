@@ -37793,3 +37793,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-03, verbatim choices:** the provider an iOS fix over the threshold carries: **"A second new value (Recommended)"** (a value that may not act, saying exactly what it is; rejected: "UNKNOWN"). The rounding: **"Round down (Recommended)"** (a stored time never later than the fix's own; rejected: "Round to nearest").
 **The planner's technical calls (the owner may overrule):** the clock and id defaults removed from `StartTrackUseCase` and `EndTrackUseCase`, `AppContainer` passing both; a negative or NaN accuracy makes the rule return no fix, so an invalid fix never passes; the passing value named `CORE_LOCATION`, the coarse one `CORE_LOCATION_COARSE`, the file `CoreLocationFix.kt`; the rule's tests in `:app`'s test tree like the other moved files'; the eight classes added to the stability file.
 **Notes:** Written by the port's planner by hand. Next free ID -2259.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2259
+**Timestamp:** 2026-12-04T02:10:07Z
+**Continues:** 2026-09-28-2258, 2026-09-28-2257
+**Title:** D built on `shared-fix-rule`: the fix rule and the judge in `:shared`, the iOS rule with its two values; every check as predicted
+**Commits:** deef91cb6 (report), 2835d4f0d (prediction, reds named), 7e0ec11ec (the move: 12 files, 7 byte-identical; two names public; the defaults removed, `AppContainer` passing them; `CORE_LOCATION` and `CORE_LOCATION_COARSE`; `coreLocationFixTreatment` in `CoreLocationFix.kt` with 11 tests; 8 classes added to the stability file), f1fad3fb2 (evidence). Throwaway, never merged: `shared-fix-rule-baseline`, `shared-fix-rule-revert` d022f1713.
+**What the planner verified:** run 47242285610 at 7e0ec11ec success on attempt 1; the planted run 47242291031 failure, "7670 tests completed, 3 failed" and "7640 ... 3 failed" in its two test jobs; `7e0ec11ec:shared` is 1c701b2324…; the rule at `CoreLocationFix.kt:37`-`:40` passes at or under 20 m with the time rounded down by `floorDiv`, and keeps the milliseconds over it.
+**Hazel's findings, not re-derived:** 7,683 baseline results unchanged plus 11 new; the three reds named before the run (the judge's three readings, the 20 m bound inclusive, rounding down); every `:app` class's `$stable` equal to the base; 27 dex files. Beyond scope, named in the report before the move: `CORE_LOCATION_COARSE` paired with `NETWORK` in `disagreesWithTimestampRule`, following from its kept milliseconds.
+**For Forager-iOS:** pin 7e0ec11ec, tree 1c701b2324….
+**Next:** an independent review; the PR into `pre-main` on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2260.
