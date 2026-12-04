@@ -11,6 +11,12 @@ import com.zynergylabs.forager.app.domain.model.LatLng
  * owner, Forager-iOS RECORD -244: "Walked track first (Recommended)", trails later). `:app`'s `ShownTrail` implements it,
  * and `shownTrailOf` makes one from the way-home watch; an app with no trail way home passes nothing, and the watch then
  * judges the walked path alone. What each member means is `ShownTrail`'s, unchanged by this.
+ *
+ * **Called with the watch's lock held.** [ReturnWatch] reads every member here, [isHeadingBackAlong] included, inside its
+ * own lock, on whichever thread fed it the fix. So an implementation must be quick and pure: no lock of its own taken
+ * there, nothing that blocks or waits, and nothing that calls back into the watch. (`:app`'s `ShownTrail` holds values
+ * read when it was made and computes from them alone. The way-home watch's lock is taken only while making one, in
+ * `shownTrailOf`, in the one order the watch's `wayHomeTrail` parameter states: the watch's lock, then that one.)
  */
 interface ReturnTrail {
     /** The way home's own generation, so the watch keeps each trail part once. */

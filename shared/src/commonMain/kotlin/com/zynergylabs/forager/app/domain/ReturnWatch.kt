@@ -116,14 +116,14 @@ class ReturnWatch(
     private val isReminderOn: () -> Boolean = { true },
     /**
      * The trail part of the way home shown now for a track, or `null` when none is (dispatch 2026-10-25-08, plan step
-     * 7 PR 1; RECORD -1631). [shownTrailOf] over `WayHomeWatch` in production. Called with [lock] held: it reads
-     * `WayHomeWatch.shown`'s value, which takes no lock, and `WayHomeWatch.progressFor`, which takes the way-home watch's
+     * 7 PR 1; RECORD -1631). In production, `:app`'s `shownTrailOf` over its way-home watch. Called with [lock] held: it reads
+     * the way-home watch's `shown` value, which takes no lock, and its `progressFor`, which takes the way-home watch's
      * own. That order, this lock then that one, is the only one: nothing the way-home watch calls under its lock takes
      * this one (its `isReturning` reads [state]'s value). Every trail part shown on a return is kept for the rest of it
      * and counts as on course beside the path, so following the app's own trail line home does not alert.
      *
      * The dotted part back along the walker's stray counts only while they head back along it (dispatch 2026-10-25-09
-     * Amendments 1 and 2; RECORD -1637, -1640, on Sorrel's 402-1), judged afresh on every reading by [isHeadingBackAlong].
+     * Amendments 1 and 2; RECORD -1637, -1640, on Sorrel's 402-1), judged afresh on every reading by [ReturnTrail.isHeadingBackAlong].
      * #402 first counted it whenever shown (RECORD -1635), and a walker straying steadily was re-routed every 50 m, the
      * new dotted part reached back to them, and the alert never came. Only the dotted part of the way home shown now
      * counts: an earlier one has no place of the walker on it. The line's last part, from where the walker joined the
