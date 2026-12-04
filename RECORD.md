@@ -38004,3 +38004,39 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **PR #526:** CI 47383980805 green on all 8 jobs on attempt 1. Merged, d3149e27e; branch kept.
 **For Forager-iOS:** `pre-main` now holds E as well; its pins move to this merge with E's iOS half.
 **Notes:** Written by the port's planner by hand. Next free ID -2276.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2276
+**Timestamp:** 2026-12-04T17:41:26Z
+**Continues:** 2026-09-28-2275, 2026-09-28-2264
+**The owner's words, 2026-12-04, verbatim choices**, asked what runs next (several at once): **"UX audit for promotion"**, **"Review + merge iOS H"**, **"E on iOS"**, **"F: the way back"** (all four chosen).
+**Title:** The owner: the promotion audit, step 1's F, and on Forager-iOS the review of H and E's iOS half, all at once
+**Notes:** Written by the port's planner by hand. Next free ID -2277.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2277
+**Timestamp:** 2026-12-04T17:41:46Z
+**Continues:** 2026-09-28-2276
+**Title:** Dispatch 2026-12-04-03: Elder Ford's UX audit of `main` to `pre-main` for the promotion
+**Change:** none: an audit report, filed by the planner.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** the report with a verdict, taken to the owner.
+**Dispatch-file:** prompts/preserved/2026-12-04-03-elder-promotion-audit.md
+**Notes:** Written by the port's planner by hand. Next free ID -2278.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2278
+**Timestamp:** 2026-12-04T17:42:06Z
+**Continues:** 2026-09-28-2276
+**Title:** Dispatch 2026-12-04-04: step 1's F, the way back along the walked track into `:shared`, a pre-build report first
+**Change:** on `shared-way-back`: layers 7 and 8 of R-1 into `:shared`, after a pre-build report.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** the report; then E1, E2 (`PathHome`, `RouteHome`), E3, the verifiers, `$stable`, the CI steps; the pin.
+**Dispatch-file:** prompts/preserved/2026-12-04-04-shared-way-back.md
+**Notes:** Written by the port's planner by hand. Next free ID -2279.
