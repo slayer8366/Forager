@@ -309,3 +309,91 @@ Scratch worktrees of this clone under the session's scratchpad, detached at `30f
   first attempt on a second worktree was stopped after about 35 minutes in `compileDebugUnitTestKotlin`: the shared Kotlin
   daemon was out of heap (old generation 99% used) with another compile in it.
 - `$stable`: `ReadStable.java` with `:app`'s debug runtime classpath and `android.jar`; reports compared with `stab.py`.
+
+# The move: the owner's answers, then the mechanism prediction, written before the move
+
+The owner's words, Forager RECORD -2267, relayed by the planner (verbatim choices): **"C: a small interface
+(Recommended)"**; **"atomicfu lock (Recommended)"**; **"Yes, stronger test (Recommended)"**: "a test designed to fail
+reliably without the lock (many threads, a barrier, many rounds), shown red with the lock removed in 10 of 10 runs and green
+with it". The planner's calls: atomicfu `0.28.0`; the interface's name and file mine, stated here; one stability line for
+`ReturnWatchState` only if the measurement needs it. Evidence as the earlier pieces, E2's reds named: a planted change in
+`ReturnWatch`'s on-track decision, and the lock removed for the new test.
+
+## 10. Base, and what the move commit will hold
+
+- `origin/pre-main` is still `30fb22c9a` (read, fetched); nothing to merge. `shared-return-watch` is `b5d9f814c` (the
+  report) plus this section.
+- **The interface: `ReturnTrail`**, in `shared/src/commonMain/.../domain/ReturnTrail.kt` (27 lines with KDoc): `generation`,
+  `points`, `trackBack`, `fun isHeadingBackAlong(here: LatLng): Boolean`. Named for what reads it: the trail as the return
+  sees it. (`TrailShown` in section 3 was a placeholder, too near `ShownTrail` to read.)
+- The move commit, exactly:
+  - `git mv` of `domain/ReturnWatch.kt` to `shared/src/commonMain/kotlin/...`, package unchanged; in it: two atomicfu
+    imports; `Any()` becomes `SynchronizedObject()` with a two-line comment; `ShownTrail` becomes `ReturnTrail` at the
+    constructor parameter, `takeTrailShown` and `dottedPartNow`; `dottedPartNow` asks `shown.isHeadingBackAlong(here)` in
+    place of reading `line` and `place` (section 3, option C); `pathPointCount` loses `internal`, its KDoc says why;
+  - `ReturnTrail.kt`, new;
+  - `WayHomeOnCourse.kt`: `ShownTrail` implements `ReturnTrail` (three `override`s and the method, with a one-line KDoc);
+  - `gradle/libs.versions.toml`: `atomicfu = "0.28.0"` with a comment, and the library entry; `shared/build.gradle.kts`:
+    `implementation(libs.atomicfu)` in `commonMain` with a comment;
+  - new `app/src/test/.../domain/ReturnWatchManyCallersTest.kt` (104 lines, JUnit 4, no name with a character Kotlin/Native
+    refuses), two tests, 8 threads released by a `CyclicBarrier`:
+    - "eight threads keeping points at once lose none of them": 20 rounds, each thread 2,000 `onKeptPoint`; then
+      `startReturn` and `pathPointCount` must be 16,000; any thread's exception fails it;
+    - "eight threads feeding the same stray at once deliver exactly one alert": 200 rounds, the walk off the path for 15 s
+      first, then each thread 20 readings that can each be the one that goes off; exactly one delivery per round.
+  - **No stability line.** Section 3 measured no `:app` class changing without one; measured again on the move (item 5).
+- No other file. No test edited.
+
+## 11. Mechanism prediction (nothing below has run on the move commit)
+
+What informs it: section 3's trial C, and runs on this branch's working tree with the move's exact code, uncommitted
+(in-process Kotlin compiler, compile logs read first, no `e:` line): the full unit suite with both plants below applied
+(the file restored from a copy saved before, its hash checked, `b48f25ed`), and the lock tests 10 and 10 times (section
+3's trial; repeated on the move commit and reported in section 13). The five sundown-line tests that fail on this machine
+whatever the code (section 8) are left out; in CI they are predicted to pass.
+
+1. **Compile.** No ` e: ` line in any job. `:shared:compileCommonMainKotlinMetadata` `BUILD SUCCESSFUL` in the build job.
+   Sorted Kotlin `w:` lines for `:app` sources equal the baseline's in build and Street (section 3: 1,660 and 1,660
+   locally). Actionable-task counts equal the baseline's job for job.
+2. **E1.** Against the baseline run 47278292110 (`shared-return-watch-baseline`, a throwaway pointer at `b5d9f814c`, whose
+   code is `pre-main`'s; pre-main's own push run 47260390895 failed in an SDK download, "Error on ZipFile unknown archive",
+   before any build): every baseline row present with the same outcome; the only new rows are
+   `ReturnWatchManyCallersTest`'s 2, both `pass`, in `testDebugUnitTest` only. A control is detected. Street: the
+   baseline's counts plus 2 tests, no failure.
+3. **E2, on a throwaway `shared-return-watch-revert` from the move commit, one commit, two plants:**
+   - **P1, the on-track decision:** `dottedPartNow`'s `shown.trackBack.isNotEmpty() && shown.isHeadingBackAlong(here)`
+     becomes `shown.trackBack.isNotEmpty() && true`: the dotted part counts as on course whether or not the walker is
+     heading back along it. **Reds, seven, all `ReturnWatchDottedLineTest`** (measured locally, messages abridged):
+     "a steady stray out past two re-routes alerts once" ("walking out along the stray must alert once expected:<1> but
+     was:<0>", `:131`); "standing at the far end of a stray, where the dotted line starts, alerts" (`:141`); "heading back
+     along the dotted line clears off track, and a pause on it keeps it clear" ("only the stray out alerted expected:<1>
+     but was:<0>", `:152`); "after heading back, walking out again past the line's start alerts again" (`:164`); "after
+     heading back 30 m, standing at the line's start alerts again, once" (`:182`); "after one reading jumps 30 m toward
+     home, standing at the line's start alerts" (`:198`); "heading back along a stray that turned within a node step of the
+     line's start is on course" (`:219`). Green: `ReturnWatchWayHomeTest` (its shown trails carry no line, so the dotted
+     part never counted there), `TrackRecordingOffTrailTest` and every other class (measured).
+   - **P2, the lock removed:** the `synchronized` import replaced by a file-private
+     `inline fun <T> synchronized(lock: Any, block: () -> T): T = block()`. **Red, certain:** "eight threads keeping points
+     at once lose none of them" ("round 0: the path at Return holds every kept point expected:<16000> but was:<…>", or
+     "a feeder threw: java.lang.ArrayIndexOutOfBoundsException"; 10 of 10 runs locally, always round 0). **Red, likely,
+     not certain:** "eight threads feeding the same stray at once deliver exactly one alert" ("round N: deliveries
+     expected:<1> but was:<2>"; 8 of 10 locally, and red in the full-suite run). **Possible:** `ReturnWatchTest` "two
+     threads feeding the same walk away deliver one alert, not two" (2 of 9 runs in section 5, 0 of 20 since).
+   - So **8 reds certain, up to 10**, in `testDebugUnitTest` in the build job, and the same in Street; none in
+     `testDebugUnitTestOlderSdks`. Any other red is a miss and will be reported as one.
+4. **E3.** The classes from `ReturnWatch.kt` (`ReturnWatch`, `ReturnWatchState`) leave the APK's `:app` dex files and sit,
+   with `ReturnTrail`, in the dex holding `:shared`'s classes, which holds no `:app` class; dex file count unchanged. Not
+   predicted in detail: D8's synthetic lambdas (`ReturnWatch`'s two default lambdas and `AppContainer`'s), which section
+   14 of the fix-rule report showed renumbering; they will be compared as a multiset.
+5. **`$stable`,** measured locally on the move commit as in section 3: every `:app` class's value equal to the base's
+   (1,131 classes, `ReturnWatch` and `ReturnWatchState` gone); composable parameters unchanged; skippable 994.
+6. **`:app` bytecode:** `AppContainer` (the lambda's return type and one `checkcast`), `ShownTrail`, `WayHomeOnCourseKt`
+   (line table only), and the version string classes (`AppUserAgent`, `AvailabilitySettingsUiKt`); nothing else.
+   `ReturnWatch`'s own: 8 `monitorenter`, 21 `monitorexit`, no atomicfu reference.
+7. **Verifiers.** Both "Verified" lines in build and Street with the baseline's module count (atomicfu is already on
+   `releaseRuntimeClasspath`, section 4); lint's issues equal; release, route cutter, map style, tile worker green.
+8. **The dependency tree:** `:app`'s debug and release runtime classpaths have the base's file set; the tree gains
+   `atomicfu:0.28.0` under `project :shared` and shows it once as `(*)` where it was listed in full (section 4).
+9. **The metadata step:** green on the move; section 2's trial 0 shows it refuses this piece unedited
+   ("Unresolved reference 'synchronized'" eight times).
+10. **The pin:** the move commit and its `shared` tree, after its CI run is green.
