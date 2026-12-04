@@ -38105,3 +38105,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-04-shared-way-back-review.md` on `shared-way-back`, c4052d8e4 and dde720e8a, a fresh session on a different model. Five files byte-identical, two with only the named edits; the fixture holds no position (the generator's origin is a round made-up point, nothing in the file recovers a place); the replay covers hysteresis, joins, lookahead, off-route and far; SplitMix64 on `ULong`, no `Random`, no float formatting; the stability lines declare nothing unstable stable. Should-fix: S1, 7ef7e75bb does not compile its tests (a bisect hazard); S2, the no-position test matches exact coordinate strings only; S3, the comparison's control covers 4 of 19 columns. Notes: the walk never reaches `aimsAtRouteEnd`, a withheld kind other than OFF_ROUTE, or the no-barometer zero allowance, and has no deliberate near-tie.
 **The owner's words, 2026-12-04, verbatim choice:** **"Fix S2, S3 + cases, keep S1, merge (Recommended)"**: a range or shape check on every cell (S2); a control per column (S3); the walk extended to reach the end-of-route aim, the no-barometer allowance and a near-tie; 7ef7e75bb kept; then the PR and the merge (rejected: "Fix S2 and S3, keep S1, merge", "Merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2284.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2284
+**Timestamp:** 2026-12-04T21:17:30Z
+**Continues:** 2026-09-28-2283, 2026-09-28-2282
+**Title:** PR #527 merged: step 1's F, the walked-track way back in `:shared`, with the seeded replay, on `pre-main`
+**The fixes:** 56321a21c (three test files: a shape check on every cell, shown on four plants; a comparison control per column, 20 columns with a `case` column; the end-of-route aim, no barometer, no usable points, one usable point and a near-tie; the fixture regenerated, 51 rows). Verified by the planner: run 47413980186 success on attempt 2 (a Robolectric download in attempt 1); `56321a21c:shared` unchanged (445fcf3738ed…).
+**PR #527:** CI 47423070398 green on all 8 jobs on attempt 1. Merged, 2664a2dcb; branch kept; 7ef7e75bb kept in history by the owner's choice.
+**Step 1's shared domain on `pre-main` now:** the leaves, the database, the repositories, the fix rule and judge, `ReturnWatch`, and the way back (all 44 files of R-1's walked-track set). Next on this side: I, the recording session (a design dispatch, R-1 section 1.4).
+**Notes:** Written by the port's planner by hand. Next free ID -2285.
