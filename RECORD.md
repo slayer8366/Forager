@@ -37940,3 +37940,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-04-shared-repositories-review.md` on `shared-repositories`, b40046720, a fresh session on a different model. The three repositories exact renames; `runCatchingCancellable` only loses `internal` (inline, no runtime effect); no test weakened; a flipped byte in either fixture fails 4 of the 5 fixture tests (local); both fixtures pass `integrity_check`, checkpointed, no `-wal` or `-shm` needed; no conflict with `pre-main` or `shared-return-watch`. Should-fix: S1, the emulator fixture's provenance lives only in the report and no CI job compiles its writer in `app/src/androidTest`; S2, after `wal_checkpoint(TRUNCATE)` the asserted frame counts are both 0, so that assertion cannot fail; S3, add60ad06 does not compile and stays in history.
 **The owner's words, 2026-12-04, verbatim choice:** **"Fix S1 and S2, keep S3, merge (Recommended)"**: a provenance note beside the fixture (image, fingerprint, SQLite version, how to regenerate) and a compile-only `assembleDebugAndroidTest` step in CI; the dead assertion replaced by one that can fail; the non-compiling commit kept (merge commits keep history; `git bisect` skips add60ad06); then the PR and the merge (rejected: "Fix all three", "Merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2271.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2271
+**Timestamp:** 2026-12-04T07:17:15Z
+**Continues:** 2026-09-28-2267
+**Title:** E built: `ReturnWatch` in `:shared` behind `ReturnTrail`, atomicfu's lock, a stronger many-caller test
+**Commits on `shared-return-watch`:** 230ed2b96 (what the move holds; the prediction with E2's reds named), 1f25c4c9c (the move: `ReturnTrail` in `:shared`, `ShownTrail` implementing it in `:app`, `ReturnWatch` moved with 19 lines changed, atomicfu 0.28.0, `pathPointCount` public, `ReturnWatchManyCallersTest`), 0defb4fd7 (evidence; the new test's KDoc corrected to the measured rates). Throwaway: `shared-return-watch-baseline`, `shared-return-watch-revert` e52506ffc.
+**What the planner verified:** run 47278472876 at 1f25c4c9c success on attempt 3 (two outside download failures); the planted run 47278476220 failure, "7675 tests completed, 8 failed" and "7645 ... 9 failed"; `1f25c4c9c:shared` is cb770cf83547…; clean trial merges with `pre-main` and with `shared-repositories`.
+**Hazel's findings, not re-derived:** the kept-points test (8 threads, a barrier, 20 rounds) red without the lock in 20 of 20 local runs and in both CI jobs, green with it: the owner's "10 of 10" met; the alert test (200 rounds) red without the lock in 12 of 20 runs, kept as an extra check; the existing two-thread tests never red without the lock in these batches. No stability line needed; every `:app` `$stable` equal to the base; on the JVM the lock is 8 `monitorenter` and 21 `monitorexit` as before; dependency set unchanged apart from atomicfu listed under `:shared`.
+**For Forager-iOS:** pin 1f25c4c9c, tree cb770cf83547….
+**Next:** an independent review; the PR into `pre-main` on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2272.
