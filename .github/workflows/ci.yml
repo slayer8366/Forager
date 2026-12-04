@@ -182,6 +182,13 @@ jobs:
         # 2026-12-03-03; the owner: "Add it (Recommended)", RECORD -2248). docs/audits/2026-12-03-shared-leaves.md.
         run: ./gradlew --stacktrace :shared:compileCommonMainKotlinMetadata
 
+      - name: Compile the instrumented tests
+        # Compile only: no emulator runs here. app/src/androidTest holds the writer of the emulator fixture
+        # (AndroidMadeDatabaseOnEmulatorTest, run by hand; app/src/test/resources/fixtures/android-made-database/README.md),
+        # which no other step compiles, so it could stop compiling unseen (the review's S1; the owner: "Fix S1 and S2,
+        # keep S3, merge (Recommended)", RECORD -2270). docs/audits/2026-12-04-shared-repositories.md.
+        run: ./gradlew --stacktrace :app:assembleDebugAndroidTest
+
       - name: Verify the version on the built APK
         # The evidence that fetch-depth: 0 took effect, read out of the artifact rather than
         # assumed from the YAML. Two independent things are checked: that the build did not
