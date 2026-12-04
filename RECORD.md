@@ -37954,3 +37954,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pin 1f25c4c9c, tree cb770cf83547….
 **Next:** an independent review; the PR into `pre-main` on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2272.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2272
+**Timestamp:** 2026-12-04T07:37:49Z
+**Continues:** 2026-09-28-2271
+**Title:** E's review, nothing blocking; the owner: fix the two comments, then the PR and the merge
+**The review:** `docs/audits/2026-12-04-shared-return-watch-review.md` on `shared-return-watch`, d016535a3 and 720cadf3a, a fresh session on a different model. Every changed line diffed; the 8 lock regions and their returns untouched; the interface's truth table unchanged; atomicfu 0.28.0's `SynchronizedObject` is a typealias to `java.lang.Object` and `synchronized` an inline monitor, so reentrancy is unchanged; the new test deterministic with the lock (6 of 6 green locally) and red without it in CI; no conflict with `pre-main` or `shared-repositories`. Should-fix, comment-only: S1, `ReturnTrail`'s KDoc should say `isHeadingBackAlong` is called with the watch's lock held, so implementations must be quick, pure and take no lock; S2, `ReturnWatch.kt`'s KDoc links names `:shared` cannot see.
+**The owner's words, 2026-12-04, verbatim choice:** **"Fix the comments, then PR and merge (Recommended)"** (rejected: "PR and merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2273.
