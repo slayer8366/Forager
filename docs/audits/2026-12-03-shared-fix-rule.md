@@ -421,3 +421,136 @@ them. They are not touched and are left out of the reds below; in CI they are pr
 7. **Verifiers.** Both "Verified" lines in build and Street with the baseline's module count; lint's issues equal;
    release, route cutter, map style, tile worker green.
 8. **The pin:** the move commit and its `shared` tree, after its CI run is green.
+
+## 14. The move, as built
+
+- **`7e0ec11ec5a6faa49183bf57e41c9287adf2aa7c`** on `shared-fix-rule`, after `2835d4f0d` (sections 12 and 13, pushed first).
+  `git diff --stat -M 2835d4f0d 7e0ec11ec`: 16 files: the 12 renames, `CoreLocationFix.kt` and `CoreLocationFixTest.kt`
+  added, `AppContainer.kt` (two lines) and `app/compose-stability-shared.conf` (eight lines) edited. Against the
+  originals, seven moved files are byte-identical renames (`LocationTracker`, `LiveFixGate`, `NavigationReadout`,
+  `ComputeReturnToStartUseCase`, `RecordTrackPointsUseCase`, `RecordingKeptTail`, `ReturnToStartInfo`); `OffTrackJudge`
+  and `RouteLookahead` differ by one keyword each, `EndTrackUseCase` by one line, `StartTrackUseCase` by two lines and
+  the import, `FixProvider` by the lines of section 12. (read, `diff` against the `HEAD~` blobs)
+- Built locally first: `:shared:compileCommonMainKotlinMetadata :shared:jvmJar :app:compileDebugUnitTestKotlin`, BUILD
+  SUCCESSFUL, no `e:` line.
+- **For Forager-iOS to pin:** commit **`7e0ec11ec5a6faa49183bf57e41c9287adf2aa7c`** (CI run 47242285610, green),
+  `git rev-parse 7e0ec11ec:shared` = **`1c701b232488d7a0ae7ad4efacef69f5f607805b`**. The report commits after it change
+  nothing under `shared/`.
+
+## 15. Evidence (step 3), against the predictions of section 13
+
+### Runs, all `workflow_dispatch` started by hand
+
+- **Baseline, run 47241101271**, `shared-fix-rule-baseline` (a throwaway pointer at `deef91cb6`, whose code is
+  `pre-main`'s). Success on attempt 1. Read: build 144732588716, Street 144732588600, release 144732588492, lint
+  144732588539, and their artifacts.
+- **Move, run 47242285610**, `shared-fix-rule` at `7e0ec11ec`. **Success on attempt 1**, every job. Read: build
+  144735888489, Street 144735888584, release 144735888410, lint 144735888475.
+- **Planted, run 47242291031**, `shared-fix-rule-revert` at `d022f1713` (one commit on the move: P1, P2 and P3, never
+  merged). Failure, as planted. Its Street job (144735904282) failed in attempt 1 before compiling anything, on "Plugin
+  [id: 'org.jetbrains.kotlin.android', version: '2.4.21', apply: false] was not found" (an outside resolution failure, as
+  the leaves saw three times). I asked for that job alone to be rerun (`gh run rerun --job`); the run's attempt 2 lists
+  every job under new ids. Its Street job 144747593960 compiled and failed as planted; its build job 144747597216 reads
+  the same as attempt 1's (same durations and counts), so I take it as attempt 1's result shown again (inferred).
+
+Scripts (scratch, not committed): the leaves' `cases.py`, `cmp.py`, `dexdiff.py`; `ReadStable.java`, `stab.py`; job
+logs through the REST API. Downloads each in their own folder; Python with `-I`.
+
+### 1. Compile: **held**
+
+No ` e: ` line in any job of the three runs. Actionable tasks equal job for job: build "47 executed", the metadata step
+"4 executed", tests "42: 24 executed, 18 up-to-date"; Street 47 and "42: 15 executed, 27 up-to-date". No `FROM-CACHE`.
+`:shared:compileCommonMainKotlinMetadata` `BUILD SUCCESSFUL in 4s` on the move. Sorted Kotlin `w:` lines: build 1,711 to
+1,710 and Street 1,682 to 1,681, the one gone in each being `LiveHeightTestSupport.kt:20:43` "Unnecessary non-null
+assertion", as predicted; release and lint 52 and 52, equal. (The build log's task lines are one fewer only because the
+baseline's console printed `> Task :shared:compileKotlinJvm` twice, once again before its warnings.)
+
+### 2. E1, per-case list: **held**
+
+Baseline 7,683 rows (7,659 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); move 7,694: every baseline row present
+with the same outcome, and the only new rows are `CoreLocationFixTest`'s 11, all `pass`, in `testDebugUnitTest`.
+Control, same script (row 100 flipped, row 200 deleted): detected. Street "1157 suites: {'tests': 7653, … 'failures': 0}"
+to "1158 suites: {'tests': 7664, … 'failures': 0}", eleven more. The five tests that fail on this machine whatever the code
+(section 13) pass in both CI runs.
+
+### 3. E2, the planted changes: **held, exactly as predicted**
+
+Build job (144735904807) log read first: no ` e: ` line, the compiles ran; then "7670 tests completed, 3 failed, 24
+skipped". The per-case list (artifact `unit-test-report`, 7,694 rows) has exactly three failures, all `testDebugUnitTest`:
+- P1: `OffTrackJudgeTest` "three readings are needed, not only 15 s", "two readings 20 s apart are not enough"
+  (`OffTrackJudgeTest.kt:139`).
+- P2: `CoreLocationFixTest` "a fix at exactly 20 m may act", "expected:<CORE_LOCATION> but was:<CORE_LOCATION_COARSE>"
+  (`CoreLocationFixTest.kt:27`).
+- P3: `CoreLocationFixTest` "a passing timestamp with milliseconds is rounded down to its own second and never up",
+  "expected:<1796256069000> but was:<1796256070000>" (`CoreLocationFixTest.kt:53`).
+Every red is one its plant produces; nothing else went red. Street, attempt 2 (144747593960): no ` e: ` line, "7640 tests
+completed, 3 failed" and "1158 suites: {'tests': 7664, 'failures': 3, …}", the same three by name. The branch stays on the remote, never merged;
+`origin/shared-fix-rule` holds the unplanted lines (`offReadings >= OFF_TRACK_MIN_READINGS`, `<=`, `floorDiv(1_000L) *
+1_000L`), and the two branches differ in those three lines only.
+
+### 4. E3, where the classes are: **held, plus D8's lambdas, not predicted**
+
+Both debug APKs: 27 dex files. 46,791 class names in the base, 46,793 in the move. The 29 classes from the moved files
+sat in `classes12.dex` (27) and `classes21.dex` (2) and now sit in `classes2.dex`, with `CoreLocationFixKt` and
+`CoreLocationFixTreatment`: `classes2.dex` 293 to 324 classes, all of them `:shared`'s 316 classes and the 8 D8 lambdas
+of `:shared`'s `ForagerDatabase_Impl`, no `:app` class. `SystemCurrentTimeProvider` stays in `classes12.dex`.
+**Not predicted:** D8's synthetic `StartTrackUseCase$$ExternalSyntheticLambda0` (the old default id lambda) is gone, and
+`AppContainer$$ExternalSyntheticLambda17` is new; the 16 other `AppContainer$$ExternalSyntheticLambda` classes differ
+only by their numbering (compared as a multiset with their own names normalized: equal, and the one extra calls
+`AppContainer.startTrackUseCase$lambda$0`, the `UUID` lambda). (read, `dexdump`)
+
+### 5. `$stable` and Compose, measured again on the move's code: **held**
+
+`ReadStable` on `7e0ec11ec`'s `:app` classes: 1,133 classes, no load error, every one equal to the base; the 11 moved
+classes gone. Compose reports (the trial worktree, whose sources equal the branch's, `diff -rq`): the 6 composables' 12
+parameters "decided at run time" to `stable`; 4 classes `runtime` to `stable` in the report (`ReturnWatchState`,
+`ShownPosition.*`), their `$stable` value unchanged at `0`; skippable 994 and 994; known-stable arguments 18,767 to 18,786.
+
+### 6. `:app` bytecode: **held**
+
+Local class files of `7e0ec11ec` against the base: 20 differ, the 18 of section 6 and `AppUserAgent` and
+`AvailabilitySettingsUiKt`, whose only change is the version string ("1.0.5174+g3ee68aaa" to "1.0.5177+g7e0ec11e"). In
+the APKs, 54 classes differ by normalized `dexdump`: those, `BuildConfig`, the moved classes (lost `$stable`, debug
+names, `FixProviderKt`'s switch table for five constants) and the renumbered lambdas of item 4.
+
+### 7. Verifiers, jobs: **held**
+
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath…", "Verified: no test-only class or
+manifest entry in app-debug.apk." and "Verified: app/schemas/ is exactly what the build exported." in build and Street
+of both runs. Lint: 15 issues each, identical by id, severity, message and locations. Release, Street, route cutter,
+map style, tile worker green.
+
+### Predictions scored
+
+Items 1 to 7 of section 13 held as written; E2 to the message, three reds and no other. Not predicted: D8's lambda
+numbering in `AppContainer` (item 4) and one outside failure in the planted run's Street job, rerun alone.
+
+## 16. What this does not show
+
+- **Anything on an iPhone.** The rule is shown on numbers fed to it, probe A's simulator fixes among them; whether 20 m
+  is right for a real iPhone, and what its timestamps carry, is not known (R-1 section 3.5). The iOS adapter is G's.
+- **The iOS compile** of these files: the iOS repository's half. Shown: the common-metadata compile, locally and in CI.
+- **Anything on a phone:** JVM tests and APKs read as files.
+- **Five Robolectric tests fail on this machine** at `3ee68aaa5` and on the move alike (section 13); CI passes them. Not
+  investigated: outside this dispatch, and untouched.
+
+## 17. Disclosures for sections 12 to 16
+
+**Confirmed against inferred.** Confirmed by reading: every run, job, artifact and count above; both APKs' dex layout and
+class differences; the local `$stable` values and reports. Inferred: that the composables' changes are work and not output.
+
+**Could not determine.** As section 16; and why this machine fails the five sundown-line tests.
+
+**Premises that were wrong.** Mine: section 13 item 4 counted classes, not D8's synthetic lambdas, so it missed the
+`AppContainer` lambda renumbering; section 13 item 6 spoke of class files, and the APK adds those lambdas and
+`BuildConfig`. The E2 reds were named from a local run of the plants (said in section 13), not from reading alone.
+
+**Decided beyond scope.**
+- `disagreesWithTimestampRule` pairs `CORE_LOCATION_COARSE` with `NETWORK`: named in section 12 before the move, a
+  consequence of the owner's "keeps its milliseconds", not asked separately.
+- `app/compose-stability-shared.conf`'s header comment still names only the leaves' six unstable classes; this piece's
+  three (`KeptTail`, `OffTrackJudge`, `RecordTrackPointsUseCase`) are left unlisted, as the rule says, but not named
+  there. Left as it was.
+- The baseline ran on a throwaway branch, `shared-fix-rule-baseline`; `shared-fix-rule-revert` stays on the remote. Both
+  never merged.
+- The scratch worktrees (base, trial, revert) are removed at the end.
