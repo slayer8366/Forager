@@ -24,6 +24,8 @@ okhttp = "4.12.0"
 kotlinxSerializationJson = "1.11.0"
 retrofitKotlinxSerializationConverter = "1.0.0"
 kotlinxCoroutines = "1.11.0"
+# :shared's commonMain, ReturnWatch's lock (dispatch 2026-12-04-01, RECORD -2267): the version :app already resolves through other libraries.
+atomicfu = "0.28.0"
 junit = "4.13.2"
 # Instrumented (connected) tests only — the torch device check of 2026-09-22, which has to read
 # CameraX's own `CameraInfo.torchState` on a real camera. Pinned to the versions already resolved
@@ -109,6 +111,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 # :shared's commonMain (dispatch 2026-12-03-03, RECORD -2248): the same version :app takes through kotlinx-coroutines-android.
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+atomicfu = { group = "org.jetbrains.kotlinx", name = "atomicfu", version.ref = "atomicfu" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 maplibre-android-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }

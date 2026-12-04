@@ -4,6 +4,8 @@ import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.ReturnToStartInfo
 import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.domain.model.TrackRecordingMode
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -128,12 +130,14 @@ class ReturnWatch(
      * trail back to the start, is stored points from before Return, already in the path. The track-only way home is not
      * counted (RECORD -1640, deferred).
      */
-    private val wayHomeTrail: (trackId: String) -> ShownTrail? = { null },
+    private val wayHomeTrail: (trackId: String) -> ReturnTrail? = { null },
 ) {
     private val _state = MutableStateFlow(ReturnWatchState())
     val state: StateFlow<ReturnWatchState> = _state.asStateFlow()
 
-    private val lock = Any()
+    // atomicfu's lock, so this compiles for iOS (dispatch 2026-12-04-01; the owner, RECORD -2267: "atomicfu lock
+    // (Recommended)"). On the JVM it is Kotlin's own monitor on a plain object, the same bytecode as the `Any()` it replaced.
+    private val lock = SynchronizedObject()
 
     // Everything below is read and written only while holding [lock].
     private var trackId: String? = null
@@ -167,8 +171,8 @@ class ReturnWatch(
     private val trailsShown = mutableListOf<List<LatLng>>()
     private var lastTrailGeneration: Long? = null
 
-    /** How many kept points the path a return is measured against has. For tests. */
-    internal val pathPointCount: Int get() = synchronized(lock) { pathAtReturn.size }
+    /** How many kept points the path a return is measured against has. For tests (public: they are in `:app`). */
+    val pathPointCount: Int get() = synchronized(lock) { pathAtReturn.size }
 
     /**
      * The service has started recording [trackId], in [mode]. Anything accepted early for this
@@ -361,7 +365,7 @@ class ReturnWatch(
      * Keeps the trail part of the way home shown now, if it is one not yet kept on this return, and returns what is shown
      * now, or `null`. Call with [lock] held.
      */
-    private fun takeTrailShown(): ShownTrail? {
+    private fun takeTrailShown(): ReturnTrail? {
         val id = trackId ?: return null
         val shown = wayHomeTrail(id) ?: return null
         if (shown.generation == lastTrailGeneration) return shown
@@ -371,10 +375,9 @@ class ReturnWatch(
     }
 
     /** The dotted part of [shown] when the walker at [here] is heading back along it, else nothing. */
-    private fun dottedPartNow(shown: ShownTrail?, here: LatLng): List<LatLng> {
+    private fun dottedPartNow(shown: ReturnTrail?, here: LatLng): List<LatLng> {
         if (shown == null) return emptyList()
-        val line = shown.line ?: return emptyList()
-        return if (shown.trackBack.isNotEmpty() && isHeadingBackAlong(line, shown.place, here)) shown.trackBack else emptyList()
+        return if (shown.trackBack.isNotEmpty() && shown.isHeadingBackAlong(here)) shown.trackBack else emptyList()
     }
 
     /** Call with [lock] held. */
