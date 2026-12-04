@@ -37807,3 +37807,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pin 7e0ec11ec, tree 1c701b2324….
 **Next:** an independent review; the PR into `pre-main` on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2260.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2260
+**Timestamp:** 2026-12-04T02:24:56Z
+**Continues:** 2026-09-28-2259
+**Title:** D's review, nothing blocking; the owner: the edge-case tests, then the PR and the merge
+**The review:** `docs/audits/2026-12-03-shared-fix-rule-review.md` on `shared-fix-rule`, a1395328c, a fresh session on a different model, from git and CI. Android unchanged (its only provider source gives GPS, NETWORK or UNKNOWN; nothing persists a provider; an iOS track restored on Android reads correctly under the timestamp rule); the rule's edges right (`<=` at 20 m, NaN and negative caught first, `floorDiv` idempotent); the COARSE-with-NETWORK pairing right; no conflict with `pre-main` or `main`. Should-fix: S1, the rule's tests run only in `:app`'s tree; S2, no tests for infinite accuracy, a negative timestamp or `-0f`; S3, the rule takes a `Float`, so the iOS adapter must convert once and use that value throughout (passed to the iOS coder); S4, rounding down shifts the sampler's elapsed-time check by up to 1 s, a consequence of "Encode like Android" (recorded here; no change).
+**The owner's words, 2026-12-03, verbatim choice:** **"Add S2 tests, then PR and merge (Recommended)"**: the three edge-case tests added; S1 covered by Forager-iOS's copy of `CoreLocationFixTest` (recorded here); a PR into `pre-main`, merged when green (rejected: "Add S1 and S2, then merge", "PR and merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2261.
