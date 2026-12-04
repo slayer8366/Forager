@@ -292,3 +292,142 @@ stands; and the abandoned-track recovery the dispatch lists is not part of the l
 
 **Decided beyond scope.** Nothing built on the branch. The trial's shape and interface names (`RecordingFixListener`,
 `RecordingLog`, `ElapsedRealtimeClock`) are mine and are offered, not chosen. No test was changed, silenced or loosened.
+
+---
+
+# The build: the owner's answers, the names, and the prediction, written before the build commit
+
+The owner, RECORD -2287, verbatim: **"A: the loop only (Recommended)"**; on the per-session buffer, **"Accept it
+(Recommended)"** (with a test the old code fails and the new passes); and with it, **"Virtual-time tests
+(Recommended)"** (not the abandoned-track recovery). Base: `origin/pre-main` at 2664a2dcb, fetched again before this
+section; it has not moved, so nothing was merged. Everything below was measured on scratch worktrees with the code
+the build commit will hold (section 9), not on that commit, which does not exist yet.
+
+## 8. Names, and what the build commit holds
+
+In `shared/src/commonMain/kotlin/com/zynergylabs/forager/app/domain/` (new files, no rename anywhere):
+
+| File | Lines | Its one job |
+|---|---|---|
+| `RecordingSession.kt` | 190 | the loop: sampler, buffer, barometer reading, the three jobs (`launchBarometer`, `launchFixes`, `launchFlushTimer`), `flush()`, the guard; `FLUSH_BATCH_SIZE` 20 and `FLUSH_INTERVAL_MILLIS` 30 000 now live here |
+| `RecordingFixListener.kt` | 37 | the seven per-fix calls, in the session's order |
+| `RecordingLog.kt` | 12 | `info` and `warn` |
+| `ElapsedRealtimeClock.kt` | 11 | the clock a `PressureReading` is stamped on |
+
+In `:app`: `service/TrackRecordingService.kt` (564 to 496 lines) makes one `RecordingSession` per recording and
+launches its three jobs where the code stood (children 1, 4 and 5 of section 1.1; children 2, 3, 6 and 7 unchanged);
+its stop takes the ending session, clears the field, and flushes that session after the cancel, as before; its log
+lines go through a private `RecordingLog` under its own tag. `service/RecordingWatches.kt` implements
+`RecordingFixListener` (`open fun` to `override fun`, the class stays `open` for its test subclasses). Nothing else in
+`app/src/main` changes. Two doc comments that name `TrackRecordingService.FLUSH_BATCH_SIZE` historically
+(`RecordingKeptTail.kt:23`, `wayhome/WayHomeKeptPoints.kt:13`) are left as they are: they describe why something was
+built, at the time.
+
+Tests (all in `:app`'s test tree; `:shared` has none, by its build file's rule):
+
+- **Virtual time, the session alone** (`domain/`): `RecordingSessionRig.kt` (the doubles);
+  `RecordingSessionFlushTest` (4: nineteen wait for the 30 s timer; the twentieth writes at once and the timer is not
+  reset; a stop's flush after the cancel writes what is left, once; a failed write is logged with its count and not
+  retried); `RecordingSessionBarometerTest` (2: a fresh reading on the written point, a stale one not, at exactly 2 s and
+  1 ns past it; no barometer said once); `RecordingSessionFixOrderTest` (4: the order for a kept and a dropped fix; an
+  evaluation launched only when asked; a throwing watch loses only its call; the permission's end).
+- **The race, through the real service** (`service/TrackRecordingServiceStopThenStartTest`, 1): the stop's last write
+  is held back by a gated test dispatcher until track B has kept two points; then A must hold its three and B its two.
+- **The replay, through the real service** (`service/TrackRecordingServiceReplayTest`, 3; `RecordingReplayWalk.kt`;
+  fixture `app/src/test/resources/fixtures/recording-replay/recording-replay.tsv`, 448 lines): a made-up walk of 350
+  fixes from seed 20261205 (no coordinates in the fixture), each fix's watch calls in order, each write with its time,
+  track and points by index with their pressures, and the stored points. **The fixture was made by the service at
+  2664a2dcb**, before the change, and the same test, unchanged, must match it on the change byte for byte.
+- `service/RecordingServiceSeams.kt`: the seams both versions share, set by reflection before the start command (the
+  service's private `scope`, the container's `locationTracker`, `pressureProvider` and `recordTrackPointsUseCase`), a
+  gated test dispatcher, and a repository wrapper that finishes each write before returning, so a write takes no virtual
+  time and the rows are the same on every run (two base runs, byte-identical). No production code was added for tests.
+
+One reading the replay made, recorded because it changes what section 4 says about the batch of twenty: **at a fix a
+second the 30 s timer always writes first**; HIGH_ACCURACY keeps at most one point in 5 s of fix time, so twenty kept
+points inside one 30 s window need fixes delivered faster than their own times advance (a held-back burst). The walk
+has such a burst, and the batch of twenty fires in it (write at 106 333 ms, 20 points) [M]. Whether a phone delivers
+such bursts is [U].
+
+## 9. What was measured before this commit
+
+Scratch worktrees (`hazel-rs-trial` with the change, `hazel-rs-base` at 2664a2dcb), never committed. Gradle 9.9.3, JDK
+from `Android/env.sh`, in-process compiler.
+
+- **The race on the old code: red, for its own reason.** Seams, race and replay copied onto 2664a2dcb, those two classes
+  run: 4 tests, 1 failed, no `e:` line: "track A holds its own three points, and none of B's expected:<[1790000010000,
+  1790000020000, 1790000030000]> but was:<[…, 1790000110000, 1790000120000]>" (B's two points stored under A). The
+  replay's 3 passed on the old code with the committed fixture. On the change: the race passes, the replay's 3 pass.
+- **Replay controls** (on the change, each file restored from a copy saved first, `sha256sum -c` OK): one stored
+  pressure in the fixture changed to 1000.0: test 1 red, "line 372 differs: committed 'stored 6 1000.0', computed
+  'stored 6 1012.6'"; each fix row made to carry its latitude, that output put in the fixture: test 2 red, "coordinates
+  found in the committed results … [45.000013, 45.000027, …".
+- **The full unit suite with both plants (section 10), on the change:** no `e:` line; 7,700 rows: `testDebugUnitTest`
+  7,656 pass, 20 failed, 24 skipped; `testDebugUnitTestOlderSdks` 24 pass. The 20: the 15 plant reds of section 10, by
+  name, each with a message its plant produces ("expected:<20> but was:<21>", "…but was:<0>", the order lists), and the
+  5 sundown-line tests that fail on this machine only (`NextTurnRightPartSettlesTest` and four `RouteCard…Font20…`
+  tests, "precondition: … sundown line … expected:<0> but was:<1>"), which pass in CI as they did for F. Plant file
+  restored from its copy, `sha256sum -c` OK, identical to the branch's.
+- **Warnings:** both trees compiled with `--rerun-tasks`: `:app`'s and `:shared`'s `w:` lines, sorted, equal except two
+  opt-in warnings in the new replay test, fixed (`@OptIn`) before this commit. Not rerun after that fix.
+- **E3, the debug APKs:** 27 dex files in both; 46,794 class names to 46,805. Added in `classes2.dex` (which holds
+  `:shared`, with `ReturnWatch` and `GeoDistance`), 380 to 395: `ElapsedRealtimeClock`, `RecordingFixListener`,
+  `RecordingLog`, `RecordingLog$DefaultImpls`, `RecordingSession` and its 10 inner classes. In `classes22.dex` (the
+  service), 1,344 to 1,340: 9 gone (`$flushPendingPoints$1`, `$startRecording$1$1$1`, `$1$4$1` and its `$3`, `$5`,
+  `$emit$1`, `$1$5`, `$1$6`, `$1$7`), 5 added (`$ServiceRecordingLog`, `$startRecording$session$2`, `$session$3`,
+  `$$ExternalSyntheticLambda0` and `1`). Normalized `dexdump` differs for 14 classes: the service and 10 of its inner
+  classes (the remaining `$startRecording$1$1`-`$1$4` are renumbered lambdas), `RecordingWatches`, and the version
+  classes `BuildConfig`, `AppUserAgent`, `AvailabilitySettingsUiKt`.
+- **`:app` class files:** 15 differ (the service family, `RecordingWatches`, `AppUserAgent`,
+  `AvailabilitySettingsUiKt`), 9 gone, 3 added, all in `service/` but the two version classes.
+- **`$stable`:** `ReadStable` over `:app`'s debug classes with its runtime classpath and `android.jar` (37.2): 1,118
+  classes in both, no load error, **identical line for line** (`TrackRecordingService` and `RecordingWatches` `8` in
+  both). The new classes are in `:shared`, which has no Compose compiler. Compose reports were not run: no composable
+  and no class with `$stable` changed.
+- **Common metadata:** `:shared:compileCommonMainKotlinMetadata` with the four files: successful, no `e:`.
+
+## 10. Mechanism prediction for the build commit's CI
+
+Runs to be started by hand (`workflow_dispatch`): the baseline, 47448225190 on `shared-recording-session-baseline`
+(acf21fe12, the design report on 2664a2dcb), already running; the change, on `shared-recording-session`; the plants, on
+a throwaway `shared-recording-session-revert`, one commit on the change, never merged; and the race on the old code, on
+a throwaway `shared-recording-session-race-base`, one commit on 2664a2dcb adding the seams, the race, the replay and the
+fixture, never merged.
+
+1. **Compile.** No ` e: ` line in any job. `:app` and `:shared` Kotlin `w:` lines equal to the baseline's, sorted, job
+   for job (build and Street).
+2. **E1.** Every baseline row present in the change's run with the same outcome; the only new rows are the 14 new tests
+   (10 session, 1 race, 3 replay), all pass, in `testDebugUnitTest`; none in `testDebugUnitTestOlderSdks`. Street the
+   same, 14 more.
+3. **E2, the plants** (`RecordingSession.kt` only): **P1, the flush rule:** `pendingPoints.size >= FLUSH_BATCH_SIZE`
+   becomes `pendingPoints.size > FLUSH_BATCH_SIZE` (a batch of 21). **P2, the per-fix order:** the return watch's raw-fix
+   call moves from first to after the way home's. **Reds, exactly 15, in the build job's `testDebugUnitTest` and the
+   same in Street's:**
+   - P1 (11): `RecordingSessionFlushTest` "the twentieth kept point writes at once, and the timer is not reset by it";
+     `TrackRecordingServiceRecordingLineTest` (1); `TrackRecordingServiceSwipeAwayTest` "a start for a different track
+     while one is being recorded is dropped with a warning, and every point still goes to the first", "the points the
+     service keeps before Return are the path the return is measured against", "with no return under way, the same walk
+     away posts no off-track notification"; `TrackRecordingServiceWatchFailureTest` × 4 (return on fix, sundown on fix,
+     back by on fix, return on kept point); `TrackRecordingServiceWayHomeNetworkFixTest` (1);
+     `TrackRecordingServiceWayHomeNewestPointTest` (1).
+   - P2 (3): `RecordingSessionFixOrderTest` "a kept fix goes to the four watches, then its point to the three, and a
+     dropped fix to the four only", "a watch that throws loses its own call only, and every point is still written",
+     "the permission's end goes to the holder, and keeps no point".
+   - Both (1): `TrackRecordingServiceReplayTest` "the committed replay results are exactly what the service computes"
+     (line 8 first, P2's order).
+   - None in `testDebugUnitTestOlderSdks`.
+4. **The race on the old code:** exactly 1 red in `testDebugUnitTest`, `TrackRecordingServiceStopThenStartTest`, with
+   B's two points under A; the replay's 3 pass; every other row as the baseline's.
+5. **E3:** as section 9: 27 dex files; the 15 `:shared` classes added to the dex holding `:shared`; the service's 9 gone
+   and 5 added; no other class name added or gone.
+6. **`$stable`:** unchanged, 1,118 classes (measured locally; CI does not measure it).
+7. **Verifiers:** both "Verified" lines in build and Street with the baseline's module count (no dependency added); the
+   schema-export check unchanged; lint's issues equal to the baseline's; release, route cutter, map style, tile worker
+   green.
+8. **The metadata and instrumented-test steps:** `:shared:compileCommonMainKotlinMetadata` and
+   `:app:assembleDebugAndroidTest` green in the build job.
+9. **The pin:** the build commit and `git rev-parse <commit>:shared`, after its run is green.
+
+What this cannot show: the Kotlin/Native compile of the four files (no macOS host); an iOS holder; a phone. The race
+test shows the old code's window can be made to lose points to the wrong track under a forced ordering; how often the
+real scheduler opens it is [U].
