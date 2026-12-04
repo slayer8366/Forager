@@ -37890,3 +37890,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** a pre-build report; then E1, E2 (the timestamp read path, a waypoint read), E3, the verifiers, `$stable`, the metadata step; the pin and the fixture's path.
 **Dispatch-file:** prompts/preserved/2026-12-04-02-shared-repositories.md
 **Notes:** Written by the port's planner by hand. Next free ID -2267.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2267
+**Timestamp:** 2026-12-04T05:52:33Z
+**Continues:** 2026-09-28-2263
+**Title:** E's pre-build report; the owner: an interface for the trail parts, atomicfu's lock, a stronger concurrency test
+**The report:** `docs/audits/2026-12-04-shared-return-watch.md` on `shared-return-watch`, b5d9f814c. Measured: moved alone, `ReturnWatch` fails on `ShownTrail`, `isHeadingBackAlong` and its 8 `synchronized` blocks only. R-1's split (A) moves 12 files including six of step F's, puts trail types into `:shared` and leaves 3 `:app` classes less stable; moving the trail way home whole (B) is a design job, not proposed. Option C: an interface of about 25 lines in `:shared` that `:app`'s `ShownTrail` implements; 1 file moves, 5 lines of `ReturnWatch` change, no stability change, full suite equal to the base. atomicfu's lock compiles to bytecode identical to today's on the JVM at 0.28.0, which `:app` already resolves. With the lock removed, the existing two-thread tests failed in 2 of 9 runs. Five UI tests fail locally on the base too, the same timezone-dependent ones the planner diagnosed earlier (fix on `route-card-sundown-zone`, awaiting the owner).
+**The owner's words, 2026-12-04, verbatim choices:** the split: **"C: a small interface (Recommended)"** (rejected: "A: split WayHomeOnCourse"); the lock: **"atomicfu lock (Recommended)"** (rejected: "expect/actual"); the concurrency test: **"Yes, stronger test (Recommended)"** (a test designed to fail reliably without the lock, shown red with it removed in, say, 10 of 10 runs; rejected: "No").
+**The planner's technical calls (the owner may overrule):** atomicfu at 0.28.0 (what `:app` resolves; Forager-iOS's own build file pins its version); the interface's name and file the coder's, named in the prediction; one stability line for `ReturnWatchState` if the measurement needs it.
+**Notes:** Written by the port's planner by hand. Next free ID -2268.
