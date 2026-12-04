@@ -37818,3 +37818,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-03-shared-fix-rule-review.md` on `shared-fix-rule`, a1395328c, a fresh session on a different model, from git and CI. Android unchanged (its only provider source gives GPS, NETWORK or UNKNOWN; nothing persists a provider; an iOS track restored on Android reads correctly under the timestamp rule); the rule's edges right (`<=` at 20 m, NaN and negative caught first, `floorDiv` idempotent); the COARSE-with-NETWORK pairing right; no conflict with `pre-main` or `main`. Should-fix: S1, the rule's tests run only in `:app`'s tree; S2, no tests for infinite accuracy, a negative timestamp or `-0f`; S3, the rule takes a `Float`, so the iOS adapter must convert once and use that value throughout (passed to the iOS coder); S4, rounding down shifts the sampler's elapsed-time check by up to 1 s, a consequence of "Encode like Android" (recorded here; no change).
 **The owner's words, 2026-12-03, verbatim choice:** **"Add S2 tests, then PR and merge (Recommended)"**: the three edge-case tests added; S1 covered by Forager-iOS's copy of `CoreLocationFixTest` (recorded here); a PR into `pre-main`, merged when green (rejected: "Add S1 and S2, then merge", "PR and merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2261.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2261
+**Timestamp:** 2026-12-04T03:36:00Z
+**Continues:** 2026-09-28-2260, 2026-09-28-2259
+**Title:** PR #524 merged: step 1's D (the fix rule, the judge and the iOS Core Location rule) on `pre-main`
+**The edge tests:** 46b258f10 (+Infinity, negative timestamps, `-0f`; `CoreLocationFixTest` 11 to 14); run 47251611197 success on attempt 2 (a 429 in attempt 1's lint); `shared/` unchanged (verified by the planner). Hazel's local checks, not re-derived: `/` for `floorDiv` fails the negative-timestamp case; `<= 0f` for `< 0f` fails two cases; no wrong version tried for +Infinity.
+**PR #524:** CI 47256521863 green on all 8 jobs on attempt 1. Merged, 30fb22c9a; branch kept.
+**For Forager-iOS:** `pre-main` now holds D; G re-pins to this merge.
+**Notes:** Written by the port's planner by hand. Next free ID -2262.
