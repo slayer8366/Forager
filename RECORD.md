@@ -38079,3 +38079,18 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** counts equal after each restore in both directions, or what refuses and why; "Download again" and a scheduled backup seen; `PRAGMA synchronous` and `journal_mode` read through the app's connection on `main` and on `pre-main`.
 **Dispatch-file:** prompts/preserved/2026-12-04-05-s26-backup-and-sync-check.md
 **Notes:** Written by the port's planner by hand. Next free ID -2282.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2282
+**Timestamp:** 2026-12-04T19:23:37Z
+**Continues:** 2026-09-28-2280, 2026-09-28-2278
+**Title:** F built: the walked-track way back in `:shared`, with a seeded replayed walk; every prediction held
+**Commits on `shared-way-back`:** 9ccd8cb26 (report), 7ef7e75bb (the replay's design and prediction; it also carries the seven renames staged by `git mv`, so its unit tests do not compile on their own: a slip, not rewritten), 46807420d (the move: `smoothedGpsHeights` public, two KDoc links to plain text, 7 stability lines, `WayBackReplayWalk.kt`, `WayBackReplayTest`, the fixture), dcf8a83fb and fb497aa6a (evidence). Throwaway: `shared-way-back-baseline`, `shared-way-back-revert` e9e501623.
+**What the planner verified:** run 47398090800 at 46807420d success on attempt 1; the planted run 47398095538 failure, its build job "7684 tests completed, 8 failed"; `46807420d:shared` is 445fcf3738ed…; the fixture `app/src/test/resources/fixtures/way-back-replay/way-back-replay.tsv` states "No positions", seed 20261204, 258 points; a clean trial merge with `pre-main`.
+**Hazel's findings, not re-derived:** the replay's 41 moments compared to 1 mm in metres and exactly in indices, counts, bands and reasons; the committed file equal byte for byte to what the test computes, with controls; the eight reds as named; `$stable` re-measured as -2248 asks: the three accepted classes 0 to 8, skippable 994; 27 dex files.
+**A repeated slip, the planner's note:** for the second time (add60ad06 in -2269, 7ef7e75bb here) a report commit swept up renames staged by `git mv`. Future move dispatches will say: commit the report before staging any rename, and check `git diff --cached --stat` before each commit.
+**For Forager-iOS:** pin 46807420d, tree 445fcf3738ed…, replay generator `app/src/test/java/com/zynergylabs/forager/app/domain/WayBackReplayWalk.kt` and the fixture above.
+**Next:** an independent review; the PR into `pre-main` on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2283.
