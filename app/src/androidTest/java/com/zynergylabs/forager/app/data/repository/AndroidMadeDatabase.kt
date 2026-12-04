@@ -100,11 +100,13 @@ internal object AndroidMadeDatabase {
     val openAsRead = Track(id = OPEN_ID, name = null, startedAtEpochMillis = T0 + 120_000L, endedAtEpochMillis = null, points = emptyList())
 
     /**
-     * Writes the values above into [database] through the shared repositories, in the order a recording makes them, then
-     * checkpoints the WAL into the main file. The caller closes the database. Throws if the checkpoint is blocked or leaves
-     * a frame uncopied.
+     * Writes the values above into [database], the file at [file], through the shared repositories, in the order a
+     * recording makes them, then checkpoints the WAL into the main file. The caller closes the database. Throws if the
+     * checkpoint is blocked or the `-wal` file still holds anything with the database open (a TRUNCATE checkpoint that
+     * succeeded leaves it at zero bytes). The frame counts the pragma returns are not checked: after TRUNCATE both are 0
+     * whatever happened (the review's S2, RECORD -2270).
      */
-    suspend fun write(database: ForagerDatabase) {
+    suspend fun write(database: ForagerDatabase, file: java.io.File) {
         val tracks = RoomTrackRepository(database.trackDao())
         val waypoints = RoomWaypointRepository(database.waypointDao())
         tracks.create(Track(WALK_ID, walkAsRead.name, walkAsRead.startedAtEpochMillis, endedAtEpochMillis = null, points = emptyList())).getOrThrow()
@@ -117,13 +119,14 @@ internal object AndroidMadeDatabase {
         tracks.create(openAsRead).getOrThrow()
         waypoints.save(loose).getOrThrow()
 
-        val (busy, walFrames, copied) = database.useWriterConnection { connection ->
+        val busy = database.useWriterConnection { connection ->
             connection.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { s ->
                 check(s.step()) { "PRAGMA wal_checkpoint returned no row" }
-                Triple(s.getLong(0), s.getLong(1), s.getLong(2))
+                s.getLong(0)
             }
         }
         check(busy == 0L) { "the checkpoint was blocked" }
-        check(walFrames == copied) { "$walFrames frames in the WAL, $copied copied into the file" }
+        val wal = java.io.File(file.path + "-wal")
+        check(!wal.exists() || wal.length() == 0L) { "the WAL still holds ${wal.length()} bytes after the checkpoint, database open" }
     }
 }

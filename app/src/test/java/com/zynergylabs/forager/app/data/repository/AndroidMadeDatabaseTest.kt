@@ -44,7 +44,7 @@ class AndroidMadeDatabaseTest {
             for (f in listOf(file, File(file.path + "-wal"), File(file.path + "-shm"), File(file.path + "-journal"))) f.delete()
             val database = ForagerDatabase.create(context, isDebug = false, name = file.name)
             try {
-                AndroidMadeDatabase.write(database)
+                AndroidMadeDatabase.write(database, file)
             } finally {
                 database.close()
             }

@@ -45,7 +45,7 @@ class AndroidMadeDatabaseOnEmulatorTest {
         for (f in listOf(file, File(file.path + "-wal"), File(file.path + "-shm"), File(file.path + "-journal"))) f.delete()
         val database = ForagerDatabase.create(context, isDebug = false, name = name)
         val sqlite = try {
-            AndroidMadeDatabase.write(database)
+            AndroidMadeDatabase.write(database, file)
             database.useReaderConnection { c -> c.usePrepared("SELECT sqlite_version()") { s -> s.step(); s.getText(0) } }
         } finally {
             database.close()
