@@ -37854,3 +37854,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** the report with the options and a recommendation, taken to the owner.
 **Dispatch-file:** prompts/preserved/2026-12-04-01-return-watch.md
 **Notes:** Written by the port's planner by hand. Next free ID -2264.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2264
+**Timestamp:** 2026-12-04T05:00:06Z
+**Continues:** 2026-09-28-2243, 2026-09-28-2261
+**Title:** Correction: the road from `pre-main` to `main` also needs the UX auditor's report, not only the S22 check
+**The owner's words, 2026-12-04, verbatim:** "Pre-main is also gated by an audit".
+**What governs, read by the planner:** `CLAUDE.md` on `pre-main`, line 310: "A promotion passes CI on pre-main, the UX auditor's report (a fresh session on a different model from the coder) against `docs/process/qa-philosophy.md`, and the owner's approval for public use."
+**Correction:** -2243, -2255 and the planner's messages to the owner named only the S22 check as owed before `pre-main` reaches `main`. Owed before that promotion: CI green on `pre-main`; the UX auditor's report against `docs/process/qa-philosophy.md` covering what `pre-main` has gained since `main` (among it Room 3, the shared module's pieces, the CI cache, the fix rule); the S22 upgrade check of -2243; and the owner's approval for public use. None is started; the promotion is not asked for.
+**Notes:** Written by the port's planner by hand. Next free ID -2265.
