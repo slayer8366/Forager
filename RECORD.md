@@ -37929,3 +37929,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **For Forager-iOS:** pin 28db252c5, tree eaed8b350fcc…, fixture `app/src/test/resources/fixtures/android-made-database/forager-emulator.db`.
 **Next:** an independent review; the PR into `pre-main` on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2270.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2270
+**Timestamp:** 2026-12-04T06:52:07Z
+**Continues:** 2026-09-28-2269
+**Title:** The repositories' review, nothing blocking; the owner: fix the fixture's provenance and the dead assertion, keep the non-compiling commit, merge
+**The review:** `docs/audits/2026-12-04-shared-repositories-review.md` on `shared-repositories`, b40046720, a fresh session on a different model. The three repositories exact renames; `runCatchingCancellable` only loses `internal` (inline, no runtime effect); no test weakened; a flipped byte in either fixture fails 4 of the 5 fixture tests (local); both fixtures pass `integrity_check`, checkpointed, no `-wal` or `-shm` needed; no conflict with `pre-main` or `shared-return-watch`. Should-fix: S1, the emulator fixture's provenance lives only in the report and no CI job compiles its writer in `app/src/androidTest`; S2, after `wal_checkpoint(TRUNCATE)` the asserted frame counts are both 0, so that assertion cannot fail; S3, add60ad06 does not compile and stays in history.
+**The owner's words, 2026-12-04, verbatim choice:** **"Fix S1 and S2, keep S3, merge (Recommended)"**: a provenance note beside the fixture (image, fingerprint, SQLite version, how to regenerate) and a compile-only `assembleDebugAndroidTest` step in CI; the dead assertion replaced by one that can fail; the non-compiling commit kept (merge commits keep history; `git bisect` skips add60ad06); then the PR and the merge (rejected: "Fix all three", "Merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2271.
