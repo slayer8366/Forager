@@ -38040,3 +38040,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** the report; then E1, E2 (`PathHome`, `RouteHome`), E3, the verifiers, `$stable`, the CI steps; the pin.
 **Dispatch-file:** prompts/preserved/2026-12-04-04-shared-way-back.md
 **Notes:** Written by the port's planner by hand. Next free ID -2279.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2279
+**Timestamp:** 2026-12-04T18:08:21Z
+**Continues:** 2026-09-28-2277
+**Title:** Elder Ford's promotion audit: pass with items
+**Report:** `prompts/preserved/2026-12-04-03-elder-promotion-audit-report.md`, filed whole by the planner (the scratch path in it replaced by words).
+**Verdict:** "PASS WITH ITEMS": no crash, no lost records in normal use, no wrong position, direction or time, nothing unfinished. Heads main 137b1427c, pre-main d3149e27e (167 ahead); CI at the exact head 47388826941 green. Three items matter most: (1) Room 3 may set `PRAGMA synchronous = NORMAL` with WAL where the platform's open helper chose the mode before (read from class-file strings; not verified), so a hard power loss could cost the last writes; (2) backup, restore and "Download again" run on rewritten code no phone has run; (4) the November search-failure change (PR #516) and its open items ship with this promotion. Others: (3) the upgrade check started from debug builds, not the Play build, and no migration ran; (5) the moved recording, alert and position code has not been walked on a phone; (6) the ten unstable classes, accepted; (7) known bugs, and three phone observations not in the list; (8) documents (`docs/audits/README.md` behind by 20 reports, `CLAUDE.md` silent on `:shared`, the QA philosophy's citations of the old database path); (9) the signed build from `pre-main` has never run.
+**For the owner:** what to close before the promotion; the promotion itself is not asked for.
+**Notes:** Written by the port's planner by hand. Next free ID -2280.
