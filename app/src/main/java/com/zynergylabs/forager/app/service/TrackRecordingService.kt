@@ -20,15 +20,11 @@ import com.zynergylabs.forager.app.MainActivity
 import com.zynergylabs.forager.app.R
 import com.zynergylabs.forager.app.alert.BACK_BY_NOTIFICATION_ID
 import com.zynergylabs.forager.app.alert.cancelRecordingAlerts
-import com.zynergylabs.forager.app.domain.LocationFix
-import com.zynergylabs.forager.app.domain.LocationSampler
+import com.zynergylabs.forager.app.domain.RecordingLog
+import com.zynergylabs.forager.app.domain.RecordingSession
 import com.zynergylabs.forager.app.domain.RecordingHalt
 import com.zynergylabs.forager.app.domain.RecordingHaltReason
-import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.domain.model.TrackRecordingMode
-import com.zynergylabs.forager.app.domain.toTrackPoint
-import com.zynergylabs.forager.app.domain.PressureReading
-import com.zynergylabs.forager.app.domain.pressureForPoint
 import com.zynergylabs.forager.app.location.hasLocationPermission
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -39,15 +35,18 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * The foreground service that records a track: collects [com.zynergylabs.forager.app.domain.LocationTracker]
- * fixes, runs each through [LocationSampler] to decide what actually gets kept, and batches
+ * fixes, runs each through [com.zynergylabs.forager.app.domain.LocationSampler] to decide what actually gets kept, and batches
  * accepted points into [com.zynergylabs.forager.app.domain.RecordTrackPointsUseCase] rather than writing one
  * row per fix — see that use case's owning [com.zynergylabs.forager.app.domain.TrackRepository] doc comment for
  * why a multi-hour recording needs batched writes at all.
+ *
+ * The loop itself, from the fix to the write, is [RecordingSession] in `:shared`, which an iOS holder drives too
+ * (the owner, "A: the loop only (Recommended)", RECORD -2287). This service makes one per recording and launches its
+ * three jobs at the places in the recording's job where that code stood; everything else here, the notification, the
+ * watches' begin and end, the timers of sundown and Back by, the stop and its order, is the service's as before.
  *
  * A foreground service with a persistent notification, not [android.app.job.JobScheduler] or
  * `WorkManager` (not currently a project dependency — see `docs/plans/mushroom-log-phase2-inaturalist-upload.md`
@@ -91,16 +90,13 @@ class TrackRecordingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var recordingJob: Job? = null
 
-    private val bufferMutex = Mutex()
-    private val pendingPoints = mutableListOf<TrackPoint>()
+    /** The recording's loop while one runs (RECORD -2287); its buffer of unwritten points is its own, one per recording. */
+    private var session: RecordingSession? = null
 
     // The service only ever records one track at a time; recordingJob's presence alongside this id
     // is what stopRecording/onDestroy key off, rather than trusting the caller to pass the right id
     // back on ACTION_STOP.
     @Volatile private var currentTrackId: String? = null
-
-    /** The barometer's latest reading while a recording runs (RECORD -867); `null` with no barometer or none yet. */
-    @Volatile private var latestPressure: PressureReading? = null
 
     /**
      * Where each fix goes besides the sampler: the container's watches. A test replaces it, before
@@ -185,19 +181,28 @@ class TrackRecordingService : Service() {
         container.returnWatch.begin(trackId, mode)
         container.sundownWatch.begin(trackId)
         container.backByWatch.begin(trackId)
-        val sampler = LocationSampler(mode)
-        var lastAccepted: TrackPoint? = null
+        val session = RecordingSession(
+            trackId = trackId,
+            mode = mode,
+            locationTracker = container.locationTracker,
+            pressureProvider = container.pressureProvider,
+            elapsedRealtime = { SystemClock.elapsedRealtimeNanos() },
+            recordTrackPoints = container.recordTrackPointsUseCase,
+            listener = watches,
+            log = ServiceRecordingLog,
+            evaluateSundownNow = { tickSundown(container) },
+            evaluateBackByNow = { tickBackBy(container) },
+            onPermissionDenied = {
+                // RECORD -660 (item 4): the screen is told why; stopRecording ends the track.
+                (application as ForagerApplication).container.recordingHalts.report(RecordingHalt(trackId, RecordingHaltReason.NO_LOCATION_PERMISSION))
+                stopRecording()
+            },
+        )
+        this.session = session
 
-        latestPressure = null
         recordingJob = scope.launch {
-            // RECORD -864, -867: the barometer, only while recording. Each kept point carries the latest reading if
-            // it is fresh (pressureForPoint); with no barometer the walk's heights are read from smoothed GPS.
-            launch {
-                container.pressureProvider.readings.collect { reading ->
-                    if (reading == null) Log.i(TAG, "No barometer on this phone; track '$trackId' reads its heights from smoothed GPS.")
-                    latestPressure = reading
-                }
-            }
+            // RECORD -864, -867: the barometer, only while recording; RecordingSession.launchBarometer says how it is used.
+            session.launchBarometer(this)
             // Dispatch 2026-09-28-626: read Settings' "Off-track reminder" so the off-track rule's
             // synchronous read holds the stored value, even for a recording the system restarted
             // with no screen to have read it.
@@ -213,63 +218,10 @@ class TrackRecordingService : Service() {
                     Log.w(TAG, "Couldn't read whether Battery saver is on; asking for a position every second, the default.", error)
                 }
             }
-            launch {
-                container.locationTracker.fixes.collect { fix ->
-                    when (fix) {
-                        is LocationFix.Update -> {
-                            val candidate = fix.toTrackPoint().copy(pressureHpa = pressureForPoint(latestPressure, SystemClock.elapsedRealtimeNanos()))
-                            // Dispatch 2026-09-28-658 (R1): each watch call is guarded, as the
-                            // sundown tick is. A watch that throws on this fix loses this fix; the
-                            // point is still sampled and saved, and the recording goes on.
-                            guardWatch("The return watch", candidate) { watches.returnOnFix(candidate, fix.provider) }
-                            // Dispatch 2026-09-28-516: every raw fix to the sundown watch too, and
-                            // an evaluation at once on the first, so a recording started past the
-                            // leave-by time does not wait for the timer.
-                            if (guardWatch("The sundown watch", candidate) { watches.sundownOnFix(candidate, fix.provider) } == true) {
-                                launch { tickSundown(container) }
-                            }
-                            // Dispatch 2026-09-28-645 (RECORD -674, -687): every raw fix to the
-                            // back-by watch, guarded as the two above are, so a back-by watch that
-                            // throws loses this fix and nothing else.
-                            // Dispatch 2026-09-28-796 (RECORD -797): and evaluated at once when its time has come, not
-                            // only on the timer, which stalls while the processor sleeps.
-                            if (guardWatch("The back-by watch", candidate) { watches.backByOnFix(candidate, fix.provider) } == true) {
-                                launch { tickBackBy(container) }
-                            }
-                            // Dispatch 2026-10-24-10: every raw fix to the way home too, guarded as the others are.
-                            guardWatch("The way-home watch", candidate) { watches.wayHomeOnFix(candidate, fix.provider) }
-                            if (sampler.shouldAccept(lastAccepted, candidate)) {
-                                lastAccepted = candidate
-                                // Dispatch 2026-09-28-425: the kept point to the watch too, which
-                                // measures a return against the track as it stood at Return.
-                                guardWatch("The return watch's kept point", candidate) { watches.returnOnKeptPoint(candidate) }
-                                // Dispatch 2026-10-25-10 (RECORD -1636): and to the way home, which starts from the newest
-                                // kept point, written or not. Guarded as the others are.
-                                guardWatch("The way-home watch's kept point", candidate) { watches.wayHomeOnKeptPoint(trackId, candidate) }
-                                // Dispatch 2026-10-26-05 (RECORD -1651): and to the recording line, which reaches the newest
-                                // kept point, written or not. Nothing below, what is written or when, changes.
-                                guardWatch("The recording line's kept point", candidate) { watches.recordingLineOnKeptPoint(trackId, candidate) }
-                                val shouldFlush = bufferMutex.withLock {
-                                    pendingPoints += candidate
-                                    pendingPoints.size >= FLUSH_BATCH_SIZE
-                                }
-                                if (shouldFlush) flushPendingPoints(trackId, container)
-                            }
-                        }
-                        LocationFix.PermissionDenied -> {
-                            // RECORD -660 (item 4): the screen is told why; stopRecording ends the track.
-                            (application as ForagerApplication).container.recordingHalts.report(RecordingHalt(trackId, RecordingHaltReason.NO_LOCATION_PERMISSION))
-                            stopRecording()
-                        }
-                    }
-                }
-            }
-            launch {
-                while (isActive) {
-                    delay(FLUSH_INTERVAL_MILLIS)
-                    flushPendingPoints(trackId, container)
-                }
-            }
+            // Each fix to the watches, the sampler and the buffer: RecordingSession.launchFixes, in the order it gives.
+            session.launchFixes(this)
+            // The flush every 30 s: RecordingSession.launchFlushTimer.
+            session.launchFlushTimer(this)
             launch {
                 // Once at the start too: with no live reading, the last known position is all
                 // there is, and a recording already past its leave-by time should hear so at once.
@@ -349,22 +301,6 @@ class TrackRecordingService : Service() {
     }
 
     /**
-     * One watch call for one fix (dispatch 2026-09-28-658, R1). Anything it throws is logged and
-     * dropped, for the reason [tickSundown] gives: the collector runs as a child of the recording,
-     * and an exception escaping it would cancel the recording with it, so no later point would be
-     * saved. Returns the call's result, or `null` when it threw.
-     */
-    private inline fun <T> guardWatch(what: String, fix: TrackPoint, call: () -> T): T? =
-        try {
-            call()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "$what failed on the fix at ${fix.timestampEpochMillis}; the point is still recorded and the next fix tries again.", e)
-            null
-        }
-
-    /**
      * One sundown evaluation. Anything it throws is logged and dropped: it runs as a child of the
      * recording, and an exception escaping it would cancel the recording with it.
      */
@@ -393,8 +329,12 @@ class TrackRecordingService : Service() {
             // The reminder ends with the recording (the owner: "Cancel automatically"), so an alert
             // still in the shade has nothing left to answer; the sundown alert goes with it (RECORD -800).
             cancelRecordingAlerts(this)
+            // The ending recording's own session (RECORD -2287): a start for another track arriving before this
+            // write runs has a session of its own, so none of its points can be written here under this track.
+            val ending = session
+            session = null
             scope.launch {
-                flushPendingPoints(trackId, container)
+                ending?.flush()
                 // The end is reported only once it is stored, so the screen's reload never reads the track
                 // still open (dispatch 2026-10-21-02); a failed write reports nothing and is logged.
                 container.endTrackUseCase(trackId)
@@ -406,18 +346,6 @@ class TrackRecordingService : Service() {
             }
         } else {
             stopSelf()
-        }
-    }
-
-    private suspend fun flushPendingPoints(trackId: String, container: AppContainer) {
-        val toWrite = bufferMutex.withLock {
-            val copy = pendingPoints.toList()
-            pendingPoints.clear()
-            copy
-        }
-        if (toWrite.isEmpty()) return
-        container.recordTrackPointsUseCase(trackId, toWrite).onFailure { error ->
-            Log.w(TAG, "Couldn't persist ${toWrite.size} point(s) for track '$trackId'.", error)
         }
     }
 
@@ -525,6 +453,17 @@ class TrackRecordingService : Service() {
         }
     }
 
+    /** The session's two log lines, under this service's tag as before (RECORD -2287). */
+    private object ServiceRecordingLog : RecordingLog {
+        override fun info(message: String) {
+            Log.i(TAG, message)
+        }
+
+        override fun warn(message: String, error: Throwable?) {
+            Log.w(TAG, message, error)
+        }
+    }
+
     companion object {
         const val ACTION_START = "com.zynergylabs.forager.app.service.action.START_RECORDING"
         const val ACTION_STOP = "com.zynergylabs.forager.app.service.action.STOP_RECORDING"
@@ -546,13 +485,6 @@ class TrackRecordingService : Service() {
         // (activity vs service); the codes make that independent of it.
         private const val REQUEST_CODE_OPEN_APP = 0
         private const val REQUEST_CODE_STOP = 1
-
-        // Whichever comes first flushes the buffer: this many points accepted, or this much time
-        // elapsed — the same "don't let irreplaceable field data sit unwritten for too long if the
-        // service is killed" reasoning as ForagerDatabase's doc comment on why tracks get a real
-        // migration in the first place, just applied to the in-memory buffer ahead of it.
-        private const val FLUSH_BATCH_SIZE = 20
-        private const val FLUSH_INTERVAL_MILLIS = 30_000L
 
         // How often the sundown alerts are re-evaluated (dispatch 2026-09-28-516): the screen's
         // own re-read of the track runs at the same 15 s, and the alerts are minute-scale moments.
