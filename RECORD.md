@@ -37781,3 +37781,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finish line:** a pre-build report; then E1, E2 (in `OffTrackJudge` and the new rule), E3, the verifiers, `$stable`, the metadata step; the pin.
 **Dispatch-file:** prompts/preserved/2026-12-03-05-shared-fix-rule.md
 **Notes:** Written by the port's planner by hand. Next free ID -2258.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2258
+**Timestamp:** 2026-12-04T01:08:29Z
+**Continues:** 2026-09-28-2257
+**Title:** D's pre-build report; the owner: a second new provider value for coarse iOS fixes, timestamps rounded down; the planner's technical calls
+**The report:** `docs/audits/2026-12-03-shared-fix-rule.md` on `shared-fix-rule`, deef91cb6. No schema or backup change: `FixProvider` is stored nowhere (no column, no backup field, no `name`/`valueOf`/`entries` use); its only exhaustive `when` is in its own file. The metadata compile refuses the unedited move on `SystemCurrentTimeProvider` and `java.util.UUID` (the JVM compile accepts `UUID`). Eight moved stable classes added to `app/compose-stability-shared.conf` leave every `:app` class equal to the base. Corrections to R-1: two `internal` names, not one; the clock defaults also block the move.
+**The owner's words, 2026-12-03, verbatim choices:** the provider an iOS fix over the threshold carries: **"A second new value (Recommended)"** (a value that may not act, saying exactly what it is; rejected: "UNKNOWN"). The rounding: **"Round down (Recommended)"** (a stored time never later than the fix's own; rejected: "Round to nearest").
+**The planner's technical calls (the owner may overrule):** the clock and id defaults removed from `StartTrackUseCase` and `EndTrackUseCase`, `AppContainer` passing both; a negative or NaN accuracy makes the rule return no fix, so an invalid fix never passes; the passing value named `CORE_LOCATION`, the coarse one `CORE_LOCATION_COARSE`, the file `CoreLocationFix.kt`; the rule's tests in `:app`'s test tree like the other moved files'; the eight classes added to the stability file.
+**Notes:** Written by the port's planner by hand. Next free ID -2259.
