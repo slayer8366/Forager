@@ -38117,3 +38117,26 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **PR #527:** CI 47423070398 green on all 8 jobs on attempt 1. Merged, 2664a2dcb; branch kept; 7ef7e75bb kept in history by the owner's choice.
 **Step 1's shared domain on `pre-main` now:** the leaves, the database, the repositories, the fix rule and judge, `ReturnWatch`, and the way back (all 44 files of R-1's walked-track set). Next on this side: I, the recording session (a design dispatch, R-1 section 1.4).
 **Notes:** Written by the port's planner by hand. Next free ID -2285.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2285
+**Timestamp:** 2026-12-04T23:09:39Z
+**Continues:** 2026-09-28-2284
+**Title:** The owner: F on iOS, the recording session's design (I), and the record screen's design (J) start at once
+**The owner's words, 2026-12-04, verbatim choices**, asked what runs next (several at once): **"F on iOS (Recommended)"**, **"I: recording session design"**, **"J: record screen design"** (not chosen: "Promotion decision").
+**Notes:** Written by the port's planner by hand. Next free ID -2286.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2286
+**Timestamp:** 2026-12-04T23:09:59Z
+**Continues:** 2026-09-28-2285
+**Title:** Dispatch 2026-12-04-06: the recording session as a shared class, a design report only
+**Change:** none: a report on branch `shared-recording-session`.
+**Prediction (outcome, planner):** not authored.
+**Finish line:** the report with the shapes, how each keeps Android's behaviour, and a recommendation, taken to the owner.
+**Dispatch-file:** prompts/preserved/2026-12-04-06-recording-session-design.md
+**Notes:** Written by the port's planner by hand. Next free ID -2287.
