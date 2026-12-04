@@ -427,3 +427,128 @@ not read back).
    to the APK.
 5. **`$stable`, `:app` bytecode, verifiers, metadata step, pin:** as section 8 items 4 to 9; the pin carries both fixture
    paths.
+
+## 14. The move, as built
+
+- **`add60ad06`** (sections 12 and 13, pushed before the move) **also holds the four renames, unedited.** They were staged
+  by `git mv` in this worktree and the report commit swept them in; I saw it after the push. At `add60ad06` `:app` does not
+  compile (`runCatchingCancellable` still `internal`, section 2's trial 0). It is not rewritten (the rules forbid amend,
+  reset and force push); no CI run was started on it, and it is not the pin.
+- **`28db252c5737593b6132edfb2d5a84121bfe21f3`**, the move commit CI ran on: the `internal` keyword removed; the two test
+  files in `app/src/test`, the two in `app/src/androidTest`, the two fixture files. `git diff -M --stat 30fb22c9a 28db252c5`:
+  11 files (the report, the four renames, six new). `RoomTrackRepository.kt`, `RoomWaypointRepository.kt` and
+  `WaypointRepository.kt` are byte-identical to their `30fb22c9a` blobs (`cmp`); `RunCatchingCancellable.kt` differs by the
+  one keyword.
+- **For Forager-iOS to pin:** commit **`28db252c5737593b6132edfb2d5a84121bfe21f3`** (CI run 47279336976, green), `git
+  rev-parse 28db252c5:shared` = **`eaed8b350fccfa6c84358019fc42b87947c9199e`**. The fixtures at that commit:
+  - **`app/src/test/resources/fixtures/android-made-database/forager-emulator.db`**, the one for iOS (Android's own SQLite
+    3.50.6), blob `59a461c0ef36baa46aaea797493b562014d8e5ad`, SHA-256 `f835ed4ce3e2015b3e1b50170f7b437cbbfc35607771301634bf901ce940c463`;
+  - `app/src/test/resources/fixtures/android-made-database/forager-robolectric.db` (Robolectric, SQLite 3.44.3), blob
+    `f288885653e89c2a7d7f218e9be0824aab101b5c`, SHA-256 `ec1fd87e1ca57b7540613c4a78aaba214bec01a6db698219c03ca0a4580341c3`.
+  - The expected values: `app/src/test/.../data/repository/AndroidMadeDatabase.kt`; the reading to repeat:
+    `AndroidMadeDatabaseTest.assertReadsBack`. Both files are in WAL mode: copy before opening.
+  Later report commits change nothing under `shared/` or the fixtures.
+
+## 15. Evidence, against the predictions of sections 8 and 13
+
+### Runs, all `workflow_dispatch` started by hand
+
+- **Baseline, run 47278636817**, `shared-repositories-baseline` (a throwaway pointer at `816905ba3`, whose code is
+  `pre-main`'s). Attempt 1: lint (144858482145) failed at configuration in 19 s, "Plugin [id: 'org.jetbrains.kotlin.android',
+  version: '2.4.21', apply: false] was not found", before any lint ran (an outside failure, as the earlier pieces saw);
+  failed jobs rerun; **attempt 2 success**. Read: build 144858482051, Street 144858482126 (attempt 1), lint 144869923184,
+  release 144858482424.
+- **Move, run 47279336976**, `shared-repositories` at `28db252c5`. Attempt 1: release (144860795525) failed the same way,
+  "…'org.jetbrains.kotlin.android', version: '2.4.21'… was not found", BUILD FAILED in 19 s; failed jobs rerun; **attempt 2
+  success**, every job. Read: build 144860795800 and Street 144860796033 (attempt 1), release 144869997646, lint 144870048106.
+- **Planted, run 47279362157**, `shared-repositories-revert` at `6abada680` (one commit on the move: P1, P2, P3; never
+  merged). Failure, as planted; build 144860878316 and Street 144860878668 failed on tests, every other job green.
+
+Scripts (scratch, not committed): the earlier pieces' `cases.py`; `dexdump` from build-tools; `ReadStable.java`; job logs
+through the REST API; downloads each in its own folder, Python with `-I`.
+
+### 1. Compile: **held**
+
+No ` e: ` line in any job of the three runs. `:shared:compileCommonMainKotlinMetadata` "BUILD SUCCESSFUL in 4s" in the
+move's build job ("5s" in the baseline's). Actionable tasks equal: build "47 actionable tasks: 47 executed", the metadata
+step "4 executed", tests "42: 24 executed, 18 up-to-date"; Street 47 and "42: 15 executed, 27 up-to-date". Sorted Kotlin
+`w:` lines identical as sets: build 1,704 and 1,704, Street 1,677 and 1,677, release 50 and 50.
+
+### 2. E1, per-case list: **held**
+
+Baseline 7,697 rows (7,673 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); move 7,702: every baseline row present
+with the same outcome, and the only new rows are `AndroidMadeDatabaseTest`'s 5, all `pass`, in `testDebugUnitTest`.
+Control (row 100 flipped, row 200 deleted): both detected. Street "1158 suites: {'tests': 7667, 'failures': 0, …}" to
+"1159 suites: {'tests': 7672, 'failures': 0, …}". **So CI's runner wrote the same Robolectric bytes as this machine** (the
+byte test passed in build and Street), and the committed emulator file matched its hash and read back.
+
+### 3. E2, the planted run: **held, exactly as pre-registered**
+
+Build job log read first: no ` e: ` line; "7678 tests completed, 21 failed, 24 skipped". Its per-case list (artifact
+`unit-test-report`, 7,702 rows, the same keys as the move's) has exactly 21 failures, all `testDebugUnitTest`, and they are
+the 21 named in section 13 item 3, no more and no fewer. P3's byte test names "the first byte where the committed fixture
+differs … expected:<null> but was:<81926>". The emulator hash test and the identical-source test stayed green. Street:
+"7648 tests completed, 21 failed" and "1159 suites: {'tests': 7672, 'failures': 21, …}". `origin/shared-repositories` holds
+the unplanted lines; the two branches differ in those three lines only (`git diff`, 3 insertions, 3 deletions).
+
+### 4. E3, where the classes are: **held**
+
+Both debug APKs: 27 dex files, 84,603,132 bytes, 46,793 classes. The 24 classes of section 5 moved: 23 from
+`classes13.dex` and 1 from `classes12.dex` to `classes2.dex`, which went from 324 to 348 classes, every one of them in the
+branch's `shared-jvm.jar` (340) or one of the 8 D8 lambdas of `ForagerDatabase_Impl` (as in the fix rule's APK); no `:app`
+class. No other class changed dex. (read, `dexdump`)
+
+### 5. `$stable` and `:app` bytecode: **held**
+
+The branch's local build (main sources equal to the trial's, `diff -r` of `app/src/main` and `shared/src`): 3,717 `:app`
+class files; against the base, only `AppUserAgent` and `AvailabilitySettingsUiKt` differ, each in the version string
+("1.0.5183+g30fb22c9.dirty" to "1.0.5184+g816905ba.dirty"). `ReadStable`: 1,131 classes, no load error, equal to the trial's
+and so to the base's for every class that stayed.
+
+### 6. Verifiers and jobs: **held**
+
+"Verified: credits/software.json covers all 198 modules…", "Verified: no test-only class or manifest entry in
+app-debug.apk." in build and Street of both runs, and "Verified: app/schemas/ is exactly what the build exported." in both
+build jobs. Lint: 15 issues each, identical by id, severity, message and locations (so the `androidTest` files added none).
+Release, Street, route cutter, map style, tile worker green.
+
+### 7. The metadata step's control
+
+Not repeated: the leaves' `shared-leaves-metadata-control` (run 47141906514) showed the step refuses a JVM-only call; this
+piece's trial 0 showed the unedited files need none.
+
+### Predictions scored
+
+Every item of sections 8 and 13 held as written; E2 to the name, 21 reds and no other. Not predicted: none. Outside
+failures: two, the same plugin-resolution one, each rerun alone.
+
+## 16. What this does not show
+
+- **A phone.** The emulator is Android's own SQLite in an API 37 Google image on x86_64, not a phone's build, CPU or
+  storage. That a phone writes these bytes is not shown; that it writes the same rows is inferred from the same code.
+- **iOS** reading either file: Forager-iOS's half.
+- **That the emulator file stays true to the code.** CI holds it to its hash and its values, not to what the emulator
+  would write today. A change to the write path that keeps the values would leave it stale while green; the Robolectric
+  byte check is what sees such a change, and differed from the emulator's file only in the version stamp at the time of
+  writing (section 12).
+- **The `androidTest` sources in CI:** no job compiles them. They compiled locally (`:app:assembleDebugAndroidTest`) and
+  ran on the emulator.
+
+## 17. Disclosures for sections 12 to 16
+
+**Confirmed against inferred.** Confirmed by reading or running: every run, job, artifact and count above; the emulator's
+fingerprint, SQLite version and two identical files; the two fixtures' two-byte difference and equal contents; the local
+controls; dex placement; lint equality. Inferred: that a phone would write the same rows.
+
+**Could not determine.** As section 16.
+
+**Premises that were wrong.** Mine: none of the predictions. The process slip of section 14 (`add60ad06` holding the
+renames) is mine and is recorded there.
+
+**Decided beyond scope.**
+- `AndroidMadeDatabase.kt` in two source sets with a test holding them equal, rather than a build change sharing one file.
+- The emulator file's names (`forager-emulator.db`, `forager-robolectric.db`) inside the directory the planner accepted, and
+  the emulator file pinned by its SHA-256 in `AndroidMadeDatabaseTest`.
+- `write` moved into `AndroidMadeDatabase` so both writers run the same text.
+- The throwaway branches `shared-repositories-baseline` and `shared-repositories-revert` stay on the remote, never merged.
+  The scratch worktrees (base, trial, revert) are removed at the end; the emulator was stopped.
