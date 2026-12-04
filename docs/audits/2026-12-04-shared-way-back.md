@@ -447,7 +447,9 @@ merged; it and the move differ in the two plant lines only.
 ### 4. E3, where the classes are: **held**
 Both debug APKs: 27 dex files, 46,794 class names, the same names. The 27 classes of the seven files moved from
 `classes12.dex` to `classes2.dex`, which holds `:shared`'s classes (`GeoDistance`, `ReturnWatch` there in both): 353 to 380.
-Normalized `dexdump` differs for 27 classes: 17 of the moved ones (their `$stable` and `@StabilityInferred` gone), the 7
+Normalized `dexdump` differs for 27 classes: 17 of the moved ones (the classes lost `$stable` and `@StabilityInferred`;
+the file facades differ only in debug local-variable names of inlined lambdas, `it\1` against `it`, read for
+`RouteLineKt`, `PathHomeKt`, `ClimbAllowanceKt`; `:app`'s compiler marks inline scopes, `:shared`'s does not), the 7
 stability-only classes of section 6, and the version classes `BuildConfig`, `AppUserAgent`, `AvailabilitySettingsUiKt`.
 No D8 lambda renumbered.
 
