@@ -37915,3 +37915,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The planner's technical calls:** the fixture stays in WAL mode as the live database is (iOS copies it before opening); the coder's path `app/src/test/resources/fixtures/android-made-database/`; the read-back test and the third plant kept.
 **Also:** `pre-main`'s push run 47260390895 at 30fb22c9a failed on a corrupt Build-Tools 36 download from Google before Gradle ("Error on ZipFile unknown archive"), an outside failure; the planner reran its failed job.
 **Notes:** Written by the port's planner by hand. Next free ID -2269.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2269
+**Timestamp:** 2026-12-04T06:43:13Z
+**Continues:** 2026-09-28-2268, 2026-09-28-2266
+**Title:** The repositories in `:shared` with an emulator-written fixture and a Robolectric byte check; every check as predicted
+**Commits:** 816905ba3 (report), add60ad06 (prediction and emulator facts; it also carries the four renames staged by `git mv`, so `:app` does not compile at that commit: a slip, not rewritten, no CI run on it, not the pin), 28db252c5 (the move: one `internal` removed, 4 test files, 2 fixtures), 22c90b6eb (evidence). Throwaway: `shared-repositories-baseline`, `shared-repositories-revert` 6abada680.
+**What the planner verified:** run 47279336976 at 28db252c5 success on attempt 2 (a plugin "not found" in attempt 1); the planted run 47279362157 failure, "7678 tests completed, 21 failed" and "7648 ... 21 failed"; `28db252c5:shared` is eaed8b350fcc…; the emulator fixture's sha256 at 28db252c5 is f835ed4c…c463. `pre-main`'s push run 47260390895 success on its rerun.
+**The coder's findings, not re-derived:** the emulator (API 37, `google_apis_playstore_ps16k/x86_64`) writes SQLite 3.50.6, two runs byte-identical; the Robolectric file (SQLite 3.44.3) differs only in header bytes 98-99, every row and the schema equal; CI writes the same Robolectric bytes as the rig; the emulator file held by its hash in a unit test and read back every run; 7,697 to 7,702 rows, every baseline row unchanged; 24 classes into the shared dex; no `:app` `$stable` change.
+**For Forager-iOS:** pin 28db252c5, tree eaed8b350fcc…, fixture `app/src/test/resources/fixtures/android-made-database/forager-emulator.db`.
+**Next:** an independent review; the PR into `pre-main` on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2270.
