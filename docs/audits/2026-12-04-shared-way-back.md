@@ -1,0 +1,289 @@
+# Step 1's F: the way back along the walked track into `:shared`: pre-build report (dispatch 2026-12-04-04)
+
+Dispatch: `prompts/preserved/2026-12-04-04-shared-way-back.md` on `records-after-173`, read from the file itself. Intent
+RECORD -2278; the owner's word RECORD -2276, verbatim: **"F: the way back"** (asked what runs next, 2026-12-04, among four
+chosen). `CLAUDE.md` and `.claude/skills/modular-code/SKILL.md` read from `origin/pre-main`; the leaves, fix-rule and
+`ReturnWatch` reports (`docs/audits/2026-12-03-shared-leaves.md`, `2026-12-03-shared-fix-rule.md`,
+`2026-12-04-shared-return-watch.md`) read for their method and findings. Research R-1 read from Forager-iOS
+`research/step1-recording`, sections 1.3, 1.4 and 5.
+
+**Outcome of this report: it stops here, on one question for the owner (section 9, Q1): which walk the replayed-walk
+check replays.** Q2 asks the owner to confirm that three more `:app` classes reading unstable is inside RECORD -2248's
+acceptance; my reading is that it is, labelled as mine. The move itself needs nothing else: it is measured in a scratch
+trial (sections 2 to 7) and ready as section 10 lists. Nothing has moved on this branch.
+
+Every claim is marked (read), (measured) or (inferred), or says it could not be determined. "Measured" means a local build
+in a scratch worktree of this clone, detached at `d3149e27e`, never committed; section 13 lists them.
+
+## 1. Base and branch
+
+- `origin/pre-main` is `d3149e27e` (read, fetched at the start and again before this commit), the merge of PR #526 (step
+  1's E); RECORD -2275 names it.
+- Branch `shared-way-back` cut from it, in its own worktree of this clone (the main checkout is on `ci-cache`).
+- `:shared` today (read): 68 Kotlin files in `commonMain`; all of R-1's layers 0 to 6 are there, including `TrackSelfJoin`
+  (`joinedTrackRoute`), `RouteLookahead` (`lookaheadIndex`), `MovingPace`, `BarometricHeight`, `NetworkProviderFix`,
+  `LiveFixGate` and `ReturnWatch`.
+
+## 2. The closure, measured one compile at a time
+
+The seven files of the dispatch's scope, 909 lines (read, whole):
+
+| File | Lines | Declares |
+|---|---|---|
+| `domain/ClimbAllowance.kt` | 114 | `CLIMB_ALLOWANCE_SECONDS_PER_METER`, `WayBackClimb`, `climbAllowanceMillis`, `isBarometricTrack`, `barometricTrackHeightsOrNull`, `climbAlongRoute`, `bankedClimb` |
+| `domain/ComputeTrackStatisticsUseCase.kt` | 116 | `ComputeTrackStatisticsUseCase`, `ElevationHysteresis` |
+| `domain/PathHome.kt` | 188 | `pathHome`, `nextHopBand`, `HopBand`, `PathHome`, the four `HOP_*` constants |
+| `domain/RouteLine.kt` | 68 | `RouteLine`, `RouteLinePart`, `RouteLinePartKind`, `nextRouteLine` |
+| `domain/TrackHeights.kt` | 80 | `trackHeights`, `smoothedGpsHeights`, two constants |
+| `domain/ReturnWalkingTime.kt` | 152 | `returnWalkingTime`, `returnWalkingTimeAlong`, `ReturnWalkingTime`, `DegradeReason`, `WithholdReason`, `UNDER_MEASURED_EXCLUSION_FRACTION` |
+| `domain/RouteHome.kt` | 191 | `RouteHome`, `RouteWithheldReason`, `ROUTE_LOOKAHEAD_METERS`, `routeHome` |
+
+**Trial 0, the seven `git mv`'d unedited into `shared/src/commonMain/kotlin/...`, packages unchanged (measured):**
+`:shared:compileCommonMainKotlinMetadata` BUILD SUCCESSFUL, no `e:` line, first time. So **the closure is the seven
+files and nothing else**: every name they use beyond each other is already in `:shared` (`LatLng`, `Track`,
+`TrackPoint`, `Waypoint`, `TrackStatistics`, `GeoDistance`, `joinedTrackRoute`, `lookaheadIndex`, `movingPace`,
+`barometricHeights`, `FixFreshness`, `LIVE_FIX_MAX_ACCURACY_METERS`, `isMostlyNetworkFixes`, `hasNoUsablePoints`). R-1's
+reference cycle is real (read: `PathHome` names `WayBackClimb`; `ClimbAllowance` names `ComputeTrackStatisticsUseCase`'s
+`ElevationHysteresis`; `TrackHeights` names `isBarometricTrack`; `RouteHome` names `PathHome` and `RouteLinePart`;
+`RouteLine` names `RouteHome`), so they move together, and with `ReturnWalkingTime` and `RouteHome` (layer 8) in the same
+move nothing is split.
+
+Then `:shared:jvmJar :app:compileDebugKotlin :app:compileDebugUnitTestKotlin` (measured): main compiled; the unit-test
+compile failed with exactly two errors, both one name (section 4):
+
+```
+e: domain/BarometricHeightTest.kt:164:22 Cannot access 'fun smoothedGpsHeights(points: List<TrackPoint>): List<Double?>': it is internal in file.
+e: domain/BarometricHeightTest.kt:166:22 Cannot access 'fun smoothedGpsHeights(...)': it is internal in file.
+```
+
+**Trial 1, with that one `internal` removed (measured, `--rerun-tasks`):** metadata, `:shared:jvmJar`, `:app` main and
+unit-test compiles BUILD SUCCESSFUL, no `e:` line. `:app:compileDebugAndroidTestKotlin` also compiled (the CI step
+"Compile the instrumented tests"; no `androidTest` file names any moved declaration, `git grep`, read).
+
+**"What else the walked-track way back needs."** In R-1's 44-file walked-track set (section 1.4), these seven are the last
+not yet in `:shared` (read: layers 0 to 6 are all there, section 1). The production callers stay in `:app` and are other
+pieces (read, `git grep`): `routeHome` is called by `ui/track/TrackRecordingRouteTicks.kt` (the ViewModel's route tick,
+R-1's step J), `returnWalkingTime` by `domain/SundownWatch.kt` (sundown, not in step 1), `pathHome` by `SundownWatch.kt`,
+`wayhome/WayHomeWatch.kt` and the ViewModel. So after F the iOS app has the way back's arithmetic but **no caller of it**
+until its screen (J) or a sundown piece arrives; the reachability on iOS is J's question. The trail way home's users of
+these names (`wayhome/FindWayHomeUseCase.kt`, `WayHomeHeights.kt`, `WayHomeProgress.kt`, `WayHomeAhead.kt`, `WayHome.kt`,
+`routedata/RegionRouteData.kt`, `route/RouteLegElevation.kt`) stay in `:app` as the owner ruled ("Walked track first",
+Forager-iOS RECORD -244) and compile against `:shared` unchanged (measured, trial 1).
+
+## 3. JVM-only uses
+
+None (read, every line of the seven, and measured: the common-metadata compile, which resolves against the common
+standard library only, accepted them unedited). No `java.*` import, no `Math.`, no `System.`, no `synchronized`, no
+`String.format`; `kotlin.math.abs` and `roundToLong` are common. R-1's "none found" for layers 7 and 8 holds.
+
+## 4. `internal` names
+
+- `smoothedGpsHeights` (`TrackHeights.kt:38`) is `internal` and used from `:app` tests only:
+  `BarometricHeightTest.kt:164`, `:166` (read, `git grep`; measured: the two errors above). **Edit: `internal` removed.**
+  It becomes public API of `:shared`. No main-code user outside its file.
+- No other `internal` in the seven (read). `private fun symmetricWindow` (`TrackHeights.kt:62`) stays private.
+
+## 5. Cross-module smart casts
+
+None (measured): no `e:` line in any compile of trial 1, and `:app`'s Kotlin warnings are **1,660 in the base and 1,660
+in the trial, the same lines** (sorted, paths normalised; base `d3149e27e` built in a second worktree with
+`--rerun-tasks`). The leaves' one smart-cast break (a test reading `Track.endedAtEpochMillis`) does not recur.
+
+## 6. `$stable` and the stability file
+
+Measured with `ReadStable.java` (every `:app` class's static `$stable`, `:app`'s debug runtime classpath and
+`android.jar`) and the Compose compiler's reports (a local, uncommitted reports block in both worktrees), compared by
+`stab.py`.
+
+**What leaves `:app`:** 11 classes that carry `$stable`: **7 with `0`** (`ComputeTrackStatisticsUseCase`,
+`ElevationHysteresis`, `ReturnWalkingTime.Withheld`, `RouteHome.Withheld`, `RouteLine`, `WayBackClimb.Measured`,
+`WayBackClimb.NoBarometer`) and **4 with `8`** (`PathHome`, `ReturnWalkingTime.Estimate`, `RouteHome.Ahead`,
+`RouteLinePart`). 1,129 classes with `$stable` in the base, 1,118 in the trial, no load error in either.
+
+**Without stability lines (trial 1):** 4 `:app` classes go from `0` to `8`: `AvailabilityScreenNavigation`,
+`WaypointRouteShown`, `MapOverlayContent`, `RouteOnMap`. The reports show 7 classes `runtime` to `unstable`.
+
+**With the 7 stable classes added to `app/compose-stability-shared.conf` (trial 2), the mechanism the owner ruled
+(RECORD -2248) and the file's own rule ("A class moved to :shared later is added here only if it was stable"):**
+- `WaypointRouteShown` returns to `0` (`runtime` to `stable` in the report).
+- **3 classes stay changed, `0` to `8`:** `AvailabilityScreenNavigation`, `MapOverlayContent`, `RouteOnMap`. The reason, read
+  from the reports, is the leaves' (their section 5): in the base the compiler wrote `RouteOnMap` as `Runtime(RouteLine)`
+  alone and left out its uncertain `straight: List<LatLng>?`; with `RouteLine` certain, `Uncertain(List)` is what is left.
+  `MapOverlayContent` and `AvailabilityScreenNavigation` take theirs from `RouteOnMap` and `RouteLine` the same way.
+  These are the same three E's option A measured (its report, section 3).
+- Composables: 475 in both, **no parameter's stability changed**; metrics equal (skippable 994, known-stable arguments
+  18,786, unknown 1,069, known-unstable 132). Composables taking the three directly (read, report):
+  `AvailabilityScreen` and `AvailabilityScreenFrameCall` (`navigation`), `MapDataRefresh` and `SightingsMap` (`route`).
+- **What it changes at run time (inferred, as the leaves):** strong skipping is on, so those parameters are compared by
+  identity instead of `equals` when their `$stable` reads `8`: a `RouteOnMap` built afresh but equal recomposes
+  `SightingsMap` and `MapDataRefresh` where it skipped before. Work, not output.
+- **`:app` class files** (trial 2 against the base, by hash then `javap -c -p -v`): 7 differ, all in their stability
+  only (`$stable`'s static initialiser and the constant pool's numbering): `AvailabilityScreenNavigation`,
+  `CompactMapNavigation`, `CompactScaffoldMapInputs`, `WaypointRouteShown`, `CartographyEntryEdits`,
+  `CartographyEntryOpening`, `RouteOnMap`. 27 class files leave (the seven files' classes and facades); none is added. No
+  composable's class file differs.
+
+This is the residue the leaves priced and the owner accepted under RECORD -2248 ("accepting that 10 classes stay unstable
+(extra recomposition only, to be measured again)"), now 3 more. **My reading** is that it is inside that acceptance and
+needs no new choice; it is put to the owner as Q2 only because the acceptance named a number.
+
+## 7. The tests that exercise each file
+
+No test moves (`shared/build.gradle.kts`: "No tests live here"). Direct test files (read; scanned by script for the 13
+characters Kotlin/Native refuses in a backticked name, and for JVM-only APIs); "test files naming it" counts files under
+`app/src/test` naming the file's declarations (`git grep -E`):
+
+| File | Test files naming it | Direct tests: cases, refused names, JVM-only |
+|---|---|---|
+| `ClimbAllowance` | 7 | `ClimbAllowanceTest` 5, 3, JUnit 4 only; `ClimbAllowanceCostTest` 1, 1, **`System.nanoTime` (`:37`, `:39`) and `String.format` (`:57`)**, a timing test |
+| `ComputeTrackStatisticsUseCase` | 16 | `ComputeTrackStatisticsUseCaseTest` 11, 5, JUnit 4 only |
+| `PathHome` | 13 | `PathHomeTest` 11, 5, JUnit 4 only |
+| `RouteLine` | 16 | `RouteLineTest` 5, 5, JUnit 4 only |
+| `TrackHeights` | 3 | `TrackHeightsTest` 5, 3, JUnit 4 only; `BarometricHeightTest` (`smoothedGpsHeights`, section 4) |
+| `ReturnWalkingTime` | 8 | `ReturnWalkingTimeTest` 12, 3; `ReturnWalkingTimeAlongTest` 2, 1; JUnit 4 only |
+| `RouteHome` | 8 | `RouteHomeTest` 12, 9, JUnit 4 only |
+
+None uses `@RunWith` (read). Trial 2's whole `:app` unit suite (measured): **7,680 tests, 24 skipped, 5 failures, the same
+5 sundown-line UI tests that fail on this machine at the base** (E's report, section 8: `RouteCardOn…Font20…` three,
+`RouteCardSundownStepsAsideFont20Test`, `NextTurnRightPartSettlesTest`; CI passes them). Every direct class above: 0
+failures.
+
+## 8. The replayed-walk check (R-1's step F evidence)
+
+R-1, section 5, row F: "one stored walk replayed (a fixture without positions in the repository's text) giving the same
+route on both". What it would take, as far as this side can say:
+
+- **What is compared:** `routeHome`'s and `pathHome`'s results for one walk at chosen moments: the route's point indices
+  (`joinedTrackRoute(...).route`), `joinsOnRoute`, `trackMeters`, the lookahead's index along the route, `hopBand`,
+  `WayBackClimb`, and `returnWalkingTime`'s `walkingMillis` and degrade reasons. Android writes them; the iOS repository
+  replays the same walk and compares. Indices, counts and metres carry no position, so the expected-output file holds
+  none.
+- **Exactness (inferred, not measured):** `GeoDistance` runs on `kotlin.math`, which is the JVM's on Android and the
+  platform's `libm` under Kotlin/Native; their last bits can differ. Indices and counts can be compared exactly only if no
+  route choice is a tie at the last bit; metres need a stated tolerance (I would propose 1 mm on a route's length).
+  `TrackSelfJoin`'s shortest-route search breaks ties by its own heap order (the leaves' report), the same code on both,
+  so equal distances choose the same way; nearly-equal ones could in principle differ.
+- **Which walk is the open question (Q1).** "Stored walk" reads as a walk the app recorded; the standing rule is no
+  positions in any repository (e.g. `prompts/preserved/2026-10-06-01.md:111`, "No coordinates, addresses, databases…").
+  No stored walk is available to this session (`~/Zynergy/device-evidence` does not exist here; read). The options and
+  what each needs are in section 9.
+
+Nothing of the check is built; it is not in this piece's build list (the dispatch names E1, E2, E3, the verifiers,
+`$stable`, the CI steps and the pin), so it waits on Q1.
+
+## 9. Questions for the owner
+
+**Q1, the replayed walk: which walk, and in this piece or later.**
+- (a) **A made-up walk.** An `:app` test builds a walk from a fixed seed and a few shape figures (out along a path, a
+  loop that crosses itself so the self-join fires, a switchback, barometric pressures), writes it as a fixture file of
+  points relative to a made-up origin, and writes Android's results beside it (section 8's list). No real position at
+  all; the walk's shape is mine to design. Built in this piece, after the move.
+- (b) **One of the owner's recorded walks, with its place removed.** Each point kept as metres east and north of the
+  first point, with its time and pressure; the replay puts it at a made-up origin. The real shape of a real walk enters
+  the repository, but no coordinate. It needs the owner to supply the walk (none is reachable here) and to accept the
+  shape in the repository.
+- (c) **Not in this piece.** The move goes ahead with the evidence the dispatch lists; the replay is dispatched with the
+  iOS half of F.
+- My recommendation, as mine: (a), because it needs nothing from the owner's data and can be designed to include the
+  cases that could fail it (a self-join, a near-tie, a barometric track). Not marked as the owner's.
+
+**Q2, three more `:app` classes reading unstable (section 6).** The owner's word, RECORD -2248: "Accept all four
+(Recommended)", a stability configuration in `:app` "accepting that 10 classes stay unstable (extra recomposition only,
+to be measured again)". This piece adds seven stable classes to that file and leaves three more `:app` classes
+(`AvailabilityScreenNavigation`, `MapOverlayContent`, `RouteOnMap`) reading unstable; no composable parameter or metric
+changes. First option: as ruled in -2248, the file grows and the three are accepted. My reading is that -2248 already
+covers it.
+
+## 10. The move, ready (what the move commit will hold, unless Q1 or Q2 change it)
+
+- `git mv` of the seven files to `shared/src/commonMain/kotlin/com/zynergylabs/forager/app/domain/`, packages unchanged.
+- `TrackHeights.kt`: `internal` removed from `smoothedGpsHeights`, its KDoc saying why (`:app`'s `BarometricHeightTest`).
+- Comment-only, as the review asked of E (`925218fa7`): two KDoc links to `:app` names `:shared` cannot see become plain
+  text: `[CompassTrustJudge]` (`PathHome.kt:31`) and `[heightProfileOf]` (`TrackHeights.kt:7`).
+- `app/compose-stability-shared.conf`: the 7 stable classes of section 6, one per line.
+- No other file; no test edit; no build-file change.
+- Modular-code answers: no file changes size beyond a comment line; nothing over 800 lines; no new file; nothing
+  order-dependent moves (no composable, Back handler or effect).
+
+## 11. Mechanism prediction (nothing below has run on a move commit)
+
+Informed by trials 1 and 2 and by the plants run on trial 2's tree (section 13): both plants applied by `sed`, the full
+`:app` unit suite run (build log: no `e:` line), the files then restored from copies saved before the edit and checked by
+`sha256sum -c`.
+
+1. **Compile.** No ` e: ` line in any job; the metadata step green; `:app` Kotlin `w:` lines equal to the baseline's, sorted,
+   in build and Street (1,660 and 1,660 locally); the instrumented-test compile green.
+2. **E1.** Against a baseline run at `pre-main`'s code: every row present with the same outcome; no new row; no row gone.
+   The five sundown-line tests that fail on this machine pass in CI, as they did for E.
+3. **E2, on a throwaway `shared-way-back-revert` from the move commit, one commit, two plants:**
+   - **P1, `PathHome`:** `nextHopBand`'s counted-band leave rule, `else -> hopMeters >= HOP_LEAVE_BELOW_METERS`
+     (`PathHome.kt:140`), becomes `else -> hopMeters > HOP_ENTER_ABOVE_METERS`: the hop band loses its hysteresis (the
+     owner's restored ruling). **Reds, three:** `PathHomeTest` "a hop hovering around 25 m stays counted once entered,
+     rather than flickering" ("expected:<[COUNTED, COUNTED, COUNTED, COUNTED]> but was:<[COUNTED, NONE, COUNTED, NONE]>",
+     `:168`); `PathHomeTest` "a counted hop leaves the band only below 20 m, and a far hop only below 45 m"
+     ("expected:<COUNTED> but was:<NONE>", `:180`); `SundownWatchWayHomeTest` "the track's hop band is carried while the
+     way home is in use, so a fallback starts from it" ("precondition: the hop is counted from COUNTED", `:99`).
+   - **P2, `RouteHome`:** the lookahead's start, `hopMeters + ROUTE_LOOKAHEAD_METERS` (`RouteHome.kt:179`), becomes
+     `ROUTE_LOOKAHEAD_METERS`: measured from the stored point, not the walker's assumed place (the planner's ruling,
+     option B). **Reds, three, all `RouteHomeTest`:** "out and back with the stored track 22 m behind the walker - the
+     lookahead is still 25 m ahead of them" (`:64`, "(22 + 25) m along from the stored point…"); "a walker 30 m off the
+     path is still on the route, and is pointed about 45 m up it, as the rule does" (`:137`); "a path that winds hard
+     inside the lag - the lookahead lands behind the walker, as ruled" (`:209`); each failing in `assertNear`
+     (`RouteHomeTest.kt:275`).
+   - So **exactly 6 reds** in `testDebugUnitTest` in the build job and the same 6 in Street; none in
+     `testDebugUnitTestOlderSdks`. Measured locally: those 6 and the 5 machine-only sundown-line tests, nothing else.
+4. **E3.** The seven files' classes leave the `:app` dex files for the dex holding `:shared`'s classes; dex file count
+   unchanged; no class name added or gone overall. D8's synthetic lambdas compared as a multiset.
+5. **`$stable`:** as trial 2 (section 6): 11 classes gone; 3 `:app` classes `0` to `8`; no composable parameter changed;
+   skippable 994.
+6. **`:app` bytecode:** the 7 classes of section 6 (stability only), plus the version-string classes (`BuildConfig`,
+   `AppUserAgent`, `AvailabilitySettingsUiKt`); nothing else.
+7. **Verifiers.** Both "Verified" lines in build and Street with the baseline's module count (no dependency added); the
+   schema-export check unchanged; lint's issues equal; release, route cutter, map style, tile worker green.
+8. **The metadata step:** green; it cannot show a refusal for this piece, since trial 0 compiled unedited (the step's own
+   control is the leaves').
+9. **The pin:** the move commit and `git rev-parse <commit>:shared`, after its CI run is green.
+
+## 12. What this cannot show
+
+- The iOS compile of the seven (no macOS host here; the iOS repository's half). Shown: the common-metadata compile.
+- Whether `kotlin.math` gives the same last bits on Kotlin/Native (section 8); that is the replay's job.
+- The three classes' extra recomposition on a phone.
+
+## 13. What was run locally, and where
+
+Scratch worktrees of this clone under the session's scratchpad, detached at `d3149e27e`, never committed or pushed: `trial`
+and `wbbase`. Gradle 9.7, JDK 21 from `Android/env.sh`, `--offline`, `-Pkotlin.compiler.execution.strategy=in-process`; a
+local Compose reports block in both.
+- Trial 0: the seven moved unedited; the metadata compile; then `:shared:jvmJar :app:compileDebugKotlin
+  :app:compileDebugUnitTestKotlin` (the two `smoothedGpsHeights` errors).
+- Trial 1: `internal` removed; all four compiles with `--rerun-tasks`; the base the same in `wbbase`; warnings compared.
+- `$stable`: both with reports and `printCp`; `ReadStable` and `stab.py`; trial 2 with the 7 lines; class hashes and
+  `javap`.
+- Trial 2: `:app:compileDebugAndroidTestKotlin :app:testDebugUnitTest` (7,680 tests, the 5 machine-only failures).
+- Plants: P1 and P2 by `sed` on copies saved first, the full unit suite (11 failures: the 6 named and the 5 machine-only;
+  build log without `e:`), restored from the copies, `sha256sum -c` OK, `git diff` showing only trial 2's edits.
+
+## 14. Disclosures
+
+**Confirmed against inferred.** Confirmed by reading: the seven files whole; their users by `git grep`; the test files'
+names, imports and JVM-only calls; the `androidTest` tree's names. Confirmed by measuring (scratch): the closure (trial 0);
+the one `internal`; the compiles of trial 1 for metadata, JVM, `:app` main, unit tests and instrumented tests; the warnings;
+`$stable` of every `:app` class with and without the 7 lines; the reports and metrics; the class-file differences; the full
+suite; the plants' reds. Inferred: the run-time effect of the three classes (work, not output); the last-bit question of
+section 8.
+
+**Could not determine.** The iOS compile; whether `kotlin.math` agrees to the last bit across platforms on a real walk;
+whether any stored walk exists for option (b), or where.
+
+**Premises that were wrong.**
+- None in R-1's section 1.4 for layers 7 and 8: "none found" holds, and the reference cycle is real. R-1 counted no
+  `internal`; there is one, `smoothedGpsHeights`, used by a test (E's report had found it for option A).
+- The dispatch's "what else the walked-track way back needs": nothing else in `domain`; but the moved code has no caller
+  on iOS until step J or a sundown piece (section 2), which is a reachability fact, not a missing file.
+- The dispatch lists the replayed-walk check in the report and not in the build; R-1 lists it as F's evidence. Which walk
+  it is cannot be settled here (Q1).
+
+**Decided beyond scope.** The two plants' places and forms (chosen to hit an owner's ruling in each file: the hop band's
+hysteresis, the lookahead from the walker's assumed place); the two KDoc links in section 10 (comment-only, after E's
+review); section 8's comparison list and tolerance, proposed only.
