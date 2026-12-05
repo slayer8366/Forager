@@ -155,3 +155,40 @@ id (from the reference documentation, quoted from memory); that the malformed-in
 guard can leave the service running with nothing recorded. **Premises that were wrong.** None in the dispatch:
 `:345` is the unconditional `stopSelf()` it names. **Decided beyond scope.** The info log when Android declines; the
 halt path left alone and named instead.
+
+## 3. After the review (RECORD -2294), before building
+
+The review is `docs/audits/2026-12-05-late-stopself-guard-review.md` on `review-late-stop-guard` (392b1c5e5): no
+blocking finding. The owner, verbatim: **"Guard halt too, tighten N1, merge (Recommended)"**, and for the queued start
+the review's N2 left to a device, **"At the promotion phone check (Recommended)"**.
+
+### 3.1 S1: the halt path gets the same guard
+
+`halt` (`TrackRecordingService.kt:297-308` at 7f10fe1fe) reports the halt, then in a coroutine ends the track and calls
+`stopSelf()` unconditionally; it is reached from `onStartCommand` only, for a start refused for want of location
+permission (`:143`) or refused a foreground start (`:183`) [R]. A start delivered and accepted before that write ends
+would have the service stopped under it, as section 1.1 says. The change mirrors section 2.1's: `halt` captures
+`latestStartId` before its launch (the refused command's own id, set at `:122`) and ends with
+`stopSelfResult(capturedId)`, logging (info) when Android declines. Nothing else in `halt` moves.
+
+**The test, red on the current head.** A third case in `TrackRecordingServiceLateStopTest`, through `onStartCommand`:
+start 1 for track C with the location permission denied, so it halts, with the halt's coroutine held by the seams'
+dispatcher; the permission granted; start 2 for track D, which records; the halt's coroutine released. Asserted: the
+halt's stop request names start id 1, older than D's 2, so Android refuses it; and D's own stop (3) names 3.
+**Predicted on 7f10fe1fe: red,** "expected:<1> but was:<0>" (`stopSelf()`, no id). Pushed as
+`recording-late-stop-guard-halt-base` (the current head plus the test only) to show it red in CI.
+
+**The plant,** on a throwaway `recording-late-stop-guard-halt-revert`: `halt` reads `latestStartId` inside its
+coroutine instead of capturing it. **Predicted: red** on the new case only, "expected:<1> but was:<2>" (D's id).
+
+### 3.2 N1: the ordinary stop asserts exactly the latest id
+
+The ordinary-stop case's "0 or 2" becomes exactly 2, so it also fails if the guard is reverted. Predicted: green on the
+guard; on 7f10fe1fe's code it would be green already (the guard is there), and on the race base it would be red.
+
+### 3.3 Not in this piece
+
+N2 (the queued, undelivered start) goes to the promotion phone check, as the owner chose. N3 (a second Stop during the
+end write, old behaviour) and N4 (a sticky restart with no intent, old behaviour) are unchanged. N5: the head run's
+attempt 2 lint failure (job 145551627913) was "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] was not
+found", read from its log; attempt 3's was a Maven 429 for `nativeruntime-dist-compat-1.0.18.jar`.
