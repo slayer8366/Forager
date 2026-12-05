@@ -172,8 +172,6 @@ class RecordingSession(
     private inline fun <T> guardWatch(what: String, fix: TrackPoint, call: () -> T): T? =
         try {
             call()
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
             log.warn("$what failed on the fix at ${fix.timestampEpochMillis}; the point is still recorded and the next fix tries again.", e)
             null
