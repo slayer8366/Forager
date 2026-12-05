@@ -38244,3 +38244,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-05, verbatim choice:** **"Move it to :shared (Recommended)"** (rejected: "Copy it into iOS").
 **Dispatch:** prompts/preserved/2026-12-05-03-abandoned-tracks-shared.md.
 **Notes:** Written by the port's planner by hand. Next free ID -2296.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2296
+**Timestamp:** 2026-12-05T07:24:25Z
+**Continues:** 2026-09-28-2293
+**Title:** The Stop and X confirms reviewed, nothing blocking; the owner: fix S1 to S3, set Stop apart with a spoken title, and a waypoint started during a return asks too
+**Built:** `record-stop-confirm` head 15f78cbfd, run 47486100114 success on attempt 2 (7747 tests, 0 failures); pre-code run 47473989165, 12 of 16 red; plant 558460254, run 47483644337, 16 failed as predicted. Verified by the planner from CI; `TrackRecordingService.kt` untouched.
+**The review:** `docs/audits/2026-12-05-stop-and-exit-confirm-review.md` on `review-stop-confirm`, de0385baf, a different model. Blocking none; the rulings match the code; the 30 adjusted routing tests not loosened. S1: `returnExitAsks`'s `!isArrivalHeld` and `!isNavigatingToWaypoint` untested (confirmed by the planner, `ReturnExitConfirm.kt`); S2: the report omits the head run and misquotes totals; S3: the prompt's outside-tap dismiss and Back with the sheet up untested. Notes N1 to N8; N4: starting a waypoint navigation during a return pauses it with no prompt.
+**The owner's words, 2026-12-05, verbatim choices:** **"Fix S1–S3, then merge (Recommended)"** (rejected: "Fix S2 only, merge", "Merge now"); the sheet: **"Set Stop apart + spoken title"** ("Stop recording" in the error colour, a TalkBack-only pane title such as "Stop recording?", no visible title or new visible words; rejected: "As ruled, no change"); a waypoint started during a return: **"Ask 'Exit navigation?' too"** (rejected: "Leave it as is").
+**Notes:** Written by the port's planner by hand. Next free ID -2297.
