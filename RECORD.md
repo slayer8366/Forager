@@ -38292,3 +38292,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** PR #530's checks, all eight green; a trial merge with pre-main after PR #529 clean.
 **The merge:** PR #530, merge commit 0e04af825 on pre-main; branch kept. `pre-main:shared` = 5dd0cda460098eac4e3c1aff568037141d86bf0a: the pin for Forager-iOS's W5 (J).
 **Notes:** Written by the port's planner by hand. Next free ID -2300.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2300
+**Timestamp:** 2026-12-05T09:59:48Z
+**Continues:** 2026-09-28-2296
+**Title:** The Stop and X confirms merged into pre-main (PR #531)
+**Done after the review:** c7bc64283 report 15 (every waypoint entry point reaches `startWaypointNavigation`); a50ba74ea tests (47494836249, 8 red); eaa8e1384 code (S1 tests for both clauses, which occur; S3 dismiss tests; "Stop recording" in the error colour and the pane title "Stop recording?"; Navigate during a running return asks "Exit navigation?"); b69dd5ecc results. The coder's reading, in report 15.1: "during a return" means a running return (not while "Arrived" is held or a waypoint has paused it), the X's rule; a one-condition change if the owner meant otherwise.
+**Verified by the planner:** head b69dd5ecc run 47499861416 success (attempt 2, an artifact download); plant 99445486c run 47495577088, 14 predicted reds; PR #531's checks all eight green.
+**The merge:** PR #531, merge commit 5afcc07f8 on pre-main; branch kept. For the promotion phone check: which pane title TalkBack speaks (Material's "Bottom Sheet" beside ours), the red row in sunlight, the sheet over the real map.
+**Notes:** Written by the port's planner by hand. Next free ID -2301.
