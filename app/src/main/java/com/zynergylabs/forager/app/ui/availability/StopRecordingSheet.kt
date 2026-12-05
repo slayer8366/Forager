@@ -64,15 +64,21 @@ internal fun StopRecordingSheet(
         contentColor = contentColor,
     ) {
         if (overMap) MapChromeSheetNavigationBar()
-        Column(
-            modifier = Modifier
-                .mapChromeContentColor(LocalContentColor.current)
-                .fillMaxWidth()
-                .padding(bottom = Spacing.lg),
-        ) {
-            StopRecordingSheetRow(stringResource(R.string.stop_recording_sheet_stop), STOP_RECORDING_SHEET_STOP_TAG, onStop)
-            StopRecordingSheetRow(stringResource(R.string.stop_recording_sheet_keep), STOP_RECORDING_SHEET_KEEP_TAG, onKeep)
-        }
+        StopRecordingSheetContent(onStop = onStop, onKeep = onKeep)
+    }
+}
+
+/** The sheet's two rows, in the ruling's order. Its own composable so a screenshot can draw it without the sheet's window. */
+@Composable
+internal fun StopRecordingSheetContent(onStop: () -> Unit, onKeep: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .mapChromeContentColor(LocalContentColor.current)
+            .fillMaxWidth()
+            .padding(bottom = Spacing.lg),
+    ) {
+        StopRecordingSheetRow(stringResource(R.string.stop_recording_sheet_stop), STOP_RECORDING_SHEET_STOP_TAG, onStop)
+        StopRecordingSheetRow(stringResource(R.string.stop_recording_sheet_keep), STOP_RECORDING_SHEET_KEEP_TAG, onKeep)
     }
 }
 
