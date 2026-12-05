@@ -41,5 +41,5 @@ internal fun recordingStopConfirm(
             overMap = overMap,
         )
     }
-    return if (isRecording) ({ asking = true }) else onToggleRecording
+    return onToggleRecording // PLANTED CONTROL (record-stop-confirm-revert): the Stop sheet bypassed. Never merge.
 }

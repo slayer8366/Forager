@@ -26,4 +26,4 @@ internal fun WaypointNavigationActions.withReturnExitConfirm(
 
 /** Whether the X and the lit Return ask before ending: during a return only, not while "Arrived" is held, not for a waypoint. */
 internal fun returnExitAsks(isReturning: Boolean, isArrivalHeld: Boolean, isNavigatingToWaypoint: Boolean): Boolean =
-    isReturning && !isArrivalHeld && !isNavigatingToWaypoint
+    false // PLANTED CONTROL (record-stop-confirm-revert): the return's X never asks. Never merge.
