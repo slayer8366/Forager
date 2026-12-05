@@ -424,3 +424,25 @@ and `AvailabilityScreenWaypointNavigateTest`: "51 tests completed, 8 failed", th
 tests and the pane-title test. Green before the code, as expected: the two S1 tests (the clauses exist) and the three S3 tests,
 which shows Robolectric can drive both windows: Back to the prompt's own `ComponentDialog`, a touch outside it, and Back to the
 sheet's own window. S3 is therefore tested here, not left for the phone; the plant (P4, P5) shows these tests can fail.
+
+## 17. This round's results
+
+| What | Commit | Run | Result |
+|---|---|---|---|
+| Tests alone, before the code | a50ba74ea | 47494836249 (filtered) | "51 tests completed, 8 failed", the 8 expected (section 16) |
+| **The code** | **eaa8e1384** | **47495527356** (attempt 2; attempt 1's Street-map job hit a Maven 429 on a Robolectric jar, failed jobs rerun once) | **every job green**: "Build, test, publish APK" 1175 suites, 7759 tests (the summary's, 24 skipped included), 0 failures; the Street-map job 1169 suites, 7729 tests, 0 failures, 24 skipped |
+| **The extended plant** | **99445486c** on `record-stop-confirm-revert` (eaa8e1384 merged, plus P1 to P5; the diff against eaa8e1384 is those six lines in three files) | **47495577088** | "Build, test, publish APK": **"7735 tests completed, 14 failed"**, no `e:` line: **exactly the 14 predicted** in section 16 (P1: the two S1 tests; P2: the two colour tests and the pane-title test; P3: the five N4 tests; P4: the prompt's outside touch and its own Back; P5: the sheet's scrim and its own Back). Its Street-map job hit "Plugin ... was not found" and was rerun once. |
+
+**Pane titles in the tree with the sheet up** (printed by the pane-title test, run 47495527356): `[Navigation menu, Bottom Sheet,
+Stop recording?]`. Material's own sheet title, "Bottom Sheet", is still on the sheet's surface beside the content's "Stop
+recording?" ("Navigation menu" is the drawer's). Which of the two TalkBack speaks when the sheet opens, or whether it speaks both,
+is a phone check; replacing Material's title is not possible from outside the sheet in this version [inferred: no parameter for
+it; Material's sources were not read].
+
+**Screenshots** updated from run 47495527356: `stop-sheet-light.png`, `stop-sheet-dark.png` now show "Stop recording" in the
+theme's error colour; the prompt pictures are unchanged in content.
+
+**Needs a phone, added to section 14's list:** what TalkBack says when the sheet opens (above); "Stop recording" in red legible
+in sunlight over the 80% sheet, light and dark; during a return, Navigate from a bubble, the details sheet, a Records row, a
+journal entry's map, the route card and a trip asks first, and Keep navigating leaves the walker where they were (the bubble or
+sheet the Navigate came from has already closed, as before; Navigate again to reopen it).
