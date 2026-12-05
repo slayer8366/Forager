@@ -38163,3 +38163,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-04, verbatim choices:** Stop: **"Confirm from the bottom"** (a bottom sheet "Stop recording" / "Keep recording", asked with the note that it would change Android too); the X while navigating: **"Option 1, but apply to Android also"** (option 1: "Ask 'Exit navigation?'"). Today on Android one tap stops and saves (`TrailheadControls.kt:124`), and the X ends navigation at once while the system Back asks.
 **Next:** a Forager dispatch for both, with the field-instrument and prior-art rules; not started.
 **Notes:** Written by the port's planner by hand. Next free ID -2289.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2289
+**Timestamp:** 2026-12-05T01:11:14Z
+**Continues:** 2026-09-28-2287
+**Title:** The recording session built as shape A; CI green, the planted controls red; to an independent review
+**What was built:** `RecordingSession` in `:shared` (the loop only: sampler, per-session buffer, barometer reading, collector, 30 s flush, the per-fix guard) behind three small interfaces, per the owner's "A: the loop only (Recommended)", "Accept it (Recommended)" and "Virtual-time tests (Recommended)" (-2287). Code commit 10c5a76a5 on `shared-recording-session`; report sections 11 to 13 at 9b53a9abb and 76594caeb.
+**Verified by the planner from CI:** run 47450861533 on 10c5a76a5, success, attempt 1; the plant branch `shared-recording-session-revert` 2a5dbb6a3, run 47450864769, failure, "7700 tests completed, 15 failed"; the race-base branch f3995fb47, run 47450868088, failure, "7660 tests completed, 1 failed" (the stop-then-start race test red on the old code). `10c5a76a5:shared` = 8b3478350b2b3b47051fbdf6ec152c0fa7838d93, the iOS pin candidate. A trial merge with pre-main is clean.
+**Next:** an independent review on a different model; then a PR and merge on the owner's word; then the iOS half.
+**Notes:** Written by the port's planner by hand. Next free ID -2290.
