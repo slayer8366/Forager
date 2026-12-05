@@ -38186,3 +38186,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-04-shared-recording-session-review.md` on `review-recording-session`, a9a7d5c05, a fresh session on a different model. Behaviour preserved line by line apart from the accepted per-session buffer; the race test tests the real race (run 47450868088 fails exactly it); the plants' 15 failures match the report. S1: the race is closed for the buffer only; the stop coroutine still ends with an unconditional `stopSelf()` (confirmed by the planner in `TrackRecordingService.kt`), so A's late stop can end the service under B; old behaviour, not in the report. S2: no test that the guard rethrows a `CancellationException` from a watch call; none for the kept-point calls coming before buffering; none for a stop during an in-flight batch write. Notes N1 to N4.
 **The owner's words, 2026-12-05, verbatim choice:** **"Fix S2, note S1, merge (Recommended)"**: the three tests added; S1 stated in the report as known old behaviour, its guard a later piece; CI green; a PR with a merge commit (rejected: "Fix S1 and S2, then merge", "Merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2291.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2291
+**Timestamp:** 2026-12-05T03:10:24Z
+**Continues:** 2026-09-28-2290
+**Title:** The recording session merged into pre-main (PR #528) after S2's tests and S1's note
+**Done on `shared-recording-session`:** f7f670fd2, three tests (the guard rethrows a watch's cancellation; a kept point reaches the three watches before the buffer; a stop during an in-flight batch write cancels it and the stop's flush does not write it again); cdd6df38a, the report's section 14 (14.1: S1, the unconditional `stopSelf()` at `TrackRecordingService.kt:345`, old behaviour, a later piece; whether Room's insert can be cancelled once begun is unverified). No production code changed.
+**Verified by the planner:** f7f670fd2 run 47460756701 success; `shared-recording-session-s2-revert` 55cba6ee2 run 47460753659 failure, exactly the three new tests red; head cdd6df38a run 47463724487 success on attempt 2 (attempt 1: a Maven 429 and a plugin-not-found, failed jobs rerun); PR #528's run 47469055058, all eight jobs green.
+**The merge:** PR #528, merge commit 2e4199692 on pre-main; branch kept. `2e4199692:shared` = 8b3478350b2b3b47051fbdf6ec152c0fa7838d93, the iOS pin for I's iOS half.
+**Notes:** Written by the port's planner by hand. Next free ID -2292.
