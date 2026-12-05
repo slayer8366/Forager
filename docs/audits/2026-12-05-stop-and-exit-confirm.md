@@ -2,7 +2,7 @@
 
 Dispatch: `prompts/preserved/2026-12-05-01-stop-and-exit-confirm.md` (branch `records-after-173`, 28e0c6525). Intent: RECORD
 -2288, -2292. Branch `record-stop-confirm` from `origin/pre-main` 2e4199692. Written before any code. **Status: stopped after
-this report.** Three paths that stop a recording or end navigation are not clearly covered by the owner's rulings (section 7);
+this report; answered in section 7a, then built.** Three paths that stop a recording or end navigation are not clearly covered by the owner's rulings (section 7);
 the dispatch says to ask rather than pick. Nothing is built.
 
 ## 1. The owner's words (quoted from the dispatch and RECORD -2288, -2292)
@@ -140,6 +140,20 @@ does it stay one tap? (Also: `TrackRecordingService.kt` is being edited by anoth
 
 Not asked, read as covered: S1 and S2 (the badge in both pill shapes); N1 and N2 for the return; the Back paths N3 to N5
 unchanged; the automatic paths S4, S5, N6, N7 unchanged.
+
+## 7a. The owner's answers (RECORD -2293, 2026-12-05, verbatim choices)
+
+- Q-A: **"Return only (Recommended)"**: the X and the lit Return ask "Exit navigation?" during the return only; waypoint and
+  route navigations end at once, as today (rejected: "Whenever recording", "Every navigation"). So the four waypoint and
+  route-card X tests in section 8 stay as they are.
+- Q-B: **"No prompt (Recommended)"**: the X while "Arrived" is held closes at once (rejected: "Prompt there too").
+- Q-C: **"Stays one tap (Recommended)"**: only the on-screen Stop confirms; the shade's Stop is unchanged (rejected: "Open app to
+  confirm"). `TrackRecordingService.kt` is not touched.
+
+The planner accepted the design in section 3 (the reused sheet pattern in a small new file, the existing prompt, the strings
+in `values/strings.xml`, `rememberSaveable`). The build follows sections 3, 4 and 8 with these answers: the prompt is raised
+only when `isReturning` is true and no waypoint is the target; in every other state the X and the lit Return do what they do
+today.
 
 ## 8. Tests: red before, green after
 
