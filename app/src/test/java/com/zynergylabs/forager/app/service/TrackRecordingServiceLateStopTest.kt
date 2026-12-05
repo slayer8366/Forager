@@ -84,6 +84,7 @@ class TrackRecordingServiceLateStopTest {
 
             // B still records, and its own stop asks by the latest start id.
             seams.send(fix(13))
+            seams.pump()
             command(controller, stopIntent(), 4)
             stopped = true
             seams.pumpUntil("B ended") { ended(trackB) }
