@@ -38198,3 +38198,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** f7f670fd2 run 47460756701 success; `shared-recording-session-s2-revert` 55cba6ee2 run 47460753659 failure, exactly the three new tests red; head cdd6df38a run 47463724487 success on attempt 2 (attempt 1: a Maven 429 and a plugin-not-found, failed jobs rerun); PR #528's run 47469055058, all eight jobs green.
 **The merge:** PR #528, merge commit 2e4199692 on pre-main; branch kept. `2e4199692:shared` = 8b3478350b2b3b47051fbdf6ec152c0fa7838d93, the iOS pin for I's iOS half.
 **Notes:** Written by the port's planner by hand. Next free ID -2292.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2292
+**Timestamp:** 2026-12-05T03:15:31Z
+**Continues:** 2026-09-28-2291, 2026-09-28-2288
+**Title:** What runs next: I on iOS, the Android Stop and X confirms, the late stopSelf() guard
+**The owner's words, 2026-12-05, verbatim choices (multi-select):** **"I on iOS (Recommended)"**, **"Android: Stop + X confirms"**, **"Guard the late stopSelf()"** (not chosen: "Docs fixes for promotion").
+**Dispatches:** prompts/preserved/2026-12-05-01-stop-and-exit-confirm.md (the -2288 rulings); prompts/preserved/2026-12-05-02-late-stopself-guard.md (-2290's S1). I on iOS: Forager-iOS RECORD -310.
+**Notes:** Written by the port's planner by hand. Next free ID -2293.
