@@ -332,3 +332,63 @@ return with the prompt's own node drawn centred; Robolectric draws no dialog scr
 5. The shade's "Stop recording" still stops at once with the app open and closed, and an open sheet closes when it does.
 6. Process death with the sheet up (section 6: not determined whether it returns).
 7. Gloved or wet thumb on the 56 dp rows.
+
+## 15. The review and the owner's answers (RECORD -2296), before any further code
+
+The independent review: `docs/audits/2026-12-05-stop-and-exit-confirm-review.md` on `review-stop-confirm`, de0385baf. Blocking
+none; should-fix S1 to S3; notes N1 to N8.
+
+**The owner's words, 2026-12-05, verbatim choices:** **"Fix S1–S3, then merge (Recommended)"**; the sheet: **"Set Stop apart +
+spoken title"** ("Stop recording" in the error colour, a TalkBack-only pane title such as "Stop recording?", no visible title or
+new visible words); a waypoint started during a return: **"Ask 'Exit navigation?' too"** (the same prompt first; Exit pauses the
+return and starts the waypoint as today; Keep navigating keeps the return).
+
+### 15.1 Every entry point that starts a waypoint or trip navigation [read at 15f78cbfd]
+
+All of them reach one function, `startWaypointNavigation` (`AvailabilityScreenWaypointNavigation.kt:37`), which calls the
+ViewModel's start (`AvailabilityViewModelWaypointNavigation.kt` `startNavigation`, where `returnLeg.pause()` pauses a running
+return):
+
+| Entry point | Where | Reaches the start through |
+|---|---|---|
+| Maps tab, a waypoint's bubble, Navigate | `ui/map/MapBubbleLayer.kt:167`-`:170` | the map's bubble sources, `AvailabilityScreen.kt:646` |
+| Maps tab, a waypoint's details sheet, Navigate | `MapBubbleLayer.kt:212`-`:215` | the same |
+| Maps tab, a trip's bubble and details card, Navigate | `ui/map/MapBubbleTripActions.kt:17`-`:20`, `:44`-`:47` | `AvailabilityScreen.kt:648` |
+| Maps tab, the route card's stops, Navigate | `CompactMapRouteStops.kt:35`-`:53` | the map's bubble sources |
+| Journal, Records, a waypoint row's Navigate (Waypoints and All) | `ui/log/RecordsTab.kt:276`, `:382`, `:391` | `ScreenMapBundles.kt:56`, from the frame's start (`AvailabilityScreenFrameCall.kt:124`, `:204`) |
+| Journal, Records, the details sheet's Navigate | `RecordsTab.kt:461`-`:464` | the same |
+| Journal, an entry's map, a waypoint bubble's Navigate | `ui/log/JournalTab.kt:693`-`:694` | the same |
+
+Not a start by the walker: a navigation picked back up when the app opens again (the store's restore), which resumes one already
+chosen. No other caller of `onNavigateToWaypoint` or `onNavigateToTrip` exists outside tests (`git grep`).
+
+**Which the ruling covers.** "A waypoint started during a return": every row above, when a return is running (`isReturning`),
+not while "Arrived" is held (the return has ended: RECORD -2293's "No prompt") and not while a waypoint navigation already runs
+(the return is then paused, not running, and choosing another target keeps it paused, `startNavigation`'s first branch; the
+return's X does not ask then either, "Return only"). This is the same condition the X and the lit Return ask under
+(`returnExitAsks`), so one rule covers both. I read these as within the ruling's words, not as open questions; if the planner
+reads "during a return" to include a paused one, that is one condition to change.
+
+### 15.2 What will be built, test-first
+
+- **N4:** the start is wrapped like the X: while `returnExitAsks`, a start raises the same prompt and remembers the target;
+  "Exit" starts it (the return pauses, as today); "Keep navigating", Back and any other close forget it. Tests through the real
+  screen and ViewModel (`AvailabilityScreenWaypointNavigateTest`'s harness, its fake return leg): Navigate on the bubble and on a
+  Records row during a return raises the prompt and neither starts nor pauses; Exit starts the waypoint and pauses the return
+  once; Keep navigating keeps the return; with no return, Navigate starts at once (the existing tests). The existing test "a
+  return under way is overruled by Navigate, ..." asserts the old one-tap start; it gains the prompt and its Exit, every later
+  assertion kept.
+- **S1:** both clauses are reachable as transient states, so both stay, each pinned: `holdArrival()` sets `isArrivalHeld` while
+  `isReturning` is still true until the next update (`TrackRecordingViewModel.kt:430`-`:433`); and a waypoint start pauses the
+  return in another ViewModel (`returnLeg.pause()`), so the two flags can briefly both read true. Tests: the X with `returning`
+  and `arrivalHeld` both true closes at once with no prompt; the X with `returning` true and a waypoint navigation set ends the
+  waypoint at once with no prompt. Each goes red if its clause is removed.
+- **S3:** the prompt's own dismiss (a touch outside its window, and Back dispatched to its window) and Back with the sheet up,
+  if Robolectric can drive the dialog window; if it cannot, said so here with what was tried, and left for the phone.
+- **The sheet:** "Stop recording" in `MaterialTheme.colorScheme.error`; a pane title read by TalkBack only, "Stop recording?",
+  from `values/strings.xml` (`stop_recording_sheet_pane_title`), set on the sheet's content as `paneTitle`; no visible title.
+  Tests: the row's text colour is the theme's error colour (read from the rendered text's colour in the semantics, or from
+  pixels); the sheet exposes the pane title and no node shows the words as text.
+- **S2:** sections 13 and 14's totals corrected (the 1169 suites / 7717 tests are the Street-map job's; "Build, test, publish
+  APK" reads 1175 / 7747 with skips), with the job named for each figure.
+- The plant branch gains a plant for each new behaviour, predicted here before it runs.
