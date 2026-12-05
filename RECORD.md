@@ -38268,3 +38268,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-05-shared-abandoned-tracks-review.md` on `review-abandoned-tracks`, 4aee67819, a different model. Blocking none; the move pure; moving `ErrorLog` rated "ship". S1: report section 13 calls `ErrorLog` "unedited" though its comment was edited. N1: `ErrorLog.w` becomes iOS's API; N2: no Kotlin/Native compile until Forager-iOS pins it; N3 to N5.
 **The owner's words, 2026-12-05, verbatim choice:** **"Fix S1, merge, keep `w` (Recommended)"** (rejected: "Fix S1, rename to warn, merge", "Merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2298.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2298
+**Timestamp:** 2026-12-05T07:48:34Z
+**Continues:** 2026-09-28-2294
+**Title:** The late stopSelf() guard, the halt path included, merged into pre-main (PR #529)
+**Done after the review:** 75da00f39 report 3.1 to 3.3; 6f0e1c447 the halt test and N1 (the ordinary stop names exactly start id 2); 4a979febd `halt` captures `latestStartId` and ends with `stopSelfResult`; 0e9cf3b91 report 3.4.
+**Verified by the planner:** head 0e9cf3b91 run 47489217585 success, attempt 1; halt base 6f0e1c447 run 47483500060 failure, the halt case only; plant 1fdbc7e21 run 47483662744 failure, the halt case only; PR #529's checks, all eight green.
+**The merge:** PR #529, merge commit 6bef33ca7 on pre-main; branch kept. `:shared` unchanged. The queued-start case goes to the promotion phone check (-2294).
+**Notes:** Written by the port's planner by hand. Next free ID -2299.
