@@ -4,6 +4,8 @@ import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.domain.model.TrackPointRecord
 import com.zynergylabs.forager.app.domain.model.TrackRecordingMode
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -16,7 +18,7 @@ import kotlinx.coroutines.test.TestScope
  * A [RecordingSession] with every input a test double, for the virtual-time tests (the owner, "Virtual-time tests
  * (Recommended)", RECORD -2287). Fixes go in through [send], barometer readings through [pressure], the clock is
  * [nowNanos]; what was written, logged and asked for is read back from [writes], [warnings], [infos], [calls],
- * [sundownEvaluations] and [backByEvaluations]. The session's jobs run in the test's `backgroundScope`, so `runTest`
+ * [sundownEvaluations] and [backByEvaluations]; every write begun, finished or not, from [writesBegun]. The session's jobs run in the test's `backgroundScope`, so `runTest`
  * cancels them at its end and none outlives the test (CLAUDE.md, the unstopped poll loop).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -24,12 +26,19 @@ internal class RecordingSessionRig(
     mode: TrackRecordingMode = TrackRecordingMode.HIGH_ACCURACY,
     /** Which listener calls throw, by name, as [calls] names them. */
     private val throwing: Set<String> = emptySet(),
+    /** Which listener calls throw a [CancellationException], by name, as a call inside a cancelled job would. */
+    private val cancelling: Set<String> = emptySet(),
+    /** Run inside each listener call, after it is recorded in [calls]: a test's look at the session mid-fix. */
+    private val duringCall: (String) -> Unit = {},
     /** The sundown watch's answer for a raw fix, by its timestamp. */
     private val sundownAsks: (TrackPoint) -> Boolean = { false },
     private val backByAsks: (TrackPoint) -> Boolean = { false },
     /** `true` makes every write fail. */
     var failWrites: Boolean = false,
+    /** When set, every write waits for it before it is stored: a write held in flight. */
+    private val writeGate: CompletableDeferred<Unit>? = null,
 ) {
+    val writesBegun = mutableListOf<List<TrackPoint>>()
     val writes = mutableListOf<List<TrackPoint>>()
     val warnings = mutableListOf<String>()
     val infos = mutableListOf<String>()
@@ -44,6 +53,8 @@ internal class RecordingSessionRig(
 
     private val repository = object : TrackRepository {
         override suspend fun appendPoints(trackId: String, points: List<TrackPoint>): Result<Unit> {
+            writesBegun += points
+            writeGate?.await()
             if (failWrites) return Result.failure(IllegalStateException("planted write failure"))
             writes += points
             return Result.success(Unit)
@@ -61,7 +72,9 @@ internal class RecordingSessionRig(
     private val listener = object : RecordingFixListener {
         private fun call(name: String) {
             calls += name
+            duringCall(name)
             if (name in throwing) throw IllegalStateException("planted: $name")
+            if (name in cancelling) throw CancellationException("planted: $name")
         }
         override fun returnOnFix(point: TrackPoint, provider: FixProvider) = call("returnOnFix")
         override fun sundownOnFix(point: TrackPoint, provider: FixProvider): Boolean { call("sundownOnFix"); return sundownAsks(point) }

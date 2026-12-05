@@ -2,9 +2,11 @@ package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.RecordingSessionRig.Companion.keptFix
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -71,5 +73,41 @@ class RecordingSessionFixOrderTest {
         assertEquals(1, rig.permissionDenied)
         assertEquals("the fix before it is kept and written; the end adds nothing", listOf(1), rig.writes.map { it.size })
         assertEquals(raw + kept, rig.calls)
+    }
+
+    @Test
+    fun `a cancellation thrown by a watch is not swallowed by the guard, the collector ends, and nothing is logged`() = runTest {
+        val rig = RecordingSessionRig(cancelling = setOf("returnOnFix"))
+        val fixes = rig.session.launchFixes(backgroundScope)
+        rig.session.launchFlushTimer(backgroundScope)
+        settle()
+        rig.send(keptFix(1))
+        rig.send(keptFix(2))
+        settle()
+        advanceTimeBy(30_000L); settle()
+        assertTrue("the fix collector ends cancelled", fixes.isCancelled)
+        assertEquals("no call after the cancelled one, on this fix or the next", listOf("returnOnFix"), rig.calls)
+        assertEquals("a cancellation is not a watch failure", emptyList<String>(), rig.warnings)
+        assertEquals("no point is kept", emptyList<List<Any>>(), rig.writes)
+    }
+
+    @Test
+    fun `a kept point reaches the three watches before it is in the buffer`() = runTest {
+        // Inside each of the three kept-point calls, flush the session (the stop's own flush, so it touches only the
+        // buffer): if the point were already buffered, this would write it.
+        lateinit var rig: RecordingSessionRig
+        val writtenDuring = mutableMapOf<String, Int>()
+        rig = RecordingSessionRig(duringCall = { name ->
+            if (name in kept) {
+                runBlocking { rig.session.flush() }
+                writtenDuring[name] = rig.writes.flatten().size
+            }
+        }).also { it.launch(backgroundScope) }
+        settle()
+        rig.send(keptFix(1))
+        settle()
+        assertEquals("nothing buffered yet during any of the three", kept.associateWith { 0 }, writtenDuring)
+        advanceTimeBy(30_000L); settle()
+        assertEquals("then buffered, and written by the timer", listOf(listOf(keptFix(1).timestampEpochMillis)), rig.writes.map { b -> b.map { it.timestampEpochMillis } })
     }
 }

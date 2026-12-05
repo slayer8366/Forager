@@ -1,7 +1,10 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.RecordingSessionRig.Companion.keptFix
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -79,5 +82,32 @@ class RecordingSessionFlushTest {
         advanceTimeBy(30_000L); settle()
         assertEquals("only the point kept after the failure", listOf(listOf(keptFix(4).timestampEpochMillis)), rig.writes.map { b -> b.map { it.timestampEpochMillis } })
         assertTrue(rig.infos.isEmpty())
+    }
+
+    @Test
+    fun `a stop during a batch write in flight cancels that write, and the stop's flush does not write the batch again`() = runTest {
+        // Today's behaviour, pinned and not changed (the design report, section 4, "A cancelled write"): the batch is
+        // swapped out of the buffer before its write, so a stop that cancels the write loses it, and the stop's own
+        // flush finds the buffer empty. With a write that cannot be cancelled once begun, the batch would be stored
+        // once instead; this fake's write is cancellable.
+        val gate = CompletableDeferred<Unit>()
+        val rig = RecordingSessionRig(writeGate = gate)
+        val recording = Job(backgroundScope.coroutineContext[Job])
+        rig.launch(CoroutineScope(backgroundScope.coroutineContext + recording))
+        settle()
+        (1..20).forEach { rig.send(keptFix(it)) }
+        settle()
+        assertEquals("the batch of twenty has begun its write, and waits", listOf(20), rig.writesBegun.map { it.size })
+        assertEquals(0, rig.writes.size)
+        // The holder's stop: cancel the recording's job, then flush from outside it. The gate opens between the two,
+        // so a write the stop's flush began would not wait.
+        recording.cancel()
+        settle()
+        gate.complete(Unit)
+        rig.session.flush()
+        advanceTimeBy(60_000L); settle()
+        assertEquals("no second write begun: the stop's flush found the buffer empty", listOf(20), rig.writesBegun.map { it.size })
+        assertEquals("the cancelled batch is not stored", 0, rig.writes.size)
+        assertEquals("nor logged as a failed write", emptyList<String>(), rig.warnings)
     }
 }
