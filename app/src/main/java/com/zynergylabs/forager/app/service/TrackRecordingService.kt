@@ -99,6 +99,13 @@ class TrackRecordingService : Service() {
     @Volatile private var currentTrackId: String? = null
 
     /**
+     * The start id of the latest command [onStartCommand] has received (RECORD -2292). A stop captures it when it
+     * begins and stops the service by it once its last write is done, so a start that arrived in between, delivered or
+     * still queued, keeps the service running (`docs/audits/2026-12-05-late-stopself-guard.md`).
+     */
+    @Volatile private var latestStartId = 0
+
+    /**
      * Where each fix goes besides the sampler: the container's watches. A test replaces it, before
      * the start command, to hand the service a watch that throws (dispatch 2026-09-28-658, R1).
      */
@@ -112,6 +119,7 @@ class TrackRecordingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
         when (intent?.action) {
             ACTION_START -> {
                 val trackId = intent.getStringExtra(EXTRA_TRACK_ID)
@@ -284,11 +292,14 @@ class TrackRecordingService : Service() {
      * A recording this service will not run (RECORD -660, item 4): reported to the screen through
      * [com.zynergylabs.forager.app.domain.RecordingHalts], and the track the screen created for it
      * ended, as a stop ends one, so it is not left open. Then the service stops itself, after the
-     * end is written, as [stopRecording] does: stopping first would cancel the write with the scope.
+     * end is written, as [stopRecording] does: stopping first would cancel the write with the scope. And by the
+     * refused command's start id, as [stopRecording] does, so a start accepted meanwhile is not stopped.
      */
     private fun halt(trackId: String, reason: RecordingHaltReason) {
         val container = (application as ForagerApplication).container
         container.recordingHalts.report(RecordingHalt(trackId, reason))
+        // The refused command's start id, captured now, as stopRecording does (RECORD -2294, "Guard halt too").
+        val haltStartId = latestStartId
         scope.launch {
             // Reported once stored, as stopRecording does (dispatch 2026-10-21-02).
             container.endTrackUseCase(trackId)
@@ -296,7 +307,10 @@ class TrackRecordingService : Service() {
                 .onFailure { error ->
                     Log.w(TAG, "Couldn't mark track '$trackId' ended after it could not be recorded.", error)
                 }
-            stopSelf()
+            // Only if no start has come since (RECORD -2294): a start accepted meanwhile keeps the service running.
+            if (!stopSelfResult(haltStartId)) {
+                Log.i(TAG, "Track '$trackId' ended after its refused start; the service keeps running for a start that came after.")
+            }
         }
     }
 
@@ -333,6 +347,8 @@ class TrackRecordingService : Service() {
             // write runs has a session of its own, so none of its points can be written here under this track.
             val ending = session
             session = null
+            // Captured now, not in the coroutine: read there it could name the next recording's start and stop it.
+            val stopStartId = latestStartId
             scope.launch {
                 ending?.flush()
                 // The end is reported only once it is stored, so the screen's reload never reads the track
@@ -342,7 +358,11 @@ class TrackRecordingService : Service() {
                     .onFailure { error ->
                         Log.w(TAG, "Couldn't mark track '$trackId' ended.", error)
                     }
-                stopSelf()
+                // Only if no start has come since this stop began (RECORD -2292): a late stopSelf() would end the
+                // service under the next recording. Android refuses an older id and keeps the service running.
+                if (!stopSelfResult(stopStartId)) {
+                    Log.i(TAG, "Track '$trackId' ended; the service keeps running for a start that came after its stop.")
+                }
             }
         } else {
             stopSelf()
@@ -375,7 +395,7 @@ class TrackRecordingService : Service() {
      *
      * [ACTION_STOP] is the same action `MainActivity`'s `LaunchedEffect(trackUiState.activeTrack)`
      * sends, so a stop from here takes the identical path: [stopRecording] flushes the buffer, ends
-     * the track through `endTrackUseCase`, and calls `stopSelf()`. No new stop path was added.
+     * the track through `endTrackUseCase`, and stops the service by start id (`stopSelfResult`). No new stop path was added.
      *
      * [PendingIntent.FLAG_IMMUTABLE] on both, as the platform requires from API 31 and this file
      * already did for the content intent. Distinct request codes so the two are never conflated.
