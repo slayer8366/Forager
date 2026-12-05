@@ -115,11 +115,56 @@ class TrackRecordingServiceLateStopTest {
             seams.pumpUntil("ended") { ended(track) }
             val shadow = shadowOf(controller.get())
             seams.pumpUntil("the stop asked the service to stop") { shadow.isStoppedBySelf }
-            assertTrue(
-                "asked to stop unconditionally (0), or by the latest start id, 2, which Android honours; was ${shadow.stopSelfResultId}",
-                shadow.stopSelfResultId == 0 || shadow.stopSelfResultId == 2,
-            )
+            assertEquals("asked to stop by the latest start id, 2, which Android honours", 2, shadow.stopSelfResultId)
             assertEquals("its point is stored", listOf(time(1)), stored(track))
+        } finally {
+            if (!stopped) runCatching { command(controller, stopIntent(), 99); seams.pump(200L) }
+            controller.destroy()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    @Test
+    fun `a refused start's late stop does not stop the service under the start that came next`() {
+        // RECORD -2294, "Guard halt too": a start refused (here, no location permission) halts, and the halt ends the
+        // track and asks the service to stop only after that write. A start accepted in between must keep the service.
+        val trackC = runBlocking { container.startTrackUseCase(null) }.getOrThrow().id
+        val trackD = runBlocking { container.startTrackUseCase(null) }.getOrThrow().id
+        shadowOf(context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        val controller = Robolectric.buildService(TrackRecordingService::class.java, startIntent(trackC))
+        val seams = RecordingServiceSeams(container)
+        var stopped = false
+        try {
+            controller.create()
+            seams.install(controller.get())
+            // C's start (start id 1) is refused and halts; the halt's coroutine is held.
+            seams.dispatcher.hold()
+            controller.startCommand(0, 1)
+            seams.dispatcher.stopHolding()
+            shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            // D's start (2) is accepted and records.
+            command(controller, startIntent(trackD), 2)
+            seams.pumpUntil("D collecting") { seams.channelCount() == 1 }
+            seams.send(fix(1))
+            seams.pump()
+            val shadow = shadowOf(controller.get())
+            assertTrue("precondition: nothing has asked the service to stop yet", !shadow.isStoppedBySelf)
+
+            // The halt now runs to its end, while D records.
+            seams.dispatcher.release()
+            seams.pumpUntil("C ended") { ended(trackC) }
+            seams.pumpUntil("the halt asked the service to stop") { shadow.isStoppedBySelf }
+            assertEquals(
+                "the halt asks by its own start id, 1, older than D's 2, so Android refuses it; not stopSelf(), which would stop D",
+                1,
+                shadow.stopSelfResultId,
+            )
+
+            command(controller, stopIntent(), 3)
+            stopped = true
+            seams.pumpUntil("D ended") { ended(trackD) }
+            seams.pumpUntil("D's stop asked by start id 3") { shadow.stopSelfResultId == 3 }
+            assertEquals("track D holds its point", listOf(time(1)), stored(trackD))
         } finally {
             if (!stopped) runCatching { command(controller, stopIntent(), 99); seams.pump(200L) }
             controller.destroy()
