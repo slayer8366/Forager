@@ -297,3 +297,38 @@ Material's drag handle over the stand-in map. The sheet pictures no longer go th
 control they stay green: **revised prediction, written before the plant runs again on this head: red `StopExitConfirmScreenshotTest`
 2 of 4 (the two prompt pictures), not 4**; the rest as above. The rig's fixture moved to 0° 0° so no real place is in a
 picture or a committed file.
+
+## 14. Results
+
+| What | Commit | Run | Result |
+|---|---|---|---|
+| Tests alone, before the code | 085113815 | 47473989165 (filtered to the two classes) | "16 tests completed, 12 failed": the predicted 12 red, the 4 controls green |
+| First full run of the code | 24cb368b3 | 47475443750 (failed jobs rerun once: "Plugin ... was not found") | 30 routing tests red, listed in section 13; the 20 new tests green |
+| Routing tests answer the confirm | bb63b1ac7 | 47478906879 | all jobs green; 7717 tests, 0 failures, 24 skipped |
+| Screenshot attempts | 7ec5af24e, 0f68f69ea, c5f874fe8 | 47481480491, 47482243086, 47482933695 (filtered) | section 13: the sheet's window cannot be drawn here |
+| **Head before this section** | **a76914c5c** | **47483642156** | **every job green on attempt 1; 1169 suites, 7717 tests, 0 failures, 24 skipped** ("Build, test, publish APK" and "Street map deleted" both green, lint green); `StopRecordingConfirmTest` 8/8, `ExitNavigationConfirmTest` 8/8, `StopExitConfirmScreenshotTest` 4/4 |
+| **Planted control** | **558460254** on `record-stop-confirm-revert` (a76914c5c plus the two plant lines; the diff against the head is those two lines) | **47483644337** | **"7723 tests completed, 16 failed" in "Build, test, publish APK" and "7693 tests completed, 16 failed" in the Street-map job: exactly the revised prediction**: `StopRecordingConfirmTest` 7 (all but the not-recording control), `ExitNavigationConfirmTest` 5 (the X, the lit Return, Exit, Keep navigating, Back with the X's prompt), `StopExitConfirmScreenshotTest` 2 (the prompt pictures), `AvailabilityScreenMapIconStackTest` 2 (the two changed tests). No compile error (`e:` lines: none). Its lint job failed on a Maven 429 and was rerun alone. |
+
+An earlier plant run at 54427d0ff and b67b32c1a (run 47478934616, before the screenshot change) gave 18 red, the first
+prediction exactly (4 screenshot tests then). The real branch holds the unplanted lines (`RecordingStopConfirm.kt:44`,
+`ReturnExitConfirm.kt:29`), checked after each plant.
+
+**Screenshots** (from run 47483642156's unit-test report), in `docs/audits/img/2026-12-05-stop-and-exit-confirm/`:
+`stop-sheet-light.png`, `stop-sheet-dark.png` (the sheet's content and colours at 80% over a stand-in map, with Material's drag
+handle; not the sheet's window, scrim or slide-in), `exit-prompt-light.png`, `exit-prompt-dark.png` (the real screen during a
+return with the prompt's own node drawn centred; Robolectric draws no dialog scrim). The fixture is at 0° 0°.
+
+**Conventions checked:** section 9; the sheet follows the app's one modal sheet; the prompt is the existing one.
+
+**Not tested here, needs a phone** (in order, cheapest first):
+1. Tap Stop while recording: the sheet slides up from the foot, its band follows the sheet, the map shows through at 80%;
+   "Stop recording" ends and saves the track (the track appears in Records with its end marker); "Keep recording", a scrim tap,
+   a swipe down and Back each leave the badge red and the line growing.
+2. Light and dark, and a dark-mode switch with the sheet up: the sheet comes back up (rememberSaveable).
+3. During a return: the card's X and the lit Return each raise "Exit navigation?" centred with the scrim; "Exit" ends the
+   return and the recording goes on; "Keep navigating", a tap outside and Back keep it. A waypoint or route navigation's X ends at
+   once; the X while "Arrived" is held closes at once.
+4. TalkBack: what the sheet's pane is called on open (section 5 inferred "Bottom Sheet"), and the two rows read as buttons.
+5. The shade's "Stop recording" still stops at once with the app open and closed, and an open sheet closes when it does.
+6. Process death with the sheet up (section 6: not determined whether it returns).
+7. Gloved or wet thumb on the 56 dp rows.
