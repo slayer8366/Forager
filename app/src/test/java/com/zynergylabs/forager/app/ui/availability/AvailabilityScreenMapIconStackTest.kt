@@ -750,7 +750,12 @@ class AvailabilityScreenMapIconStackTest {
             val point = with(composeRule.density) { Offset(sample.x.toPx(), sample.y.toPx()) }
             composeRule.onRoot().performTouchInput { click(point) }
             composeRule.waitForIdle()
-            assertEquals("touch $index at $sample must reach the exit", index + 1, exits)
+            // Dispatch 2026-12-05-01 (RECORD -2288, -2293): during a return the exit raises "Exit navigation?" rather than
+            // ending at once, so a touch that reached it is seen as the prompt; "Keep navigating" puts it away for the next one.
+            assertEquals("touch $index at $sample must reach the exit, which raises the prompt", 1, composeRule.onAllNodesWithTag(EXIT_NAVIGATION_PROMPT_TAG).fetchSemanticsNodes().size)
+            composeRule.onNodeWithTag(EXIT_NAVIGATION_PROMPT_KEEP_TAG).performClick()
+            composeRule.waitForIdle()
+            assertEquals("touch $index: the prompt kept navigating", 0, exits)
             // Still in fullscreen: no touch fell through to the map, whose tap would restore chrome
             // and slide the nav back in. The nav is the witness, not the icon bar's exit-fullscreen
             // row — that row is unmounted here precisely because the cluster is minimised.
@@ -967,14 +972,15 @@ class AvailabilityScreenMapIconStackTest {
     // unmounting — so the claim is asserted where the dropdown demonstrably closes on back.
 
     /**
-     * The ✕ is a deliberate press and still exits directly, with no prompt composed. (The control
-     * pill's toggle is wired the same way — `onClick = onToggleReturning`, nothing in between —
-     * but its semantic click is this suite's documented Robolectric no-op, see
-     * docs/navigation/2026-08-30-return-to-vehicle-semantics-click-noop.md, so it is not asserted
-     * here; the real-touch exit test above covers the ✕ by coordinates.)
+     * The ✕ during a return raises the same prompt Back raises, and only its "Exit" exits. Until dispatch 2026-12-05-01 this
+     * test was "the HUD's close button exits directly without the prompt", the navigation-chrome ruling; the owner's "Option 1,
+     * but apply to Android also" with "Return only (Recommended)" (RECORD -2288, -2293) replaced it for the return. The waypoint
+     * case, which still exits at once, is `AvailabilityScreenWaypointNavigateTest`'s. (The control pill's toggle is wired the
+     * same way, but its semantic click is this suite's documented Robolectric no-op, see
+     * docs/navigation/2026-08-30-return-to-vehicle-semantics-click-noop.md; `ExitNavigationConfirmTest` covers it by a real touch.)
      */
     @Test
-    fun `the HUD's close button exits directly without the prompt`() {
+    fun `the HUD's close button raises the exit prompt during a return, and only its Exit exits`() {
         var exits = 0
         setNavigatingScreen(onToggleReturning = { exits++ })
         composeRule.waitForIdle()
@@ -982,7 +988,13 @@ class AvailabilityScreenMapIconStackTest {
         composeRule.onNodeWithTag(NAVIGATION_HUD_EXIT_TAG).performClick()
         composeRule.waitForIdle()
 
-        assertEquals(1, exits)
+        assertEquals("the X alone did not exit", 0, exits)
+        composeRule.onNodeWithTag(EXIT_NAVIGATION_PROMPT_TAG).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(EXIT_NAVIGATION_PROMPT_EXIT_TAG).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("Exit exited once", 1, exits)
         composeRule.onAllNodesWithTag(EXIT_NAVIGATION_PROMPT_TAG).assertCountEquals(0)
     }
 

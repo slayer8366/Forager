@@ -77,6 +77,11 @@ import com.zynergylabs.forager.app.ui.theme.LocalForagerDarkTheme
  * there. Exit means `stopReturn()` — stage one's HUD *is* the return mode, see
  * `TrackRecordingViewModel.startReturn`.
  *
+ * **Superseded for the return by dispatch 2026-12-05-01** (the owner: "Option 1, but apply to Android also", then "Return only
+ * (Recommended)" and "No prompt (Recommended)", RECORD -2288, -2293): during a return the X and the lit toggle no longer end it
+ * at once; they raise the same "Exit navigation?" prompt Back raises (`ReturnExitConfirm.kt`). A waypoint or route navigation's
+ * X, and the X while "Arrived" is held, still end at once. The two exits are still both here and both reachable.
+ *
  * ## What it shows, and when
  *
  * - **Heading** comes from the one [TrueHeadingReading] the strip reads when it is showing, so

@@ -3,12 +3,16 @@ package com.zynergylabs.forager.app.ui.availability
 import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
@@ -28,6 +32,7 @@ import com.zynergylabs.forager.app.domain.LocationFix
 import com.zynergylabs.forager.app.domain.model.Waypoint
 import com.zynergylabs.forager.app.domain.model.WaypointDesignation
 import com.zynergylabs.forager.app.ui.map.MapSlot
+import com.zynergylabs.forager.app.ui.theme.ForagerTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.rules.ExternalResource
@@ -44,6 +49,8 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
     var recording by mutableStateOf(true)
     var returning by mutableStateOf(false)
     var arrivalHeld by mutableStateOf(false)
+    /** For the screenshots: the app's own theme, light or dark; `null` leaves the screen unthemed, as the other tests here have it. */
+    var dark: Boolean? = null
     var recordCalls = 0
     var returnCalls = 0
 
@@ -51,7 +58,19 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
     private val start = Waypoint(id = "origin", lat = 45.53, lng = -122.68, altitude = null, name = "Start", note = "", createdAtEpochMillis = t, trackId = "t1", designation = WaypointDesignation.ORIGIN)
     private val fix = LocationFix.Update(lat = 45.531, lng = -122.68, altitude = 50.0, accuracyMeters = 4f, timestampEpochMillis = t, provider = FixProvider.GPS)
 
-    private val map: MapSlot = { _, _, _, _, _, _, _, _, modifier -> Box(modifier.testTag(MAP_TAG)) }
+    /** A stand-in map with a visible pattern, so a screenshot shows the 80% chrome over it. */
+    private val map: MapSlot = { _, _, _, _, _, _, _, _, modifier ->
+        Box(modifier.testTag(MAP_TAG)) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(Color(0xFFD8D4C8))
+                var x = -size.height
+                while (x < size.width) {
+                    drawLine(Color(0xFF7A3FB0), Offset(x, 0f), Offset(x + size.height, size.height), strokeWidth = 18f)
+                    x += 90f
+                }
+            }
+        }
+    }
 
     fun setScreen() {
         composeRule.setContent { Screen() }
@@ -60,6 +79,12 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
 
     @Composable
     fun Screen() {
+        val theme = dark
+        if (theme == null) Bare() else ForagerTheme(darkTheme = theme) { Bare() }
+    }
+
+    @Composable
+    private fun Bare() {
         AvailabilityScreen(
             uiState = AvailabilityUiState(liveFix = fix),
             recording = AvailabilityScreenRecording(

@@ -229,3 +229,42 @@ The sheet and dialog over the real map at 80%; real insets under the sheet (Robo
   premise and the iOS design both describe only the return.
 - **Decided beyond scope:** none built. Proposed beyond the ruling's words: no title on the sheet, `rememberSaveable` for its
   flag, moving the prompt's existing strings to resources (same text).
+
+## 13. The build (after section 7a)
+
+**Tests first.** 085113815 added `StopExitConfirmRig`, `StopRecordingConfirmTest` (8) and `ExitNavigationConfirmTest` (8) with
+no production change. CI run 47473989165 (filtered to the two classes), job "Build, test, publish APK": "16 tests completed, 12
+failed". Red, for the predicted reasons: every Stop test but the not-recording control (`StopRecordingConfirmTest.kt:45`, the
+touch stopped at once; the rest, no sheet), and the X, the lit Return, Exit, Keep navigating and Back-with-the-X's-prompt
+(`ExitNavigationConfirmTest.kt:41`, the return ended at once; the rest, no prompt). Green, the four controls: Record while not
+recording starts; Back raises the prompt; the X at Arrived closes at once; Return while not navigating starts. That run's
+"Street map deleted" and lint jobs failed at configuration on "Plugin ... was not found" (an outside failure; not rerun, since
+only the test job carried this evidence).
+
+**The code** (files and jobs):
+- `StopRecordingSheet.kt` (new): the sheet, as section 3.1.
+- `RecordingStopConfirm.kt` (new): the open flag (`rememberSaveable`), the sheet while open, the wrapped Record callback, and
+  the close when the recording ends by another route.
+- `ReturnExitConfirm.kt` (new): `withReturnExitConfirm`, the X and the lit Return raising the existing prompt during a return
+  only (7a).
+- `AvailabilityScreen.kt`: builds both after the Back handlers and hands them to the frame in place of the raw bundle and
+  actions (763 to 775 lines).
+- `AvailabilityNavigationUi.kt`: the prompt's four strings from `values/strings.xml`, same text.
+- `NavigationHud.kt`, `AvailabilityScreenBackHandlers.kt`: comments that stated the old rule, marked superseded.
+- `values/strings.xml`: the six strings of section 4.
+
+**Existing tests changed** (their assertion was the ruled-old behaviour): `AvailabilityScreenMapIconStackTest`, "the HUD's close
+button exits directly without the prompt" is now "the HUD's close button raises the exit prompt during a return, and only its
+Exit exits"; "the exit is reachable by real touches across its bounds, in fullscreen with the cluster minimised" now counts each
+touch by the prompt it raises, put away with "Keep navigating", and still checks no touch fell through to the map. Any other
+existing test the full run turns red is listed below with the reason, before it is changed.
+
+**Screenshots:** `StopExitConfirmScreenshotTest`, light and dark, the sheet and the prompt, each the main window with the overlay
+window drawn over it (section 11: insets are not the phone's).
+
+**The planted control, predicted before it runs** (`record-stop-confirm-revert`, two one-line plants: `recordingStopConfirm`
+returns `onToggleRecording` whatever the state; `returnExitAsks` returns `false`):
+- Red: `StopRecordingConfirmTest` 7 of 8 (all but "a touch on Record while not recording starts at once"); `ExitNavigationConfirmTest`
+  5 of 8 (the X, the lit Return, Exit, Keep navigating, Back with the X's prompt up); `StopExitConfirmScreenshotTest` 4 of 4 (no
+  sheet or prompt to capture); the two changed `AvailabilityScreenMapIconStackTest` tests.
+- Green: the three Exit controls and the Stop control above; everything else.

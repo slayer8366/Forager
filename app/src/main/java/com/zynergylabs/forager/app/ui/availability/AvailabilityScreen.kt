@@ -548,6 +548,18 @@ fun AvailabilityScreen(
             overMap = compactTab == CompactTab.MAP,
         )
     }
+    // Dispatch 2026-12-05-01 (RECORD -2288, -2293): the on-screen Stop asks from a bottom sheet (RecordingStopConfirm.kt), and during
+    // a return the X and the lit Return raise the prompt above (ReturnExitConfirm.kt). Built here, after the Back handlers that own
+    // the prompt's flag; the frame below is handed these in place of the raw bundle and actions.
+    val confirmedRecording = recording.copy(
+        onToggleRecording = recordingStopConfirm(recording.isRecording, recording.onToggleRecording, overMap = compactTab == CompactTab.MAP),
+    )
+    val confirmedWaypointNavigation = waypointNavigation.withReturnExitConfirm(
+        isReturning = isReturning,
+        isArrivalHeld = isArrivalHeld,
+        isNavigatingToWaypoint = navigatingToWaypoint != null,
+        raiseExitPrompt = { showExitNavigationPrompt = true },
+    )
     // RECORD -956 ("One should look exactly line the other"): the rail's edge and the search bar's edge are the screen's right and
     // left in landscape, whatever the rotation (mainWindowRailEdgeFor). The names stay portEdge and punchHoleEdge because every
     // site below reads them; they no longer follow the charging port or the camera. Was currentWindowPortEdge() and
@@ -680,7 +692,7 @@ fun AvailabilityScreen(
             target = target,
             navigatingToWaypoint = navigatingToWaypoint,
             nextWaypointLine = nextWaypointLine,
-            waypointNavigation = waypointNavigation,
+            waypointNavigation = confirmedWaypointNavigation,
             basemap = basemap,
             mapBubbleSources = mapBubbleSources,
             onClearMapTaxonFilter = onClearMapTaxonFilter,
@@ -692,7 +704,7 @@ fun AvailabilityScreen(
             mapControls = mapControls,
             backupAndImport = backupAndImport,
             cameraInputs = cameraInputs,
-            recording = recording,
+            recording = confirmedRecording,
             settings = settings,
             findsLog = findsLog,
             journalEntries = journalEntries,
