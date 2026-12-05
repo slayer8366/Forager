@@ -308,7 +308,7 @@ class TrackRecordingService : Service() {
                     Log.w(TAG, "Couldn't mark track '$trackId' ended after it could not be recorded.", error)
                 }
             // Only if no start has come since (RECORD -2294): a start accepted meanwhile keeps the service running.
-            if (!stopSelfResult(haltStartId)) {
+            if (!stopSelfResult(latestStartId)) {
                 Log.i(TAG, "Track '$trackId' ended after its refused start; the service keeps running for a start that came after.")
             }
         }
