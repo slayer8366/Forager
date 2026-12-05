@@ -16,6 +16,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,7 +40,8 @@ private val STOP_RECORDING_SHEET_ROW_MIN_HEIGHT = 56.dp
 
 /**
  * What a tap on Stop raises (dispatch 2026-12-05-01; the owner: "Confirm from the bottom", RECORD -2288): two choices from the
- * bottom of the screen, "Stop recording" then "Keep recording", and nothing else (no title: the ruling names the two choices).
+ * bottom of the screen, "Stop recording" then "Keep recording", and nothing else visible (no visible title: the ruling names the
+ * two choices; the spoken title and Stop's colour are [StopRecordingSheetContent]'s, RECORD -2296).
  *
  * The app's one modal sheet pattern, reused rather than a new component: Material3's [ModalBottomSheet] as
  * `ui/log/RecordDetailsSheet.kt` holds it, fully expanded, its container the navigation bar's colour at the map chrome's alpha
@@ -68,22 +72,36 @@ internal fun StopRecordingSheet(
     }
 }
 
-/** The sheet's two rows, in the ruling's order. Its own composable so a screenshot can draw it without the sheet's window. */
+/**
+ * The sheet's two rows, in the ruling's order. Its own composable so a screenshot can draw it without the sheet's window.
+ *
+ * RECORD -2296, the owner: "Set Stop apart + spoken title": "Stop recording" in the theme's error colour, as Android marks a
+ * destructive choice, and a pane title TalkBack reads, "Stop recording?", with no visible title and no new visible words. The
+ * title sits on this content's own node: Material's sheet sets its own pane title on its surface, inside any modifier given to
+ * it, so one set there would not be the one read.
+ */
 @Composable
 internal fun StopRecordingSheetContent(onStop: () -> Unit, onKeep: () -> Unit) {
+    val paneTitle = stringResource(R.string.stop_recording_sheet_pane_title)
     Column(
         modifier = Modifier
+            .semantics { this.paneTitle = paneTitle }
             .mapChromeContentColor(LocalContentColor.current)
             .fillMaxWidth()
             .padding(bottom = Spacing.lg),
     ) {
-        StopRecordingSheetRow(stringResource(R.string.stop_recording_sheet_stop), STOP_RECORDING_SHEET_STOP_TAG, onStop)
+        StopRecordingSheetRow(
+            stringResource(R.string.stop_recording_sheet_stop),
+            STOP_RECORDING_SHEET_STOP_TAG,
+            onStop,
+            colour = MaterialTheme.colorScheme.error,
+        )
         StopRecordingSheetRow(stringResource(R.string.stop_recording_sheet_keep), STOP_RECORDING_SHEET_KEEP_TAG, onKeep)
     }
 }
 
 @Composable
-private fun StopRecordingSheetRow(text: String, tag: String, onClick: () -> Unit) {
+private fun StopRecordingSheetRow(text: String, tag: String, onClick: () -> Unit, colour: Color = Color.Unspecified) {
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
@@ -93,6 +111,6 @@ private fun StopRecordingSheetRow(text: String, tag: String, onClick: () -> Unit
             .padding(horizontal = Spacing.lg)
             .testTag(tag),
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Text(text, color = colour, style = MaterialTheme.typography.titleMedium)
     }
 }

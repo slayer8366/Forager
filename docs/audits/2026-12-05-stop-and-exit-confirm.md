@@ -304,9 +304,9 @@ picture or a committed file.
 |---|---|---|---|
 | Tests alone, before the code | 085113815 | 47473989165 (filtered to the two classes) | "16 tests completed, 12 failed": the predicted 12 red, the 4 controls green |
 | First full run of the code | 24cb368b3 | 47475443750 (failed jobs rerun once: "Plugin ... was not found") | 30 routing tests red, listed in section 13; the 20 new tests green |
-| Routing tests answer the confirm | bb63b1ac7 | 47478906879 | all jobs green; 7717 tests, 0 failures, 24 skipped |
+| Routing tests answer the confirm | bb63b1ac7 | 47478906879 | all jobs green |
 | Screenshot attempts | 7ec5af24e, 0f68f69ea, c5f874fe8 | 47481480491, 47482243086, 47482933695 (filtered) | section 13: the sheet's window cannot be drawn here |
-| **Head before this section** | **a76914c5c** | **47483642156** | **every job green on attempt 1; 1169 suites, 7717 tests, 0 failures, 24 skipped** ("Build, test, publish APK" and "Street map deleted" both green, lint green); `StopRecordingConfirmTest` 8/8, `ExitNavigationConfirmTest` 8/8, `StopExitConfirmScreenshotTest` 4/4 |
+| **Head before this section** | **a76914c5c** | **47483642156** | **every job green on attempt 1; "Build, test, publish APK": 1175 suites, 7747 tests (the summary's count, the 24 skipped included), 0 failures; the Street-map job: 1169 suites, 7717 tests, 0 failures, 24 skipped** (lint green). Corrected by review S2: this row first gave the Street-map job's 1169 / 7717 as if they were the run's.; `StopRecordingConfirmTest` 8/8, `ExitNavigationConfirmTest` 8/8, `StopExitConfirmScreenshotTest` 4/4 |
 | **Planted control** | **558460254** on `record-stop-confirm-revert` (a76914c5c plus the two plant lines; the diff against the head is those two lines) | **47483644337** | **"7723 tests completed, 16 failed" in "Build, test, publish APK" and "7693 tests completed, 16 failed" in the Street-map job: exactly the revised prediction**: `StopRecordingConfirmTest` 7 (all but the not-recording control), `ExitNavigationConfirmTest` 5 (the X, the lit Return, Exit, Keep navigating, Back with the X's prompt), `StopExitConfirmScreenshotTest` 2 (the prompt pictures), `AvailabilityScreenMapIconStackTest` 2 (the two changed tests). No compile error (`e:` lines: none). Its lint job failed on a Maven 429 and was rerun alone. |
 
 An earlier plant run at 54427d0ff and b67b32c1a (run 47478934616, before the screenshot change) gave 18 red, the first
@@ -392,3 +392,35 @@ reads "during a return" to include a paused one, that is one condition to change
 - **S2:** sections 13 and 14's totals corrected (the 1169 suites / 7717 tests are the Street-map job's; "Build, test, publish
   APK" reads 1175 / 7747 with skips), with the job named for each figure.
 - The plant branch gains a plant for each new behaviour, predicted here before it runs.
+
+## 16. Section 14 corrected (review S2), and the second round's plant, predicted before it runs
+
+**S2.** Each CI run here has two test jobs with different totals: "Build, test, publish APK" (its summary: 1175 suites, 7747
+tests, the 24 skipped included; Gradle's own line counts 7723 completed, skips excluded) and "The app builds and its tests pass
+with the Street map deleted" (1169 suites, 7717 tests; Gradle 7693). Section 14's head row has been corrected to name both. The
+first round's head, 15f78cbfd, ran as **47486100114**: success on attempt 2 (attempt 1's "Build, test, publish APK" failed at
+configuration, "Plugin [id: 'org.jetbrains.kotlin.android' ...] was not found"; failed jobs rerun once), 1175 / 7747 / 0 failures
+in "Build, test, publish APK". This round's head run is named in the hand-back, not chased here.
+
+**The extended plant** (`record-stop-confirm-revert`, the head merged in): the first round's two plant lines are put back (their
+reds stand: run 47483644337) and five narrower plants replace them, one per new behaviour, because the S1 tests watch the X and a
+plant that turns all asking off would leave them green:
+- P1 `returnExitAsks` is `isReturning` alone (S1's two clauses gone);
+- P2 "Stop recording" in the default colour and no pane title;
+- P3 a waypoint start is not wrapped (N4);
+- P4 the prompt's own dismiss calls Exit (`ExitNavigationPrompt`'s `onDismissRequest = onExit`; S3);
+- P5 the sheet's own dismiss calls Stop (`onDismissRequest = onStop`; S3).
+
+Predicted red, 14: `ExitNavigationConfirmTest` "with the return flag and Arrived both set ..." and "with the return flag and a
+waypoint navigation both set ..." (P1), "a touch outside the prompt's window ..." and "Back delivered to the prompt's own window
+..." (P4); `StopRecordingConfirmTest` the two colour tests and the pane-title test (P2), "a touch on the scrim ..." and "Back
+delivered to the sheet's own window ..." (P5); `AvailabilityScreenWaypointNavigateTest` the four "during a return, ..." tests and
+"a return under way is overruled by Navigate, ..." (P3). Everything else green, the first round's confirm tests included (their
+plants are gone).
+
+**This round's tests before the code:** 637a1771d (run 47494240845) did not compile (`e: ... Unresolved reference 'getOrElse'`, my
+import); a50ba74ea, the tests alone, fixed. Run 47494836249, filtered to `StopRecordingConfirmTest`, `ExitNavigationConfirmTest`
+and `AvailabilityScreenWaypointNavigateTest`: "51 tests completed, 8 failed", the 8 expected: the five N4 tests, the two colour
+tests and the pane-title test. Green before the code, as expected: the two S1 tests (the clauses exist) and the three S3 tests,
+which shows Robolectric can drive both windows: Back to the prompt's own `ComponentDialog`, a touch outside it, and Back to the
+sheet's own window. S3 is therefore tested here, not left for the phone; the plant (P4, P5) shows these tests can fail.

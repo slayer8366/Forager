@@ -16,8 +16,9 @@ import androidx.compose.runtime.setValue
  * The notification's "Stop recording" does not come here and stays one tap (the owner: "Stays one tap (Recommended)", RECORD
  * -2293): it is the service's own action, the one control that must work whatever this screen believes.
  *
- * The open flag is [rememberSaveable], so the sheet survives the activity being recreated (a dark-mode switch; process death);
- * rotation does not recreate `MainActivity` (its manifest entry handles orientation). If the recording ends by any other route
+ * The open flag is [rememberSaveable], so the sheet survives the activity being recreated (a dark-mode switch); rotation does not
+ * recreate `MainActivity` (its manifest entry handles orientation). After process death it probably does not come back: the
+ * effect below closes it if the restored screen first reads not recording (review N6; unverified, a phone check). If the recording ends by any other route
  * while the sheet is up (the shade, a halt), the sheet closes: there is nothing left to ask about, and closing it stops nothing.
  */
 @Composable
