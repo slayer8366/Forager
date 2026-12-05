@@ -192,3 +192,35 @@ N2 (the queued, undelivered start) goes to the promotion phone check, as the own
 end write, old behaviour) and N4 (a sticky restart with no intent, old behaviour) are unchanged. N5: the head run's
 attempt 2 lint failure (job 145551627913) was "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] was not
 found", read from its log; attempt 3's was a Maven 429 for `nativeruntime-dist-compat-1.0.18.jar`.
+
+### 3.4 As built, and the evidence
+
+- `75da00f39`: sections 3.1 to 3.3, before any code (this file only).
+- `6f0e1c447`: the test (`TrackRecordingServiceLateStopTest.kt`, +49 −4): the halt case, and N1, the ordinary stop now
+  `assertEquals(2, …)`. Pushed as is to `recording-late-stop-guard-halt-base`: the current head then, plus the test.
+- `4a979febd`: the halt's guard, `TrackRecordingService.kt` only (8 insertions, 2 deletions): `haltStartId` captured
+  before the launch, `stopSelfResult(haltStartId)` with an info log when declined, the doc comment extended.
+  `:shared` untouched (`8b3478350b2b3b47051fbdf6ec152c0fa7838d93`).
+- `recording-late-stop-guard-halt-revert` at `1fdbc7e21` (throwaway): `4a979febd` with `stopSelfResult(latestStartId)`
+  in `halt`, 1 line.
+
+Runs (`workflow_dispatch`; `headSha` checked; no ` e: file` line in any job read):
+
+- **Halt base, 47483500060, at `6f0e1c447`: failure, as predicted.** Attempt 1's build job (145559659585) failed on a
+  Maven 429 before testing; Street 145559659869: "7676 tests completed, 1 failed", "1167 suites: {'tests': 7700,
+  'failures': 1, …}". Attempt 2: build 145568886846 "7706 tests completed, 1 failed"; Street 145568886609 failed again.
+  The one red is the halt case, JUnit message "… expected:<1> but was:<0>". Release, lint, route cutter, map style,
+  tile worker green.
+- **Plant, 47483662744, at `1fdbc7e21`: failure, as predicted.** Attempt 1's build job (145560191747) failed on the same
+  429; Street 145560191782 "7676 tests completed, 1 failed", the halt case. Attempt 2: build 145569635863 "7706 tests
+  completed, 1 failed", message "… expected:<1> but was:<2>". Other jobs green.
+- **Guard, 47483665163, at `4a979febd`:** build 145568146112 and Street 145560200240 ("1167 suites: {'tests': 7700,
+  'failures': 0, …}") **success**. Lint and release failed on attempt 1 with "Plugin [id: 'org.jetbrains.kotlin.android',
+  version: '2.4.21'] was not found"; on attempt 2 release succeeded (145568117302) and lint failed on a Maven 429
+  (145568117554). Not rerun again: the head run after this commit is the one cited for green.
+
+Locally (build logs read; the plant made and restored from a saved copy, compared byte for byte): on `6f0e1c447`
+the class is 3 tests, 1 red, "but was:<0>"; with the guard, the 53 tests of `com.zynergylabs.forager.app.service.*`
+pass; with the plant, 1 fails, the halt case, "but was:<2>".
+
+Counts: the class goes from 2 tests to 3; the suite from 7699 to 7700 (Street job).
