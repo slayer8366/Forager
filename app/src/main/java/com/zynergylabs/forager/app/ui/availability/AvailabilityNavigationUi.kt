@@ -455,7 +455,7 @@ internal fun ExitNavigationPrompt(
 ) {
     val dialogColor = mapChromeFill(navigationBarContainerColor(), overMap)
     AlertDialog(
-        onDismissRequest = onKeepNavigating,
+        onDismissRequest = onExit, // PLANT P4 (record-stop-confirm-revert): the prompt's own dismiss exits. Never merge.
         title = { Text(stringResource(R.string.exit_navigation_prompt_title)) },
         text = { Text(stringResource(R.string.exit_navigation_prompt_text), modifier = Modifier.mapChromeContentColor(LocalContentColor.current)) },
         confirmButton = {

@@ -297,3 +297,130 @@ Material's drag handle over the stand-in map. The sheet pictures no longer go th
 control they stay green: **revised prediction, written before the plant runs again on this head: red `StopExitConfirmScreenshotTest`
 2 of 4 (the two prompt pictures), not 4**; the rest as above. The rig's fixture moved to 0° 0° so no real place is in a
 picture or a committed file.
+
+## 14. Results
+
+| What | Commit | Run | Result |
+|---|---|---|---|
+| Tests alone, before the code | 085113815 | 47473989165 (filtered to the two classes) | "16 tests completed, 12 failed": the predicted 12 red, the 4 controls green |
+| First full run of the code | 24cb368b3 | 47475443750 (failed jobs rerun once: "Plugin ... was not found") | 30 routing tests red, listed in section 13; the 20 new tests green |
+| Routing tests answer the confirm | bb63b1ac7 | 47478906879 | all jobs green |
+| Screenshot attempts | 7ec5af24e, 0f68f69ea, c5f874fe8 | 47481480491, 47482243086, 47482933695 (filtered) | section 13: the sheet's window cannot be drawn here |
+| **Head before this section** | **a76914c5c** | **47483642156** | **every job green on attempt 1; "Build, test, publish APK": 1175 suites, 7747 tests (the summary's count, the 24 skipped included), 0 failures; the Street-map job: 1169 suites, 7717 tests, 0 failures, 24 skipped** (lint green). Corrected by review S2: this row first gave the Street-map job's 1169 / 7717 as if they were the run's.; `StopRecordingConfirmTest` 8/8, `ExitNavigationConfirmTest` 8/8, `StopExitConfirmScreenshotTest` 4/4 |
+| **Planted control** | **558460254** on `record-stop-confirm-revert` (a76914c5c plus the two plant lines; the diff against the head is those two lines) | **47483644337** | **"7723 tests completed, 16 failed" in "Build, test, publish APK" and "7693 tests completed, 16 failed" in the Street-map job: exactly the revised prediction**: `StopRecordingConfirmTest` 7 (all but the not-recording control), `ExitNavigationConfirmTest` 5 (the X, the lit Return, Exit, Keep navigating, Back with the X's prompt), `StopExitConfirmScreenshotTest` 2 (the prompt pictures), `AvailabilityScreenMapIconStackTest` 2 (the two changed tests). No compile error (`e:` lines: none). Its lint job failed on a Maven 429 and was rerun alone. |
+
+An earlier plant run at 54427d0ff and b67b32c1a (run 47478934616, before the screenshot change) gave 18 red, the first
+prediction exactly (4 screenshot tests then). The real branch holds the unplanted lines (`RecordingStopConfirm.kt:44`,
+`ReturnExitConfirm.kt:29`), checked after each plant.
+
+**Screenshots** (from run 47483642156's unit-test report), in `docs/audits/img/2026-12-05-stop-and-exit-confirm/`:
+`stop-sheet-light.png`, `stop-sheet-dark.png` (the sheet's content and colours at 80% over a stand-in map, with Material's drag
+handle; not the sheet's window, scrim or slide-in), `exit-prompt-light.png`, `exit-prompt-dark.png` (the real screen during a
+return with the prompt's own node drawn centred; Robolectric draws no dialog scrim). The fixture is at 0° 0°.
+
+**Conventions checked:** section 9; the sheet follows the app's one modal sheet; the prompt is the existing one.
+
+**Not tested here, needs a phone** (in order, cheapest first):
+1. Tap Stop while recording: the sheet slides up from the foot, its band follows the sheet, the map shows through at 80%;
+   "Stop recording" ends and saves the track (the track appears in Records with its end marker); "Keep recording", a scrim tap,
+   a swipe down and Back each leave the badge red and the line growing.
+2. Light and dark, and a dark-mode switch with the sheet up: the sheet comes back up (rememberSaveable).
+3. During a return: the card's X and the lit Return each raise "Exit navigation?" centred with the scrim; "Exit" ends the
+   return and the recording goes on; "Keep navigating", a tap outside and Back keep it. A waypoint or route navigation's X ends at
+   once; the X while "Arrived" is held closes at once.
+4. TalkBack: what the sheet's pane is called on open (section 5 inferred "Bottom Sheet"), and the two rows read as buttons.
+5. The shade's "Stop recording" still stops at once with the app open and closed, and an open sheet closes when it does.
+6. Process death with the sheet up (section 6: not determined whether it returns).
+7. Gloved or wet thumb on the 56 dp rows.
+
+## 15. The review and the owner's answers (RECORD -2296), before any further code
+
+The independent review: `docs/audits/2026-12-05-stop-and-exit-confirm-review.md` on `review-stop-confirm`, de0385baf. Blocking
+none; should-fix S1 to S3; notes N1 to N8.
+
+**The owner's words, 2026-12-05, verbatim choices:** **"Fix S1–S3, then merge (Recommended)"**; the sheet: **"Set Stop apart +
+spoken title"** ("Stop recording" in the error colour, a TalkBack-only pane title such as "Stop recording?", no visible title or
+new visible words); a waypoint started during a return: **"Ask 'Exit navigation?' too"** (the same prompt first; Exit pauses the
+return and starts the waypoint as today; Keep navigating keeps the return).
+
+### 15.1 Every entry point that starts a waypoint or trip navigation [read at 15f78cbfd]
+
+All of them reach one function, `startWaypointNavigation` (`AvailabilityScreenWaypointNavigation.kt:37`), which calls the
+ViewModel's start (`AvailabilityViewModelWaypointNavigation.kt` `startNavigation`, where `returnLeg.pause()` pauses a running
+return):
+
+| Entry point | Where | Reaches the start through |
+|---|---|---|
+| Maps tab, a waypoint's bubble, Navigate | `ui/map/MapBubbleLayer.kt:167`-`:170` | the map's bubble sources, `AvailabilityScreen.kt:646` |
+| Maps tab, a waypoint's details sheet, Navigate | `MapBubbleLayer.kt:212`-`:215` | the same |
+| Maps tab, a trip's bubble and details card, Navigate | `ui/map/MapBubbleTripActions.kt:17`-`:20`, `:44`-`:47` | `AvailabilityScreen.kt:648` |
+| Maps tab, the route card's stops, Navigate | `CompactMapRouteStops.kt:35`-`:53` | the map's bubble sources |
+| Journal, Records, a waypoint row's Navigate (Waypoints and All) | `ui/log/RecordsTab.kt:276`, `:382`, `:391` | `ScreenMapBundles.kt:56`, from the frame's start (`AvailabilityScreenFrameCall.kt:124`, `:204`) |
+| Journal, Records, the details sheet's Navigate | `RecordsTab.kt:461`-`:464` | the same |
+| Journal, an entry's map, a waypoint bubble's Navigate | `ui/log/JournalTab.kt:693`-`:694` | the same |
+
+Not a start by the walker: a navigation picked back up when the app opens again (the store's restore), which resumes one already
+chosen. No other caller of `onNavigateToWaypoint` or `onNavigateToTrip` exists outside tests (`git grep`).
+
+**Which the ruling covers.** "A waypoint started during a return": every row above, when a return is running (`isReturning`),
+not while "Arrived" is held (the return has ended: RECORD -2293's "No prompt") and not while a waypoint navigation already runs
+(the return is then paused, not running, and choosing another target keeps it paused, `startNavigation`'s first branch; the
+return's X does not ask then either, "Return only"). This is the same condition the X and the lit Return ask under
+(`returnExitAsks`), so one rule covers both. I read these as within the ruling's words, not as open questions; if the planner
+reads "during a return" to include a paused one, that is one condition to change.
+
+### 15.2 What will be built, test-first
+
+- **N4:** the start is wrapped like the X: while `returnExitAsks`, a start raises the same prompt and remembers the target;
+  "Exit" starts it (the return pauses, as today); "Keep navigating", Back and any other close forget it. Tests through the real
+  screen and ViewModel (`AvailabilityScreenWaypointNavigateTest`'s harness, its fake return leg): Navigate on the bubble and on a
+  Records row during a return raises the prompt and neither starts nor pauses; Exit starts the waypoint and pauses the return
+  once; Keep navigating keeps the return; with no return, Navigate starts at once (the existing tests). The existing test "a
+  return under way is overruled by Navigate, ..." asserts the old one-tap start; it gains the prompt and its Exit, every later
+  assertion kept.
+- **S1:** both clauses are reachable as transient states, so both stay, each pinned: `holdArrival()` sets `isArrivalHeld` while
+  `isReturning` is still true until the next update (`TrackRecordingViewModel.kt:430`-`:433`); and a waypoint start pauses the
+  return in another ViewModel (`returnLeg.pause()`), so the two flags can briefly both read true. Tests: the X with `returning`
+  and `arrivalHeld` both true closes at once with no prompt; the X with `returning` true and a waypoint navigation set ends the
+  waypoint at once with no prompt. Each goes red if its clause is removed.
+- **S3:** the prompt's own dismiss (a touch outside its window, and Back dispatched to its window) and Back with the sheet up,
+  if Robolectric can drive the dialog window; if it cannot, said so here with what was tried, and left for the phone.
+- **The sheet:** "Stop recording" in `MaterialTheme.colorScheme.error`; a pane title read by TalkBack only, "Stop recording?",
+  from `values/strings.xml` (`stop_recording_sheet_pane_title`), set on the sheet's content as `paneTitle`; no visible title.
+  Tests: the row's text colour is the theme's error colour (read from the rendered text's colour in the semantics, or from
+  pixels); the sheet exposes the pane title and no node shows the words as text.
+- **S2:** sections 13 and 14's totals corrected (the 1169 suites / 7717 tests are the Street-map job's; "Build, test, publish
+  APK" reads 1175 / 7747 with skips), with the job named for each figure.
+- The plant branch gains a plant for each new behaviour, predicted here before it runs.
+
+## 16. Section 14 corrected (review S2), and the second round's plant, predicted before it runs
+
+**S2.** Each CI run here has two test jobs with different totals: "Build, test, publish APK" (its summary: 1175 suites, 7747
+tests, the 24 skipped included; Gradle's own line counts 7723 completed, skips excluded) and "The app builds and its tests pass
+with the Street map deleted" (1169 suites, 7717 tests; Gradle 7693). Section 14's head row has been corrected to name both. The
+first round's head, 15f78cbfd, ran as **47486100114**: success on attempt 2 (attempt 1's "Build, test, publish APK" failed at
+configuration, "Plugin [id: 'org.jetbrains.kotlin.android' ...] was not found"; failed jobs rerun once), 1175 / 7747 / 0 failures
+in "Build, test, publish APK". This round's head run is named in the hand-back, not chased here.
+
+**The extended plant** (`record-stop-confirm-revert`, the head merged in): the first round's two plant lines are put back (their
+reds stand: run 47483644337) and five narrower plants replace them, one per new behaviour, because the S1 tests watch the X and a
+plant that turns all asking off would leave them green:
+- P1 `returnExitAsks` is `isReturning` alone (S1's two clauses gone);
+- P2 "Stop recording" in the default colour and no pane title;
+- P3 a waypoint start is not wrapped (N4);
+- P4 the prompt's own dismiss calls Exit (`ExitNavigationPrompt`'s `onDismissRequest = onExit`; S3);
+- P5 the sheet's own dismiss calls Stop (`onDismissRequest = onStop`; S3).
+
+Predicted red, 14: `ExitNavigationConfirmTest` "with the return flag and Arrived both set ..." and "with the return flag and a
+waypoint navigation both set ..." (P1), "a touch outside the prompt's window ..." and "Back delivered to the prompt's own window
+..." (P4); `StopRecordingConfirmTest` the two colour tests and the pane-title test (P2), "a touch on the scrim ..." and "Back
+delivered to the sheet's own window ..." (P5); `AvailabilityScreenWaypointNavigateTest` the four "during a return, ..." tests and
+"a return under way is overruled by Navigate, ..." (P3). Everything else green, the first round's confirm tests included (their
+plants are gone).
+
+**This round's tests before the code:** 637a1771d (run 47494240845) did not compile (`e: ... Unresolved reference 'getOrElse'`, my
+import); a50ba74ea, the tests alone, fixed. Run 47494836249, filtered to `StopRecordingConfirmTest`, `ExitNavigationConfirmTest`
+and `AvailabilityScreenWaypointNavigateTest`: "51 tests completed, 8 failed", the 8 expected: the five N4 tests, the two colour
+tests and the pane-title test. Green before the code, as expected: the two S1 tests (the clauses exist) and the three S3 tests,
+which shows Robolectric can drive both windows: Back to the prompt's own `ComponentDialog`, a touch outside it, and Back to the
+sheet's own window. S3 is therefore tested here, not left for the phone; the plant (P4, P5) shows these tests can fail.

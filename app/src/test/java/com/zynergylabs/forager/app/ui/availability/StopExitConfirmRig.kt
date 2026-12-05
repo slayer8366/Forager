@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -29,6 +31,7 @@ import com.zynergylabs.forager.app.domain.DeclinationProvider
 import com.zynergylabs.forager.app.domain.FixProvider
 import com.zynergylabs.forager.app.domain.HeadingUncertainty
 import com.zynergylabs.forager.app.domain.LocationFix
+import com.zynergylabs.forager.app.domain.WaypointNavigation
 import com.zynergylabs.forager.app.domain.model.Waypoint
 import com.zynergylabs.forager.app.domain.model.WaypointDesignation
 import com.zynergylabs.forager.app.ui.map.MapSlot
@@ -53,10 +56,16 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
     var dark: Boolean? = null
     var recordCalls = 0
     var returnCalls = 0
+    /** Review S1 (RECORD -2296): a waypoint navigation, set by a test, and how often its end was asked for. */
+    var waypointNavigation by mutableStateOf<WaypointNavigation?>(null)
+    var stopWaypointCalls = 0
+    /** The theme's error colour, read in composition, for the sheet's "Stop recording" (RECORD -2296). */
+    var errorColour: Color = Color.Unspecified
 
     private val t = 1_700_000_000_000L
     // A made-up place at 0° 0°: no real location in this fixture or in the screenshots it makes.
     private val start = Waypoint(id = "origin", lat = 0.0, lng = 0.0, altitude = null, name = "Start", note = "", createdAtEpochMillis = t, trackId = "t1", designation = WaypointDesignation.ORIGIN)
+    private val creek = Waypoint(id = WAYPOINT_ID, lat = 0.002, lng = 0.0, altitude = null, name = "Creek pin", note = "", createdAtEpochMillis = t)
     private val fix = LocationFix.Update(lat = 0.001, lng = 0.0, altitude = 50.0, accuracyMeters = 4f, timestampEpochMillis = t, provider = FixProvider.GPS)
 
     /** A stand-in map with a visible pattern, so a screenshot shows the 80% chrome over it. */
@@ -86,13 +95,15 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
 
     @Composable
     private fun Bare() {
+        val error = MaterialTheme.colorScheme.error
+        SideEffect { errorColour = error }
         AvailabilityScreen(
-            uiState = AvailabilityUiState(liveFix = fix),
+            uiState = AvailabilityUiState(liveFix = fix, waypointNavigation = waypointNavigation),
             recording = AvailabilityScreenRecording(
                 isRecording = recording,
                 onToggleRecording = { recordCalls++ },
             ),
-            records = AvailabilityScreenRecords(waypoints = listOf(start)),
+            records = AvailabilityScreenRecords(waypoints = listOf(start, creek), waypointsLoaded = true),
             navigation = AvailabilityScreenNavigation(
                 isReturning = returning,
                 isArrivalHeld = arrivalHeld,
@@ -100,6 +111,7 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
                 returnRoute = ReturnRoute.Pending,
                 routeLine = null,
                 onToggleReturning = { returnCalls++ },
+                onStopWaypointNavigation = { stopWaypointCalls++ },
             ),
             compassProvider = FixedCompass,
             computeTrueHeading = ComputeTrueHeadingUseCase(NoDeclination),
@@ -168,6 +180,7 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
 
     companion object {
         const val MAP_TAG = "stop-exit-confirm-map"
+        const val WAYPOINT_ID = "wp-1"
         const val RECORD_TAG = "control-pill-record"
         const val RETURN_TAG = "control-pill-return-to-vehicle"
         const val HUD_EXIT_TAG = "navigation-hud-exit"
