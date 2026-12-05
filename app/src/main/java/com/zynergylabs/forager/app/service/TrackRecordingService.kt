@@ -354,7 +354,7 @@ class TrackRecordingService : Service() {
                     }
                 // Only if no start has come since this stop began (RECORD -2292): a late stopSelf() would end the
                 // service under the next recording. Android refuses an older id and keeps the service running.
-                if (!stopSelfResult(stopStartId)) {
+                if (!stopSelfResult(latestStartId)) {
                     Log.i(TAG, "Track '$trackId' ended; the service keeps running for a start that came after its stop.")
                 }
             }
