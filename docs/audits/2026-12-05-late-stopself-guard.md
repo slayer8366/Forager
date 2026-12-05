@@ -94,3 +94,64 @@ The test on today's code, pushed as `recording-late-stop-guard-race-base` (the t
 the first case, for the id. The guard on this branch: CI green. A planted control on `recording-late-stop-guard-revert`:
 the id read inside the late coroutine instead of at the stop, predicted red on the first case with id 3 (B's) where 2
 is expected. No change to `:shared` is needed.
+
+## 2. As built, and the evidence
+
+### 2.1 Commits (branch `recording-late-stop-guard`)
+
+- `b1d8d3774`: section 1, before any code (`git diff --cached --stat`: this file only).
+- `aea48e120`: the test, `service/TrackRecordingServiceLateStopTest.kt` (2 cases).
+- `dd10dc2a8`: one line in that test: a `seams.pump()` after B's third fix, so it reaches the collector before B's stop.
+  The first local run with the guard in place failed there ("track B holds its own three points … but was" two),
+  a wait the test lacked, not behaviour; the race-base was rebuilt with the corrected test (below).
+- `d13337bf0`: the guard, `TrackRecordingService.kt` only (16 insertions, 2 deletions): a `@Volatile latestStartId`
+  set first in `onStartCommand`; `stopRecording` captures it before launching its coroutine, which ends with
+  `stopSelfResult(stopStartId)` and logs (info) when Android declines; the shade-stop doc comment updated to say so.
+  `:shared` untouched: `git rev-parse HEAD:shared` is the same as on 2e4199692.
+
+The halt path (`:299` at 2e4199692) is unchanged, as section 1.1 says.
+
+### 2.2 Throwaway branches, never merged
+
+- `recording-late-stop-guard-race-base` at `1c00167e5`: 2e4199692 plus the test file exactly as on `dd10dc2a8`
+  (`git diff --stat 2e4199692`: that one file). Its first commit, `f0eee4a30`, carried the test before `dd10dc2a8`;
+  its run (47472691235) was cancelled and is not cited.
+- `recording-late-stop-guard-revert` at `03dfe2001`: `d13337bf0` with one plant, `stopSelfResult(latestStartId)`
+  read inside the coroutine instead of the captured id (1 line).
+
+### 2.3 Runs (all `workflow_dispatch`; each run's `headSha` checked; no ` e: file` line in any job read)
+
+- **Guard, 47472895757, at `d13337bf0`: success**, all seven jobs (the debug-only-sources job skipped by design).
+  Street job 145525446257: "1167 suites: {'tests': 7699, 'failures': 0, …}", one class and two tests more than
+  `shared-recording-session`'s last run (1166, 7697). Build job 145525445981: BUILD SUCCESSFUL.
+- **Race base, 47472893538, at `1c00167e5`: failure, as predicted.** Build job 145525518771: "7705 tests completed,
+  1 failed"; Street 145525518791: "7675 tests completed, 1 failed", "1167 suites: {'tests': 7699, 'failures': 1, …}".
+  The one red is the first case, and its JUnit message (`unit-test-report`) is "A's late stop asks by its own start id,
+  2, … expected:<2> but was:<0>": today's late stop calls `stopSelf()` with no id. The ordinary-stop case passes on
+  today's code, as predicted.
+- **Plant, 47472999560, at `03dfe2001`: failure, as predicted.** Build 145525788561: "7705 tests completed, 1
+  failed"; Street 145525788539: "7675 tests completed, 1 failed", the same case, message "… expected:<2> but was:<3>":
+  the id read late is B's. Attempt 1's release job (145525788633) failed before compiling ("Plugin [id:
+  'com.google.devtools.ksp', version: '2.3.12'] was not found"), an outside download; the failed jobs were rerun:
+  release 145535776782 **success**; Street 145535777008 the same one red again; build 145535777121 failed on a Maven 429
+  for `nativeruntime-dist-compat-1.0.18.jar` before running tests, so attempt 1's build job is the one cited. Lint,
+  route cutter, map style and tile worker green.
+
+Locally (each build log read for compile errors; the plant made on a saved copy and restored from it, compared byte for
+byte): the 52 tests of `com.zynergylabs.forager.app.service.*` pass with the guard; with the plant, 1 fails, the same
+case, "but was:<3>"; on today's code the new class has 1 of 2 red, "but was:<0>".
+
+### 2.4 What only a phone can show
+
+That on today's code this window really ends the service under B (`onDestroy` runs and B's notification and GPS go),
+and that with the guard Android answers `false` and B keeps recording, including for a start still queued in the
+system. Robolectric neither runs `onDestroy` on `stopSelf` nor compares start ids (section 1.3). How often a phone
+opens the window at all is [U]: it needs a start within the stop's last write and the track's end.
+
+### 2.5 Disclosures
+
+**Confirmed vs inferred.** Confirmed by running: the runs and local results above. Inferred: what Android does with the
+id (from the reference documentation, quoted from memory); that the malformed-intent case of 1.2 is the only way the
+guard can leave the service running with nothing recorded. **Premises that were wrong.** None in the dispatch:
+`:345` is the unconditional `stopSelf()` it names. **Decided beyond scope.** The info log when Android declines; the
+halt path left alone and named instead.
