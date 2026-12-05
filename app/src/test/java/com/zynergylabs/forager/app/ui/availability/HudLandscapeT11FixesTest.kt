@@ -615,6 +615,8 @@ abstract class HudLandscapeT11Fixes {
                 composeRule.touchAt(r.left + (r.right - r.left) * fx, r.top + (r.bottom - r.top) * fy)
                 composeRule.mainClock.autoAdvance = true
                 settle()
+                // Dispatch 2026-12-05-01: the touch raises the Stop sheet or the exit prompt; answered, it calls what it called before.
+                composeRule.answerStopOrExitIfAsked()
                 assertTrue("${control.name}, touch $i at ($fx, $fy) of $r (navigating $navigating, mid-slide $atMidSlide) reached it", control.reached())
                 sampled++
             }

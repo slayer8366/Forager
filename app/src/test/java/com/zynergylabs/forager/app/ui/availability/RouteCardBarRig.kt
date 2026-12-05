@@ -277,6 +277,8 @@ internal class RouteCardBarRig(
                 val stops = stopTouches
                 val returns = returnTouches
                 composeRule.onNodeWithTag(tag).performTouchInput { click(Offset(width * fx, height * fy)) }
+                // Dispatch 2026-12-05-01: the touch raises the Stop sheet or the exit prompt; answered, it calls what it called before.
+                composeRule.answerStopOrExitIfAsked()
                 settle()
                 assertEquals("$where: a touch at ($fx, $fy) on $tag, stop", if (tag == BAR_RECORD) stops + 1 else stops, stopTouches)
                 assertEquals("$where: a touch at ($fx, $fy) on $tag, return", if (tag == BAR_RETURN) returns + 1 else returns, returnTouches)

@@ -261,10 +261,11 @@ abstract class MapBarPressFeedbackTests(private val rotation: Int, private val l
         setScreen()
         val before = map.taps
         val recordPoints = edgePoints(tag("control-pill-record"))
-        recordPoints.forEach { (x, y) -> touchAt(x, y) }
+        // Dispatch 2026-12-05-01: each touch raises the Stop sheet or the exit prompt; answered, it calls what it called before.
+        recordPoints.forEach { (x, y) -> touchAt(x, y); composeRule.answerStopOrExitIfAsked() }
         assertEquals("each touch on the record button's edge strip toggled recording", recordPoints.size, recordToggles)
         val returnPoints = edgePoints(tag("control-pill-return-to-vehicle"))
-        returnPoints.forEach { (x, y) -> touchAt(x, y) }
+        returnPoints.forEach { (x, y) -> touchAt(x, y); composeRule.answerStopOrExitIfAsked() }
         assertEquals("each touch on the return button's edge strip toggled the return", returnPoints.size, returnToggles)
         assertEquals("no touch fell through to the map", before, map.taps)
     }

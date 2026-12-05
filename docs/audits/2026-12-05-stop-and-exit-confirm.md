@@ -268,3 +268,23 @@ returns `onToggleRecording` whatever the state; `returnExitAsks` returns `false`
   5 of 8 (the X, the lit Return, Exit, Keep navigating, Back with the X's prompt up); `StopExitConfirmScreenshotTest` 4 of 4 (no
   sheet or prompt to capture); the two changed `AvailabilityScreenMapIconStackTest` tests.
 - Green: the three Exit controls and the Stop control above; everything else.
+
+**The first full run at 24cb368b3** (run 47475443750; attempt 1's test jobs failed at configuration on "Plugin
+[id: 'org.jetbrains.kotlin.android' ...] was not found", an outside failure, and were rerun): lint green; "Build, test, publish
+APK" "7723 tests completed, 30 failed, 24 skipped"; the Street-map job the same 30. All 20 new tests green. The 30 are one
+family my section 8 under-counted: routing tests that touch Stop while recording, or the X or the lit Return during a return,
+and count the touch by the callback it calls. The touch now raises the sheet or the prompt, so the count is 0:
+- `RouteCardBesideBarTest` (3), `RouteCardLandscapeBarTest` (3), `RouteCardLandscapeBar270Test` (3),
+  `RouteCardShortLandscapeBarTest` (3), all through `RouteCardBarRig.touchesReachStopAndReturn`;
+- `HudLandscapeT11FixesAt780Test` and `HudLandscapeT11FixesAt823Test`, item 3, 3 each;
+- `LandscapeLRulingsTest` D3 (2); `LayoutFixesShortLandscapeTest` TR3 guard (2);
+- `MapBarPressFeedbackPortraitTest`, `...Landscape90Test`, `...Landscape270Test`, record and return edges (3);
+- `MapTopCardPortraitScreenTest`, `...Landscape90ScreenTest`, `...Landscape270ScreenTest`, the X (3);
+- `RoundedMapCardTouchTest`, the X (2).
+
+Their claim (a real touch there reaches that control and nothing else) still holds; only how a reached Stop or X shows itself
+changed. Each now calls one shared helper after its touch, `StopExitConfirmAnswer.kt`'s `answerStopOrExitIfAsked()`: if the
+sheet or the prompt is up, it answers with "Stop recording" or "Exit", which calls the callback the touch used to call, so every
+count and assertion is unchanged. Neither can be raised by a touch anywhere else, so a stray touch still counts nothing. No
+assertion was removed or loosened; the planted control's run shows whether these still bite (with the plant they call the
+callback directly again and should pass: they are routing tests, not confirm tests, and are not among the predicted reds).
