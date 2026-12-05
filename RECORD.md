@@ -38175,3 +38175,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner from CI:** run 47450861533 on 10c5a76a5, success, attempt 1; the plant branch `shared-recording-session-revert` 2a5dbb6a3, run 47450864769, failure, "7700 tests completed, 15 failed"; the race-base branch f3995fb47, run 47450868088, failure, "7660 tests completed, 1 failed" (the stop-then-start race test red on the old code). `10c5a76a5:shared` = 8b3478350b2b3b47051fbdf6ec152c0fa7838d93, the iOS pin candidate. A trial merge with pre-main is clean.
 **Next:** an independent review on a different model; then a PR and merge on the owner's word; then the iOS half.
 **Notes:** Written by the port's planner by hand. Next free ID -2290.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2290
+**Timestamp:** 2026-12-05T01:16:22Z
+**Continues:** 2026-09-28-2289
+**Title:** The recording session's review, nothing blocking; the owner: fix S2, note S1, then PR and merge
+**The review:** `docs/audits/2026-12-04-shared-recording-session-review.md` on `review-recording-session`, a9a7d5c05, a fresh session on a different model. Behaviour preserved line by line apart from the accepted per-session buffer; the race test tests the real race (run 47450868088 fails exactly it); the plants' 15 failures match the report. S1: the race is closed for the buffer only; the stop coroutine still ends with an unconditional `stopSelf()` (confirmed by the planner in `TrackRecordingService.kt`), so A's late stop can end the service under B; old behaviour, not in the report. S2: no test that the guard rethrows a `CancellationException` from a watch call; none for the kept-point calls coming before buffering; none for a stop during an in-flight batch write. Notes N1 to N4.
+**The owner's words, 2026-12-05, verbatim choice:** **"Fix S2, note S1, merge (Recommended)"**: the three tests added; S1 stated in the report as known old behaviour, its guard a later piece; CI green; a PR with a merge commit (rejected: "Fix S1 and S2, then merge", "Merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2291.
