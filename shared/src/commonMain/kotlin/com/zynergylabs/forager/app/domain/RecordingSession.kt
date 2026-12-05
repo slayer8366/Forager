@@ -118,6 +118,11 @@ class RecordingSession(
                     guardWatch("The way-home watch", candidate) { listener.wayHomeOnFix(candidate, fix.provider) }
                     if (sampler.shouldAccept(lastAccepted, candidate)) {
                         lastAccepted = candidate
+                        val shouldFlush = bufferMutex.withLock {
+                            pendingPoints += candidate
+                            pendingPoints.size >= FLUSH_BATCH_SIZE
+                        }
+                        if (shouldFlush) flush()
                         // Dispatch 2026-09-28-425: the kept point to the watch too, which
                         // measures a return against the track as it stood at Return.
                         guardWatch("The return watch's kept point", candidate) { listener.returnOnKeptPoint(candidate) }
@@ -127,11 +132,6 @@ class RecordingSession(
                         // Dispatch 2026-10-26-05 (RECORD -1651): and to the recording line, which reaches the newest
                         // kept point, written or not. Nothing below, what is written or when, changes.
                         guardWatch("The recording line's kept point", candidate) { listener.recordingLineOnKeptPoint(trackId, candidate) }
-                        val shouldFlush = bufferMutex.withLock {
-                            pendingPoints += candidate
-                            pendingPoints.size >= FLUSH_BATCH_SIZE
-                        }
-                        if (shouldFlush) flush()
                     }
                 }
                 LocationFix.PermissionDenied -> onPermissionDenied()
