@@ -52,7 +52,6 @@ class AbandonedTrackSweepOnce(
     suspend fun runOnce(): Result<AbandonedTracksSweep>? = mutex.withLock {
         if (done) return@withLock null
         endAbandonedTracks(processStartedAtEpochMillis).onSuccess { sweep ->
-            done = true
             onSwept(sweep)
         }
     }

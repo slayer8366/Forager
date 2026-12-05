@@ -97,7 +97,7 @@ class EndAbandonedTracksUseCase(
             val endedWithNoStoredPoint = mutableListOf<EndedAbandonedTrack>()
             var failed = 0
             val candidates = tracks.filter {
-                it.endedAtEpochMillis == null && it.startedAtEpochMillis < processStartedAtEpochMillis && it.id != watchedTrackId()
+                it.endedAtEpochMillis == null && it.startedAtEpochMillis <= processStartedAtEpochMillis && it.id != watchedTrackId()
             }
             for (track in candidates) {
                 val stored = trackRepository.getFullRecord(track.id).getOrElse { error ->
