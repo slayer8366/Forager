@@ -538,7 +538,13 @@ earlier pieces did, so the replay's one red is shared between them.
 **Decided beyond scope.** The names (`RecordingSession`, `RecordingFixListener`, `RecordingLog`, `ElapsedRealtimeClock`),
 stated before the build. The seams' reflection into the service's private `scope` and three container fields, chosen
 because they exist in the same form before and after, so one test file runs against both; and the repository wrapper
-that finishes each write before returning (without it, two runs of the replay on the same code differed, because a
-write's completion arrived at a virtual time set by real thread timing). The new tests call `onStartCommand` with the
+that finishes each write before returning (without it, the first base run wrote at 73,518 ms where the timer is due
+at 60,000, because a write's completion arrived at a virtual time set by real thread timing; I did not run the
+unfixed harness twice to see two runs differ, so "nondeterministic" is [I]). The new tests call `onStartCommand` with the
 intent rather than the deprecated `ServiceController.withIntent`, so they add no warning. The two historical doc
 references to `TrackRecordingService.FLUSH_BATCH_SIZE` left as written. No test was changed, silenced or loosened.
+
+**Addendum (after section 13 was pushed).** The two lint reruns finished: plants' run, job 145473261307, **success**;
+the race on the old code, job 145473272498, **success**. Both runs are now green everywhere but the planted and the
+predicted reds. Section 13's "could not determine" for them is closed. One sentence of section 13 is reworded: the
+replay's harness was seen to depend on thread timing from one run (a write at 73,518 ms), not from two runs differing.
