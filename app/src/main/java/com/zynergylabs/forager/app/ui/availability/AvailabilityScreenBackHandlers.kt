@@ -108,7 +108,8 @@ internal fun AvailabilityScreenBackHandlers(
     // The reason, in the owner's words: backing out can kill a process a person is relying on.
     // Someone navigating out of the woods must not lose it to a stray press. The user decides when
     // to exit — the HUD's ✕ and the control pill's toggle are the only exits, both deliberate
-    // presses, and neither asks. Do not "fix" the loop; do not let a second press confirm (that
+    // presses, and neither asks (since dispatch 2026-12-05-01 both raise this same prompt during a
+    // return, RECORD -2288, -2293: ReturnExitConfirm.kt; its Exit is then the exit). Do not "fix" the loop; do not let a second press confirm (that
     // would be the accidental exit with one extra step: the second press cancels); do not remove
     // this handler without another that consumes back here, or a stray press falls through to
     // the exit handler and drops the user out of the app while a track is recording.

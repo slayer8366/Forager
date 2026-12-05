@@ -606,6 +606,10 @@ class AvailabilityScreenWaypointNavigateTest {
         openBubble()
 
         touchCentreOf(MAP_BUBBLE_NAVIGATE_TAG)
+        // RECORD -2296, the owner: "Ask 'Exit navigation?' too": during a return, Navigate asks first; its Exit starts the
+        // waypoint as Navigate alone did before. Everything after this is as it was.
+        assertTrue("Navigate during a return asks first", shown(EXIT_NAVIGATION_PROMPT_TAG))
+        touchCentreOf(EXIT_NAVIGATION_PROMPT_EXIT_TAG)
 
         assertEquals(1, pauses)
         assertEquals(WaypointNavigation("wp-1", resumesReturn = true), navigatingTo())
@@ -627,6 +631,81 @@ class AvailabilityScreenWaypointNavigateTest {
         assertFalse("not yet asked", shown(EXIT_NAVIGATION_PROMPT_TAG))
         back()
         assertTrue("on the bare map, Back asks before exiting the return, as today", shown(EXIT_NAVIGATION_PROMPT_TAG))
+    }
+
+    // ── A waypoint started during a return asks first (RECORD -2296, the owner: "Ask 'Exit navigation?' too") ──
+
+    @Test
+    fun `during a return, Navigate on a waypoint's bubble raises Exit navigation and starts nothing`() {
+        recording = true
+        returning = true
+        setScreen()
+        openBubble()
+
+        touchCentreOf(MAP_BUBBLE_NAVIGATE_TAG)
+
+        assertTrue("the prompt is up", shown(EXIT_NAVIGATION_PROMPT_TAG))
+        composeRule.onNodeWithText("Your track will keep recording.").assertExists()
+        assertNull("no waypoint navigation yet", navigatingTo())
+        assertEquals("the return was not paused", 0, pauses)
+        assertTrue("still returning", returning)
+    }
+
+    @Test
+    fun `during a return, the prompt's Exit starts the waypoint and pauses the return once`() {
+        recording = true
+        returning = true
+        setScreen()
+        openBubble()
+        touchCentreOf(MAP_BUBBLE_NAVIGATE_TAG)
+
+        touchCentreOf(EXIT_NAVIGATION_PROMPT_EXIT_TAG)
+
+        assertEquals(WaypointNavigation("wp-1", resumesReturn = true), navigatingTo())
+        assertEquals("the return paused once", 1, pauses)
+        assertFalse("the prompt is gone", shown(EXIT_NAVIGATION_PROMPT_TAG))
+        assertHudAimsAtCreek()
+    }
+
+    @Test
+    fun `during a return, Keep navigating keeps the return and starts nothing`() {
+        recording = true
+        returning = true
+        setScreen()
+        openBubble()
+        touchCentreOf(MAP_BUBBLE_NAVIGATE_TAG)
+
+        touchCentreOf(EXIT_NAVIGATION_PROMPT_KEEP_TAG)
+
+        assertNull("no waypoint navigation", navigatingTo())
+        assertEquals("the return was not paused", 0, pauses)
+        assertTrue("still returning", returning)
+        assertFalse("the prompt is gone", shown(EXIT_NAVIGATION_PROMPT_TAG))
+        // A later Exit from Back's own prompt ends the return, not the forgotten waypoint.
+        back()
+        assertTrue("Back's prompt", shown(EXIT_NAVIGATION_PROMPT_TAG))
+        touchCentreOf(EXIT_NAVIGATION_PROMPT_EXIT_TAG)
+        assertNull("still no waypoint navigation", navigatingTo())
+        assertFalse("the return ended", returning)
+    }
+
+    @Test
+    fun `during a return, Navigate on a Records row asks first, and Exit starts it on the Maps tab`() {
+        recording = true
+        returning = true
+        setScreen()
+        openRecords()
+        touchRowNavigate()
+
+        assertTrue("the prompt is up", shown(EXIT_NAVIGATION_PROMPT_TAG))
+        assertNull("no waypoint navigation yet", navigatingTo())
+        assertEquals(0, pauses)
+
+        touchCentreOf(EXIT_NAVIGATION_PROMPT_EXIT_TAG)
+
+        assertEquals(WaypointNavigation("wp-1", resumesReturn = true), navigatingTo())
+        assertEquals(1, pauses)
+        assertHudAimsAtCreek()
     }
 
     // ── Deleted meanwhile, or while the app was closed (Amendment 1) ──

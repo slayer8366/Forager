@@ -458,7 +458,6 @@ fun AvailabilityScreen(
         onStopWaypointNavigation = onStopWaypointNavigation,
         onToggleReturning = onToggleReturning,
     )
-    val startWaypointNavigation = waypointNavigation.start
     val endWaypointNavigation = waypointNavigation.end
     // Phase 2.6, PR 2: the Layers sheet's inputs and how the Maps tab's map is drawn (AvailabilityScreenMapInputs.kt), built
     // here, once the holder is; the map reads both only in the frame's call below.
@@ -538,11 +537,22 @@ fun AvailabilityScreen(
     }
     // Map chrome at 80% (dispatch 2026-09-28-56 as amended by -58; planner message -77, Q4): raised
     // only on the Maps tab, and follows the tab.
+    // Dispatch 2026-12-05-01 (RECORD -2288, -2293, -2296): the on-screen Stop asks from a bottom sheet (RecordingStopConfirm.kt);
+    // during a return the X, the lit Return and a new waypoint raise the prompt below (ReturnExitConfirm.kt). Built after the Back
+    // handlers that own the prompt's flag; the frame and the map's sources are handed these in place of the raw bundle and actions.
+    val confirmedRecording = recording.copy(
+        onToggleRecording = recordingStopConfirm(recording.isRecording, recording.onToggleRecording, overMap = compactTab == CompactTab.MAP),
+    )
+    val returnExit = returnExitConfirm(
+        waypointNavigation, isReturning, isArrivalHeld, isNavigatingToWaypoint = navigatingToWaypoint != null,
+        promptOpen = showExitNavigationPrompt, raiseExitPrompt = { showExitNavigationPrompt = true }, onToggleReturning = onToggleReturning,
+    )
+    val confirmedWaypointNavigation = returnExit.actions
     if (showExitNavigationPrompt) {
         ExitNavigationPrompt(
             onExit = {
                 showExitNavigationPrompt = false
-                onToggleReturning()
+                returnExit.onExit()
             },
             onKeepNavigating = { showExitNavigationPrompt = false },
             overMap = compactTab == CompactTab.MAP,
@@ -631,9 +641,9 @@ fun AvailabilityScreen(
         leaveLogEntryEditingOfferingDiscard = leaveLogEntryEditingOfferingDiscard,
         onOpenLogEntry = onOpenLogEntry,
         onNavigateToWaypoint = onNavigateToWaypoint,
-        startWaypointNavigation = startWaypointNavigation,
+        startWaypointNavigation = confirmedWaypointNavigation.start,
         // Dispatch 2026-11-05-05 (A8): a trip's bubble and card offer Navigate where the host navigates to trips, the Maps tab.
-    ).copy(routePlotting = routePlotting, onNavigateToTrip = onNavigateToTrip?.let { startWaypointNavigation })
+    ).copy(routePlotting = routePlotting, onNavigateToTrip = onNavigateToTrip?.let { confirmedWaypointNavigation.start })
 
     // J8, continuation 2026-09-28-65 (the owner: "Set it to "Changes not applied. Try again.""): a failed
     // Show or Hide on map, from the Journal's report or the Maps tab's chip, told on whichever tab is up,
@@ -680,7 +690,7 @@ fun AvailabilityScreen(
             target = target,
             navigatingToWaypoint = navigatingToWaypoint,
             nextWaypointLine = nextWaypointLine,
-            waypointNavigation = waypointNavigation,
+            waypointNavigation = confirmedWaypointNavigation,
             basemap = basemap,
             mapBubbleSources = mapBubbleSources,
             onClearMapTaxonFilter = onClearMapTaxonFilter,
@@ -692,7 +702,7 @@ fun AvailabilityScreen(
             mapControls = mapControls,
             backupAndImport = backupAndImport,
             cameraInputs = cameraInputs,
-            recording = recording,
+            recording = confirmedRecording,
             settings = settings,
             findsLog = findsLog,
             journalEntries = journalEntries,

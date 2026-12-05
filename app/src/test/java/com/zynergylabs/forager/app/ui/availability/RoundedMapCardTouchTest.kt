@@ -208,6 +208,8 @@ class RoundedMapCardTouchTest {
         for ((x, y) in points) {
             val before = exits
             touchAt(x, y)
+            // Dispatch 2026-12-05-01: during a return the X raises "Exit navigation?"; its Exit calls what the X called before.
+            composeRule.answerStopOrExitIfAsked()
             assertEquals("a real touch at (${x.value}, ${y.value}) on the X stopped navigating", before + 1, exits)
         }
         assertEquals(5, points.size)
@@ -243,6 +245,8 @@ class RoundedMapCardTouchTest {
         for ((x, y) in across(exit)) {
             val before = exits
             touchAt(x, y)
+            // Dispatch 2026-12-05-01: during a return the X raises "Exit navigation?"; its Exit calls what the X called before.
+            composeRule.answerStopOrExitIfAsked()
             assertEquals("a real touch at (${x.value}, ${y.value}) on the X stopped navigating", before + 1, exits)
             assertTrue("and opened no menu", !shown(MAP_QUICK_SETTINGS_MENU_TAG))
             sampled++

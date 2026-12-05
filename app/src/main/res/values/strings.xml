@@ -33,4 +33,14 @@
     <string name="log_entry_no_location">No location set.</string>
     <string name="map_start_failed">The map couldn\'t start.</string>
     <string name="map_start_try_again">Try again</string>
+    <!-- Dispatch 2026-12-05-01 (RECORD -2288): the sheet a tap on Stop raises, "Confirm from the bottom". -->
+    <string name="stop_recording_sheet_stop">Stop recording</string>
+    <string name="stop_recording_sheet_keep">Keep recording</string>
+    <!-- Read by TalkBack only, as the sheet's pane title; never shown (RECORD -2296, "Set Stop apart + spoken title"). -->
+    <string name="stop_recording_sheet_pane_title">Stop recording?</string>
+    <!-- The exit-navigation prompt: Back's, and since dispatch 2026-12-05-01 the X's and the lit Return's during a return. -->
+    <string name="exit_navigation_prompt_title">Exit navigation?</string>
+    <string name="exit_navigation_prompt_text">Your track will keep recording.</string>
+    <string name="exit_navigation_prompt_exit">Exit</string>
+    <string name="exit_navigation_prompt_keep">Keep navigating</string>
 </resources>

@@ -230,6 +230,8 @@ abstract class MapTopCardScreenTests(private val rotation: Int?) {
         for ((x, y) in across(bounds(NAVIGATION_HUD_EXIT_TAG))) {
             val before = exits
             touchAt(x, y)
+            // Dispatch 2026-12-05-01: during a return the X raises "Exit navigation?"; its Exit calls what the X called before.
+            composeRule.answerStopOrExitIfAsked()
             assertEquals("a real touch at (${x.value}, ${y.value}) on the X stopped navigating", before + 1, exits)
             sampled++
         }

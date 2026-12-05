@@ -45,6 +45,8 @@ import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.zynergylabs.forager.app.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
@@ -435,7 +437,9 @@ internal const val EXIT_NAVIGATION_PROMPT_KEEP_TAG = "exit-navigation-prompt-kee
 
 /**
  * What system back raises while navigating, instead of exiting — see the back chain in
- * [AvailabilityScreen] for why back can only ever raise and dismiss this. Same [AlertDialog]
+ * [AvailabilityScreen] for why back can only ever raise and dismiss this. Since dispatch 2026-12-05-01 (the owner: "Option 1,
+ * but apply to Android also", with "Return only (Recommended)", RECORD -2288, -2293) the navigation card's X and the lit Return
+ * raise it too, during a return only ([withReturnExitConfirm]). The words are in `values/strings.xml`. Same [AlertDialog]
  * shape as [ThreeWayActionDialog] and the Cartography editor's leave prompt, not a new dialog
  * style. Wording is the owner's: exiting navigation is not stopping the recording, and the text
  * says so, because a user who thinks "Exit" ends the track will keep navigating when they meant
@@ -452,13 +456,13 @@ internal fun ExitNavigationPrompt(
     val dialogColor = mapChromeFill(navigationBarContainerColor(), overMap)
     AlertDialog(
         onDismissRequest = onKeepNavigating,
-        title = { Text("Exit navigation?") },
-        text = { Text("Your track will keep recording.", modifier = Modifier.mapChromeContentColor(LocalContentColor.current)) },
+        title = { Text(stringResource(R.string.exit_navigation_prompt_title)) },
+        text = { Text(stringResource(R.string.exit_navigation_prompt_text), modifier = Modifier.mapChromeContentColor(LocalContentColor.current)) },
         confirmButton = {
-            TextButton(onClick = onExit, modifier = Modifier.testTag(EXIT_NAVIGATION_PROMPT_EXIT_TAG)) { Text("Exit") }
+            TextButton(onClick = onExit, modifier = Modifier.testTag(EXIT_NAVIGATION_PROMPT_EXIT_TAG)) { Text(stringResource(R.string.exit_navigation_prompt_exit)) }
         },
         dismissButton = {
-            TextButton(onClick = onKeepNavigating, modifier = Modifier.testTag(EXIT_NAVIGATION_PROMPT_KEEP_TAG)) { Text("Keep navigating") }
+            TextButton(onClick = onKeepNavigating, modifier = Modifier.testTag(EXIT_NAVIGATION_PROMPT_KEEP_TAG)) { Text(stringResource(R.string.exit_navigation_prompt_keep)) }
         },
         modifier = Modifier.testTag(EXIT_NAVIGATION_PROMPT_TAG).mapChromeContainerColor(dialogColor),
         containerColor = dialogColor,

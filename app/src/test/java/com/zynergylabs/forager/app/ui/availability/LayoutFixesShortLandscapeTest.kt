@@ -145,6 +145,8 @@ class LayoutFixesShortLandscapeTest {
         val fractions = listOf(0.2f to 0.2f, 0.8f to 0.2f, 0.5f to 0.5f, 0.2f to 0.8f, 0.8f to 0.8f)
         fun touchAcross(r: DpRect) = fractions.forEach { (fx, fy) ->
             composeRule.touchAt(r.left + (r.right - r.left) * fx, r.top + (r.bottom - r.top) * fy)
+            // Dispatch 2026-12-05-01: a touch on Stop raises the sheet; answered, it calls what it called before.
+            composeRule.answerStopOrExitIfAsked()
         }
         touchAcross(tag("control-pill-record"))
         assertEquals("all five touches across the record button reached it", 5, recordTouches)
