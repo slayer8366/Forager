@@ -153,15 +153,12 @@ class RecordingSession(
      * cancelling its job.
      */
     suspend fun flush() {
-        val toWrite = bufferMutex.withLock {
-            val copy = pendingPoints.toList()
-            pendingPoints.clear()
-            copy
-        }
+        val toWrite = bufferMutex.withLock { pendingPoints.toList() }
         if (toWrite.isEmpty()) return
         recordTrackPoints(trackId, toWrite).onFailure { error ->
             log.warn("Couldn't persist ${toWrite.size} point(s) for track '$trackId'.", error)
         }
+        bufferMutex.withLock { pendingPoints.removeAll(toWrite) }
     }
 
     /**
