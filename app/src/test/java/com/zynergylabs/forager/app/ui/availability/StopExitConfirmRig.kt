@@ -55,8 +55,9 @@ internal class StopExitConfirmRig(private val composeRule: AndroidComposeTestRul
     var returnCalls = 0
 
     private val t = 1_700_000_000_000L
-    private val start = Waypoint(id = "origin", lat = 45.53, lng = -122.68, altitude = null, name = "Start", note = "", createdAtEpochMillis = t, trackId = "t1", designation = WaypointDesignation.ORIGIN)
-    private val fix = LocationFix.Update(lat = 45.531, lng = -122.68, altitude = 50.0, accuracyMeters = 4f, timestampEpochMillis = t, provider = FixProvider.GPS)
+    // A made-up place at 0° 0°: no real location in this fixture or in the screenshots it makes.
+    private val start = Waypoint(id = "origin", lat = 0.0, lng = 0.0, altitude = null, name = "Start", note = "", createdAtEpochMillis = t, trackId = "t1", designation = WaypointDesignation.ORIGIN)
+    private val fix = LocationFix.Update(lat = 0.001, lng = 0.0, altitude = 50.0, accuracyMeters = 4f, timestampEpochMillis = t, provider = FixProvider.GPS)
 
     /** A stand-in map with a visible pattern, so a screenshot shows the 80% chrome over it. */
     private val map: MapSlot = { _, _, _, _, _, _, _, _, modifier ->

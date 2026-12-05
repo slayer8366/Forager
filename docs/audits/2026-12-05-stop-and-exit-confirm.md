@@ -288,3 +288,12 @@ sheet or the prompt is up, it answers with "Stop recording" or "Exit", which cal
 count and assertion is unchanged. Neither can be raised by a touch anywhere else, so a stray touch still counts nothing. No
 assertion was removed or loosened; the planted control's run shows whether these still bite (with the plant they call the
 callback directly again and should pass: they are routing tests, not confirm tests, and are not among the predicted reds).
+
+**Screenshots, and a revised prediction for them.** Robolectric could not draw the sheet's window (run 47482243086: its node's
+capture was the scrim's grey alone, its window root's capture the activity's pixels); the prompt's own node captures cleanly.
+So, from c5f874fe8, `StopExitConfirmScreenshotTest` draws the prompt's node centred over the activity's capture, and the sheet as
+its own content (`StopRecordingSheetContent`, split out of the sheet with no change) on a surface of the sheet's colours with
+Material's drag handle over the stand-in map. The sheet pictures no longer go through the Stop button, so under the planted
+control they stay green: **revised prediction, written before the plant runs again on this head: red `StopExitConfirmScreenshotTest`
+2 of 4 (the two prompt pictures), not 4**; the rest as above. The rig's fixture moved to 0° 0° so no real place is in a
+picture or a committed file.
