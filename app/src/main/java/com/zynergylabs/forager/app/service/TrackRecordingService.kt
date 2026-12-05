@@ -292,11 +292,14 @@ class TrackRecordingService : Service() {
      * A recording this service will not run (RECORD -660, item 4): reported to the screen through
      * [com.zynergylabs.forager.app.domain.RecordingHalts], and the track the screen created for it
      * ended, as a stop ends one, so it is not left open. Then the service stops itself, after the
-     * end is written, as [stopRecording] does: stopping first would cancel the write with the scope.
+     * end is written, as [stopRecording] does: stopping first would cancel the write with the scope. And by the
+     * refused command's start id, as [stopRecording] does, so a start accepted meanwhile is not stopped.
      */
     private fun halt(trackId: String, reason: RecordingHaltReason) {
         val container = (application as ForagerApplication).container
         container.recordingHalts.report(RecordingHalt(trackId, reason))
+        // The refused command's start id, captured now, as stopRecording does (RECORD -2294, "Guard halt too").
+        val haltStartId = latestStartId
         scope.launch {
             // Reported once stored, as stopRecording does (dispatch 2026-10-21-02).
             container.endTrackUseCase(trackId)
@@ -304,7 +307,10 @@ class TrackRecordingService : Service() {
                 .onFailure { error ->
                     Log.w(TAG, "Couldn't mark track '$trackId' ended after it could not be recorded.", error)
                 }
-            stopSelf()
+            // Only if no start has come since (RECORD -2294): a start accepted meanwhile keeps the service running.
+            if (!stopSelfResult(haltStartId)) {
+                Log.i(TAG, "Track '$trackId' ended after its refused start; the service keeps running for a start that came after.")
+            }
         }
     }
 
