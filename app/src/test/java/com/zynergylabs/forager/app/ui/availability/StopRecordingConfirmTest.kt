@@ -1,6 +1,19 @@
 package com.zynergylabs.forager.app.ui.availability
 
 import androidx.activity.ComponentActivity
+import androidx.activity.ComponentDialog
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrElse
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,6 +24,7 @@ import com.zynergylabs.forager.app.ui.availability.StopExitConfirmRig.Companion.
 import com.zynergylabs.forager.app.ui.availability.StopExitConfirmRig.Companion.STOP_SHEET_STOP_TAG
 import com.zynergylabs.forager.app.ui.availability.StopExitConfirmRig.Companion.STOP_SHEET_TAG
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -18,6 +32,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Dispatch 2026-12-05-01, the owner's "Confirm from the bottom" (RECORD -2288): a tap on Stop raises two choices from the bottom
@@ -120,5 +135,62 @@ class StopRecordingConfirmTest {
         composeRule.waitForIdle()
         assertEquals("the sheet is up again after the restore", 1, rig.count(STOP_SHEET_TAG))
         assertEquals("no stop", 0, rig.recordCalls)
+    }
+
+    // ── RECORD -2296, the owner: "Set Stop apart + spoken title": "Stop recording" in the error colour, a TalkBack-only pane
+    // title, no visible title and no new visible words. ──
+
+    private fun textColour(tag: String): Color {
+        val node = composeRule.onNode(hasTestTag(tag), useUnmergedTree = true).onChildren().filter(hasText("", substring = true)).onFirst().fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
+        return layouts.single().layoutInput.style.color
+    }
+
+    @Test
+    fun `Stop recording is in the theme's error colour, and Keep recording is not`() {
+        rig.dark = false
+        rig.setScreen()
+        rig.touch(RECORD_TAG)
+        assertEquals("Stop recording's colour", rig.errorColour, textColour(STOP_SHEET_STOP_TAG))
+        assertNotEquals("Keep recording's colour", rig.errorColour, textColour(STOP_SHEET_KEEP_TAG))
+    }
+
+    @Test
+    fun `in dark too, Stop recording is in the theme's error colour`() {
+        rig.dark = true
+        rig.setScreen()
+        rig.touch(RECORD_TAG)
+        assertEquals("Stop recording's colour", rig.errorColour, textColour(STOP_SHEET_STOP_TAG))
+    }
+
+    @Test
+    fun `the sheet's pane is titled Stop recording? for TalkBack, and no visible text says it`() {
+        rig.setScreen()
+        rig.touch(RECORD_TAG)
+        val titled = composeRule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Stop recording?"), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertEquals("one pane titled Stop recording?", 1, titled.size)
+        composeRule.onNodeWithText("Stop recording?").assertDoesNotExist()
+        // The visible words are the ruled two and nothing new.
+        val texts = composeRule.onAllNodes(hasAnyAncestor(hasTestTag(STOP_SHEET_TAG)) and hasText("", substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes().flatMap { n -> n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text } }
+        assertEquals("the sheet's visible words", listOf("Stop recording", "Keep recording"), texts)
+    }
+
+    // ── Review S3 (RECORD -2296): Back delivered to the sheet's own window. ──
+
+    @Test
+    fun `Back delivered to the sheet's own window keeps recording and closes it`() {
+        rig.setScreen()
+        rig.touch(RECORD_TAG)
+        assertEquals("the sheet is up", 1, rig.count(STOP_SHEET_TAG))
+        val shown = ShadowDialog.getShownDialogs().filterIsInstance<ComponentDialog>().filter { it.isShowing }
+        assertEquals("one dialog window is showing (the sheet's)", 1, shown.size)
+        composeRule.runOnIdle { shown.single().onBackPressedDispatcher.onBackPressed() }
+        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.waitForIdle()
+        assertEquals("no stop", 0, rig.recordCalls)
+        assertEquals("the sheet is gone", 0, rig.count(STOP_SHEET_TAG))
     }
 }
