@@ -243,8 +243,11 @@ common-metadata compile.
 
 **Decided beyond scope.**
 - Moving `ErrorLog` with the two files. The alternatives were a new logging interface in `:shared` (an edit to the rule's
-  constructor and to its caller) or `RecordingLog` (a different shape, two methods); moving it unedited changes no line
-  of code anywhere, and its package is unchanged, so it is the only shape that is a pure move. If the owner would rather
+  constructor and to its caller) or `RecordingLog` (a different shape, two methods). `ErrorLog.kt` moved **unedited apart
+  from the comment edit** of section 9 (three KDoc links made plain text, commit `c61d70100`), so it is **not**
+  byte-identical to `:app`'s file; no line of code changes anywhere, and its package is unchanged. Of the three shapes it is
+  the one that edits no code (the review's S1, `docs/audits/2026-12-05-shared-abandoned-tracks-review.md`; the owner, RECORD
+  -2297: "Fix S1, merge, keep `w` (Recommended)"). If the owner would rather
   `:shared` held a different interface, that is a later, separate change.
 - The comment-only edit to `ErrorLog.kt` and the three stability lines (section 9).
 - The plants' places and forms, each on an owner's ruling (the cut-off's ruling A; "once in a process").
@@ -286,7 +289,9 @@ common-metadata compile.
   and is read; lint attempt 3 (145582408243) green.
 
 Scripts (scratch, not committed): `cases.py`, `cmp.py`, `dexdiff.py`, `ReadStable.java`, `stab.py`, a warnings filter;
-job logs and artifacts through `gh`.
+job logs and artifacts through `gh`. **The E1 per-case figures (7,727 rows) and the E3 dex figures below are mine, produced
+by those uncommitted scripts from the runs' downloaded artifacts; they are not reproducible from this repository alone**
+(the review's N3). The runs and their artifacts are named, so anyone can re-derive them with their own tools.
 
 ### 1. Compile: **held**
 No ` e: ` line in any job of the three runs. Kotlin `w:` lines for `app/src`, sorted, equal job for job between baseline
