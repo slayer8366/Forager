@@ -1,0 +1,217 @@
+# Stop confirms from a bottom sheet; the navigation X asks "Exit navigation?": pre-build report
+
+Dispatch: `prompts/preserved/2026-12-05-01-stop-and-exit-confirm.md` (branch `records-after-173`, 28e0c6525). Intent: RECORD
+-2288, -2292. Branch `record-stop-confirm` from `origin/pre-main` 2e4199692. Written before any code. **Status: stopped after
+this report.** Three paths that stop a recording or end navigation are not clearly covered by the owner's rulings (section 7);
+the dispatch says to ask rather than pick. Nothing is built.
+
+## 1. The owner's words (quoted from the dispatch and RECORD -2288, -2292)
+
+- Stop: **"Confirm from the bottom"**: a tap on Stop raises two choices from the bottom of the screen, "Stop recording" and
+  "Keep recording"; asked with the note that it would change Android too.
+- The X while navigating: **"Option 1, but apply to Android also"**. Option 1, from the iOS design (Forager-iOS `design-j1`,
+  `docs/design/2026-12-04-ios-record-screen.md`, Q3), verbatim: "the X on the display, and the lit Return button, open 'Exit
+  navigation?' with 'Your track will keep recording.', 'Exit' and 'Keep navigating'."
+- What runs next: **"Android: Stop + X confirms"**.
+
+The iOS design's Q3 was written about the **return** (navigating back to the start of the running track): its section 1.2 and
+its table in 2.3 describe only the return's X. It does not mention navigation to a chosen waypoint or a route (dispatch
+2026-09-28-502, RECORD -2187), which Android has and which needs no recording. [read: the design doc's sections 1.2, 2.3, 8]
+
+## 2. Every path that stops a recording or ends navigation today
+
+All [read] at 2e4199692. "Covered" means the rulings name it.
+
+### 2.1 Stopping a recording
+
+| # | Path | Where | What it does today | Covered? |
+|---|---|---|---|---|
+| S1 | The Record badge while recording ("Stop recording track") in the map cluster's pill | `ui/availability/TrailheadControls.kt:162`-`:173` → `onToggleRecording` → `MainActivity.kt:670`-`:672` → `TrackRecordingViewModel.stopRecording()` (`:644`) | One tap stops; the track is ended and an end waypoint saved | **Yes**, "Confirm from the bottom" |
+| S2 | The same badge in the landscape L (horizontal pill) | `TrailheadControls.kt:188`-`:224`, `CompactMapIconCluster.kt:124`-`:131` | Same lambda as S1 | **Yes**, same control |
+| S3 | The notification's "Stop recording" action in the shade | `service/TrackRecordingService.kt:398`-`:413` (`PendingIntent.getService`, `ACTION_STOP` → `stopRecording()` at `:148`) | One tap stops, with or without the app open. Its comment (`:365`-`:379`): "The shade is therefore the one control that must work regardless of what the UI believes" | **Not clearly** (Q-C) |
+| S4 | The service halts a recording it cannot run (location permission gone, foreground refused) | `TrackRecordingService.kt:195`-`:199`, `halt()` `:288`-`:300`; the screen follows at `TrackRecordingViewModel.kt:389`-`:390` | Automatic, no user tap | Not a user control; unchanged |
+| S5 | `MainActivity` stops the ViewModel's start when permission is missing at service start | `MainActivity.kt:475`-`:479` | Automatic roll-back | Not a user control; unchanged |
+| S6 | Widgets, Quick Settings tile, app shortcuts | none: the manifest declares two alarm receivers and `TrackRecordingService`, no `appwidget-provider`, no `TileService`; `res/xml` holds only `data_extraction_rules.xml` and `file_paths.xml` | n/a | n/a |
+
+### 2.2 Ending navigation
+
+`isNavigating = isReturning || isArrivalHeld || navigatingToWaypoint != null` (`AvailabilityScreen.kt:245`). Three kinds of
+navigation exist: the **return** to the start (needs a recording), the **arrival hold** after a return ends on arrival (RECORD
+-845; "Counts as navigating", `AvailabilityScreenNavigation.kt:26`-`:31`), and a **waypoint or route navigation** (dispatch -502,
+2026-11-05-05, 2026-11-06-05), which needs no recording.
+
+| # | Path | Where | Return | Arrival hold | Waypoint / route | Covered? |
+|---|---|---|---|---|---|---|
+| N1 | The navigation card's X ("Stop navigating") | `ui/availability/NavigationInfo.kt:252`-`:258`, `onExit` = `navigation.onToggleReturning` (`CompactMapPortraitNavigationCard.kt:122`, `CompactMapLandscapeNavigationCard.kt:240`), which on the screen is `onNavigationControl` (`AvailabilityScreenFrameCall.kt:227`, `AvailabilityScreenWaypointNavigation.kt:80`-`:83`) | Ends at once (`stopReturn()`) | Closes the hold at once (`MainActivity.kt:715`-`:718`, RECORD -845) | Ends at once, walker left where they are (`endWaypointNavigation(false)`) | Return: **yes**. Hold: **not clearly** (Q-B). Waypoint/route: **not clearly** (Q-A) |
+| N2 | The lit Return button (X in a circle, "Stop navigating") | `TrailheadControls.kt:174`-`:187`, the same `onNavigationControl` | Same as N1 | Same as N1 | Same as N1 | As N1 |
+| N3 | System Back on the bare map, return navigation | `AvailabilityScreenBackHandlers.kt:126`-`:128` | Raises "Exit navigation?" (a loop Back can never confirm) | Same (the handler's `navigatingToWaypoint == null`) | n/a | "The system Back's prompt unchanged" (dispatch) |
+| N4 | System Back, waypoint navigation | `AvailabilityScreenBackHandlers.kt:134`-`:136` | n/a | n/a | Ends with **no prompt** and retraces to where Navigate was tapped (owner's ruling under -502, Amendment 1) | Back: unchanged |
+| N5 | Back from the route card's tier in fullscreen | `CompactMapRoutePlotting.kt:443`-`:447` → `endWaypointNavigation(true)` (`AvailabilityScreen.kt:618`) | n/a | n/a | Ends with no prompt (2026-11-06-05, Amendment 3) | Back: unchanged |
+| N6 | The target waypoint deleted | `AvailabilityScreenNotices.kt:102`-`:107` | n/a | n/a | Ends and says so | Automatic; unchanged |
+| N7 | Arrival; the hold's own end; Stop while returning | `TrackRecordingViewModel.kt:778`-`:784`, the watch copies | Ends | Ends | n/a | Automatic, or via S1's sheet; unchanged |
+
+## 3. What I propose to build once the questions are answered
+
+### 3.1 The Stop sheet
+
+**Form: the app's existing modal bottom sheet, reused.** The one sheet pattern in the app is Material 3 `ModalBottomSheet` as
+`ui/log/RecordDetailsSheet.kt:137`-`:165` uses it: `rememberModalBottomSheetState(skipPartiallyExpanded = true)`, the map chrome
+container at 80% over a map (`mapChromeContainerColor`, `MapChromeSheetNavigationBar()` from `ui/map/MapChrome.kt:187`), content
+colour opaque (CLAUDE.md, "Nothing fully obstructs the map view"). `RouteCard.kt` is a docked card, not a modal sheet, so it is
+not the pattern. No new component style: a new small file `ui/availability/StopRecordingSheet.kt` (one job: the sheet and its two
+rows, about 80 lines) holding the same `ModalBottomSheet` call with two full-width rows, in the ruling's order: "Stop recording"
+then "Keep recording". Each row at least 56 dp tall (above the 48 dp minimum; field-instrument rule 2). No title and no extra
+text: the ruling names two choices and nothing else (planner's reading to confirm; the dispatch's "exact strings" are the two).
+
+**Where it is wired.** In the screen, not in `TrailheadControls`: a small holder file `ui/availability/RecordingStopConfirm.kt`
+(remembered state plus the wrapped lambda) composed in `AvailabilityScreen.kt` next to `ExitNavigationPrompt` (`:541`), so the
+pill keeps calling one lambda and S1 and S2 are covered by one change. A tap on the badge while recording raises the sheet;
+"Stop recording" calls the existing `onToggleRecording` (so `MainActivity`'s `stopRecording()` path, and its save of the end
+waypoint, is unchanged); "Keep recording", a tap on the scrim, a swipe down and Back all dismiss and keep recording. A tap on the
+badge while **not** recording is unchanged (starts, with no sheet). `AvailabilityScreen.kt` is 763 lines; the addition is about
+ten lines, kept under 800 (modular-code). `MainActivity.kt` (785) is not touched.
+
+### 3.2 The "Exit navigation?" prompt on the X and the lit Return
+
+**Form: the existing `ExitNavigationPrompt` (`AvailabilityNavigationUi.kt:446`-`:466`), reused unchanged in shape**, the same
+`AlertDialog` that Back raises today, so the X, the lit Return and Back show one prompt. N1 and N2 both reach the screen's
+`onNavigationControl`; wrapping that one lambda covers both. "Exit" calls today's `onNavigationControl`; "Keep navigating", a tap
+outside and the dialog's own Back keep navigating. The same `showExitNavigationPrompt` state the Back handler toggles is used, so a
+Back press while the prompt is up still dismisses (`AvailabilityScreenBackHandlers.kt:126`-`:128` unchanged). **Scope depends on
+Q-A and Q-B.**
+
+## 4. Strings and resource names
+
+All in `app/src/main/res/values/strings.xml` (the only `values` folder). The prompt's four strings are hard-coded in
+`AvailabilityNavigationUi.kt:452`-`:461` today; they move to resources with the same text, so Back's prompt reads identically.
+
+| Resource | Text |
+|---|---|
+| `stop_recording_sheet_stop` | Stop recording |
+| `stop_recording_sheet_keep` | Keep recording |
+| `exit_navigation_prompt_title` | Exit navigation? |
+| `exit_navigation_prompt_text` | Your track will keep recording. |
+| `exit_navigation_prompt_exit` | Exit |
+| `exit_navigation_prompt_keep` | Keep navigating |
+
+`track_recording_notification_stop_action` ("Stop recording", `strings.xml:8`) is left as it is: a different control.
+
+## 5. What TalkBack announces
+
+- The badge keeps its label "Stop recording track" (`TrailheadControls.kt:164`); double-tap opens the sheet.
+- The sheet: Material's `ModalBottomSheet` gives its pane a title ("Bottom Sheet" in material3's default strings) and a drag
+  handle with dismiss/expand actions; then the two rows, read as "Stop recording, button" and "Keep recording, button".
+  [inferred from material3 1.5.0-alpha26's defaults, `gradle/libs.versions.toml:21`; not heard on a phone]
+- The prompt: as today for Back, an `AlertDialog`: title "Exit navigation?", the text, then "Exit" and "Keep navigating".
+  [inferred; not heard]
+- A named pane title for the sheet ("Stop recording?") would be new words; not proposed without the owner.
+
+## 6. A second tap, rotation, process death
+
+- **A second tap on Stop while the sheet is up** lands on the sheet's scrim, which dismisses it: the recording keeps going. A
+  second tap never confirms. Same for the X: the dialog is its own window, a tap outside dismisses (keep navigating). This keeps
+  the Back rule's reasoning ("do not let a second press confirm", `AvailabilityScreenBackHandlers.kt:111`-`:112`).
+- **Rotation:** `MainActivity` handles `orientation|screenSize|screenLayout|keyboardHidden` itself
+  (`AndroidManifest.xml:176`), so it is not recreated and `remember` state survives; the sheet and prompt stay up. A dark-mode
+  switch (`uiMode`, not listed) recreates the activity. I propose `rememberSaveable` for the sheet's flag so it survives that and
+  process death; the Back prompt's existing `remember` (`AvailabilityScreenBackHandlers.kt:123`) is not changed.
+- **Process death with the sheet up:** the recording runs in the service and is untouched. On return the sheet is shown again
+  only while the screen still reads `isRecording`; a `LaunchedEffect(isRecording)` closes it when the recording ends by any other
+  route (the shade, a halt), as the prompt already does for navigation (`AvailabilityScreenBackHandlers.kt:139`-`:141`). Whether
+  the screen reads `isRecording` true before the take-up runs after a process death is not verified; if it reads false first, the
+  sheet closes (nothing is stopped). Needs a phone.
+
+## 7. Questions for the planner (stop here)
+
+**Q-A. The X and the lit Return during a waypoint or route navigation.** The ruling's option text was written for the return
+(section 1). During a waypoint navigation with **no recording**, "Your track will keep recording." is false (field-instrument
+first rule). And Back during a waypoint navigation ends it with no prompt by the owner's ruling under -502, so a prompt on the X
+but not on Back would make the deliberate press ask and the stray one not. Options, none marked:
+- The prompt on the X and the lit Return for every navigation, with the ruled text; and, for a waypoint navigation with no
+  recording, other words the owner approves.
+- The prompt for the return only (as the iOS design described); a waypoint or route navigation's X ends at once, as today.
+- The prompt for every navigation while a recording runs; a waypoint navigation with no recording ends at once.
+
+**Q-B. The X while "Arrived" is held** (RECORD -845). The return has already ended; the X closes the display. Prompt or not?
+
+**Q-C. The notification's "Stop recording" in the shade** (S3). A bottom sheet cannot rise from the shade without opening the
+app, and the code records why the shade's stop must work whatever the app believes. Does "Confirm from the bottom" reach it, or
+does it stay one tap? (Also: `TrackRecordingService.kt` is being edited by another coder now; any change there waits.)
+
+Not asked, read as covered: S1 and S2 (the badge in both pill shapes); N1 and N2 for the return; the Back paths N3 to N5
+unchanged; the automatic paths S4, S5, N6, N7 unchanged.
+
+## 8. Tests: red before, green after
+
+New Robolectric Compose classes on the real `AvailabilityScreen` (the harness `AvailabilityScreenMapIconStackTest` and
+`AvailabilityScreenBackNavigationTest` use), with real coordinate touches (`performTouchInput`), since the claim is what a finger
+gets:
+
+`StopRecordingConfirmTest` (new):
+1. A touch on the badge while recording does not call `onToggleRecording` and shows the sheet. (Red before: called once.)
+2. "Stop recording" calls `onToggleRecording` once and closes the sheet. (Red before: no sheet node.)
+3. "Keep recording": not called, sheet gone. (Red before: no sheet node.)
+4. Back with the sheet up: not called, sheet gone. (Red before.)
+5. A touch on the badge while not recording calls `onToggleRecording` at once, no sheet. (Green before and after: the control.)
+6. The sheet closes on its own when `isRecording` goes false. (Red before.)
+That "Stop recording" saves is the existing path's (`TrackRecordingViewModelTest` on `stopRecording()`); not re-tested here.
+
+`ExitNavigationConfirmTest` (new), scope per Q-A/Q-B:
+1. The X during a return raises "Exit navigation?" and does not end it. (Red before: ends at once.)
+2. The lit Return does the same. (Red before.)
+3. "Exit" ends navigation; the recording flag is unchanged. (Red before: no prompt.)
+4. "Keep navigating" and a tap outside keep navigating. (Red before.)
+5. Back's prompt: the existing Back tests stay green unchanged (`AvailabilityScreenBackNavigationTest`, and the Back prompt tests
+   in `AvailabilityScreenMapIconStackTest`).
+
+Existing tests whose assertion is the old behaviour the rulings change (they will go red and are updated to the new behaviour,
+not loosened; each named in the commit):
+- `AvailabilityScreenMapIconStackTest`: "the HUD's close button exits directly without the prompt" (`:977`). The two real-touch
+  record tests at `:2023` and `:2041` use `setScreen`'s default, not recording, so a touch still starts at once: unaffected. The
+  two `@Ignore`d real-touch tests at `:1924` and `:1955` (recording, harness-only no-op) would assert the old one-tap stop; they
+  stay `@Ignore`d and untouched, and this is named here so nobody reads them as coverage.
+- Depending on Q-A: `AvailabilityScreenWaypointNavigateTest` "the HUD's X ends it and stays on the map" (`:497`),
+  `RouteCardNavigatingButtonsTest` (`:152`, `:169`), `RouteCardNavigatedFromCardEndsTest` (`:133`),
+  `RouteCardStopDeletedWhileNavigatingTest` (`:123`).
+- Comments that state the old rule and would become false: `NavigationHud.kt` "The exit" part, `AvailabilityScreenBackHandlers.kt`
+  `:110`-`:111` ("neither asks"), `AvailabilityNavigationUi.kt:437`-`:444`.
+
+The planted control (`record-stop-confirm-revert`): the wrapped Stop lambda calls `onToggleRecording` directly; predicted red:
+`StopRecordingConfirmTest` 1 to 4 and 6; green: 5. A second plant on the X wrapper:
+`ExitNavigationConfirmTest` 1 to 4 red.
+
+## 9. Conventions checked (prior-art-before-interface)
+
+- **Ending a recording:** the iOS design's survey found the outdoor apps it could check end a recording in two steps (its
+  section 2.2, sources S20, S21; S21 by a search summary only). Not re-checked this session. The ruling follows that camp.
+  Apple's guidance against alerts for undoable actions is the other camp (same section); a stop is not undoable here (a new
+  Record starts a new track, `TrackRecordingViewModel.kt:459`-`:519` per that design), so it does not apply.
+- **The sheet:** a modal bottom sheet holding a short list of actions is Material's standard alternative to a menu or dialog for
+  mobile [general, not checked this session]; it is the app's one existing sheet pattern.
+- **Ending navigation:** a turn-by-turn app's on-screen X commonly ends navigation at once without asking [general, not checked
+  this session], which is what Android does now by an earlier owner ruling (`NavigationHud.kt`, "The exit"). The new ruling
+  departs from that on purpose; recorded here as a departure the owner chose, with the reason in the iOS design's Q3.
+
+## 10. Field-instrument check
+
+- *Is it still recording after I touched Stop?* With the sheet up the badge is still filled red behind the 80% scrim; "Keep
+  recording" says what happens. Nothing claims a stop until "Stop recording" is touched.
+- *Thumb:* the sheet's rows are at the bottom edge, in reach whichever side the cluster sits.
+- *Honesty:* "Your track will keep recording." is true only while a recording runs: Q-A.
+- *Battery:* no listener or screen-on time added.
+
+## 11. Needs a phone
+
+The sheet and dialog over the real map at 80%; real insets under the sheet (Robolectric reports none); TalkBack's announcements
+(section 5); a gloved or wet touch on the rows; process death with the sheet up (section 6).
+
+## 12. Disclosures
+
+- **Confirmed against inferred:** every file and line in sections 2 to 6 was read at 2e4199692, except where marked [inferred] or
+  [general]. TalkBack's pane title is inferred from material3's defaults.
+- **Could not determine:** whether the screen reads `isRecording` true before the take-up after a process death (section 6).
+- **Premises that were wrong or have moved:** the dispatch says the X "ends navigation at once while the system Back raises
+  'Exit navigation?'". True for the return; for a waypoint navigation Back also ends at once, with no prompt (N4). The dispatch's
+  premise and the iOS design both describe only the return.
+- **Decided beyond scope:** none built. Proposed beyond the ruling's words: no title on the sheet, `rememberSaveable` for its
+  flag, moving the prompt's existing strings to resources (same text).
