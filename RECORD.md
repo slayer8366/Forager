@@ -38209,3 +38209,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-05, verbatim choices (multi-select):** **"I on iOS (Recommended)"**, **"Android: Stop + X confirms"**, **"Guard the late stopSelf()"** (not chosen: "Docs fixes for promotion").
 **Dispatches:** prompts/preserved/2026-12-05-01-stop-and-exit-confirm.md (the -2288 rulings); prompts/preserved/2026-12-05-02-late-stopself-guard.md (-2290's S1). I on iOS: Forager-iOS RECORD -310.
 **Notes:** Written by the port's planner by hand. Next free ID -2293.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2293
+**Timestamp:** 2026-12-05T03:30:46Z
+**Continues:** 2026-09-28-2292
+**Title:** The Stop and X confirms' three uncovered paths; the owner: the return only, no prompt at Arrived, the shade's Stop stays one tap
+**The report:** `docs/audits/2026-12-05-stop-and-exit-confirm.md` on `record-stop-confirm`, a858bce0f, section 7: the X ruling's words were written for the return; a waypoint navigation needs no recording, and its Back ends it at once (-502); the X while "Arrived" is held (-845); the notification's "Stop recording" in the shade.
+**The owner's words, 2026-12-05, verbatim choices:** Q-A: **"Return only (Recommended)"** (the X and the lit Return ask "Exit navigation?" during the return only; waypoint and route navigations end at once, as today; rejected: "Whenever recording", "Every navigation"); Q-B: **"No prompt (Recommended)"** (rejected: "Prompt there too"); Q-C: **"Stays one tap (Recommended)"** (only the on-screen Stop confirms; rejected: "Open app to confirm").
+**Notes:** Written by the port's planner by hand. Next free ID -2294.
