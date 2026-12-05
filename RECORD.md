@@ -38256,3 +38256,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-05-stop-and-exit-confirm-review.md` on `review-stop-confirm`, de0385baf, a different model. Blocking none; the rulings match the code; the 30 adjusted routing tests not loosened. S1: `returnExitAsks`'s `!isArrivalHeld` and `!isNavigatingToWaypoint` untested (confirmed by the planner, `ReturnExitConfirm.kt`); S2: the report omits the head run and misquotes totals; S3: the prompt's outside-tap dismiss and Back with the sheet up untested. Notes N1 to N8; N4: starting a waypoint navigation during a return pauses it with no prompt.
 **The owner's words, 2026-12-05, verbatim choices:** **"Fix S1–S3, then merge (Recommended)"** (rejected: "Fix S2 only, merge", "Merge now"); the sheet: **"Set Stop apart + spoken title"** ("Stop recording" in the error colour, a TalkBack-only pane title such as "Stop recording?", no visible title or new visible words; rejected: "As ruled, no change"); a waypoint started during a return: **"Ask 'Exit navigation?' too"** (rejected: "Leave it as is").
 **Notes:** Written by the port's planner by hand. Next free ID -2297.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2297
+**Timestamp:** 2026-12-05T07:27:36Z
+**Continues:** 2026-09-28-2295
+**Title:** The abandoned-track rule moved into `:shared`, reviewed, nothing blocking; the owner: fix S1, merge, keep `ErrorLog.w`
+**Built (dispatch 2026-12-05-03):** `shared-abandoned-tracks`: 3ec172e6b report; 443e9019d renames only; c61d70100 edits (comment-only in `ErrorLog.kt`, +3 stability lines); a866b2a99 report. Beyond the dispatch: `ErrorLog.kt` moved too (the rule uses it; package unchanged, no caller edits). Verified by the planner from CI: c61d70100 47485586039 success; head 47491322731 success; plant `shared-abandoned-tracks-revert` 41407f4f2, 47485603511, failure, the 4 predicted reds. `a866b2a99:shared` = 5dd0cda460098eac4e3c1aff568037141d86bf0a.
+**The review:** `docs/audits/2026-12-05-shared-abandoned-tracks-review.md` on `review-abandoned-tracks`, 4aee67819, a different model. Blocking none; the move pure; moving `ErrorLog` rated "ship". S1: report section 13 calls `ErrorLog` "unedited" though its comment was edited. N1: `ErrorLog.w` becomes iOS's API; N2: no Kotlin/Native compile until Forager-iOS pins it; N3 to N5.
+**The owner's words, 2026-12-05, verbatim choice:** **"Fix S1, merge, keep `w` (Recommended)"** (rejected: "Fix S1, rename to warn, merge", "Merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2298.
