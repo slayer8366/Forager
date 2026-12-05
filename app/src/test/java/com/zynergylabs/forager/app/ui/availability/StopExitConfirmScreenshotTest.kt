@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -46,12 +48,21 @@ class StopExitConfirmScreenshotTest {
         composeRule.mainClock.advanceTimeBy(2_000)
         composeRule.waitForIdle()
         assertTrue("$overlayTag is up", composeRule.onAllNodes(hasTestTag(overlayTag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
-        val out = composeRule.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap()
         val dir = File("build/test-results/testDebugUnitTest/stop-exit-confirm").apply { mkdirs() }
-        val file = File(dir, "$name.png")
-        file.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        println("SCREENSHOT|${file.absolutePath}|${out.width}x${out.height}")
-        assertTrue("the screenshot $name was written", file.length() > 0)
+        val roots = composeRule.onAllNodes(isRoot()).fetchSemanticsNodes()
+        println("SCREENSHOT-ROOTS|$name|${roots.size}|${roots.joinToString { "${it.boundsInWindow}" }}")
+        val shots = listOf(
+            "" to composeRule.onAllNodes(isRoot()).onFirst().captureToImage(),
+            "-window" to composeRule.onNode(isRoot() and hasAnyDescendant(hasTestTag(overlayTag))).captureToImage(),
+            "-node" to composeRule.onNodeWithTag(overlayTag).captureToImage(),
+        )
+        for ((suffix, image) in shots) {
+            val out = image.asAndroidBitmap()
+            val file = File(dir, "$name$suffix.png")
+            file.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            println("SCREENSHOT|${file.absolutePath}|${out.width}x${out.height}")
+            assertTrue("the screenshot $name$suffix was written", file.length() > 0)
+        }
     }
 
     private fun stopSheet(dark: Boolean) {
