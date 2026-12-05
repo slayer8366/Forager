@@ -38220,3 +38220,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The report:** `docs/audits/2026-12-05-stop-and-exit-confirm.md` on `record-stop-confirm`, a858bce0f, section 7: the X ruling's words were written for the return; a waypoint navigation needs no recording, and its Back ends it at once (-502); the X while "Arrived" is held (-845); the notification's "Stop recording" in the shade.
 **The owner's words, 2026-12-05, verbatim choices:** Q-A: **"Return only (Recommended)"** (the X and the lit Return ask "Exit navigation?" during the return only; waypoint and route navigations end at once, as today; rejected: "Whenever recording", "Every navigation"); Q-B: **"No prompt (Recommended)"** (rejected: "Prompt there too"); Q-C: **"Stays one tap (Recommended)"** (only the on-screen Stop confirms; rejected: "Open app to confirm").
 **Notes:** Written by the port's planner by hand. Next free ID -2294.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2294
+**Timestamp:** 2026-12-05T05:21:21Z
+**Continues:** 2026-09-28-2292
+**Title:** The late stopSelf() guard built and reviewed, nothing blocking; the owner: guard the halt path too, tighten N1, merge; the queued-start case at the promotion phone check
+**Built (dispatch 2026-12-05-02):** `recording-late-stop-guard`: b1d8d3774 report; aea48e120, dd10dc2a8 the test; d13337bf0 the guard (`latestStartId` captured at the stop, `stopSelfResult`); 7f10fe1fe report. Verified by the planner from CI: guard run 47472895757 success; head 47478554859 success on attempt 4 (lint's outside failures); race base 1c00167e5, 47472893538, failure, 1 test; plant 03dfe2001, 47472999560, failure, 1 test. `:shared` untouched.
+**The review:** `docs/audits/2026-12-05-late-stopself-guard-review.md` on `review-late-stop-guard`, 392b1c5e5, a different model. Blocking none. S1: `halt`'s late `stopSelf()` has the same race (confirmed by the planner). N1: the ordinary-stop test accepts 0 or 2, so passes without the guard. N2: the queued-but-undelivered start rests on the platform's bookkeeping, phone only. N3 to N5 old behaviour or CI notes.
+**The owner's words, 2026-12-05, verbatim choices:** **"Guard halt too, tighten N1, merge (Recommended)"** (rejected: "Tighten N1, merge; halt later", "Merge now"); the queued start: **"At the promotion phone check (Recommended)"** (rejected: "Before the merge").
+**Notes:** Written by the port's planner by hand. Next free ID -2295.
