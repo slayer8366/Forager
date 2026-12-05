@@ -245,9 +245,10 @@ class LandscapeLRulingsTest {
     private fun assertPillCorners(rotation: Int) {
         setScreen(rotation)
         val mapBefore = map.taps
-        cornerFractions.forEach { (fx, fy) -> touch(tag("control-pill-record"), fx, fy) }
+        // Dispatch 2026-12-05-01: a touch on Stop raises the sheet; answered, it calls what it called before.
+        cornerFractions.forEach { (fx, fy) -> touch(tag("control-pill-record"), fx, fy); composeRule.answerStopOrExitIfAsked() }
         assertEquals("every corner touch on the record button's square reached it", cornerFractions.size, recordTouches)
-        cornerFractions.forEach { (fx, fy) -> touch(tag("control-pill-return-to-vehicle"), fx, fy) }
+        cornerFractions.forEach { (fx, fy) -> touch(tag("control-pill-return-to-vehicle"), fx, fy); composeRule.answerStopOrExitIfAsked() }
         assertEquals("every corner touch on the return button's square reached it", cornerFractions.size, returnTouches)
         assertEquals("none of the pill's corner touches fell through to the map", mapBefore, map.taps)
     }
