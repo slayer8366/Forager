@@ -5,7 +5,6 @@ import androidx.activity.ComponentDialog
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrElse
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasAnyAncestor
@@ -170,6 +169,10 @@ class StopRecordingConfirmTest {
         rig.touch(RECORD_TAG)
         val titled = composeRule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Stop recording?"), useUnmergedTree = true)
             .fetchSemanticsNodes()
+        // Every pane title in the tree, for the report: Material's own sheet title may sit beside this one.
+        val panes = composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle), useUnmergedTree = true)
+            .fetchSemanticsNodes().map { it.config[SemanticsProperties.PaneTitle] }
+        println("PANE-TITLES|$panes")
         assertEquals("one pane titled Stop recording?", 1, titled.size)
         composeRule.onNodeWithText("Stop recording?").assertDoesNotExist()
         // The visible words are the ruled two and nothing new.
