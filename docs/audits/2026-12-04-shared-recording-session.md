@@ -224,7 +224,8 @@ timer; inline write at 20).
   track arriving before that coroutine runs would put its first points in the same buffer, and the old stop's flush
   would write them under the old track's id [I: a window of the time it takes `scope.launch` to run; not reproduced].
   A and B hold the buffer per session, and the trial's stop captures the ending session before clearing the field, so
-  this window closes. That is a difference from today in a race only; the owner should know it is there.
+  this window closes. That is a difference from today in a race only; the owner should know it is there. It closes
+  for the buffer only: the same window can still end the new recording's service (section 14.1).
 - **Logs.** Device checks read logcat by tag. The trial's `RecordingLog` writes under the service's `TAG` with the same
   messages, so `adb logcat -s TrackRecordingService` is unchanged [M for the text, I for the checks that rely on it].
 - **The pressure clock on iOS.** `pressureForPoint` compares a reading's stamp with the session's clock. Android uses
@@ -548,3 +549,79 @@ references to `TrackRecordingService.FLUSH_BATCH_SIZE` left as written. No test 
 the race on the old code, job 145473272498, **success**. Both runs are now green everywhere but the planted and the
 predicted reds. Section 13's "could not determine" for them is closed. One sentence of section 13 is reworded: the
 replay's harness was seen to depend on thread timing from one run (a write at 73,518 ms), not from two runs differing.
+
+## 14. After the review (RECORD -2290)
+
+The review is `docs/audits/2026-12-04-shared-recording-session-review.md` on `review-recording-session` (a9a7d5c05). The
+owner, verbatim: **"Fix S2, note S1, merge (Recommended)"**.
+
+### 14.1 S1, noted: the race is closed for the buffer only
+
+The stop-then-start race of section 4 is closed for the buffer only. The stop's coroutine still ends with an
+unconditional `stopSelf()` (`TrackRecordingService.kt:345`), so a late stop from recording A, running after recording B
+has started, can end the service under B: on a phone `stopSelf()` would run `onDestroy`, which cancels B's job and the
+service's scope [I]. This is old behaviour, unchanged by this piece. Robolectric cannot show it, because it records
+`stopSelf` without running `onDestroy`, so `TrackRecordingServiceStopThenStartTest` passes whether or not it happens.
+Guarding `stopSelf` (call it only if no new recording has begun) is a later piece, and a decision of its own.
+
+### 14.2 S2, fixed: three tests
+
+Tests only; no production file changed, and `git rev-parse HEAD:shared` is still
+**`8b3478350b2b3b47051fbdf6ec152c0fa7838d93`**, so the pin of section 11 holds for the `:shared` tree. Each uses `runTest`
+and virtual time; none waits in real time.
+
+- **(a)** `RecordingSessionFixOrderTest`, "a cancellation thrown by a watch is not swallowed by the guard, the collector
+  ends, and nothing is logged": the return watch's raw-fix call throws a `CancellationException`; the fix collector ends
+  cancelled, no later call is made on that fix or the next, no warning is logged, and no point is written. Pins the
+  rethrow at `RecordingSession.kt:175`.
+- **(b)** `RecordingSessionFixOrderTest`, "a kept point reaches the three watches before it is in the buffer": inside
+  each of the three kept-point calls the test runs the session's own `flush()`; it writes nothing in all three, and the
+  timer then writes the point. A point already buffered would have been written by that flush. The existing order test
+  sees calls only, which is why it did not pin this.
+- **(c)** `RecordingSessionFlushTest`, "a stop during a batch write in flight cancels that write, and the stop's flush
+  does not write the batch again": twenty kept points start a batch write that is held; the test then stops as the
+  service does (cancel the job, then `flush()` from outside it). Today's behaviour, asserted and not changed: the held
+  write is cancelled and its twenty points are not stored, not put back, and not logged as a failed write; the stop's
+  flush finds the buffer empty and begins no second write. This measures section 4's "A cancelled write" for a write
+  that can be cancelled while it waits, as the test's is. Whether Room's insert can be cancelled once begun is still
+  [I]; if it cannot, the batch would be stored once.
+
+The test rig (`RecordingSessionRig.kt`) gains three inputs for these: a listener call that throws a cancellation, a
+hook run inside each listener call, and a gate that holds a write.
+
+**Counts.** The three session test classes go from 10 tests to 13 (barometer 2, fix order 4 to 6, flush 4 to 5); the
+new tests of this piece go from 14 to 17.
+
+### 14.3 Plants, one per test
+
+Throwaway branch `shared-recording-session-s2-revert`, never merged: three commits on the tests' commit, one plant
+each, all in `RecordingSession.kt`.
+
+- **P3** deletes the guard's `catch (e: CancellationException) { throw e }`, so the cancellation is caught as an
+  `Exception` and logged. Reddens (a) only: "the fix collector ends cancelled".
+- **P4** moves the buffer's add and the batch's flush from after the three kept-point calls to before them. Reddens (b)
+  only: "nothing buffered yet during any of the three expected:<{returnOnKeptPoint=0, …".
+- **P5** makes `flush()` copy the buffer, write, and only then remove what it wrote. Reddens (c) only: "no second write
+  begun: the stop's flush found the buffer empty expected:<[20]> but was:<[20, 20]>".
+
+Per plant, measured by a local run of the three session test classes with that plant alone (each build log read: no
+compile error; the plant file restored from a saved copy and compared byte for byte before the next): each plant
+turned exactly its own test red, and the other twelve passed. Locally, without plants, all 13 pass.
+
+### 14.4 CI
+
+Both `workflow_dispatch`, started by hand; each run's `headSha` checked against the pushed commit; no ` e: ` line in
+any job log read.
+
+- **The tests, 47460756701**, at `f7f670fd2`: **success on attempt 1**, all seven jobs (the debug-only-sources job
+  skipped by design). Street job 145485442264: "1166 suites: {'tests': 7697, 'failures': 0, …}", three more than the
+  build's 7694 (section 12.2). Build job 145485442546: BUILD SUCCESSFUL.
+- **The plants, 47460753659**, at `55cba6ee2` (P3, P4, P5 together): failure, as planted. Build job 145485432861:
+  "7703 tests completed, 3 failed, 24 skipped"; Street job 145485432585: "7673 tests completed, 3 failed" and "1166
+  suites: {'tests': 7697, 'failures': 3, …}". In both, the three reds are (a), (b) and (c) by name, and nothing else.
+  Release, lint, route cutter, map style and tile worker green.
+
+With all three plants together CI shows the same three reds the local runs showed one plant at a time, and no other
+test in the suite turns red. Which plant reddens which test is measured, not read (compare N1 of the review), but only
+over the three session classes: each plant alone was not run against the whole suite.
+
