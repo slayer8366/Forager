@@ -250,3 +250,112 @@ common-metadata compile.
 - The plants' places and forms, each on an owner's ruling (the cut-off's ruling A; "once in a process").
 - The baseline is pre-main's own push run, not a hand-started run on this branch: same code, and it avoids a second
   throwaway branch.
+
+# The move: as built, the evidence, and the pin
+
+## 14. As built
+
+- **`3ec172e6b`**, this report to section 13, alone (`git diff --cached --stat`: the one file, 252 lines), pushed before
+  anything was staged to move.
+- **`443e9019d`**, the three renames alone (`git diff --cached --stat -M`: three files, 0 insertions, 0 deletions).
+- **`c61d701005a39af6da547863e1b7ad2bba8d4a74`**, the edits alone: `ErrorLog.kt` (6 comment lines, 3 out and 3 in) and
+  `compose-stability-shared.conf` (+3). Both files copied from trial 2 and checked byte-equal with `cmp` first.
+- `git diff --stat -M 2e4199692 c61d70100` outside `docs/`: the three renames, `ErrorLog.kt` 6 lines, the stability file
+  +3; nothing else (read). No file under `service/` or `ui/`; `TrackRecordingService.kt` untouched, no import change.
+- Trial 2's tree is the move's tree, the local reports block aside (`git diff --stat c61d70100` in the trial worktree: only
+  `app/build.gradle.kts` +2 and this report), so the local figures of sections 6 and 10 are the move commit's.
+- **For Forager-iOS to pin:** commit **`c61d701005a39af6da547863e1b7ad2bba8d4a74`** (CI run 47485586039, green on attempt
+  1), `git rev-parse c61d70100:shared` = **`5dd0cda460098eac4e3c1aff568037141d86bf0a`**. (The renames-only commit's
+  `shared` tree is `022c5656e…`; it differs by `ErrorLog.kt`'s comment.) The report commit after the pin changes nothing
+  outside `docs/`.
+
+## 15. Evidence, against section 11
+
+### Runs
+
+- **Baseline, run 47471723395**, the `push` run on `pre-main` at `2e4199692`. Success, all jobs. Read: build
+  145521627798, Street 145521627712, release 145521627739, lint 145521627693.
+- **Move, run 47485586039** (`workflow_dispatch`), `shared-abandoned-tracks` at `c61d70100`. **Success on attempt 1**, all 7
+  jobs that run on a branch (the eighth, "No debug-only sources on pre-main or main", skips off those two). Read: build
+  145566354351, Street 145566354367, release 145566354432, lint 145566354391.
+- **Planted, run 47485603511** (`workflow_dispatch`), `shared-abandoned-tracks-revert` at `41407f4f2` (one commit on the
+  move: P1 and P2, never merged; `git diff --stat c61d70100 41407f4f2`: those two files, 1 insertion, 2 deletions).
+  Failure, as planted. Street attempt 1 (145566408910) ran the tests and is read. Build attempt 1 (145566409216) and lint
+  attempt 1 (145566409228) failed before any test, "Could not GET '…/nativeruntime-dist-compat-1.0.18.jar'. Received status
+  code 429 from server: Too Many Requests" (Maven Central); each rerun alone: build attempt 2 (145574878713) ran the tests
+  and is read; lint attempt 3 (145582408243) green.
+
+Scripts (scratch, not committed): `cases.py`, `cmp.py`, `dexdiff.py`, `ReadStable.java`, `stab.py`, a warnings filter;
+job logs and artifacts through `gh`.
+
+### 1. Compile: **held**
+No ` e: ` line in any job of the three runs. Kotlin `w:` lines for `app/src`, sorted, equal job for job between baseline
+and move: build 1,660 and 1,660, Street 1,654 and 1,654, release 27 and 27, lint 27 and 27. Actionable tasks equal job for
+job (build 47, 4, 62, 42; Street 47, 42; release 63; lint 36); no `FROM-CACHE`.
+
+### 2. E1, per-case list: **held**
+Baseline 7,727 rows (7,703 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); move 7,727: every row present with the
+same outcome, none added, none gone. Control (row 100 flipped, row 200 deleted): detected ("only-in-first 2;
+only-in-second 1"). Street "1166 suites: {'tests': 7697, 'failures': 0, 'errors': 0, 'skipped': 24}" in both. The five
+machine-only sundown-line tests passed in both.
+
+### 3. E2, the planted control: **held exactly**
+Build job attempt 2: no ` e: ` line; "7703 tests completed, 4 failed, 24 skipped": `EndAbandonedTracksUseCaseTest` "a track
+started in this process is left open, at the cut-off and after it"; `AbandonedTrackSweepOnceTest` "the first call sweeps
+with the process's start time as the cut-off, and the second does nothing at all" and "a sweep that failed to list the
+tracks is tried again by the next call"; `TrackRecordingSwipeAwayTest` "a second ViewModel in the same process does not run
+the sweep again". Per-case against the move run: exactly those 4 rows `pass` to `failure`, nothing else. Street attempt 1:
+no ` e: `, "7673 tests completed, 4 failed", the same four. `testDebugUnitTestOlderSdks` ran in both jobs and failed
+nothing. The real branch holds the unedited lines (`<` at `EndAbandonedTracksUseCase.kt:100`, `done = true` at
+`AbandonedTrackSweepOnce.kt:55`, read at `c61d70100`).
+
+### 4. E3, where the classes are: **held**
+Both debug APKs (the runs' `app-debug-apk`): 27 dex files, 46,805 class names, the same names. **9 classes** moved from
+`classes12.dex` to `classes2.dex`, which holds `:shared`'s classes (`GeoDistance`, `ReturnWatch`, `RecordingSession` there
+in both): section 6's 8 and D8's `AbandonedTrackSweepOnce$$ExternalSyntheticLambda0` (the default `onSwept`; the prediction
+counted class files, not D8's synthetic, which is one more). `classes2` 395 to 404, `classes12` 3,200 to 3,191.
+Normalised `dexdump -d` differs for 8 classes: 4 of the moved (they lost `$stable`, its `<clinit>` and
+`@StabilityInferred`; and debug local-variable names of inlined code, `tracks\1` against `tracks`, `owner\1` against
+`owner$iv`: `:app`'s compiler marks inline scopes, `:shared`'s does not, as the way-back found; every instruction equal,
+read for `EndAbandonedTracksUseCase` and `AbandonedTrackSweepOnce`), `TrackRecordingLists` (five `sget`s and `or-int`s
+become `const/16 v0, #int 8`), and the version classes `BuildConfig`, `AppUserAgent`, `AvailabilitySettingsUiKt`.
+
+### 5. `$stable`: **held** (local, on the move's tree; section 14)
+Section 6 as measured: 1,118 to 1,114, the 4 moved gone, no other value changed; `TrackRecordingLists` `runtime` to
+`unstable` in the report, `8` either way; 475 composables, no parameter changed; skippable 994, known-stable 18,786, unknown
+1,069, known-unstable 132.
+
+### 6. `:app` bytecode: **held**
+`TrackRecordingLists` alone among `:app`'s own classes (locally by class-file hash; in CI's dex above), plus the version
+classes in CI's APK.
+
+### 7. Verifiers, jobs: **held**
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath…" and "Verified: no test-only class or
+manifest entry in app-debug.apk." in build and Street of both runs; "Verified: app/schemas/ is exactly what the build
+exported." in both builds. Lint: 15 issues each, identical by id, severity, message and location. Release, Street, route
+cutter, map style, tile worker green.
+
+### 8. The metadata and instrumented-test steps: **held**
+`:shared:compileCommonMainKotlinMetadata` BUILD SUCCESSFUL in the move's build job ("BUILD SUCCESSFUL in 5s"), and in the
+planted run's; `:app:assembleDebugAndroidTest` (which runs `:app:compileDebugAndroidTestKotlin`) BUILD SUCCESSFUL in the
+move's build job.
+
+### Predictions scored
+Every item of section 11 held as written, with one count corrected: E3 moved 9 classes in the dex, not 8 (D8's synthetic
+lambda for the default `onSwept`, which has no class file of its own before dexing). Not predicted: two Maven 429s in the
+planted run, rerun job by job.
+
+## 16. Disclosures for sections 14 and 15
+
+**Confirmed against inferred.** Read: every run, job, log, artifact and count above; both APKs' dex layout; both lint
+reports. Measured locally: `$stable`, the reports, the class files and the plants on a tree equal to the move's. Inferred:
+that `TrackRecordingLists`'s constant `8` is no change at run time (the value is the same; it is computed at compile time
+instead of class load).
+
+**Could not determine.** The iOS compile of the three files (the iOS repository's half); the run-time on a phone (nothing
+here changes what runs, by the dex comparison, but no phone ran it).
+
+**Premises that were wrong.** Section 13's (`ErrorLog`; the clock); and mine, the 8 in section 11 item 4 (above).
+
+**Decided beyond scope.** As section 13; and the planted run's lint was rerun to green although its result was not needed
+for E2, so that run's only failed jobs are the two carrying the planted reds.
