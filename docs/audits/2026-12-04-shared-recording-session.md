@@ -431,3 +431,114 @@ fixture, never merged.
 What this cannot show: the Kotlin/Native compile of the four files (no macOS host); an iOS holder; a phone. The race
 test shows the old code's window can be made to lose points to the wrong track under a forced ordering; how often the
 real scheduler opens it is [U].
+
+## 11. As built, and the pin
+
+- **Prediction commit:** `365ac5752` (sections 8 to 10, docs only; `git diff --cached --stat`: 1 file). **Build commit:**
+  **`10c5a76a562705a7334ebc8d926c00957d5d4b19`** (`git diff --cached --stat`: 15 files, 1,689 insertions, 127
+  deletions: the four `:shared` files, the service and `RecordingWatches`, the eight test files and the fixture, as
+  section 8 lists). No rename; nothing staged outside that list.
+- **For Forager-iOS to pin:** commit **`10c5a76a562705a7334ebc8d926c00957d5d4b19`** (CI run 47450861533, green on
+  attempt 1), `git rev-parse 10c5a76a5:shared` = **`8b3478350b2b3b47051fbdf6ec152c0fa7838d93`**. The report commits
+  after it change nothing outside `docs/`.
+- **Throwaway branches, never merged:** `shared-recording-session-baseline` (acf21fe12), `shared-recording-session-revert`
+  (2a5dbb6a3: P1 and P2 on the build commit, two lines of `RecordingSession.kt`), `shared-recording-session-race-base`
+  (f3995fb47: the four test files and the fixture of `10c5a76a5`, byte-identical, on 2664a2dcb).
+- **A correction to section 9:** it says the normalized `dexdump` differs for "the service and 10 of its inner classes";
+  the count is **9** (`$Companion`, `$halt$1`, `$startRecording$1`, `$1$1` to `$1$4`, `$stopRecording$1`,
+  `$watchesFor$1`), which with the service, `RecordingWatches` and the three version classes makes the 14 it states. An
+  edit to fix it before the prediction commit did not apply (its text was wrapped differently) and the commit went
+  ahead; it is corrected here rather than rewritten.
+
+## 12. Evidence, against section 10
+
+### Runs, all `workflow_dispatch` started by hand
+
+- **Baseline, 47448225190**, at acf21fe12. Attempt 1: every job green but lint, which failed before compiling: "Plugin
+  [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] was not found" (job 145443041176, a download). Lint alone
+  rerun: attempt 2, job 145453207671, success. Read: build 145443040900, Street 145443041166, release 145443041210.
+- **Build, 47450861533**, at `10c5a76a5`. **Success on attempt 1**, all 7 jobs. Read: build 145451968264, Street
+  145451968628, release 145451968521, lint 145451968574.
+- **Plants, 47450864769**, at 2a5dbb6a3. Failure, as planted. Read: build 145451978347, Street 145451978752. Lint failed
+  twice on the same plugin download (145451978853, 145464851330); a third attempt was started (145473261307) and its
+  result is not in this report. Release, route cutter, map style, tile worker green.
+- **The race on the old code, 47450868088**, at f3995fb47. Attempt 1's build job (145451989605) failed in plugin
+  resolution, as above; rerun alone, attempt 2 (145464806504) ran the tests and is the one read. Street 145451989649
+  read. Lint attempt 1 failed downloading `nativeruntime-dist-compat-1.0.18.jar`; a second attempt (145473272498) was
+  started and its result is not in this report.
+
+Scripts (scratch, not committed): `cases.py`, `cmp.py`, `dexdiff.py`, `ReadStable.java`, `logsum.sh`, `rsrun.sh`; logs and
+artifacts through `gh`.
+
+### 1. Compile: **held**
+No ` e: ` line in any job of the four runs. `:app` and `:shared` Kotlin `w:` lines, sorted, equal job for job between the
+baseline and the build: build 1,702 and 1,702, Street 1,675 and 1,675, release 48 and 48, lint 48 and 48 (the
+baseline's lint read from its attempt 2). Actionable tasks equal job for job (build 47, 4, 62, 42; Street 47, 42;
+release 63; lint 36); no `FROM-CACHE`.
+
+### 2. E1, per-case list: **held**
+Baseline 7,710 rows (7,686 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); build 7,724: every baseline row present
+with the same outcome; the only new rows are the 14 of section 10, all `pass`, in `testDebugUnitTest`. Control (row
+100 flipped, row 200 deleted): detected. Street "1161 suites: {'tests': 7680, 'failures': 0, …}" to "1166 suites:
+{'tests': 7694, 'failures': 0, …}", five classes and fourteen tests more.
+
+### 3. E2, the plants: **held exactly**
+Build job: no ` e: ` line; "7700 tests completed, 15 failed, 24 skipped": the 15 of section 10, by name, and nothing
+else (against the baseline: 10 baseline rows `pass` to `failure`, 5 new rows `failure`, every other row as the
+baseline's). Street: no ` e: ` line, "7670 tests completed, 15 failed", "1166 suites: {'tests': 7694, 'failures': 15,
+…}", the same 15. `testDebugUnitTestOlderSdks`: 24 pass.
+
+### 4. The race on the old code: **held**
+Build job, attempt 2: no ` e: ` line; "7690 tests completed, 1 failed, 24 skipped": `TrackRecordingServiceStopThenStartTest`,
+"track A holds its own three points, and none of B's expected:<[1790000010000, 1790000020000, 1790000030000]> but
+was:<[1790000010000, 1790000020000, 1790000030000, 1790000110000, 1790000120000]>". Against the baseline: 4 new rows (the
+race, `failure`; the replay's 3, `pass`), every baseline row as before. Street: "1163 suites: {'tests': 7684,
+'failures': 1, …}", the same one. So the committed fixture is what the old code computes, in CI too, and the change
+computes it as well (E1).
+
+### 5. E3, where the classes are: **held**
+The CI debug APKs (`app-debug-apk` of 47448225190 and 47450861533): 27 dex files each; 46,794 class names to 46,805;
+the name diff is the local one of section 9, line for line. `RecordingSession` is in `classes2.dex` beside `GeoDistance`
+and `ReturnWatch` (`:shared`). Normalized `dexdump` differs for the same 14 classes as locally (section 11's count).
+
+### 6. `$stable`: **held** (local only)
+Section 9's measurement: 1,118 classes, identical. CI does not measure it.
+
+### 7. Verifiers: **held**
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files
+they carry." and "Verified: no test-only class or manifest entry in app-debug.apk." in build and Street of both runs;
+"Verified: app/schemas/ is exactly what the build exported." in both builds. Lint reports (`lint-reports`): 15 issues
+each, identical by id, severity, message, file and line. Release, Street, route cutter, map style, tile worker green.
+
+### 8. The metadata and instrumented-test steps: **held**
+`:shared:compileCommonMainKotlinMetadata` and `:app:assembleDebugAndroidTest` BUILD SUCCESSFUL in the build job of both
+runs (metadata 4 s and 3 s; instrumented tests 14 s and 12 s).
+
+### Predictions scored
+Every item of section 10 held as written, the plants' 15 reds exactly, in both jobs, and the race's one red on the old
+code. Not predicted: four outside download failures (two lint jobs on the plants' run, the race run's first build and
+lint), each rerun or recorded above; and the miscount of section 9, corrected in section 11.
+
+## 13. Disclosures for sections 8 to 12
+
+**Confirmed vs inferred.** Confirmed by running: everything in sections 9 and 12 with a run, job or file named.
+Inferred: that the race the test forces is reachable on a phone (it needs the stop's write to wait behind a whole
+start and a fix; the test makes it wait, nothing in production does) [I]; that the compose reports would show no change,
+since no `$stable` value changed and no composable was touched (not run).
+
+**Could not determine.** The two lint reruns started last (145473261307, 145473272498); whether a phone ever delivers
+the held-back bursts that alone reach the batch of twenty (section 8); the Kotlin/Native compile of the four files (no
+macOS host).
+
+**Premises that were wrong.** Section 4's "the timer and the 20th point can flush at once" holds in code, but at a fix a
+second the timer always writes first (section 8); and section 9's count of changed inner classes (section 11). The
+planner's message asked for "plants in the flush rule and the per-fix order": both were planted as one commit, as the
+earlier pieces did, so the replay's one red is shared between them.
+
+**Decided beyond scope.** The names (`RecordingSession`, `RecordingFixListener`, `RecordingLog`, `ElapsedRealtimeClock`),
+stated before the build. The seams' reflection into the service's private `scope` and three container fields, chosen
+because they exist in the same form before and after, so one test file runs against both; and the repository wrapper
+that finishes each write before returning (without it, two runs of the replay on the same code differed, because a
+write's completion arrived at a virtual time set by real thread timing). The new tests call `onStartCommand` with the
+intent rather than the deprecated `ServiceController.withIntent`, so they add no warning. The two historical doc
+references to `TrackRecordingService.FLUSH_BATCH_SIZE` left as written. No test was changed, silenced or loosened.
