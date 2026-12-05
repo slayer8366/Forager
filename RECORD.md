@@ -38232,3 +38232,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-05-late-stopself-guard-review.md` on `review-late-stop-guard`, 392b1c5e5, a different model. Blocking none. S1: `halt`'s late `stopSelf()` has the same race (confirmed by the planner). N1: the ordinary-stop test accepts 0 or 2, so passes without the guard. N2: the queued-but-undelivered start rests on the platform's bookkeeping, phone only. N3 to N5 old behaviour or CI notes.
 **The owner's words, 2026-12-05, verbatim choices:** **"Guard halt too, tighten N1, merge (Recommended)"** (rejected: "Tighten N1, merge; halt later", "Merge now"); the queued start: **"At the promotion phone check (Recommended)"** (rejected: "Before the merge").
 **Notes:** Written by the port's planner by hand. Next free ID -2295.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2295
+**Timestamp:** 2026-12-05T05:27:30Z
+**Continues:** 2026-09-28-2294
+**Title:** The abandoned-track rule into `:shared`, for iOS's W5
+**Source:** Forager-iOS RECORD -313 (J's pre-build, `app-record-screen` a1b0efc): W5 needs the rule that ends a recording left open when the app was closed; it lives in Forager's `:app`.
+**The owner's words, 2026-12-05, verbatim choice:** **"Move it to :shared (Recommended)"** (rejected: "Copy it into iOS").
+**Dispatch:** prompts/preserved/2026-12-05-03-abandoned-tracks-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2296.
