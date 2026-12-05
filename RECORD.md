@@ -38280,3 +38280,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** head 0e9cf3b91 run 47489217585 success, attempt 1; halt base 6f0e1c447 run 47483500060 failure, the halt case only; plant 1fdbc7e21 run 47483662744 failure, the halt case only; PR #529's checks, all eight green.
 **The merge:** PR #529, merge commit 6bef33ca7 on pre-main; branch kept. `:shared` unchanged. The queued-start case goes to the promotion phone check (-2294).
 **Notes:** Written by the port's planner by hand. Next free ID -2299.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2299
+**Timestamp:** 2026-12-05T07:51:46Z
+**Continues:** 2026-09-28-2297
+**Title:** The abandoned-track rule merged into pre-main (PR #530); the next iOS pin
+**Done after the review:** 0d10be6c9, docs only: S1's wording; N3, the E1 and E3 figures stated as the coder's.
+**Verified by the planner:** PR #530's checks, all eight green; a trial merge with pre-main after PR #529 clean.
+**The merge:** PR #530, merge commit 0e04af825 on pre-main; branch kept. `pre-main:shared` = 5dd0cda460098eac4e3c1aff568037141d86bf0a: the pin for Forager-iOS's W5 (J).
+**Notes:** Written by the port's planner by hand. Next free ID -2300.
