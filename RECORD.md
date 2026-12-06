@@ -38315,3 +38315,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-05, verbatim:** "Use as many coders as you need and don't worry about session limits"; with Forager-iOS RECORD -317's **"With step 2, ordinary (Recommended)"** (the watches move to `:shared` with step 2).
 **Dispatch:** prompts/preserved/2026-12-05-04-sundown-backby-shared.md.
 **Notes:** Written by the port's planner by hand. Next free ID -2302.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2302
+**Timestamp:** 2026-12-06T02:52:08Z
+**Continues:** 2026-09-28-2301
+**Title:** The sundown and Back-by move's pre-build; the owner: "Pick a time" stays in Android
+**The pre-build:** `docs/audits/2026-12-05-shared-sundown-backby.md` on `shared-sundown-backby`, cfd277445. Ten files move (the dispatch's eight, and `WakeUpAlarms.kt` and `LastKnownLocationSource.kt`, two Android-free interfaces); the two watches' `synchronized` blocks become atomicfu's lock, by -2267's precedent for `ReturnWatch`; `WayHomeWatch` stays with the trail way home (it needs the next-turn code, kept in `:app`). Measured in scratch: shape S compiles everywhere; 7,762 unit rows identical case for case; 17 stability lines keep the composables report equal; three plants, 26 named reds. Wrong premises: `SundownCountdown.kt` is under `domain/model/`; eight files were not all.
+**The question (D1):** `BackBy.kt`'s `backByAtFor` is `java.time`, used only by the screen.
+**The owner's words, 2026-12-05, verbatim choice:** **"Leave it in Android (Recommended)"** (it moves unchanged into `:app`'s own `domain/BackByAt.kt`; iPhone writes its own "Pick a time" rule; rejected: "kotlinx-datetime in :shared", "A small interface").
+**Notes:** Written by the port's planner by hand. Next free ID -2303.
