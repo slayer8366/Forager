@@ -360,3 +360,111 @@ section 13 as decided: the two interface files moved unedited; atomicfu's lock b
 KDoc edits; all 17 stability lines, `ComputeSundownCountdownUseCase`'s included, with the `SundownLineTextKt` remember-key
 difference recorded as section 6 describes; pre-main's push run as the baseline. `origin/pre-main` is still `5afcc07f8`
 (read, fetched before this commit), so no merge. Section 11's prediction stands as written.
+
+## 15. As built
+
+- **`cfd277445`**, this report to section 13, alone (`git diff --cached --stat`: the one file, 350 lines), pushed before
+  anything was staged to move. **`5f393aa47`**, section 14 (the owner's answer), alone, pushed.
+- **`254e2295b`**, the ten renames alone (`git diff --cached --stat -M`: ten files, 0 insertions, 0 deletions). Unlike the
+  abandoned-track move's, this tree does not compile for common code on its own (trial 1's 73 errors); renames and edits
+  are kept apart as the rules ask, and CI runs on the next commit.
+- **`9ac40edde9d138b2e51739582419efc2277ab39e`**, the edits alone (`git diff --cached --stat`: 8 files, 56 insertions, 30
+  deletions): the lock in both watches, each with a two-line comment naming why (not in section 9's list; comment only,
+  the same words `ReturnWatch.kt` carries); `BackBy.kt` less 22 lines; `BackByAt.kt` added (23 lines, copied from the
+  trial); the six KDoc lines of section 9 in backticks; the 17 stability lines. `BackBy.kt`, `BackByWatch.kt`,
+  `SundownWatch.kt`, `BackByAt.kt` and the stability file were copied from trial 3, whose plant run had been restored and
+  checked with `sha256sum -c`. Compiled locally before the commit (metadata, `:app` main, unit-test and instrumented-test
+  compiles; no `e:` line).
+- **For Forager-iOS to pin:** commit **`9ac40edde9d138b2e51739582419efc2277ab39e`** (CI run 47600566539, green on attempt
+  3), `git rev-parse 9ac40edde:shared` = **`e0cb10862d02c7c4a400659ebe3360df8557671e`**. The report commit after it
+  changes nothing outside `docs/`.
+- **Correction to section 6:** 46 class files leave `:app`, not 47 (counted again by hash list, read).
+
+## 16. Evidence, against section 11
+
+### Runs
+
+- **Baseline, run 47507053956**, the `push` run on `pre-main` at `5afcc07f8`. Success. Read: build 145633649887, Street
+  145633649821, release 145633649869, lint 145633649826.
+- **Move, run 47600566539** (`workflow_dispatch`), `shared-sundown-backby` at `9ac40edde`. **Success on attempt 3.**
+  Attempt 1: build 145927578822 green (read; its artifacts are the ones compared below), Street 145927578628 failed at
+  configuration, "Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21', apply: false] was not found". Attempt 2
+  (failed jobs only): Street 145935587964 compiled and passed `testDebugUnitTest`, then `testDebugUnitTestOlderSdks`
+  failed 4 classes at `classMethod`, each "java.lang.AssertionError at MavenArtifactFetcher.java:129 ... Caused by:
+  java.io.IOException at HttpURLConnection.java", Robolectric unable to fetch an older SDK's jar. Attempt 3 (failed jobs
+  only): Street 145942796299 green. Every other job green on attempt 1.
+- **Planted, run 47600572460** (`workflow_dispatch`), `shared-sundown-backby-revert` at `b3c2f3c1e` (one commit on the
+  move, P1 to P3; `git diff --stat`: three files, 1 insertion, 3 deletions; never to merge). Failure, as planted. Build
+  attempt 1 (145927598504) failed before any test, "Could not GET '.../nativeruntime-dist-compat-1.0.18.jar'. Received
+  status code 429"; rerun alone, build attempt 2 (145935591563) ran the tests and is read. Street attempt 1 (145927598532)
+  ran the tests and is read. Street attempt 2 (rerun with the build) gave the same 26 and, in
+  `testDebugUnitTestOlderSdks`, 2 classes failed at `classMethod` with the same `IOException` fetch failure; not rerun again,
+  since attempt 1 already holds Street's planted result.
+
+Scripts (scratch, not committed): a per-case extractor, a normalised dex comparer, warnings filters. The per-case and dex
+figures below are mine, from the runs' downloaded artifacts; anyone can re-derive them from the named runs.
+
+### 1. Compile: **held**
+No ` e: ` line in any job read. Kotlin `w:` lines for `app/src`, sorted: build 1,665 to 1,664, Street 1,659 to 1,658, the
+one line of section 5 in each and no other difference; release 28 and 28, lint 28 and 28, equal.
+
+### 2. E1, per-case list: **held**
+Baseline 7,762 rows (7,738 `testDebugUnitTest`, 24 `testDebugUnitTestOlderSdks`); move 7,762: every row the same outcome,
+none added, none gone (24 skipped, nothing failed). Street "1170 suites: {'tests': 7732, 'failures': 0, 'errors': 0,
+'skipped': 24}" in both. The five machine-only tests passed in both.
+
+### 3. E2, the planted control: **held exactly**
+Build attempt 2: no ` e: ` line; "7738 tests completed, 26 failed, 24 skipped"; the 26 failing names equal section 11 item
+3's list, line for line. Per case against the move run's artifacts: exactly 26 rows `pass` to `failure`, nothing else;
+`testDebugUnitTestOlderSdks` unchanged. Street attempt 1: no ` e: `, "7708 tests completed, 26 failed, 24 skipped", the same
+26 names. The real branch holds the unedited lines (`<=` in `BackBy.kt`, `fired = decision.spent` in `SundownWatch.kt`,
+`if (fire) alertedFor = at` in `BackByWatch.kt`, read at `9ac40edde`).
+
+### 4. E3, where the classes are: **held**
+Both debug APKs: 27 dex files. 46,823 class names in the base, 46,824 in the move: **48 moved** (43 from `classes12.dex`, 5
+from `classes21.dex`) to `classes2.dex`, which holds `:shared`'s classes (`ReturnWatch`, `GeoDistance` there in both): the
+46 class files that left and D8's `LastKnownLocationSourceKt$$ExternalSyntheticLambda0` (`NoLastKnownLocation`) and
+`SundownWatch$$ExternalSyntheticLambda0`. One added, `BackByAtKt`, in `classes12.dex`. None gone.
+
+### 5. `$stable`: **held** (local, trial 3, section 6)
+
+### 6. `:app` bytecode: **held**
+Normalised `dexdump -d` (addresses, pool indices and dex headers removed), class by class: among classes that stayed in
+`:app`, exactly **7 differ**: the four of section 6 (`MapQuickSettings`, `AvailabilityScreenRecording`,
+`TrackRecordingWatchCopies`, `SundownLineTextKt`) and the version classes `BuildConfig`, `AppUserAgent`,
+`AvailabilitySettingsUiKt`. 28 of the 48 moved classes also differ in the dex; read for the two watches: their line
+numbers (4 lines added above the code), the lost `$stable`, and register numbers and local-variable ranges in debug code
+(for example `move/from16 v18, v2` against `v17`). **Not predicted at this level:** section 11 item 6 said the watches'
+own bytecode equals `:app`'s apart from `$stable`; that holds for the JVM class files (`javap -c`, section 6) but D8's
+debug-build register allocation differs. Inferred, no change in behaviour: every JVM instruction is equal, and the debug
+local-variable tables are what differ (atomicfu's inline `synchronized` against the standard library's, and `:shared`'s
+compiler not marking inline scopes, as the way-back move found).
+
+### 7. Verifiers, jobs: **held**
+"Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath…" and "Verified: no test-only class or
+manifest entry in app-debug.apk." in build and Street of both runs; "Verified: app/schemas/ is exactly what the build
+exported." in both builds. Lint: 15 issues each, identical by id, severity, message, file and line. Release, route
+cutter, map style, tile worker green.
+
+### 8. The metadata and instrumented-test steps: **held**
+`:shared:compileCommonMainKotlinMetadata` ran in the move's build job ("BUILD SUCCESSFUL in 8s") and in the planted run's;
+`:app:assembleDebugAndroidTest` ran and BUILD SUCCESSFUL in the move's build job.
+
+### Predictions scored
+Items 1 to 5, 7 and 8 held as written. Item 4's open count settled at 48 (two D8 synthetics). Item 6 held for `:app`'s
+classes; for the moved watches it held on the JVM and not in the debug dex's register numbering (above). Not predicted:
+the plugin-not-found and Robolectric fetch failures, rerun job by job, and the lock comments.
+
+## 17. Disclosures for sections 15 and 16
+
+**Confirmed against inferred.** Read: every run, job, log and artifact named; both APKs' dex layout; both lint reports.
+Measured locally: `$stable`, the reports, the class files and the plants on trial 3, whose tree is the move's apart from
+the six KDoc lines and the two lock comments. Inferred: that the debug dex's register differences in the moved watches and
+`SundownLineTextKt`'s dropped key change nothing at run time.
+
+**Could not determine.** The iOS compile of the ten files (the iOS repository's half); anything on a phone.
+
+**Premises that were wrong.** Section 13's; mine, the 47 class files of section 6 (46), and item 6's reach into the dex.
+
+**Decided beyond scope.** As section 13; and the two lock comments; and not rerunning the planted run's Street a second
+time, since its attempt 1 already holds the planted result.
