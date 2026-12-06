@@ -5,6 +5,8 @@ import com.zynergylabs.forager.app.domain.model.SundownCountdown
 import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.domain.model.Waypoint
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -133,7 +135,9 @@ class SundownWatch(
      */
     private val wayHomeFor: (String) -> PathHome? = { null },
 ) {
-    private val lock = Any()
+    // atomicfu's lock, so this compiles for iOS, as ReturnWatch's (dispatch 2026-12-05-04; the owner, RECORD -2267, for
+    // ReturnWatch: "atomicfu lock (Recommended)"). On the JVM it is Kotlin's own monitor on a plain object, as the `Any()` was.
+    private val lock = SynchronizedObject()
     private val tickMutex = Mutex()
 
     // Read and written only while holding [lock].
