@@ -38339,3 +38339,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-05-shared-sundown-backby-review.md` on `review-sundown-backby`, 3209c098c, a different model. Blocking none; renames 100%; only each lock's declaration changed (12 and 10 blocks unchanged, no nesting, no suspend inside); Android behaviour unchanged. S1: say only the declaration changed; S2: name 9ac40edde as the iOS pin, the head docs-only. Notes N1 to N5; a phone check of the sundown and Back-by alerts once after merge.
 **The owner's words, 2026-12-05, verbatim choice:** **"Fix S1, S2, merge (Recommended)"** (the alerts on the promotion phone check; rejected: "Merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2304.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2304
+**Timestamp:** 2026-12-06T04:54:34Z
+**Continues:** 2026-09-28-2303
+**Title:** The sundown and Back-by watches merged into pre-main (PR #532); the step-2 pin for Forager-iOS
+**Done after the review:** b80aa94e5, docs only: S1 (only each lock's declaration changed) and S2 (9ac40edde is the commit to pin; the head docs-only).
+**Verified by the planner:** PR #532's checks, all eight green; a trial merge with pre-main clean.
+**The merge:** PR #532, merge commit 5ab4ed49f on pre-main; branch kept. `pre-main:shared` = e0cb10862d02c7c4a400659ebe3360df8557671e. For the promotion phone check: the sundown and Back-by alerts once on a phone.
+**Notes:** Written by the port's planner by hand. Next free ID -2305.
