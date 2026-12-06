@@ -2,10 +2,10 @@ package com.zynergylabs.forager.app.domain
 
 /**
  * The two settings the sundown countdown reads, owned behind an interface the same way
- * [MapPreferencesRepository] and [UnitSystemPreferenceRepository] are. Backed by DataStore rather
+ * `:app`'s `MapPreferencesRepository` and `UnitSystemPreferenceRepository` are. Backed by DataStore rather
  * than Room: these are scalar preferences, not rows to query.
  *
- * Its own repository rather than two more keys on [MapPreferencesRepository], because this project
+ * Its own repository rather than two more keys on `MapPreferencesRepository`, because this project
  * keeps one repository per concern, each with its own file (`map_preferences`,
  * `distance_unit_preferences`, `app_theme_preferences`), and because CLAUDE.md's rule is that new
  * capability is a new path rather than a conditional threaded into working code.
@@ -57,6 +57,6 @@ interface SundownPreferencesRepository {
  * Not derived from data, and deliberately so: nothing in this project measures how much earlier
  * darkness arrives under cover, and the one input that could eventually sharpen it, the walk-back
  * estimate, has no production caller yet. It is a stated, editable starting point rather than a
- * fitted parameter, in the same spirit as [FruitingPatternAssumptions]' labelled assumptions.
+ * fitted parameter, in the same spirit as `FruitingPatternAssumptions`' labelled assumptions.
  */
 const val DEFAULT_DARKNESS_MARGIN_MINUTES: Int = 60

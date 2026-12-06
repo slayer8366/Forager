@@ -7,7 +7,7 @@ import com.zynergylabs.forager.app.domain.model.SundownCountdown
  * Turns a position and an instant into a [SundownCountdown].
  *
  * Pure and Android-framework-free, so it is unit-testable headless, the same shape as
- * [ComputeTripWindowsUseCase] and [ComputeReturnToStartUseCase].
+ * `:app`'s `ComputeTripWindowsUseCase` and [ComputeReturnToStartUseCase].
  *
  * ## Why it is stateless, and why that matters more than it looks
  *

@@ -1,10 +1,5 @@
 package com.zynergylabs.forager.app.domain
 
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
-
 /**
  * "Back by": a check-in time the walker sets while recording, which alerts if they are still out
  * when it passes (dispatch 2026-09-28-645, plan task T15; Amendments 1 and 2, RECORD -646 and -647).
@@ -22,21 +17,6 @@ sealed interface BackByChoice {
 
 /** The three quick choices, in the menu's order. */
 val BACK_BY_QUICK_HOURS: List<Int> = listOf(1, 2, 3)
-
-/**
- * The moment [choice] names, from [nowEpochMillis] in [zone]. A picked time that is not later than
- * now is tomorrow's, the way an alarm clock sets the next occurrence. Built on the zone's calendar,
- * so a picked 3:30 PM is 3:30 PM on the clock across a daylight-saving change.
- */
-fun backByAtFor(choice: BackByChoice, nowEpochMillis: Long, zone: ZoneId): Long = when (choice) {
-    is BackByChoice.HoursFromNow -> nowEpochMillis + choice.hours * HOUR_MILLIS
-    is BackByChoice.AtTime -> {
-        val now = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowEpochMillis), zone)
-        val today = ZonedDateTime.of(now.toLocalDate(), LocalTime.of(choice.hour, choice.minute), zone)
-        val at = if (today.isAfter(now)) today else today.plusDays(1)
-        at.toInstant().toEpochMilli()
-    }
-}
 
 /**
  * "+30 min" on the alert (the owner: "alerts again in 30 minutes"): the new back-by time, from now.
@@ -88,5 +68,3 @@ object NoBackBy : BackByControl {
     override fun set(trackId: String, atEpochMillis: Long): Boolean = false
     override fun clear(trackId: String) = Unit
 }
-
-private const val HOUR_MILLIS = 60L * 60L * 1_000L
