@@ -38304,3 +38304,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** head b69dd5ecc run 47499861416 success (attempt 2, an artifact download); plant 99445486c run 47495577088, 14 predicted reds; PR #531's checks all eight green.
 **The merge:** PR #531, merge commit 5afcc07f8 on pre-main; branch kept. For the promotion phone check: which pane title TalkBack speaks (Material's "Bottom Sheet" beside ours), the red row in sunlight, the sheet over the real map.
 **Notes:** Written by the port's planner by hand. Next free ID -2301.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2301
+**Timestamp:** 2026-12-06T02:26:06Z
+**Continues:** 2026-09-28-2300
+**Title:** Step 2's sundown and Back-by watches into `:shared`, started now
+**The owner's words, 2026-12-05, verbatim:** "Use as many coders as you need and don't worry about session limits"; with Forager-iOS RECORD -317's **"With step 2, ordinary (Recommended)"** (the watches move to `:shared` with step 2).
+**Dispatch:** prompts/preserved/2026-12-05-04-sundown-backby-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2302.
