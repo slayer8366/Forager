@@ -38327,3 +38327,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The question (D1):** `BackBy.kt`'s `backByAtFor` is `java.time`, used only by the screen.
 **The owner's words, 2026-12-05, verbatim choice:** **"Leave it in Android (Recommended)"** (it moves unchanged into `:app`'s own `domain/BackByAt.kt`; iPhone writes its own "Pick a time" rule; rejected: "kotlinx-datetime in :shared", "A small interface").
 **Notes:** Written by the port's planner by hand. Next free ID -2303.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2303
+**Timestamp:** 2026-12-06T04:22:05Z
+**Continues:** 2026-09-28-2302
+**Title:** The sundown and Back-by move built and reviewed, nothing blocking; the owner: fix S1 and S2, merge
+**Built:** `shared-sundown-backby`: cfd277445 pre-build; 5f393aa47 D1's answer; 254e2295b ten renames only; 9ac40edde edits (atomicfu's `SynchronizedObject` as each watch's lock declaration; `backByAtFor` unchanged into `:app`'s `domain/BackByAt.kt`; KDoc to plain text; 17 stability lines); fd0956be1 report. Verified by the planner from CI: 9ac40edde run 47600566539 success (attempt 3; outside failures); plant `-revert` b3c2f3c1e run 47600572460, 26 reds as predicted. `9ac40edde:shared` = e0cb10862d02c7c4a400659ebe3360df8557671e.
+**The review:** `docs/audits/2026-12-05-shared-sundown-backby-review.md` on `review-sundown-backby`, 3209c098c, a different model. Blocking none; renames 100%; only each lock's declaration changed (12 and 10 blocks unchanged, no nesting, no suspend inside); Android behaviour unchanged. S1: say only the declaration changed; S2: name 9ac40edde as the iOS pin, the head docs-only. Notes N1 to N5; a phone check of the sundown and Back-by alerts once after merge.
+**The owner's words, 2026-12-05, verbatim choice:** **"Fix S1, S2, merge (Recommended)"** (the alerts on the promotion phone check; rejected: "Merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2304.
