@@ -468,3 +468,23 @@ the six KDoc lines and the two lock comments. Inferred: that the debug dex's reg
 
 **Decided beyond scope.** As section 13; and the two lock comments; and not rerunning the planted run's Street a second
 time, since its attempt 1 already holds the planted result.
+
+## 18. After the review (`docs/audits/2026-12-05-shared-sundown-backby-review.md`; the owner, RECORD -2303: "Fix S1, S2, merge (Recommended)")
+
+**S1, what the lock change is.** Only each watch's lock declaration changed: `private val lock = Any()` became
+`private val lock = SynchronizedObject()` (`SundownWatch.kt`, `BackByWatch.kt`), with two imports added,
+`kotlinx.atomicfu.locks.SynchronizedObject` and `kotlinx.atomicfu.locks.synchronized`. The second import is what makes every
+existing `synchronized(lock) { ... }` call resolve to atomicfu's `synchronized` instead of the standard library's. **Every
+locked block is untouched**: no block was rewritten, none uses `withLock`, and no label, return or body changed (`git diff
+-M 5afcc07f8 9ac40edde` on the two files: the two imports, the declaration and the two-line comment, nothing else). Where
+sections 3, 9 and 15 speak of "the lock in both watches", this is what they mean. The safety argument is the same call sites
+with a different implementation behind the same name, equal on the JVM (section 6). A file in `:shared` that used
+`synchronized` without the atomicfu import would still compile on the JVM, with the standard library's, and fail only in
+the common-metadata or iOS compile; CI's metadata step is what catches that today.
+
+**S2, which commit to pin.** Forager-iOS should pin **`9ac40edde9d138b2e51739582419efc2277ab39e`**, the commit CI ran on
+(run 47600566539, green on attempt 3), with `git rev-parse 9ac40edde:shared` =
+`e0cb10862d02c7c4a400659ebe3360df8557671e`. The branch head is later and **docs-only**: `fd0956be1` and this commit change
+only this report (`git diff --stat 9ac40edde <head>`: this file alone), so the head's `shared` tree is the same
+`e0cb10862…`. No CI run exists on the docs-only commits (`gh run list --branch shared-sundown-backby`: only 47600566539,
+on `9ac40edde`); none was started, since they change nothing a run builds.
