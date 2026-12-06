@@ -33,7 +33,7 @@ const val BACK_BY_LINE_WINDOW_MILLIS: Long = 60L * 60L * 1_000L
 
 /** Whether the strip (or the navigation display) shows the back-by line at [nowEpochMillis]. */
 fun backByLineShown(backByAtEpochMillis: Long, nowEpochMillis: Long): Boolean =
-    backByAtEpochMillis - nowEpochMillis <= BACK_BY_LINE_WINDOW_MILLIS
+    backByAtEpochMillis - nowEpochMillis < BACK_BY_LINE_WINDOW_MILLIS
 
 /**
  * What [BackByWatch] publishes for the recording [trackId]: the time set, and the clock at the

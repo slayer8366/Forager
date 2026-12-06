@@ -222,7 +222,6 @@ class BackByWatch(
         val fire = now >= at && alerted != at
         val stillSet = synchronized(lock) {
             if (trackId != id || backByAt != at) return@synchronized false
-            if (fire) alertedFor = at
             publish(now)
             true
         }

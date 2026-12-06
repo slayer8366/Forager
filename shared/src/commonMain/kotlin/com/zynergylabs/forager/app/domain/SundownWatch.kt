@@ -324,7 +324,6 @@ class SundownWatch(
 
         val stillThisRecording = synchronized(lock) {
             if (trackId != id) return@synchronized false
-            fired = decision.spent
             sunsetAt = countdown.sunsetAtEpochMillis
             // The track's hop band only: a band from the way home's place is that line's, not the track's. While the way
             // home is in use the track's band is still carried, from the hop to its most recent point as pathHome
