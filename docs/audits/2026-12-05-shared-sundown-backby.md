@@ -348,3 +348,15 @@ common-metadata compile. Option K's build (the library is not in this clone's of
 - The plants' places and forms, each on an owner's rule ("At exactly one hour it shows"; "Once per recording each"; one
   alert at the time).
 - The baseline is pre-main's own push run, not a hand-started run on this branch: same code.
+
+# The owner's answer, and the move
+
+## 14. D1 answered
+
+RECORD -2302, the owner's verbatim choice: **"Leave it in Android (Recommended)"** (rejected: "kotlinx-datetime in
+:shared", "A small interface"). Shape S: `backByAtFor`, its four `java.time` imports and `HOUR_MILLIS` move unchanged into
+`:app`'s `domain/BackByAt.kt`; the iPhone writes its own "Pick a time" rule. The planner, relaying it, kept the rest of
+section 13 as decided: the two interface files moved unedited; atomicfu's lock by RECORD -2267's precedent; the comment-only
+KDoc edits; all 17 stability lines, `ComputeSundownCountdownUseCase`'s included, with the `SundownLineTextKt` remember-key
+difference recorded as section 6 describes; pre-main's push run as the baseline. `origin/pre-main` is still `5afcc07f8`
+(read, fetched before this commit), so no merge. Section 11's prediction stands as written.
