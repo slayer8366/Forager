@@ -285,9 +285,7 @@
       "credit": [
         "Copyright (c) 2022 National Geospatial-Intelligence Agency"
       ],
-      "modules": [
-        "mil.nga:mgrs"
-      ]
+      "note": "Ported into Forager's own code: the MGRS conversion (MgrsGrid.kt) copies its arithmetic (MGRS.from, UTM.from and the grid-zone rules, from version 2.1.3). The library itself no longer ships."
     },
     {
       "name": "NGA Grid (grid-java)",
@@ -295,19 +293,7 @@
       "credit": [
         "Copyright (c) 2022 National Geospatial-Intelligence Agency"
       ],
-      "modules": [
-        "mil.nga:grid"
-      ]
-    },
-    {
-      "name": "NGA Color (color-java)",
-      "licence": "MIT",
-      "credit": [
-        "Copyright (c) 2022 National Geospatial-Intelligence Agency"
-      ],
-      "modules": [
-        "mil.nga:color"
-      ]
+      "note": "Ported into Forager's own code: the MGRS conversion (MgrsGrid.kt) copies its arithmetic (the hemisphere rule and the longitude bounds, from version 1.1.2). The library itself no longer ships."
     },
     {
       "name": "NGA Simple Features (simple-features-java)",
@@ -315,9 +301,7 @@
       "credit": [
         "Copyright (c) 2015 Bit Systems"
       ],
-      "modules": [
-        "mil.nga:sf"
-      ]
+      "note": "Ported into Forager's own code: the MGRS conversion (MgrsGrid.kt) copies its arithmetic (the longitude normalisation, from version 2.2.2). The library itself no longer ships."
     },
     {
       "name": "Checker Framework qualifiers",

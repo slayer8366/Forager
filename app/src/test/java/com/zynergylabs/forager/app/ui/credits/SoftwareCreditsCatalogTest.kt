@@ -36,7 +36,9 @@ class SoftwareCreditsCatalogTest {
         assertEquals("MIT", licenceOf("NGA MGRS"))
         assertEquals("MIT", licenceOf("NGA Grid"))
         assertEquals("MIT", licenceOf("NGA Simple Features"))
-        assertEquals("MIT", licenceOf("NGA Color"))
+        // NGA Color no longer ships: it came only with mil.nga:mgrs, which is test-only since the MGRS port, and no part of it
+        // was ported (dispatch 2026-12-06-01; the owner, RECORD -2310: "Test-only, update credits (Recommended)").
+        assertTrue("NGA Color is still credited: ${libraries.map { it.name }}", libraries.none { it.name.startsWith("NGA Color") })
         assertEquals("MIT", licenceOf("BRouter")) // dispatch 2026-10-23-02: the trail router, vendored from source
         // The full name: Forager Trail Map's Noto Sans is always listed now (dispatch 2026-10-22-01), so two entries start
         // with "Noto Sans" (#359's change 7). The map's Noto is asserted in the test below.
@@ -53,6 +55,28 @@ class SoftwareCreditsCatalogTest {
      * and draws no Open Sans, and the page no longer credits a font it does not use. This replaces the line above that
      * pinned Open Sans's licence, which held while the map fetched its glyphs from MapLibre's demo server.
      */
+    /**
+     * The MGRS conversion is NGA's code ported into the app (`MgrsGrid.kt` in `:shared`; dispatch 2026-12-06-01), and the
+     * library itself is test-only (the owner, RECORD -2310: "Test-only, update credits (Recommended)"). The three sources the
+     * port copies stay credited as ported source: under MIT, with their own copyright lines, naming no module, since no
+     * module of theirs ships.
+     */
+    @Test
+    fun `NGA's three ported sources stay credited, as ported source naming no module`() {
+        val expected = mapOf(
+            "NGA MGRS" to "Copyright (c) 2022 National Geospatial-Intelligence Agency",
+            "NGA Grid" to "Copyright (c) 2022 National Geospatial-Intelligence Agency",
+            "NGA Simple Features" to "Copyright (c) 2015 Bit Systems",
+        )
+        expected.forEach { (namePart, copyright) ->
+            val library = libraries.single { it.name.startsWith(namePart) }
+            assertEquals(namePart, "MIT", library.licence)
+            assertEquals(namePart, listOf(copyright), library.credit)
+            assertEquals("$namePart names no module", emptyList<String>(), library.modules)
+            assertTrue("$namePart says it is ported: ${library.note}", library.note.orEmpty().contains("ported", ignoreCase = true))
+        }
+    }
+
     @Test
     fun `no map label font is credited, now the map fetches none`() {
         assertTrue("still credited: ${libraries.map { it.name }}", libraries.none { it.name.startsWith("Open Sans") })

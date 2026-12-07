@@ -2,12 +2,10 @@ package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.MgrsCoordinate
-import mil.nga.grid.features.Point
-import mil.nga.mgrs.MGRS
 
 /**
  * Converts a WGS84 [LatLng] to its Military Grid Reference System string, for display on a
- * planned trip — see [PlannedTripRow][com.zynergylabs.forager.app.ui.availability.PlannedTripRow].
+ * planned trip — see `PlannedTripRow` (`com.zynergylabs.forager.app.ui.availability`).
  *
  * ## Why a library instead of hand-rolled UTM/grid-zone math
  *
@@ -25,6 +23,16 @@ import mil.nga.mgrs.MGRS
  * over NGA's original GeoTrans C implementation — a second, independently-written codebase, not
  * a second copy of this one) across 8 points spanning 7 different UTM zones and both hemispheres:
  * every one matched exactly. See `MgrsConverterTest` for those same points as pinned assertions.
+ *
+ * ## Ported into `:shared` (dispatch 2026-12-06-01)
+ *
+ * The library is Java, which the iPhone cannot run. The owner, RECORD -2306: "Port to shared Kotlin
+ * (Recommended)". The path this converter used, `MGRS.from`, is now [MgrsGrid], NGA's code ported
+ * step for step. `mil.nga:mgrs` stays in `:app` as the oracle: `MgrsGridOracleTest` checks the port
+ * against it byte for byte over a dense synthetic grid. The paragraphs above say why NGA's code was
+ * chosen; they still hold for the port. The digits are ASCII 0 to 9 whatever the phone's language
+ * (the owner, RECORD -2306: "Always 0–9, both phones (Recommended)"), where `"%05d".format` used to
+ * follow the default locale.
  *
  * ## The UPS edge case
  *
@@ -53,10 +61,10 @@ object MgrsConverter {
                     "does not support.",
             )
         }
-        val mgrs = MGRS.from(Point.degrees(location.lng, location.lat))
+        val mgrs = MgrsGrid.from(location.lng, location.lat)
         val zoneAndBand = "${mgrs.zone}${mgrs.band}"
-        val easting = "%05d".format(mgrs.easting)
-        val northing = "%05d".format(mgrs.northing)
-        return MgrsCoordinate.Grid("$zoneAndBand ${mgrs.columnRowId} $easting $northing")
+        val easting = mgrs.eastingText()
+        val northing = mgrs.northingText()
+        return MgrsCoordinate.Grid("$zoneAndBand ${mgrs.column}${mgrs.row} $easting $northing")
     }
 }
