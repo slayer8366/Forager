@@ -38373,3 +38373,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The pre-build:** `docs/audits/2026-12-06-shared-mgrs.md` on `shared-mgrs`, 123d7947b. D1: `MgrsConverter` calls NGA's Java library `mil.nga:mgrs` 2.1.3 (`MgrsConverter.kt:5-6`, `:56`); a trial move gave 6 `e:` lines; the dispatch's premise (edit the file's Java maths) was wrong. D2: `"%05d".format` follows the phone's locale; on JDK 21 Arabic-Indic, Persian, Devanagari, Bengali and Myanmar digits for ar, fa, mr, ne, bn, my (Android inferred); the strip's decimal degrees already pin `Locale.US` (-680).
 **The owner's words, 2026-12-06, verbatim choices:** D1 **"Port to shared Kotlin (Recommended)"** (NGA's conversion path ported into `:shared`, MIT; the Java library kept in `:app` as a test oracle proving byte-equal strings over a synthetic grid; rejected: "Each phone its own library", "Leave MGRS on Android"); D2 **"Always 0–9, both phones (Recommended)"** (MGRS in Western digits whatever the phone's language; Android's output changes on those languages, pinned by a test; rejected: "Keep phone's digits").
 **Notes:** Written by the port's planner by hand. Next free ID -2307.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2307
+**Timestamp:** 2026-12-07T02:20:48Z
+**Continues:** 2026-09-28-2306
+**Title:** From the iOS Journal's design, two owner rulings that change Android: a track row shows distance and time; tracks can be renamed
+**Source:** Forager-iOS RECORD -338 (Yarrow Legend's step-4 proposal, `design-s4` b509498).
+**The owner's words, 2026-12-06, verbatim choices:** **"Distance + time, both"** (a track row's second line shows distance and duration on both apps instead of "N points"); **"Rename on both"** (recorded tracks, which today show their start time and have no name, can be renamed on both apps).
+**Next:** a Forager dispatch for both, with the field-instrument and prior-art rules and the wordings drafted by the planner for the owner.
+**Notes:** Written by the port's planner by hand. Next free ID -2308.
