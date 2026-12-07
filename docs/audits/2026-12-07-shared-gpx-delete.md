@@ -533,3 +533,41 @@ The branch now reads, after the four earlier plants (`ea8f9bdcc`, run 4780600606
 3. **Run B** (plant 5 put back): exactly the 32 cases above, in build and Street; no `e:`. The older-SDK step's cases
    that write a GPX file (if any) are named after the run, as found.
 4. **The pin:** the head commit run 1 reads, and its `:shared` tree.
+
+## 14. Evidence, against section 13
+
+| Run | Ref, commit | Result |
+|---|---|---|
+| 47824317982 | `shared-gpx-delete` `5fdee8dd7` (the head) | **green, every job**, on attempt 2; attempt 1's build job lost two older-SDK classes to Robolectric's download (`MavenArtifactFetcher`, outside) |
+| 47824322245 | `shared-gpx-delete-revert` `865281cf8` (run A, plants 6 and 7) | red, as planted; attempt 1 read (its Street job's older-SDK step also lost two classes to the same download) |
+| 47829431506 | `shared-gpx-delete-revert` `6b2610ed2` (run B, plants 5 to 7) | red, as planted; attempt 3 read (attempt 1's Street job lost 754 classes to the download, attempt 2's to the Kotlin plugin lookup) |
+
+`gh run rerun --job` reran every job of the run each time, not the one named; each attempt's jobs were read whole.
+
+1. **The head: held exactly.** No `e:`. Per case: 7,789 rows, outcome for outcome equal to run 47810743811's (0
+   added, 0 gone, 0 changed), and so the baseline's 7,778 plus the same 11. Street: "1179 suites: {'tests': 7759,
+   'failures': 0, ...}". "covers all 194 modules"; the test-only and schema verifiers as before; lint 15 issues, equal
+   to the baseline's by id, severity, message, file and line.
+2. **Run A: held exactly.** Build: "7765 tests completed, 4 failed"; the four of section 13. Street: the same four in
+   the unit-test step; its older-SDK step failed `AlertDeliveryOutcomeTest` and `AndroidAlertDeliveryTest` at
+   `classMethod`, both `MavenArtifactFetcher` (outside; not rerun, since the build job's read is clean).
+3. **Run B: held exactly.** Build "7765 tests completed, 32 failed"; Street "1179 suites: {'tests': 7759, 'failures':
+   32, ...}". In both jobs the 32 failing names equal, line for line, the 32 measured locally (section 13). No
+   older-SDK case writes a GPX file: none failed there.
+4. **S1** is section 13's correction; nothing in CI changed.
+
+### For Forager-iOS: the final pin
+
+- Commit **`5fdee8dd7fcaa812f765037526ff73a37c81d016`** (run 47824317982, green), `git rev-parse 5fdee8dd7:shared` =
+  **`925c866bd65b63cb6fc51fa2ca3704bce64c94d9`**. It replaces `cef64118f` / `a7273ffb5`: the `:shared` tree differs only
+  in comments (`GpxEncoder`'s KDoc, the tie comment in `JavaNumberText`), so the golden files are unchanged.
+- Forager-iOS's run at this pin (the `:shared` simulator build and the golden files) is the CI proof for iOS (S1).
+
+### Disclosures for sections 13 and 14
+
+**Premises that were wrong.** Mine: plant 5's first form, which hung instead of failing (found locally, never run in CI),
+and its second, which could have; and that `gh run rerun --job` reruns one job.
+
+**Decided beyond scope.** Plants 6 and 7 read in one run and plant 5 in a second, so plant 7's reds are not hidden by
+plant 5's exceptions; the withdrawal of plants 1 to 4 and the merge of the head into the revert branch (never to merge).
+`digits % 2` not adopted for N4 (section 13).
