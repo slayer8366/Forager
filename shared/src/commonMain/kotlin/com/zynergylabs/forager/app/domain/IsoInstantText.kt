@@ -25,7 +25,7 @@ object IsoInstantText {
 
     private fun appendYear(text: StringBuilder, year: Long) {
         when {
-            year > 9999 -> text.append(year) // PLANT: no '+' past 9999 (shared-gpx-delete-revert)
+            year > 9999 -> text.append('+').append(year)
             year >= 0 -> text.append(year.toString().padStart(4, '0'))
             else -> text.append('-').append((-year).toString().padStart(4, '0'))
         }
