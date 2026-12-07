@@ -1,0 +1,186 @@
+# Track rows with distance and time; renaming a track: pre-build report (dispatch 2026-12-06-02)
+
+For the planner. Dispatch `prompts/preserved/2026-12-06-02-track-rows-and-rename.md` on `records-after-173`; intent RECORD
+-2307, -2308; Forager-iOS RECORD -338 (Q2 "Distance + time, both", Q7 "Rename on both") and -339 ("Approved as written":
+"Rename", "Rename track", the start time as the field's placeholder, "Cancel", "Save"). Branch `records-track-rows-rename`
+from `origin/pre-main` at `5ab4ed49f`. No code is changed by this commit.
+
+Each claim is **read** (file and line at `5ab4ed49f`), **searched** (a web search, source named), or **inferred**.
+
+**Outcome: stopped after this report.** Four paths are not clearly covered by the owner's rulings (section 9). Nothing is
+built until they are answered. Everything else below is ready to build as written.
+
+## 1. Where the row's text comes from today (read)
+
+- The Tracks chip's list is `TrackExportList` (`app/.../ui/track/TrackExportPanel.kt:71`), called once, from
+  `RecordsTab.kt:416`. Each row is `TrackExportRow` (`TrackExportPanel.kt:149`); the All logbook draws the same row
+  (`ui/log/RecordsLogbookList.kt:184`), so both lists change together.
+- Title: `trackTitle(track, is24Hour)` (`TrackExportPanel.kt:191`, `:243`): `track.name ?: displayDateTime(startedAt)`.
+- Second line: `trackSubtitle(track, is24Hour)` (`:192`, `:213` to `:226`): "N points" (or "1 point"); with the network-fix
+  note "N points · <note>", or the note alone when no point is left (`networkFixExclusionNote`); "· recording" appended
+  while `endedAtEpochMillis == null`; an imported track reads "Imported · <date> · <body>" (`:224`).
+- Tests pinning today's wording: `app/src/test/.../ui/track/TrackExportSubtitleTest.kt:22` to `:35` (six asserts) and
+  `data/repository/NetworkFixExclusionPerConsumerTest.kt:141` ("3 points · recording"). They will be rewritten to the
+  owner's new form, not loosened; each rewritten assert keeps the case it covered (singular, recording, note, note only).
+
+## 2. Which distance and duration (read)
+
+The details sheet's own values and formatting, so the row and the sheet cannot disagree:
+
+- Values: `ComputeTrackStatisticsUseCase()(track.points)` (`ui/log/RecordDetailsContent.kt:95`), `stats.distanceMeters`
+  and `stats.durationMillis` (first to last point).
+- Formatting: `trackSheetTiles` (`ui/log/RecordDetailsFormat.kt:58` to `:71`): Distance is
+  `formatDistanceMeters(distance, distanceUnit)` ("92 m", "6.2 km", "302 ft", "0.5 mi"; `domain/model/DistanceUnit.kt:72`);
+  Time is `formatTimeSpan(duration)` ("Under 1 min", "48 min", "2 h", "2 h 10 min"; `domain/model/TimeSpanFormat.kt:13`),
+  or "No times in file" for an import without times (`:63`).
+- Proposed row: "6.2 km · 2 h 10 min", then the note and "· recording" where they are today; an import:
+  "Imported · <date> · 6.2 km · No times in file" when it has no times. A track the note empties keeps the note alone.
+- The unit: `distanceUnit` is already a parameter of `RecordsTab` (passed on at `RecordsTab.kt:397`); `TrackExportList`
+  and the logbook's `TrackExportRow` call do not take it yet and will. The figures are computed once per row in a new
+  `trackRowFigures` function (domain-free UI format file), reused by the sheet's tiles so the two share one source.
+- Not changed, recorded: the Journal entry card prints a track's total as "2h 10m" (`CartographyEntryCard.kt:274`, its own
+  `trackSubtitle`, tested by `ui/log/TrackSubtitleTest.kt`). That card is outside this dispatch; the two formats already
+  differ today (the sheet's tiles versus the card).
+
+## 3. Where Rename lives: Android's habit and the prior art
+
+**Android's habit (read).** Nothing in the app renames anything after creation. `WaypointRepository` has no update
+(`AvailabilityTripsWaypointsUi.kt:256`: "nothing in the app edits a waypoint after it is dropped"); offline regions none
+(`OfflineRegionsList.kt:139`). The one list row with an edit path is a journal entry's: its two-stage swipe reveals **Edit**
+beside Delete (`TwoStageSwipe.kt:143` to `:170`, the owner's "Lists swipe, grids long-press"; `CartographyEntryListScreen.kt:181`,
+`:203`), and the button's text is "Edit", not a parameter. The details sheet's actions are outlined buttons in one row,
+Share then Delete, no Delete while recording (`RecordDetailsContent.kt:135` to `:156`). A track row has no swipe while it
+records (`TrackExportPanel.kt:132`).
+
+**Prior art (searched).**
+- OsmAnd (Android): My Places → Tracks, tap a track, its context menu has "Rename track". [osmand.net/docs/user/personal/tracks/manage-tracks; osmand.net/docs/user/map/track-context-menu]
+- Google's Recorder (Pixel): rename by tapping the recording's title on its page, or the recording's menu → Rename, by version. [support.google.com/pixelphone, "Record audio"; support.google.com/googlepixeltablet/answer/13587843]
+- The iOS designer's survey (Forager-iOS `design-s4`, `docs/design/2026-12-06-ios-step4-records.md` section 2): every
+  track app checked renames; rename sits on the item's page or its menu, not on a list swipe.
+
+Convention: rename is an action **of the item** (its page or its menu), opening a small prompt with the name in a field.
+None found puts rename on a list swipe. Android's own sheet is the item's page. The proposal is in Q1 (section 9).
+
+## 4. The prompt (the owner's words, -339)
+
+A Material `AlertDialog`: title "Rename track"; one single-line `OutlinedTextField` holding the track's current name, with
+the start time (as `trackTitle` shows it, the phone's 12- or 24-hour setting) as its placeholder, so an empty field shows
+what the track will be called; buttons "Cancel" and "Save". The keyboard's Done saves. The dialog's shape follows
+`WaypointNameDialog` (`AvailabilityMapOverlaysUi.kt:208`), the app's one text-field dialog, where it fits.
+
+- **A cleared name**: the name is trimmed; empty or only spaces saves `null`, and the track reads its start time again
+  everywhere (`trackTitle`). No new words: the placeholder already shows the result.
+- Rotation: the field's text survives (`rememberSaveable`), per the persistence rule.
+
+## 5. Database, migration, repository (read)
+
+- `tracks.name` exists (`shared/.../data/local/TrackEntity.kt:34`, nullable); imported tracks fill it, recorded ones leave it
+  `null`. **No schema change, no migration, no exported-schema change.**
+- New, in `:shared`: `TrackDao.updateName(id, name: String?)` (`UPDATE tracks SET name = :name WHERE id = :id`);
+  `TrackRepository.rename(id, name: String?): Result<Unit>` with a default body answering "unsupported", as
+  `createWithPoints` and `endIfOpen` do (`TrackRepository.kt:207`, `:225`), so the 16 test files that implement it and any iOS
+  implementation compile unchanged; `RoomTrackRepository` implements it. This changes `:shared`, so Forager-iOS gets it at
+  its next pin (inferred: nothing on iOS calls it until iOS builds rename).
+- A new `RenameTrackUseCase` (`app/.../domain/`): trims, blank to `null`, calls the repository.
+- The ViewModel: `TrackRecordingViewModel.kt` is 860 lines. The logic goes in a new collaborator
+  `ui/track/TrackRecordingRenames.kt` (the write, then `loadTracks()` on success, the failure state), in the pattern of
+  `TrackRecordingPendingDeletes.kt`; the ViewModel gains one delegating line, `fun renameTrack(id, name) = renames.rename(id, name)`,
+  as its deletes have (`:831` to `:837`). The modular-code skill asks for a split before a new capability goes into a file
+  over 800 lines; I read a one-line delegate to a new collaborator as within it, the way every collaborator here is wired.
+  **Flagged for the planner**: if that reading is wrong, the split comes first as its own piece.
+- Wiring: `onDeleteTrack` threads through ten files today (MainActivity, JournalTab, RecordsTab, RecordDetailsSheet,
+  RecordDetailsContent, RecordsLogbookList, TrackExportPanel, three Availability files). Rename needs only the sheet's path
+  under Q1's recommendation: MainActivity → JournalTab → RecordsTab → RecordDetailsSheet → TrackDetails, and the same
+  through the Availability (wide-layout) path that carries the sheet. Exact list in the build commit.
+
+## 6. GPX and backup (read)
+
+- GPX: `GpxCodec.kt:76` writes `<name>` only when `track.name` is set. A renamed track exports its name; a cleared one exports
+  none, as a recorded walk does today. No codec change. A test pins both.
+- Backup: `tracks` is a RECORD table backed up whole (`data/backup/JournalTables.kt:44`), so the name travels in the file.
+  A **Merge** keeps the phone's copy of an id it already has (`JournalTables.kt:10` to `:12`), so a rename made on another
+  phone does not reach a phone that already holds the track; a Replace restore carries it. Existing behaviour for every
+  column; recorded, not changed.
+
+## 7. TalkBack (read)
+
+- The row's tap label is "Details for <title>" (`TrackExportPanel.kt:168`; `ui/log/RecordDetailsTarget.kt:101`, `:106`): it
+  follows the new name with no change.
+- The Share button's "Share track recorded <date>" (`:203`) stays the date, so it stays true after a rename.
+- The new Rename button carries its visible text "Rename"; the dialog's field is labelled by its placeholder and title.
+- The second line is read as written; "6.2 km · 2 h 10 min" reads as "6.2 kilometres, 2 hours 10 minutes" on TalkBack
+  (inferred; a phone check).
+
+## 8. Tests, red first
+
+Written and run red before the code, each red named:
+
+1. `TrackRowFiguresTest` (unit): km and miles, under 1 km, under 1 min, hours, the note kept, note alone, "· recording",
+   imported with and without times. Red: the function does not exist (compile) then, with a stub, the old "N points".
+2. `TrackExportSubtitleTest` and `NetworkFixExclusionPerConsumerTest:141` rewritten to the new form. Red on the old code.
+3. `RenameTrackUseCaseTest` (unit, fake repository): trims; blank saves `null`; a failure is returned, not swallowed.
+4. `RoomTrackRepositoryRenameTest` (Robolectric, real Room): sets, clears, unknown id is a no-op; other columns unchanged.
+5. `TrackRenameDialogTest` (Compose): field prefilled with the name; placeholder is the start time when empty; Cancel
+   writes nothing; Save writes the trimmed text; cleared Save writes `null`; the title then reads the start time.
+6. `GpxCodec` name test: renamed → `<name>`, cleared → none.
+7. Planted control on `records-track-rows-rename-revert`: the row back to "N points", and `rename` writing the untrimmed
+   text; reds named in advance (1, 2, 3, 5).
+
+## 9. Not clearly covered: the owner's call (stopped here)
+
+**Q1. Where Rename lives on Android.**
+- (a) The details sheet: an outlined "Rename" button in its action row, before Share and Delete; available while a track
+  records too. Matches the prior art (the item's page) and the sheet's own action habit. **(Recommended)**
+- (b) (a) plus the row's swipe: the revealed slot reads "Rename" (needs a label parameter on `TwoStageSwipeRow`, a shared
+  `ui/log` file; the slot says "Edit" for entries). No app checked renames from a swipe.
+- (c) A long-press menu on the row, as iOS's Q3 "Both" (Share, Rename, Delete). Departs from the owner's Android ruling
+  "Lists swipe, grids long-press".
+
+**Q2. Imported tracks.** The owner's choice, verbatim: **"Rename on both"** (Forager-iOS -338 Q7). The planner's gloss in
+-2307, not the owner's words: "recorded tracks, which today show their start time and have no name, can be renamed". An
+imported track has a name from its file, so whether it renames is not settled by either.
+- (a) Every track renames; clearing an imported track's name shows its start time (for an import without times, the
+  import moment, which the row already shows as its date). One rule, no exception to explain. **(Recommended)**
+- (b) Recorded tracks only; no Rename on an imported track.
+
+**Q3. A failed rename's words** (none approved). Proposed: the dialog closes, the name stays as it was, and
+**"Couldn't rename track."** shows above the list, as "Couldn't delete track." does (`TrackRecordingPendingDeletes.kt:167`).
+New words, so the owner's.
+
+**Q4. A recording track's row figures would be stale (an honesty question the new line exposes).** The Records list is read
+at start, after an end, after an import or delete (`TrackRecordingLists.kt:89`; `TrackRecordingViewModel.kt:352`, `:415`;
+`MainActivity.kt:446`), never during a recording. A track that records while the list is open shows the figures of the
+last read as current: "0 m · Under 1 min · recording" on a walk 2 km in. Today's "N points · recording" is equally stale,
+but nobody reads a point count as a distance walked. The sheet's tiles have the same staleness today (pre-existing,
+`RecordDetailsContent.kt:95` over the same list).
+- (a) While a track records, its row's second line reads "recording" alone, no figures; the figures appear once it ends.
+  No new words beyond today's "recording". Honest and costs nothing. **(Recommended)**
+- (b) Refresh the recording track's row from the breadcrumb poll while Records is open, so its figures are live. Truthful
+  but a new read on each poll while the list shows (battery rule 7; cost unmeasured), and more wiring.
+- (c) Show the last-read figures. Fails the honesty rule; not offered as a real choice, listed so it is known to be
+  rejected.
+- The sheet's tiles during a recording stay as today under (a) and (c); they are outside this dispatch.
+
+## 10. Size and ownership (modular-code)
+
+| File | Lines now | Change |
+|---|---|---|
+| `ui/track/TrackExportPanel.kt` | 319 | second line from the figures; unit parameter |
+| `ui/log/RecordDetailsFormat.kt` | 136 | tiles read the shared figures |
+| `ui/log/RecordDetailsContent.kt` | 212 | the Rename button (Q1a); line 59's MGRS call untouched (the `shared-mgrs` coder's) |
+| `ui/log/RecordsTab.kt` | 481 | unit to the rows; rename callback |
+| `ui/log/RecordsLogbookList.kt` | 350 | unit to the row |
+| `ui/log/RecordDetailsSheet.kt` | 222 | rename callback |
+| `ui/track/TrackRecordingViewModel.kt` | 860 | one delegating line (see 5) |
+| `MainActivity.kt` | 785 | one wiring line |
+| `shared/.../TrackDao.kt`, `TrackRepository.kt`, `RoomTrackRepository.kt` | 100, 81, 143 | the update |
+
+New files: `ui/track/TrackRowFigures.kt` (the figures and the second line), `ui/track/TrackRenameDialog.kt` (the prompt),
+`ui/track/TrackRecordingRenames.kt` (the collaborator), `domain/RenameTrackUseCase.kt`. None over 150 lines (estimate). No
+order-sensitive code moves. No MGRS file is touched.
+
+## Disclosures
+
+- Prior art for Android is two searches and the iOS designer's survey, not a hands-on check of the apps.
+- Section 7's TalkBack reading and every visual result need a phone; screenshots light and dark come with the build.
+- The wiring list in section 5 is from `grep -l onDeleteTrack`, not a trace of each path.
