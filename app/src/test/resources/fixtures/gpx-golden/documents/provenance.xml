@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Forager" xmlns="http://www.topografix.com/GPX/1/1" xmlns:forager="https://zynergy-labs.com/forager/gpx/1">
+  <trk>
+    <name>A	B
+C\D</name>
+    <extensions>
+      <forager:fullRecord authoritative="true" trksegDerivedFromFullRecord="true" pointCount="12" rule="timestampMillisNonZero second&amp;rule">
+        <forager:point lat="0.1983529197598859" lon="4.5826772660561375" timeEpochMillis="1798761600000" accuracyMeters="4.0" kept="true"/>
+        <forager:point lat="-4.384020095812602" lon="2.961903532882584" timeEpochMillis="1798761601500" accuracyMeters="4.0" kept="false"/>
+        <forager:point lat="1.4851815127553145" lon="2.2110189746042614" timeEpochMillis="1798761603000" accuracyMeters="4.0" kept="false" excludedByRule="rule&amp;&lt;b&gt;&quot;c&quot;&apos;d&apos;"/>
+        <forager:point lat="7.927059891867529" lon="4.795720266716506" timeEpochMillis="1798761604500" accuracyMeters="4.0" kept="true"/>
+        <forager:point lat="-4.837940882062521" lon="6.934091222029956" timeEpochMillis="1798761606000" accuracyMeters="4.0" kept="false"/>
+        <forager:point lat="2.3029697375798257" lon="3.693199752621595" timeEpochMillis="1798761607500" accuracyMeters="4.0" kept="false" excludedByRule="rule&amp;&lt;b&gt;&quot;c&quot;&apos;d&apos;"/>
+        <forager:point lat="-1.2144919302543915" lon="2.156623284604734" timeEpochMillis="1798761609000" accuracyMeters="4.0" kept="true"/>
+        <forager:point lat="1.3535197687299494" lon="3.2768345441129405" timeEpochMillis="1798761610500" accuracyMeters="4.0" kept="false"/>
+        <forager:point lat="3.7556956799983627" lon="1.7969830024186724" timeEpochMillis="1798761612000" accuracyMeters="4.0" kept="false" excludedByRule="rule&amp;&lt;b&gt;&quot;c&quot;&apos;d&apos;"/>
+        <forager:point lat="9.22665169067561" lon="9.093456724900683" timeEpochMillis="1798761613500" accuracyMeters="4.0" kept="true"/>
+        <forager:point lat="-2.427817447274019" lon="-2.361503757757566" timeEpochMillis="1798761615000" accuracyMeters="4.0" kept="false"/>
+        <forager:point lat="7.3933639958577615" lon="-1.5478637737954326" timeEpochMillis="1798761616500" accuracyMeters="4.0" kept="false" excludedByRule="rule&amp;&lt;b&gt;&quot;c&quot;&apos;d&apos;"/>
+      </forager:fullRecord>
+    </extensions>
+    <trkseg>
+      <trkpt lat="0.1983529197598859" lon="4.5826772660561375">
+        <time>2027-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="7.927059891867529" lon="4.795720266716506">
+        <time>2027-01-01T00:00:04.500Z</time>
+      </trkpt>
+      <trkpt lat="-1.2144919302543915" lon="2.156623284604734">
+        <time>2027-01-01T00:00:09Z</time>
+      </trkpt>
+      <trkpt lat="9.22665169067561" lon="9.093456724900683">
+        <time>2027-01-01T00:00:13.500Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+  <wpt lat="0.5" lon="-0.5">
+    <ele>12.25</ele>
+    <time>2027-01-01T00:00:00Z</time>
+    <name>&lt;&amp;&gt;&quot;&apos;</name>
+    <desc>line one
+line two
+three</desc>
+    <extensions>
+      <forager:waypoint id="id&amp;&lt;&gt;&quot;&apos;" trackId="t&amp;&quot;1&quot;" designation="ORIGIN"/>
+    </extensions>
+  </wpt>
+</gpx>

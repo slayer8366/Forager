@@ -1,7 +1,6 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.LatLng
-import java.nio.ByteBuffer
 
 /**
  * The bytes of a saved track path: for each point, its latitude then its longitude, each as a big-endian
@@ -16,17 +15,22 @@ import java.nio.ByteBuffer
  * is roughly a third of it, which matters only if paths grow far beyond a walk's worth of points.
  *
  * Pure Kotlin: no Android, no Room. The database column is a BLOB holding exactly these bytes.
+ *
+ * In common code since dispatch 2026-12-07-01 (the planner's ruling, RECORD -2315), so the iPhone writes the same column:
+ * the bytes are written and read by hand from each double's raw bits, most significant byte first, as
+ * `java.nio.ByteBuffer.putDouble`/`getDouble` did before (`TrackPathCodecBytesTest` holds them equal).
  */
 object TrackPathCodec {
     private const val BYTES_PER_POINT = 16
 
     fun encode(path: List<LatLng>): ByteArray {
-        val buffer = ByteBuffer.allocate(path.size * BYTES_PER_POINT)
+        val bytes = ByteArray(path.size * BYTES_PER_POINT)
+        var at = 0
         for (point in path) {
-            buffer.putDouble(point.lat)
-            buffer.putDouble(point.lng)
+            at = putDouble(bytes, at, point.lat)
+            at = putDouble(bytes, at, point.lng)
         }
-        return buffer.array()
+        return bytes
     }
 
     /**
@@ -38,7 +42,18 @@ object TrackPathCodec {
         require(bytes.size % BYTES_PER_POINT == 0) {
             "a saved track path is a whole number of $BYTES_PER_POINT-byte points; got ${bytes.size} bytes"
         }
-        val buffer = ByteBuffer.wrap(bytes)
-        return List(bytes.size / BYTES_PER_POINT) { LatLng(buffer.getDouble(), buffer.getDouble()) }
+        return List(bytes.size / BYTES_PER_POINT) { LatLng(getDouble(bytes, it * BYTES_PER_POINT), getDouble(bytes, it * BYTES_PER_POINT + 8)) }
+    }
+
+    private fun putDouble(bytes: ByteArray, at: Int, value: Double): Int {
+        val bits = value.toRawBits()
+        for (i in 0 until 8) bytes[at + i] = (bits ushr (56 - 8 * i)).toByte()
+        return at + 8
+    }
+
+    private fun getDouble(bytes: ByteArray, at: Int): Double {
+        var bits = 0L
+        for (i in 0 until 8) bits = (bits shl 8) or (bytes[at + i].toLong() and 0xFF)
+        return Double.fromBits(bits)
     }
 }

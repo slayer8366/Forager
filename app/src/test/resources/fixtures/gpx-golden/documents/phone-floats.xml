@@ -1,0 +1,1512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Forager" xmlns="http://www.topografix.com/GPX/1/1" xmlns:forager="https://zynergy-labs.com/forager/gpx/1">
+  <trk>
+    <name>Phone floats</name>
+    <extensions>
+      <forager:fullRecord authoritative="true" trksegDerivedFromFullRecord="true" pointCount="300" rule="timestampMillisNonZero">
+        <forager:point lat="-28.5719711" lon="-94.405347" timeEpochMillis="1798761600000" ele="1999.3" accuracyMeters="17.0" speedMetersPerSecond="0.812" speedAccuracyMetersPerSecond="3.3544965" kept="true"/>
+        <forager:point lat="-75.1446212" lon="144.421344" timeEpochMillis="1798761601000" ele="334.1106662072891" accuracyMeters="42.1" speedMetersPerSecond="2.513" speedAccuracyMetersPerSecond="2.5704777" kept="true"/>
+        <forager:point lat="-17.9059128" lon="-94.632462" timeEpochMillis="1798761602000" ele="402.0748407822241" accuracyMeters="70.42" speedMetersPerSecond="3.882" speedAccuracyMetersPerSecond="4.9620447" kept="true"/>
+        <forager:point lat="-54.0982223" lon="-109.353562" timeEpochMillis="1798761603000" ele="454.3" accuracyMeters="55.159843" speedMetersPerSecond="0.95" speedAccuracyMetersPerSecond="4.951692" kept="true"/>
+        <forager:point lat="41.1539977" lon="160.802576" timeEpochMillis="1798761604000" ele="95.97493475449002" accuracyMeters="44.0" speedMetersPerSecond="1.918" speedAccuracyMetersPerSecond="4.8699303" kept="true"/>
+        <forager:point lat="-18.8732657" lon="-83.889622" timeEpochMillis="1798761605000" ele="3822.05456801251" accuracyMeters="13.7" speedMetersPerSecond="4.105" speedAccuracyMetersPerSecond="2.0405765" kept="true"/>
+        <forager:point lat="32.5993272" lon="155.560467" timeEpochMillis="1798761606000" ele="1235.9" accuracyMeters="97.99" speedMetersPerSecond="1.469" speedAccuracyMetersPerSecond="2.0172744" kept="true"/>
+        <forager:point lat="-37.0527601" lon="29.918932" timeEpochMillis="1798761607000" ele="2823.6807789482823" accuracyMeters="24.190252" speedMetersPerSecond="3.879" speedAccuracyMetersPerSecond="3.7723663" kept="true"/>
+        <forager:point lat="-47.3873697" lon="-153.208362" timeEpochMillis="1798761608000" ele="927.2796687077172" accuracyMeters="59.0" speedMetersPerSecond="4.664" speedAccuracyMetersPerSecond="2.9200392" kept="true"/>
+        <forager:point lat="68.2744047" lon="153.044579" timeEpochMillis="1798761609000" ele="2537.3" accuracyMeters="38.9" speedMetersPerSecond="3.129" speedAccuracyMetersPerSecond="3.0193229" kept="true"/>
+        <forager:point lat="78.4749829" lon="1.426893" timeEpochMillis="1798761610000" ele="2305.5991682541085" accuracyMeters="63.79" speedMetersPerSecond="2.232" speedAccuracyMetersPerSecond="3.8101454" kept="true"/>
+        <forager:point lat="-45.641569" lon="-86.682515" timeEpochMillis="1798761611000" ele="1873.8391225890186" accuracyMeters="37.802036" speedMetersPerSecond="1.047" speedAccuracyMetersPerSecond="0.6513555" kept="true"/>
+        <forager:point lat="-79.5841477" lon="136.255903" timeEpochMillis="1798761612000" ele="2428.8" accuracyMeters="12.0" speedMetersPerSecond="0.145" speedAccuracyMetersPerSecond="3.0644875" kept="true"/>
+        <forager:point lat="-77.2677982" lon="105.017746" timeEpochMillis="1798761613000" ele="1135.0683231706685" accuracyMeters="52.1" speedMetersPerSecond="0.219" speedAccuracyMetersPerSecond="0.29099306" kept="true"/>
+        <forager:point lat="-13.0235212" lon="-58.726016" timeEpochMillis="1798761614000" ele="2996.3090630543124" accuracyMeters="22.6" speedMetersPerSecond="3.383" speedAccuracyMetersPerSecond="3.2246203" kept="true"/>
+        <forager:point lat="67.120899" lon="-14.215918" timeEpochMillis="1798761615000" ele="458.9" accuracyMeters="47.78436" speedMetersPerSecond="4.674" speedAccuracyMetersPerSecond="2.384136" kept="true"/>
+        <forager:point lat="13.4406225" lon="-90.789602" timeEpochMillis="1798761616000" ele="3323.0067900692147" accuracyMeters="77.0" speedMetersPerSecond="2.533" speedAccuracyMetersPerSecond="4.7197037" kept="true"/>
+        <forager:point lat="44.8125878" lon="-107.194512" timeEpochMillis="1798761617000" ele="58.02760767826878" accuracyMeters="79.8" speedMetersPerSecond="4.004" speedAccuracyMetersPerSecond="1.1603844" kept="true"/>
+        <forager:point lat="-69.2468508" lon="-84.170794" timeEpochMillis="1798761618000" ele="915.1" accuracyMeters="67.22" speedMetersPerSecond="1.291" speedAccuracyMetersPerSecond="2.7894351" kept="true"/>
+        <forager:point lat="1.5001837" lon="-116.651025" timeEpochMillis="1798761619000" ele="1315.8066279585146" accuracyMeters="36.31591" speedMetersPerSecond="1.051" speedAccuracyMetersPerSecond="3.3599615" kept="true"/>
+        <forager:point lat="63.2518734" lon="-43.518061" timeEpochMillis="1798761620000" ele="3845.646176980207" accuracyMeters="5.0" speedMetersPerSecond="3.515" speedAccuracyMetersPerSecond="3.237142" kept="true"/>
+        <forager:point lat="-27.4672708" lon="168.711978" timeEpochMillis="1798761621000" ele="1666.2" accuracyMeters="34.6" speedMetersPerSecond="0.518" speedAccuracyMetersPerSecond="0.32025352" kept="true"/>
+        <forager:point lat="-46.975442" lon="-87.322606" timeEpochMillis="1798761622000" ele="460.37873711599946" accuracyMeters="41.9" speedMetersPerSecond="4.068" speedAccuracyMetersPerSecond="3.1610613" kept="true"/>
+        <forager:point lat="0.4517058" lon="-116.869326" timeEpochMillis="1798761623000" ele="1221.2680893209288" accuracyMeters="77.235435" speedMetersPerSecond="4.281" speedAccuracyMetersPerSecond="3.905852" kept="true"/>
+        <forager:point lat="-1.4013667" lon="-15.673614" timeEpochMillis="1798761624000" ele="399.8" accuracyMeters="30.0" speedMetersPerSecond="1.148" speedAccuracyMetersPerSecond="3.76564" kept="true"/>
+        <forager:point lat="-10.0076525" lon="-148.764672" timeEpochMillis="1798761625000" ele="2988.4748084489092" accuracyMeters="70.1" speedMetersPerSecond="2.649" speedAccuracyMetersPerSecond="4.280261" kept="true"/>
+        <forager:point lat="-33.3697361" lon="128.679742" timeEpochMillis="1798761626000" ele="1299.7421034047868" accuracyMeters="86.18" speedMetersPerSecond="4.653" speedAccuracyMetersPerSecond="1.5139381" kept="true"/>
+        <forager:point lat="-40.577031" lon="91.054247" timeEpochMillis="1798761627000" ele="153.7" accuracyMeters="12.486629" speedMetersPerSecond="1.403" speedAccuracyMetersPerSecond="4.801925" kept="true"/>
+        <forager:point lat="1.4824768" lon="-98.927923" timeEpochMillis="1798761628000" ele="1984.6023703887086" accuracyMeters="28.0" speedMetersPerSecond="0.985" speedAccuracyMetersPerSecond="2.8493724" kept="true"/>
+        <forager:point lat="56.2799696" lon="2.702357" timeEpochMillis="1798761629000" ele="1186.7585290069521" accuracyMeters="15.5" speedMetersPerSecond="2.826" speedAccuracyMetersPerSecond="0.6014235" kept="true"/>
+        <forager:point lat="35.7450403" lon="-142.881023" timeEpochMillis="1798761630000" ele="925.2" accuracyMeters="83.32" speedMetersPerSecond="2.651" speedAccuracyMetersPerSecond="4.1199884" kept="true"/>
+        <forager:point lat="50.1168895" lon="-30.927704" timeEpochMillis="1798761631000" ele="1062.1084986693054" accuracyMeters="95.47634" speedMetersPerSecond="3.054" speedAccuracyMetersPerSecond="1.4482164" kept="true"/>
+        <forager:point lat="66.6718196" lon="-15.500508" timeEpochMillis="1798761632000" ele="3605.975408270831" accuracyMeters="53.0" speedMetersPerSecond="0.873" speedAccuracyMetersPerSecond="1.4265106" kept="true"/>
+        <forager:point lat="-19.2414818" lon="12.581342" timeEpochMillis="1798761633000" ele="2292.1" accuracyMeters="89.5" speedMetersPerSecond="1.172" speedAccuracyMetersPerSecond="4.7477045" kept="true"/>
+        <forager:point lat="-40.400526" lon="-103.203055" timeEpochMillis="1798761634000" ele="3638.1968861920327" accuracyMeters="50.01" speedMetersPerSecond="4.472" speedAccuracyMetersPerSecond="0.33864778" kept="true"/>
+        <forager:point lat="-72.6579633" lon="63.759964" timeEpochMillis="1798761635000" ele="2650.7510202911535" accuracyMeters="35.135906" speedMetersPerSecond="3.504" speedAccuracyMetersPerSecond="3.8938382" kept="true"/>
+        <forager:point lat="17.3977861" lon="-110.998925" timeEpochMillis="1798761636000" ele="136.5" accuracyMeters="91.0" speedMetersPerSecond="0.358" speedAccuracyMetersPerSecond="4.193825" kept="true"/>
+        <forager:point lat="-57.3363052" lon="-119.667153" timeEpochMillis="1798761637000" ele="3177.837765731892" accuracyMeters="30.3" speedMetersPerSecond="0.369" speedAccuracyMetersPerSecond="0.659115" kept="true"/>
+        <forager:point lat="16.0252278" lon="-36.534475" timeEpochMillis="1798761638000" ele="1705.221646462345" accuracyMeters="38.96" speedMetersPerSecond="1.241" speedAccuracyMetersPerSecond="2.246145" kept="true"/>
+        <forager:point lat="-36.8582464" lon="-15.625889" timeEpochMillis="1798761639000" ele="2146.0" accuracyMeters="58.54892" speedMetersPerSecond="1.393" speedAccuracyMetersPerSecond="4.4573817" kept="true"/>
+        <forager:point lat="-22.1899009" lon="168.524715" timeEpochMillis="1798761640000" ele="3630.326618177193" accuracyMeters="90.0" speedMetersPerSecond="2.472" speedAccuracyMetersPerSecond="1.3180926" kept="true"/>
+        <forager:point lat="60.1030657" lon="-34.470817" timeEpochMillis="1798761641000" ele="2193.4951597955446" accuracyMeters="69.2" speedMetersPerSecond="3.851" speedAccuracyMetersPerSecond="0.24456583" kept="true"/>
+        <forager:point lat="76.8211646" lon="-177.163003" timeEpochMillis="1798761642000" ele="1176.1" accuracyMeters="63.1" speedMetersPerSecond="3.377" speedAccuracyMetersPerSecond="0.076557465" kept="true"/>
+        <forager:point lat="-2.0807939" lon="-107.55602" timeEpochMillis="1798761643000" ele="1439.8753675019038" accuracyMeters="3.419273" speedMetersPerSecond="0.463" speedAccuracyMetersPerSecond="2.3446121" kept="true"/>
+        <forager:point lat="73.7592326" lon="3.269272" timeEpochMillis="1798761644000" ele="1125.9693860252885" accuracyMeters="44.0" speedMetersPerSecond="0.408" speedAccuracyMetersPerSecond="0.72339034" kept="true"/>
+        <forager:point lat="32.9308092" lon="22.546588" timeEpochMillis="1798761645000" ele="2230.4" accuracyMeters="50.1" speedMetersPerSecond="0.997" speedAccuracyMetersPerSecond="2.684061" kept="true"/>
+        <forager:point lat="-25.5010087" lon="106.62331" timeEpochMillis="1798761646000" ele="2089.941171231304" accuracyMeters="78.62" speedMetersPerSecond="3.33" speedAccuracyMetersPerSecond="4.2911034" kept="true"/>
+        <forager:point lat="45.7559894" lon="-166.306086" timeEpochMillis="1798761647000" ele="2327.699079093259" accuracyMeters="80.61027" speedMetersPerSecond="3.161" speedAccuracyMetersPerSecond="1.0429546" kept="true"/>
+        <forager:point lat="79.940351" lon="-136.647581" timeEpochMillis="1798761648000" ele="2640.4" accuracyMeters="75.0" speedMetersPerSecond="3.141" speedAccuracyMetersPerSecond="4.9600296" kept="true"/>
+        <forager:point lat="-0.4497641" lon="13.578359" timeEpochMillis="1798761649000" ele="309.01708494356274" accuracyMeters="38.0" speedMetersPerSecond="4.693" speedAccuracyMetersPerSecond="0.50069726" kept="true"/>
+        <forager:point lat="-58.975055" lon="-23.562566" timeEpochMillis="1798761650000" ele="3189.5314589065038" accuracyMeters="74.07" speedMetersPerSecond="3.568" speedAccuracyMetersPerSecond="1.2368276" kept="true"/>
+        <forager:point lat="5.1014424" lon="-40.418238" timeEpochMillis="1798761651000" ele="1794.0" accuracyMeters="83.15808" speedMetersPerSecond="4.046" speedAccuracyMetersPerSecond="4.0604787" kept="true"/>
+        <forager:point lat="-15.6063744" lon="135.0194" timeEpochMillis="1798761652000" ele="203.01089399229937" accuracyMeters="33.0" speedMetersPerSecond="1.829" speedAccuracyMetersPerSecond="1.9314681" kept="true"/>
+        <forager:point lat="2.717859" lon="177.008143" timeEpochMillis="1798761653000" ele="482.65733623286496" accuracyMeters="21.4" speedMetersPerSecond="4.91" speedAccuracyMetersPerSecond="2.3469737" kept="true"/>
+        <forager:point lat="-31.2409442" lon="-21.363511" timeEpochMillis="1798761654000" ele="1563.0" accuracyMeters="81.31" speedMetersPerSecond="1.871" speedAccuracyMetersPerSecond="3.479051" kept="true"/>
+        <forager:point lat="-3.4213776" lon="109.584437" timeEpochMillis="1798761655000" ele="2196.4860407012834" accuracyMeters="55.241917" speedMetersPerSecond="4.463" speedAccuracyMetersPerSecond="4.195147" kept="true"/>
+        <forager:point lat="42.984566" lon="-140.632644" timeEpochMillis="1798761656000" ele="2594.796749302648" accuracyMeters="73.0" speedMetersPerSecond="2.269" speedAccuracyMetersPerSecond="3.5453033" kept="true"/>
+        <forager:point lat="48.9402214" lon="177.730201" timeEpochMillis="1798761657000" ele="776.4" accuracyMeters="56.4" speedMetersPerSecond="1.549" speedAccuracyMetersPerSecond="3.897771" kept="true"/>
+        <forager:point lat="24.3592895" lon="-98.557356" timeEpochMillis="1798761658000" ele="1831.037847957116" accuracyMeters="59.2" speedMetersPerSecond="1.936" speedAccuracyMetersPerSecond="1.2893816" kept="true"/>
+        <forager:point lat="4.948181" lon="-116.564453" timeEpochMillis="1798761659000" ele="3959.483917760507" accuracyMeters="14.852149" speedMetersPerSecond="2.289" speedAccuracyMetersPerSecond="0.095686615" kept="true"/>
+        <forager:point lat="52.639056" lon="-38.237235" timeEpochMillis="1798761660000" ele="28.3" accuracyMeters="24.0" speedMetersPerSecond="3.932" speedAccuracyMetersPerSecond="2.6396098" kept="true"/>
+        <forager:point lat="69.4160387" lon="-8.723957" timeEpochMillis="1798761661000" ele="1590.6000372437136" accuracyMeters="26.3" speedMetersPerSecond="4.715" speedAccuracyMetersPerSecond="4.487412" kept="true"/>
+        <forager:point lat="20.3398903" lon="-153.819111" timeEpochMillis="1798761662000" ele="1427.6658428400206" accuracyMeters="23.61" speedMetersPerSecond="1.093" speedAccuracyMetersPerSecond="4.1968613" kept="true"/>
+        <forager:point lat="40.9772414" lon="-40.448791" timeEpochMillis="1798761663000" ele="2530.7" accuracyMeters="14.759166" speedMetersPerSecond="0.945" speedAccuracyMetersPerSecond="1.7640694" kept="true"/>
+        <forager:point lat="-55.1952071" lon="56.270391" timeEpochMillis="1798761664000" ele="3943.8709777290496" accuracyMeters="87.0" speedMetersPerSecond="0.658" speedAccuracyMetersPerSecond="0.6337454" kept="true"/>
+        <forager:point lat="23.8265075" lon="44.756425" timeEpochMillis="1798761665000" ele="1942.366378484684" accuracyMeters="28.1" speedMetersPerSecond="2.618" speedAccuracyMetersPerSecond="1.5522248" kept="true"/>
+        <forager:point lat="-28.9511289" lon="-167.825634" timeEpochMillis="1798761666000" ele="2548.3" accuracyMeters="88.48" speedMetersPerSecond="4.793" speedAccuracyMetersPerSecond="3.317275" kept="true"/>
+        <forager:point lat="2.8077548" lon="155.097268" timeEpochMillis="1798761667000" ele="3436.373505848767" accuracyMeters="46.977657" speedMetersPerSecond="0.432" speedAccuracyMetersPerSecond="1.4506" kept="true"/>
+        <forager:point lat="-79.4504279" lon="-114.340466" timeEpochMillis="1798761668000" ele="1786.3742540137332" accuracyMeters="14.0" speedMetersPerSecond="2.886" speedAccuracyMetersPerSecond="0.8127005" kept="true"/>
+        <forager:point lat="-2.9422525" lon="156.114817" timeEpochMillis="1798761669000" ele="1933.2" accuracyMeters="11.7" speedMetersPerSecond="2.691" speedAccuracyMetersPerSecond="2.7386475" kept="true"/>
+        <forager:point lat="29.778074" lon="-36.970239" timeEpochMillis="1798761670000" ele="2899.5773032964707" accuracyMeters="65.06" speedMetersPerSecond="4.71" speedAccuracyMetersPerSecond="1.9577742" kept="true"/>
+        <forager:point lat="42.6855585" lon="-53.096665" timeEpochMillis="1798761671000" ele="3037.4376338794777" accuracyMeters="93.64676" speedMetersPerSecond="0.564" speedAccuracyMetersPerSecond="1.4644706" kept="true"/>
+        <forager:point lat="67.7550291" lon="49.728284" timeEpochMillis="1798761672000" ele="2458.6" accuracyMeters="36.0" speedMetersPerSecond="4.638" speedAccuracyMetersPerSecond="0.14797246" kept="true"/>
+        <forager:point lat="-49.6099308" lon="22.407308" timeEpochMillis="1798761673000" ele="1256.032314698155" accuracyMeters="90.7" speedMetersPerSecond="4.598" speedAccuracyMetersPerSecond="0.9854714" kept="true"/>
+        <forager:point lat="-1.3183407" lon="67.983687" timeEpochMillis="1798761674000" ele="1194.2247095183345" accuracyMeters="49.66" speedMetersPerSecond="2.234" speedAccuracyMetersPerSecond="1.724184" kept="true"/>
+        <forager:point lat="-21.077844" lon="-157.188303" timeEpochMillis="1798761675000" ele="539.3" accuracyMeters="4.3400674" speedMetersPerSecond="1.199" speedAccuracyMetersPerSecond="0.89884007" kept="true"/>
+        <forager:point lat="24.5615933" lon="137.887124" timeEpochMillis="1798761676000" ele="2896.179916599178" accuracyMeters="1.0" speedMetersPerSecond="3.794" speedAccuracyMetersPerSecond="4.770879" kept="true"/>
+        <forager:point lat="24.3447261" lon="-16.272773" timeEpochMillis="1798761677000" ele="2566.410757771007" accuracyMeters="42.1" speedMetersPerSecond="3.354" speedAccuracyMetersPerSecond="4.107766" kept="true"/>
+        <forager:point lat="-49.7817282" lon="162.512364" timeEpochMillis="1798761678000" ele="2281.1" accuracyMeters="94.49" speedMetersPerSecond="3.492" speedAccuracyMetersPerSecond="1.0310806" kept="true"/>
+        <forager:point lat="-19.4123048" lon="-117.471257" timeEpochMillis="1798761679000" ele="946.0068070395351" accuracyMeters="69.91364" speedMetersPerSecond="2.528" speedAccuracyMetersPerSecond="4.573965" kept="true"/>
+        <forager:point lat="73.277942" lon="-103.829757" timeEpochMillis="1798761680000" ele="2454.2910729340592" accuracyMeters="82.0" speedMetersPerSecond="3.6" speedAccuracyMetersPerSecond="3.2350838" kept="true"/>
+        <forager:point lat="-21.4274547" lon="-68.883094" timeEpochMillis="1798761681000" ele="2469.3" accuracyMeters="14.7" speedMetersPerSecond="3.859" speedAccuracyMetersPerSecond="1.6307498" kept="true"/>
+        <forager:point lat="67.4333303" lon="-70.40761" timeEpochMillis="1798761682000" ele="1826.1733048129242" accuracyMeters="96.34" speedMetersPerSecond="4.225" speedAccuracyMetersPerSecond="2.6859431" kept="true"/>
+        <forager:point lat="32.59417" lon="119.08549" timeEpochMillis="1798761683000" ele="825.2250018071841" accuracyMeters="57.685104" speedMetersPerSecond="2.147" speedAccuracyMetersPerSecond="1.3647873" kept="true"/>
+        <forager:point lat="35.7694809" lon="124.624261" timeEpochMillis="1798761684000" ele="1897.3" accuracyMeters="100.0" speedMetersPerSecond="0.405" speedAccuracyMetersPerSecond="1.9171957" kept="true"/>
+        <forager:point lat="-77.4702764" lon="67.298944" timeEpochMillis="1798761685000" ele="2052.787307779887" accuracyMeters="43.7" speedMetersPerSecond="1.503" speedAccuracyMetersPerSecond="2.9521313" kept="true"/>
+        <forager:point lat="44.9676401" lon="49.74103" timeEpochMillis="1798761686000" ele="2458.307822703564" accuracyMeters="48.16" speedMetersPerSecond="3.616" speedAccuracyMetersPerSecond="2.046691" kept="true"/>
+        <forager:point lat="65.9878618" lon="1.695792" timeEpochMillis="1798761687000" ele="1412.4" accuracyMeters="98.12568" speedMetersPerSecond="2.325" speedAccuracyMetersPerSecond="2.052546" kept="true"/>
+        <forager:point lat="-43.5595131" lon="-64.960005" timeEpochMillis="1798761688000" ele="1836.649778694324" accuracyMeters="78.0" speedMetersPerSecond="1.139" speedAccuracyMetersPerSecond="4.875988" kept="true"/>
+        <forager:point lat="38.6403986" lon="-74.306441" timeEpochMillis="1798761689000" ele="2812.7492582717196" accuracyMeters="44.2" speedMetersPerSecond="2.179" speedAccuracyMetersPerSecond="0.6011669" kept="true"/>
+        <forager:point lat="-54.9545536" lon="93.625965" timeEpochMillis="1798761690000" ele="1573.8" accuracyMeters="15.03" speedMetersPerSecond="1.931" speedAccuracyMetersPerSecond="1.0378374" kept="true"/>
+        <forager:point lat="34.9416678" lon="-4.544423" timeEpochMillis="1798761691000" ele="905.7154124029854" accuracyMeters="56.53551" speedMetersPerSecond="1.076" speedAccuracyMetersPerSecond="1.3127596" kept="true"/>
+        <forager:point lat="47.5505827" lon="-110.298878" timeEpochMillis="1798761692000" ele="2093.5633731575276" accuracyMeters="75.0" speedMetersPerSecond="0.586" speedAccuracyMetersPerSecond="2.866155" kept="true"/>
+        <forager:point lat="50.9165027" lon="-101.595716" timeEpochMillis="1798761693000" ele="6.0" accuracyMeters="43.5" speedMetersPerSecond="4.071" speedAccuracyMetersPerSecond="1.569449" kept="true"/>
+        <forager:point lat="-75.3903854" lon="137.072689" timeEpochMillis="1798761694000" ele="2177.6673431709983" accuracyMeters="83.2" speedMetersPerSecond="0.111" speedAccuracyMetersPerSecond="0.5389588" kept="true"/>
+        <forager:point lat="51.1803187" lon="113.154714" timeEpochMillis="1798761695000" ele="501.6441974027557" accuracyMeters="9.203577" speedMetersPerSecond="3.346" speedAccuracyMetersPerSecond="1.1665852" kept="true"/>
+        <forager:point lat="-64.842903" lon="-174.915975" timeEpochMillis="1798761696000" ele="965.4" accuracyMeters="48.0" speedMetersPerSecond="1.268" speedAccuracyMetersPerSecond="0.091905095" kept="true"/>
+        <forager:point lat="7.1129002" lon="-84.227831" timeEpochMillis="1798761697000" ele="2162.708279690775" accuracyMeters="54.8" speedMetersPerSecond="1.365" speedAccuracyMetersPerSecond="4.743218" kept="true"/>
+        <forager:point lat="-14.5937887" lon="-176.116909" timeEpochMillis="1798761698000" ele="1450.170520558204" accuracyMeters="22.39" speedMetersPerSecond="2.442" speedAccuracyMetersPerSecond="3.5389674" kept="true"/>
+        <forager:point lat="-75.5094728" lon="53.171893" timeEpochMillis="1798761699000" ele="1034.9" accuracyMeters="61.37937" speedMetersPerSecond="3.524" speedAccuracyMetersPerSecond="1.2901577" kept="true"/>
+        <forager:point lat="12.5214015" lon="-100.856871" timeEpochMillis="1798761700000" ele="358.4676618906345" accuracyMeters="9.0" speedMetersPerSecond="0.177" speedAccuracyMetersPerSecond="3.156413" kept="true"/>
+        <forager:point lat="-48.7432179" lon="-86.852062" timeEpochMillis="1798761701000" ele="2475.3932930758942" accuracyMeters="74.0" speedMetersPerSecond="0.092" speedAccuracyMetersPerSecond="4.639689" kept="true"/>
+        <forager:point lat="-22.7303976" lon="49.521718" timeEpochMillis="1798761702000" ele="466.8" accuracyMeters="88.16" speedMetersPerSecond="3.334" speedAccuracyMetersPerSecond="4.554256" kept="true"/>
+        <forager:point lat="-3.7833428" lon="2.810045" timeEpochMillis="1798761703000" ele="2345.596244695266" accuracyMeters="23.82688" speedMetersPerSecond="3.148" speedAccuracyMetersPerSecond="0.99222475" kept="true"/>
+        <forager:point lat="-47.3978225" lon="164.495307" timeEpochMillis="1798761704000" ele="3683.492426611942" accuracyMeters="61.0" speedMetersPerSecond="2.137" speedAccuracyMetersPerSecond="3.730075" kept="true"/>
+        <forager:point lat="57.418537" lon="156.07538" timeEpochMillis="1798761705000" ele="2637.5" accuracyMeters="54.0" speedMetersPerSecond="0.799" speedAccuracyMetersPerSecond="4.414994" kept="true"/>
+        <forager:point lat="52.6383932" lon="179.901893" timeEpochMillis="1798761706000" ele="530.5274550590094" accuracyMeters="60.44" speedMetersPerSecond="1.808" speedAccuracyMetersPerSecond="3.217058" kept="true"/>
+        <forager:point lat="30.9202766" lon="-178.930423" timeEpochMillis="1798761707000" ele="2239.4467757717566" accuracyMeters="2.9498875" speedMetersPerSecond="2.338" speedAccuracyMetersPerSecond="4.3294344" kept="true"/>
+        <forager:point lat="57.1963063" lon="14.292431" timeEpochMillis="1798761708000" ele="189.8" accuracyMeters="100.0" speedMetersPerSecond="0.268" speedAccuracyMetersPerSecond="0.5766474" kept="true"/>
+        <forager:point lat="0.7974495" lon="72.038902" timeEpochMillis="1798761709000" ele="2170.1427436778235" accuracyMeters="35.1" speedMetersPerSecond="3.954" speedAccuracyMetersPerSecond="4.9136004" kept="true"/>
+        <forager:point lat="43.8801001" lon="160.277425" timeEpochMillis="1798761710000" ele="3806.1460134575045" accuracyMeters="40.23" speedMetersPerSecond="2.185" speedAccuracyMetersPerSecond="4.8771935" kept="true"/>
+        <forager:point lat="-30.0644685" lon="-23.315913" timeEpochMillis="1798761711000" ele="2452.3" accuracyMeters="97.5252" speedMetersPerSecond="2.624" speedAccuracyMetersPerSecond="3.0416498" kept="true"/>
+        <forager:point lat="-1.5348777" lon="-125.43767" timeEpochMillis="1798761712000" ele="2948.381661146959" accuracyMeters="31.0" speedMetersPerSecond="0.387" speedAccuracyMetersPerSecond="0.62359697" kept="true"/>
+        <forager:point lat="-28.7128588" lon="-117.591108" timeEpochMillis="1798761713000" ele="3706.5208637029837" accuracyMeters="67.1" speedMetersPerSecond="3.169" speedAccuracyMetersPerSecond="1.0490092" kept="true"/>
+        <forager:point lat="-46.8217668" lon="135.896914" timeEpochMillis="1798761714000" ele="1636.9" accuracyMeters="5.69" speedMetersPerSecond="3.867" speedAccuracyMetersPerSecond="3.03722" kept="true"/>
+        <forager:point lat="-17.3248889" lon="-19.810353" timeEpochMillis="1798761715000" ele="766.5196610214223" accuracyMeters="44.46925" speedMetersPerSecond="1.497" speedAccuracyMetersPerSecond="0.49852553" kept="true"/>
+        <forager:point lat="8.7584152" lon="153.551836" timeEpochMillis="1798761716000" ele="552.8867497209451" accuracyMeters="31.0" speedMetersPerSecond="0.778" speedAccuracyMetersPerSecond="0.5425777" kept="true"/>
+        <forager:point lat="-20.3329534" lon="-11.866031" timeEpochMillis="1798761717000" ele="2660.1" accuracyMeters="84.2" speedMetersPerSecond="4.782" speedAccuracyMetersPerSecond="0.72519535" kept="true"/>
+        <forager:point lat="21.3212069" lon="130.726443" timeEpochMillis="1798761718000" ele="573.4900451581594" accuracyMeters="74.95" speedMetersPerSecond="1.905" speedAccuracyMetersPerSecond="4.8966637" kept="true"/>
+        <forager:point lat="36.0739992" lon="83.416512" timeEpochMillis="1798761719000" ele="2157.8046859297897" accuracyMeters="75.32848" speedMetersPerSecond="4.984" speedAccuracyMetersPerSecond="0.34186047" kept="true"/>
+        <forager:point lat="57.7509992" lon="113.520484" timeEpochMillis="1798761720000" ele="2551.5" accuracyMeters="62.0" speedMetersPerSecond="4.89" speedAccuracyMetersPerSecond="2.9292805" kept="true"/>
+        <forager:point lat="-68.7613212" lon="-127.573359" timeEpochMillis="1798761721000" ele="813.3313007265239" accuracyMeters="98.4" speedMetersPerSecond="0.787" speedAccuracyMetersPerSecond="4.776765" kept="true"/>
+        <forager:point lat="-22.0681849" lon="136.77731" timeEpochMillis="1798761722000" ele="1900.6756999674465" accuracyMeters="99.04" speedMetersPerSecond="4.656" speedAccuracyMetersPerSecond="1.7220109" kept="true"/>
+        <forager:point lat="56.3874334" lon="-106.120357" timeEpochMillis="1798761723000" ele="562.6" accuracyMeters="66.44303" speedMetersPerSecond="2.842" speedAccuracyMetersPerSecond="1.6370047" kept="true"/>
+        <forager:point lat="-53.4610773" lon="108.686014" timeEpochMillis="1798761724000" ele="2406.841577235613" accuracyMeters="13.0" speedMetersPerSecond="4.036" speedAccuracyMetersPerSecond="0.95094967" kept="true"/>
+        <forager:point lat="-45.8128683" lon="118.574213" timeEpochMillis="1798761725000" ele="3605.930963574548" accuracyMeters="86.7" speedMetersPerSecond="1.237" speedAccuracyMetersPerSecond="0.004925971" kept="true"/>
+        <forager:point lat="-67.3856211" lon="-64.937165" timeEpochMillis="1798761726000" ele="2209.1" accuracyMeters="22.66" speedMetersPerSecond="3.231" speedAccuracyMetersPerSecond="3.4006674" kept="true"/>
+        <forager:point lat="28.1195953" lon="90.771432" timeEpochMillis="1798761727000" ele="2872.98330792158" accuracyMeters="71.25069" speedMetersPerSecond="4.164" speedAccuracyMetersPerSecond="1.2398406" kept="true"/>
+        <forager:point lat="-32.7215858" lon="72.191941" timeEpochMillis="1798761728000" ele="3876.0070975131803" accuracyMeters="39.0" speedMetersPerSecond="4.103" speedAccuracyMetersPerSecond="2.1679933" kept="true"/>
+        <forager:point lat="75.0942111" lon="-172.830512" timeEpochMillis="1798761729000" ele="1334.2" accuracyMeters="7.7" speedMetersPerSecond="2.338" speedAccuracyMetersPerSecond="0.59636784" kept="true"/>
+        <forager:point lat="-62.2785278" lon="83.3415" timeEpochMillis="1798761730000" ele="1599.5578249318914" accuracyMeters="88.97" speedMetersPerSecond="3.069" speedAccuracyMetersPerSecond="2.4432933" kept="true"/>
+        <forager:point lat="32.6315006" lon="117.791935" timeEpochMillis="1798761731000" ele="429.79562503196473" accuracyMeters="71.94874" speedMetersPerSecond="3.514" speedAccuracyMetersPerSecond="0.36630994" kept="true"/>
+        <forager:point lat="-46.3637721" lon="80.659135" timeEpochMillis="1798761732000" ele="1037.8" accuracyMeters="97.0" speedMetersPerSecond="3.516" speedAccuracyMetersPerSecond="2.5185993" kept="true"/>
+        <forager:point lat="6.0516736" lon="61.893958" timeEpochMillis="1798761733000" ele="1288.6562532243313" accuracyMeters="6.1" speedMetersPerSecond="3.163" speedAccuracyMetersPerSecond="3.3770425" kept="true"/>
+        <forager:point lat="37.4225888" lon="-162.688207" timeEpochMillis="1798761734000" ele="3973.067629907689" accuracyMeters="87.12" speedMetersPerSecond="4.669" speedAccuracyMetersPerSecond="2.4238381" kept="true"/>
+        <forager:point lat="19.9881675" lon="169.175657" timeEpochMillis="1798761735000" ele="935.5" accuracyMeters="91.95892" speedMetersPerSecond="4.795" speedAccuracyMetersPerSecond="4.6510763" kept="true"/>
+        <forager:point lat="72.3728662" lon="6.356055" timeEpochMillis="1798761736000" ele="151.81525374284627" accuracyMeters="57.0" speedMetersPerSecond="1.762" speedAccuracyMetersPerSecond="3.4399078" kept="true"/>
+        <forager:point lat="-77.2899482" lon="-164.168574" timeEpochMillis="1798761737000" ele="2580.1085936189384" accuracyMeters="46.9" speedMetersPerSecond="2.266" speedAccuracyMetersPerSecond="2.1464648" kept="true"/>
+        <forager:point lat="70.3843453" lon="166.501186" timeEpochMillis="1798761738000" ele="227.2" accuracyMeters="12.51" speedMetersPerSecond="1.614" speedAccuracyMetersPerSecond="3.5745182" kept="true"/>
+        <forager:point lat="-14.0688657" lon="62.022264" timeEpochMillis="1798761739000" ele="3072.6414999663107" accuracyMeters="62.425667" speedMetersPerSecond="1.714" speedAccuracyMetersPerSecond="1.9575795" kept="true"/>
+        <forager:point lat="-75.9102588" lon="132.811733" timeEpochMillis="1798761740000" ele="3038.579563505136" accuracyMeters="84.0" speedMetersPerSecond="2.473" speedAccuracyMetersPerSecond="1.8071352" kept="true"/>
+        <forager:point lat="20.6361086" lon="-6.967399" timeEpochMillis="1798761741000" ele="1229.8" accuracyMeters="72.6" speedMetersPerSecond="1.325" speedAccuracyMetersPerSecond="3.529342" kept="true"/>
+        <forager:point lat="0.4588109" lon="-110.978573" timeEpochMillis="1798761742000" ele="3494.8532604963198" accuracyMeters="96.76" speedMetersPerSecond="2.034" speedAccuracyMetersPerSecond="3.4392586" kept="true"/>
+        <forager:point lat="26.124341" lon="43.815447" timeEpochMillis="1798761743000" ele="994.6947532083889" accuracyMeters="83.79487" speedMetersPerSecond="3.903" speedAccuracyMetersPerSecond="3.0508428" kept="true"/>
+        <forager:point lat="41.9991447" lon="103.239924" timeEpochMillis="1798761744000" ele="167.4" accuracyMeters="41.0" speedMetersPerSecond="1.265" speedAccuracyMetersPerSecond="1.9778785" kept="true"/>
+        <forager:point lat="-24.3774035" lon="37.765078" timeEpochMillis="1798761745000" ele="2238.362348691243" accuracyMeters="34.5" speedMetersPerSecond="1.522" speedAccuracyMetersPerSecond="1.4999491" kept="true"/>
+        <forager:point lat="-0.4418258" lon="-108.856541" timeEpochMillis="1798761746000" ele="2513.9435651087033" accuracyMeters="67.87" speedMetersPerSecond="0.543" speedAccuracyMetersPerSecond="2.0007339" kept="true"/>
+        <forager:point lat="9.6877591" lon="-96.780434" timeEpochMillis="1798761747000" ele="2362.4" accuracyMeters="98.805016" speedMetersPerSecond="2.301" speedAccuracyMetersPerSecond="2.7205276" kept="true"/>
+        <forager:point lat="-9.3447968" lon="-73.59246" timeEpochMillis="1798761748000" ele="1225.3777367172754" accuracyMeters="92.0" speedMetersPerSecond="2.565" speedAccuracyMetersPerSecond="2.951924" kept="true"/>
+        <forager:point lat="-1.5228877" lon="75.450561" timeEpochMillis="1798761749000" ele="2715.987379677151" accuracyMeters="40.1" speedMetersPerSecond="0.951" speedAccuracyMetersPerSecond="2.2368915" kept="true"/>
+        <forager:point lat="22.5269414" lon="139.616307" timeEpochMillis="1798761750000" ele="561.0" accuracyMeters="51.21" speedMetersPerSecond="0.556" speedAccuracyMetersPerSecond="3.4522603" kept="true"/>
+        <forager:point lat="-33.2807403" lon="-139.101209" timeEpochMillis="1798761751000" ele="2050.8523258480113" accuracyMeters="86.92977" speedMetersPerSecond="3.703" speedAccuracyMetersPerSecond="4.870165" kept="true"/>
+        <forager:point lat="-7.7800038" lon="121.683253" timeEpochMillis="1798761752000" ele="2411.097200388273" accuracyMeters="79.0" speedMetersPerSecond="4.809" speedAccuracyMetersPerSecond="1.1515542" kept="true"/>
+        <forager:point lat="74.4886873" lon="-171.971554" timeEpochMillis="1798761753000" ele="2280.3" accuracyMeters="66.7" speedMetersPerSecond="3.746" speedAccuracyMetersPerSecond="1.9000777" kept="true"/>
+        <forager:point lat="-74.1141766" lon="-25.381515" timeEpochMillis="1798761754000" ele="2174.199086707795" accuracyMeters="11.51" speedMetersPerSecond="3.07" speedAccuracyMetersPerSecond="0.8985201" kept="true"/>
+        <forager:point lat="71.2732823" lon="103.475412" timeEpochMillis="1798761755000" ele="2240.5863587277713" accuracyMeters="79.48223" speedMetersPerSecond="4.727" speedAccuracyMetersPerSecond="3.3820329" kept="true"/>
+        <forager:point lat="-9.9912521" lon="45.838244" timeEpochMillis="1798761756000" ele="406.6" accuracyMeters="78.0" speedMetersPerSecond="1.228" speedAccuracyMetersPerSecond="1.5735732" kept="true"/>
+        <forager:point lat="24.704495" lon="-169.233628" timeEpochMillis="1798761757000" ele="2155.825220075093" accuracyMeters="51.4" speedMetersPerSecond="0.774" speedAccuracyMetersPerSecond="3.093918" kept="true"/>
+        <forager:point lat="-38.6851025" lon="129.081134" timeEpochMillis="1798761758000" ele="254.2830962049299" accuracyMeters="14.05" speedMetersPerSecond="1.017" speedAccuracyMetersPerSecond="2.6839974" kept="true"/>
+        <forager:point lat="3.9239668" lon="-81.028826" timeEpochMillis="1798761759000" ele="1984.9" accuracyMeters="18.911678" speedMetersPerSecond="1.023" speedAccuracyMetersPerSecond="0.7415085" kept="true"/>
+        <forager:point lat="-22.0895951" lon="-111.962097" timeEpochMillis="1798761760000" ele="2342.0212753728015" accuracyMeters="7.0" speedMetersPerSecond="4.344" speedAccuracyMetersPerSecond="4.758376" kept="true"/>
+        <forager:point lat="-30.3853" lon="-58.577513" timeEpochMillis="1798761761000" ele="3002.216523586753" accuracyMeters="39.1" speedMetersPerSecond="4.395" speedAccuracyMetersPerSecond="3.4203415" kept="true"/>
+        <forager:point lat="-56.4101164" lon="63.467173" timeEpochMillis="1798761762000" ele="2979.2" accuracyMeters="92.22" speedMetersPerSecond="2.657" speedAccuracyMetersPerSecond="2.6847634" kept="true"/>
+        <forager:point lat="-18.5534889" lon="170.792188" timeEpochMillis="1798761763000" ele="3787.2312732375553" accuracyMeters="74.19016" speedMetersPerSecond="2.247" speedAccuracyMetersPerSecond="4.594319" kept="true"/>
+        <forager:point lat="48.6357717" lon="18.685686" timeEpochMillis="1798761764000" ele="1786.2750016153748" accuracyMeters="65.0" speedMetersPerSecond="1.143" speedAccuracyMetersPerSecond="1.4665922" kept="true"/>
+        <forager:point lat="54.4079228" lon="-3.482345" timeEpochMillis="1798761765000" ele="1335.8" accuracyMeters="88.8" speedMetersPerSecond="3.866" speedAccuracyMetersPerSecond="0.05053869" kept="true"/>
+        <forager:point lat="59.2287024" lon="-45.121826" timeEpochMillis="1798761766000" ele="3857.1839727678166" accuracyMeters="71.71" speedMetersPerSecond="3.999" speedAccuracyMetersPerSecond="2.2923167" kept="true"/>
+        <forager:point lat="45.70644" lon="168.279865" timeEpochMillis="1798761767000" ele="2823.054328128873" accuracyMeters="71.26477" speedMetersPerSecond="2.603" speedAccuracyMetersPerSecond="4.883683" kept="true"/>
+        <forager:point lat="-26.4026222" lon="13.335552" timeEpochMillis="1798761768000" ele="475.1" accuracyMeters="19.0" speedMetersPerSecond="2.718" speedAccuracyMetersPerSecond="3.450952" kept="true"/>
+        <forager:point lat="28.9868053" lon="30.599128" timeEpochMillis="1798761769000" ele="2074.389239322691" accuracyMeters="42.0" speedMetersPerSecond="1.474" speedAccuracyMetersPerSecond="4.5283437" kept="true"/>
+        <forager:point lat="31.6119837" lon="-44.496926" timeEpochMillis="1798761770000" ele="1195.6580264191246" accuracyMeters="66.79" speedMetersPerSecond="4.336" speedAccuracyMetersPerSecond="1.2573543" kept="true"/>
+        <forager:point lat="-21.9980724" lon="-1.441251" timeEpochMillis="1798761771000" ele="2240.0" accuracyMeters="90.344025" speedMetersPerSecond="1.342" speedAccuracyMetersPerSecond="3.3904097" kept="true"/>
+        <forager:point lat="-73.7620559" lon="-129.968201" timeEpochMillis="1798761772000" ele="1708.6912183245463" accuracyMeters="89.0" speedMetersPerSecond="3.167" speedAccuracyMetersPerSecond="2.4490123" kept="true"/>
+        <forager:point lat="60.0833985" lon="37.629315" timeEpochMillis="1798761773000" ele="3826.512270106014" accuracyMeters="1.8" speedMetersPerSecond="1.535" speedAccuracyMetersPerSecond="2.1539915" kept="true"/>
+        <forager:point lat="-54.0011292" lon="22.422907" timeEpochMillis="1798761774000" ele="146.4" accuracyMeters="86.74" speedMetersPerSecond="1.592" speedAccuracyMetersPerSecond="3.7324605" kept="true"/>
+        <forager:point lat="17.8558891" lon="125.740031" timeEpochMillis="1798761775000" ele="80.18767522087097" accuracyMeters="76.19021" speedMetersPerSecond="2.595" speedAccuracyMetersPerSecond="0.4617587" kept="true"/>
+        <forager:point lat="28.6341213" lon="2.321764" timeEpochMillis="1798761776000" ele="1633.3534268996784" accuracyMeters="88.0" speedMetersPerSecond="0.062" speedAccuracyMetersPerSecond="3.9690611" kept="true"/>
+        <forager:point lat="-31.4549452" lon="-97.943202" timeEpochMillis="1798761777000" ele="543.6" accuracyMeters="66.7" speedMetersPerSecond="4.686" speedAccuracyMetersPerSecond="0.86365694" kept="true"/>
+        <forager:point lat="-58.7218333" lon="13.360788" timeEpochMillis="1798761778000" ele="2113.9212968114366" accuracyMeters="77.96" speedMetersPerSecond="4.482" speedAccuracyMetersPerSecond="2.9781299" kept="true"/>
+        <forager:point lat="-41.3543002" lon="94.355467" timeEpochMillis="1798761779000" ele="726.1675283725396" accuracyMeters="54.960506" speedMetersPerSecond="2.073" speedAccuracyMetersPerSecond="3.229552" kept="true"/>
+        <forager:point lat="-53.2825989" lon="-78.498249" timeEpochMillis="1798761780000" ele="932.6" accuracyMeters="60.0" speedMetersPerSecond="3.248" speedAccuracyMetersPerSecond="2.234073" kept="true"/>
+        <forager:point lat="-67.0723964" lon="32.572868" timeEpochMillis="1798761781000" ele="364.0931731927051" accuracyMeters="99.5" speedMetersPerSecond="4.067" speedAccuracyMetersPerSecond="1.348131" kept="true"/>
+        <forager:point lat="7.0063507" lon="11.673673" timeEpochMillis="1798761782000" ele="1626.0400474373976" accuracyMeters="25.31" speedMetersPerSecond="0.294" speedAccuracyMetersPerSecond="0.676018" kept="true"/>
+        <forager:point lat="-5.9205497" lon="95.690398" timeEpochMillis="1798761783000" ele="724.9" accuracyMeters="74.85644" speedMetersPerSecond="4.662" speedAccuracyMetersPerSecond="2.6466703" kept="true"/>
+        <forager:point lat="-17.8450837" lon="-7.763619" timeEpochMillis="1798761784000" ele="-38.37856367874073" accuracyMeters="60.0" speedMetersPerSecond="2.668" speedAccuracyMetersPerSecond="3.9843388" kept="true"/>
+        <forager:point lat="-46.51492" lon="125.310412" timeEpochMillis="1798761785000" ele="586.9615878680173" accuracyMeters="76.3" speedMetersPerSecond="4.562" speedAccuracyMetersPerSecond="1.5907763" kept="true"/>
+        <forager:point lat="-35.7581537" lon="-119.255906" timeEpochMillis="1798761786000" ele="2439.6" accuracyMeters="67.07" speedMetersPerSecond="1.282" speedAccuracyMetersPerSecond="0.3443375" kept="true"/>
+        <forager:point lat="-34.9841959" lon="-22.807502" timeEpochMillis="1798761787000" ele="2799.376555073316" accuracyMeters="9.865411" speedMetersPerSecond="1.871" speedAccuracyMetersPerSecond="0.38815957" kept="true"/>
+        <forager:point lat="52.171308" lon="-5.849846" timeEpochMillis="1798761788000" ele="1720.5709547199365" accuracyMeters="7.0" speedMetersPerSecond="1.54" speedAccuracyMetersPerSecond="2.36627" kept="true"/>
+        <forager:point lat="45.3323121" lon="-113.353762" timeEpochMillis="1798761789000" ele="2508.6" accuracyMeters="76.3" speedMetersPerSecond="3.922" speedAccuracyMetersPerSecond="0.68080384" kept="true"/>
+        <forager:point lat="76.7646579" lon="132.058033" timeEpochMillis="1798761790000" ele="2920.4479416383456" accuracyMeters="33.36" speedMetersPerSecond="3.517" speedAccuracyMetersPerSecond="4.648956" kept="true"/>
+        <forager:point lat="-58.3361215" lon="112.9618" timeEpochMillis="1798761791000" ele="1905.7254345477966" accuracyMeters="83.318184" speedMetersPerSecond="1.848" speedAccuracyMetersPerSecond="1.9711903" kept="true"/>
+        <forager:point lat="31.892868" lon="69.343639" timeEpochMillis="1798761792000" ele="1245.7" accuracyMeters="34.0" speedMetersPerSecond="4.287" speedAccuracyMetersPerSecond="3.3421767" kept="true"/>
+        <forager:point lat="79.6232693" lon="-139.149931" timeEpochMillis="1798761793000" ele="221.36387911334242" accuracyMeters="23.0" speedMetersPerSecond="3.861" speedAccuracyMetersPerSecond="3.851504" kept="true"/>
+        <forager:point lat="47.7694594" lon="-165.523897" timeEpochMillis="1798761794000" ele="1004.2234326128187" accuracyMeters="92.47" speedMetersPerSecond="0.106" speedAccuracyMetersPerSecond="3.2251558" kept="true"/>
+        <forager:point lat="51.021071" lon="152.580645" timeEpochMillis="1798761795000" ele="2302.4" accuracyMeters="79.66006" speedMetersPerSecond="0.276" speedAccuracyMetersPerSecond="4.9931574" kept="true"/>
+        <forager:point lat="45.3525644" lon="41.078915" timeEpochMillis="1798761796000" ele="952.5582305171073" accuracyMeters="26.0" speedMetersPerSecond="0.959" speedAccuracyMetersPerSecond="4.1647305" kept="true"/>
+        <forager:point lat="-60.0238713" lon="-32.081213" timeEpochMillis="1798761797000" ele="3417.1235223032822" accuracyMeters="27.5" speedMetersPerSecond="0.203" speedAccuracyMetersPerSecond="2.69695" kept="true"/>
+        <forager:point lat="43.2576553" lon="-95.314031" timeEpochMillis="1798761798000" ele="15.7" accuracyMeters="76.69" speedMetersPerSecond="3.595" speedAccuracyMetersPerSecond="1.4840951" kept="true"/>
+        <forager:point lat="-21.7117581" lon="-139.556295" timeEpochMillis="1798761799000" ele="1717.8765159179154" accuracyMeters="95.829346" speedMetersPerSecond="3.657" speedAccuracyMetersPerSecond="0.07473928" kept="true"/>
+        <forager:point lat="-39.5229943" lon="84.805598" timeEpochMillis="1798761800000" ele="2955.004074284242" accuracyMeters="29.0" speedMetersPerSecond="3.176" speedAccuracyMetersPerSecond="2.8141358" kept="true"/>
+        <forager:point lat="32.8242982" lon="77.31243" timeEpochMillis="1798761801000" ele="729.8" accuracyMeters="91.6" speedMetersPerSecond="4.661" speedAccuracyMetersPerSecond="2.5069928" kept="true"/>
+        <forager:point lat="41.7709658" lon="-25.304183" timeEpochMillis="1798761802000" ele="3762.296807304012" accuracyMeters="82.23" speedMetersPerSecond="2.94" speedAccuracyMetersPerSecond="2.170041" kept="true"/>
+        <forager:point lat="-63.2321656" lon="52.26844" timeEpochMillis="1798761803000" ele="2786.1444690986596" accuracyMeters="19.878391" speedMetersPerSecond="3.472" speedAccuracyMetersPerSecond="0.10502164" kept="true"/>
+        <forager:point lat="73.2234395" lon="-158.766659" timeEpochMillis="1798761804000" ele="326.2" accuracyMeters="14.0" speedMetersPerSecond="0.113" speedAccuracyMetersPerSecond="1.2526531" kept="true"/>
+        <forager:point lat="-56.0832152" lon="-128.203371" timeEpochMillis="1798761805000" ele="1545.7532791608685" accuracyMeters="15.5" speedMetersPerSecond="4.701" speedAccuracyMetersPerSecond="0.046495587" kept="true"/>
+        <forager:point lat="-74.631313" lon="175.213078" timeEpochMillis="1798761806000" ele="3480.747641143103" accuracyMeters="47.19" speedMetersPerSecond="2.581" speedAccuracyMetersPerSecond="2.0757132" kept="true"/>
+        <forager:point lat="-23.2270364" lon="-96.053211" timeEpochMillis="1798761807000" ele="2832.6" accuracyMeters="77.27822" speedMetersPerSecond="2.075" speedAccuracyMetersPerSecond="1.6897067" kept="true"/>
+        <forager:point lat="-74.2420521" lon="149.174555" timeEpochMillis="1798761808000" ele="718.6451089939101" accuracyMeters="31.0" speedMetersPerSecond="2.222" speedAccuracyMetersPerSecond="2.670864" kept="true"/>
+        <forager:point lat="-25.3361593" lon="63.205891" timeEpochMillis="1798761809000" ele="3778.7399302300923" accuracyMeters="87.7" speedMetersPerSecond="0.661" speedAccuracyMetersPerSecond="0.91888624" kept="true"/>
+        <forager:point lat="-34.1621816" lon="-17.214364" timeEpochMillis="1798761810000" ele="403.0" accuracyMeters="17.33" speedMetersPerSecond="2.845" speedAccuracyMetersPerSecond="3.8914595" kept="true"/>
+        <forager:point lat="-53.2273215" lon="35.67697" timeEpochMillis="1798761811000" ele="2270.8886662065484" accuracyMeters="25.997267" speedMetersPerSecond="3.506" speedAccuracyMetersPerSecond="1.0779388" kept="true"/>
+        <forager:point lat="-78.9516105" lon="90.785393" timeEpochMillis="1798761812000" ele="3175.066242976837" accuracyMeters="10.0" speedMetersPerSecond="4.708" speedAccuracyMetersPerSecond="1.6380672" kept="true"/>
+        <forager:point lat="26.5541472" lon="-146.506495" timeEpochMillis="1798761813000" ele="2499.2" accuracyMeters="82.1" speedMetersPerSecond="1.565" speedAccuracyMetersPerSecond="0.3009562" kept="true"/>
+        <forager:point lat="-15.0535333" lon="-146.559566" timeEpochMillis="1798761814000" ele="1912.7593528617585" accuracyMeters="73.47" speedMetersPerSecond="4.997" speedAccuracyMetersPerSecond="2.5396445" kept="true"/>
+        <forager:point lat="-48.6641656" lon="38.348697" timeEpochMillis="1798761815000" ele="2596.020684121196" accuracyMeters="65.73666" speedMetersPerSecond="2.476" speedAccuracyMetersPerSecond="2.3871777" kept="true"/>
+        <forager:point lat="-29.457475" lon="-92.821075" timeEpochMillis="1798761816000" ele="2504.4" accuracyMeters="72.0" speedMetersPerSecond="4.36" speedAccuracyMetersPerSecond="3.9657404" kept="true"/>
+        <forager:point lat="66.3841754" lon="-20.819758" timeEpochMillis="1798761817000" ele="836.8495471098561" accuracyMeters="29.7" speedMetersPerSecond="4.584" speedAccuracyMetersPerSecond="4.3621383" kept="true"/>
+        <forager:point lat="27.4349425" lon="132.477512" timeEpochMillis="1798761818000" ele="2143.2559536328454" accuracyMeters="70.9" speedMetersPerSecond="1.822" speedAccuracyMetersPerSecond="2.8515687" kept="true"/>
+        <forager:point lat="-49.5744792" lon="-121.349457" timeEpochMillis="1798761819000" ele="329.4" accuracyMeters="21.523542" speedMetersPerSecond="0.82" speedAccuracyMetersPerSecond="4.094992" kept="true"/>
+        <forager:point lat="5.4401994" lon="113.504615" timeEpochMillis="1798761820000" ele="3543.756060308352" accuracyMeters="5.0" speedMetersPerSecond="4.592" speedAccuracyMetersPerSecond="0.46402293" kept="true"/>
+        <forager:point lat="60.7619487" lon="39.567665" timeEpochMillis="1798761821000" ele="1102.648618188029" accuracyMeters="89.0" speedMetersPerSecond="1.574" speedAccuracyMetersPerSecond="2.5417585" kept="true"/>
+        <forager:point lat="9.636251" lon="-12.603108" timeEpochMillis="1798761822000" ele="1401.5" accuracyMeters="60.06" speedMetersPerSecond="0.162" speedAccuracyMetersPerSecond="0.48696086" kept="true"/>
+        <forager:point lat="3.7968347" lon="16.400473" timeEpochMillis="1798761823000" ele="2572.1643650332608" accuracyMeters="21.739904" speedMetersPerSecond="2.06" speedAccuracyMetersPerSecond="2.810842" kept="true"/>
+        <forager:point lat="-5.6526339" lon="-97.782295" timeEpochMillis="1798761824000" ele="384.3893208394168" accuracyMeters="84.0" speedMetersPerSecond="1.177" speedAccuracyMetersPerSecond="3.898874" kept="true"/>
+        <forager:point lat="53.2962264" lon="78.838485" timeEpochMillis="1798761825000" ele="1100.5" accuracyMeters="4.0" speedMetersPerSecond="4.809" speedAccuracyMetersPerSecond="1.1797941" kept="true"/>
+        <forager:point lat="-23.1993947" lon="-125.30328" timeEpochMillis="1798761826000" ele="3165.4264410986216" accuracyMeters="71.89" speedMetersPerSecond="2.374" speedAccuracyMetersPerSecond="2.2062368" kept="true"/>
+        <forager:point lat="56.2689542" lon="-32.258448" timeEpochMillis="1798761827000" ele="3041.9801895227706" accuracyMeters="84.33688" speedMetersPerSecond="3.58" speedAccuracyMetersPerSecond="1.4377161" kept="true"/>
+        <forager:point lat="68.3899278" lon="117.163147" timeEpochMillis="1798761828000" ele="2450.9" accuracyMeters="49.0" speedMetersPerSecond="3.191" speedAccuracyMetersPerSecond="0.4811797" kept="true"/>
+        <forager:point lat="19.3750444" lon="-44.269729" timeEpochMillis="1798761829000" ele="572.9032024613052" accuracyMeters="5.5" speedMetersPerSecond="0.097" speedAccuracyMetersPerSecond="2.3472626" kept="true"/>
+        <forager:point lat="-35.0386044" lon="-159.130773" timeEpochMillis="1798761830000" ele="504.3733924732794" accuracyMeters="16.79" speedMetersPerSecond="3.264" speedAccuracyMetersPerSecond="0.47866455" kept="true"/>
+        <forager:point lat="-6.3692403" lon="-59.212439" timeEpochMillis="1798761831000" ele="2677.4" accuracyMeters="11.9644575" speedMetersPerSecond="3.401" speedAccuracyMetersPerSecond="3.5250192" kept="true"/>
+        <forager:point lat="-32.0904931" lon="93.686073" timeEpochMillis="1798761832000" ele="485.6743809166353" accuracyMeters="6.0" speedMetersPerSecond="4.247" speedAccuracyMetersPerSecond="1.5252889" kept="true"/>
+        <forager:point lat="-39.4116581" lon="-34.922116" timeEpochMillis="1798761833000" ele="3596.8494184979963" accuracyMeters="80.5" speedMetersPerSecond="2.801" speedAccuracyMetersPerSecond="3.3729107" kept="true"/>
+        <forager:point lat="-37.4611506" lon="-118.313518" timeEpochMillis="1798761834000" ele="2476.7" accuracyMeters="69.28" speedMetersPerSecond="3.273" speedAccuracyMetersPerSecond="4.4460616" kept="true"/>
+        <forager:point lat="-7.902605" lon="-39.513188" timeEpochMillis="1798761835000" ele="214.5769324207601" accuracyMeters="53.87796" speedMetersPerSecond="1.24" speedAccuracyMetersPerSecond="0.84239733" kept="true"/>
+        <forager:point lat="35.0759032" lon="169.94646" timeEpochMillis="1798761836000" ele="3078.5229216782263" accuracyMeters="97.0" speedMetersPerSecond="4.818" speedAccuracyMetersPerSecond="2.028213" kept="true"/>
+        <forager:point lat="-2.9312715" lon="-96.029179" timeEpochMillis="1798761837000" ele="1936.4" accuracyMeters="83.7" speedMetersPerSecond="2.021" speedAccuracyMetersPerSecond="2.254932" kept="true"/>
+        <forager:point lat="36.7703972" lon="164.75071" timeEpochMillis="1798761838000" ele="2328.752336413419" accuracyMeters="30.89" speedMetersPerSecond="4.207" speedAccuracyMetersPerSecond="2.6084363" kept="true"/>
+        <forager:point lat="54.3097298" lon="46.706932" timeEpochMillis="1798761839000" ele="2717.6183745595226" accuracyMeters="90.50833" speedMetersPerSecond="4.585" speedAccuracyMetersPerSecond="1.8268026" kept="true"/>
+        <forager:point lat="52.7185682" lon="-9.446118" timeEpochMillis="1798761840000" ele="2414.9" accuracyMeters="40.0" speedMetersPerSecond="1.4" speedAccuracyMetersPerSecond="4.8957405" kept="true"/>
+        <forager:point lat="-68.4801887" lon="-19.45583" timeEpochMillis="1798761841000" ele="2553.6380621814037" accuracyMeters="11.8" speedMetersPerSecond="3.118" speedAccuracyMetersPerSecond="3.3574877" kept="true"/>
+        <forager:point lat="-13.1566174" lon="-98.560988" timeEpochMillis="1798761842000" ele="3186.338575465647" accuracyMeters="97.13" speedMetersPerSecond="2.376" speedAccuracyMetersPerSecond="4.1884127" kept="true"/>
+        <forager:point lat="-77.346859" lon="129.635237" timeEpochMillis="1798761843000" ele="1387.0" accuracyMeters="26.701393" speedMetersPerSecond="1.275" speedAccuracyMetersPerSecond="1.3607528" kept="true"/>
+        <forager:point lat="-61.3397739" lon="-20.329079" timeEpochMillis="1798761844000" ele="260.73496585308953" accuracyMeters="88.0" speedMetersPerSecond="0.714" speedAccuracyMetersPerSecond="3.8511498" kept="true"/>
+        <forager:point lat="22.9773174" lon="163.305033" timeEpochMillis="1798761845000" ele="2278.7094076999283" accuracyMeters="63.8" speedMetersPerSecond="4.18" speedAccuracyMetersPerSecond="4.5006843" kept="true"/>
+        <forager:point lat="60.5679668" lon="-15.20558" timeEpochMillis="1798761846000" ele="1006.0" accuracyMeters="79.6" speedMetersPerSecond="2.767" speedAccuracyMetersPerSecond="3.325982" kept="true"/>
+        <forager:point lat="-57.4933013" lon="71.965692" timeEpochMillis="1798761847000" ele="1282.5707136121823" accuracyMeters="30.065718" speedMetersPerSecond="0.932" speedAccuracyMetersPerSecond="4.563912" kept="true"/>
+        <forager:point lat="5.2599766" lon="12.134862" timeEpochMillis="1798761848000" ele="3790.293694309683" accuracyMeters="80.0" speedMetersPerSecond="3.906" speedAccuracyMetersPerSecond="3.989273" kept="true"/>
+        <forager:point lat="22.7057637" lon="-69.387927" timeEpochMillis="1798761849000" ele="886.6" accuracyMeters="24.1" speedMetersPerSecond="0.066" speedAccuracyMetersPerSecond="2.5054219" kept="true"/>
+        <forager:point lat="-16.7305203" lon="30.063927" timeEpochMillis="1798761850000" ele="2273.0811746327313" accuracyMeters="32.94" speedMetersPerSecond="2.653" speedAccuracyMetersPerSecond="4.9825644" kept="true"/>
+        <forager:point lat="8.3059436" lon="147.677994" timeEpochMillis="1798761851000" ele="3572.7447016087885" accuracyMeters="33.42353" speedMetersPerSecond="0.003" speedAccuracyMetersPerSecond="2.6207032" kept="true"/>
+        <forager:point lat="67.8428803" lon="-110.031898" timeEpochMillis="1798761852000" ele="959.1" accuracyMeters="13.0" speedMetersPerSecond="4.321" speedAccuracyMetersPerSecond="1.4672877" kept="true"/>
+        <forager:point lat="74.6708078" lon="-9.244557" timeEpochMillis="1798761853000" ele="791.6095116852582" accuracyMeters="58.4" speedMetersPerSecond="3.107" speedAccuracyMetersPerSecond="4.7298026" kept="true"/>
+        <forager:point lat="14.925558" lon="42.008898" timeEpochMillis="1798761854000" ele="3325.8649216031968" accuracyMeters="83.28" speedMetersPerSecond="4.177" speedAccuracyMetersPerSecond="1.8305365" kept="true"/>
+        <forager:point lat="-11.0539636" lon="-29.948494" timeEpochMillis="1798761855000" ele="802.2" accuracyMeters="46.98753" speedMetersPerSecond="2.179" speedAccuracyMetersPerSecond="0.7995965" kept="true"/>
+        <forager:point lat="71.4820672" lon="-157.657876" timeEpochMillis="1798761856000" ele="2636.808624253529" accuracyMeters="56.0" speedMetersPerSecond="0.466" speedAccuracyMetersPerSecond="4.028966" kept="true"/>
+        <forager:point lat="51.1396604" lon="-139.007985" timeEpochMillis="1798761857000" ele="829.8563309883356" accuracyMeters="16.1" speedMetersPerSecond="4.059" speedAccuracyMetersPerSecond="0.20869078" kept="true"/>
+        <forager:point lat="45.4715513" lon="-131.921599" timeEpochMillis="1798761858000" ele="1639.5" accuracyMeters="53.63" speedMetersPerSecond="0.667" speedAccuracyMetersPerSecond="0.95737636" kept="true"/>
+        <forager:point lat="24.0481296" lon="92.937199" timeEpochMillis="1798761859000" ele="84.82277306005199" accuracyMeters="35.249138" speedMetersPerSecond="4.339" speedAccuracyMetersPerSecond="2.4145222" kept="true"/>
+        <forager:point lat="-9.8463626" lon="62.108851" timeEpochMillis="1798761860000" ele="1201.312353442001" accuracyMeters="49.0" speedMetersPerSecond="2.808" speedAccuracyMetersPerSecond="1.998383" kept="true"/>
+        <forager:point lat="-28.1590343" lon="38.149757" timeEpochMillis="1798761861000" ele="1813.1" accuracyMeters="91.3" speedMetersPerSecond="0.168" speedAccuracyMetersPerSecond="2.3234859" kept="true"/>
+        <forager:point lat="-45.3829059" lon="27.645536" timeEpochMillis="1798761862000" ele="216.87511994971737" accuracyMeters="58.28" speedMetersPerSecond="2.07" speedAccuracyMetersPerSecond="3.3982356" kept="true"/>
+        <forager:point lat="-67.5118322" lon="74.396315" timeEpochMillis="1798761863000" ele="3422.229077437585" accuracyMeters="47.59367" speedMetersPerSecond="3.914" speedAccuracyMetersPerSecond="1.7144568" kept="true"/>
+        <forager:point lat="63.7217089" lon="167.5502" timeEpochMillis="1798761864000" ele="1855.4" accuracyMeters="59.0" speedMetersPerSecond="0.12" speedAccuracyMetersPerSecond="4.481944" kept="true"/>
+        <forager:point lat="-23.7498882" lon="175.231923" timeEpochMillis="1798761865000" ele="1359.4566477924132" accuracyMeters="73.9" speedMetersPerSecond="0.749" speedAccuracyMetersPerSecond="4.955853" kept="true"/>
+        <forager:point lat="54.8485688" lon="17.329895" timeEpochMillis="1798761866000" ele="1568.454895249652" accuracyMeters="76.6" speedMetersPerSecond="3.477" speedAccuracyMetersPerSecond="4.933305" kept="true"/>
+        <forager:point lat="10.9186818" lon="95.51285" timeEpochMillis="1798761867000" ele="294.3" accuracyMeters="22.121471" speedMetersPerSecond="4.19" speedAccuracyMetersPerSecond="3.2672932" kept="true"/>
+        <forager:point lat="78.3204583" lon="-170.567483" timeEpochMillis="1798761868000" ele="-15.196808724662645" accuracyMeters="34.0" speedMetersPerSecond="2.752" speedAccuracyMetersPerSecond="4.476927" kept="true"/>
+        <forager:point lat="10.7416815" lon="-8.408336" timeEpochMillis="1798761869000" ele="2178.401693389418" accuracyMeters="14.6" speedMetersPerSecond="4.288" speedAccuracyMetersPerSecond="2.8828394" kept="true"/>
+        <forager:point lat="-12.1506091" lon="63.124507" timeEpochMillis="1798761870000" ele="1521.6" accuracyMeters="48.43" speedMetersPerSecond="2.26" speedAccuracyMetersPerSecond="2.623983" kept="true"/>
+        <forager:point lat="-65.0779106" lon="-125.222854" timeEpochMillis="1798761871000" ele="1805.273478555362" accuracyMeters="87.21469" speedMetersPerSecond="3.724" speedAccuracyMetersPerSecond="4.072979" kept="true"/>
+        <forager:point lat="12.4433303" lon="-178.899742" timeEpochMillis="1798761872000" ele="352.3320367324661" accuracyMeters="85.0" speedMetersPerSecond="3.673" speedAccuracyMetersPerSecond="3.7472754" kept="true"/>
+        <forager:point lat="50.1501953" lon="-4.340386" timeEpochMillis="1798761873000" ele="289.6" accuracyMeters="54.2" speedMetersPerSecond="1.529" speedAccuracyMetersPerSecond="1.6781458" kept="true"/>
+        <forager:point lat="-78.9124906" lon="-11.013168" timeEpochMillis="1798761874000" ele="622.6267915148533" accuracyMeters="78.75" speedMetersPerSecond="4.067" speedAccuracyMetersPerSecond="4.5034375" kept="true"/>
+        <forager:point lat="74.0869979" lon="-23.805046" timeEpochMillis="1798761875000" ele="747.6573824562726" accuracyMeters="76.169" speedMetersPerSecond="3.329" speedAccuracyMetersPerSecond="1.1989695" kept="true"/>
+        <forager:point lat="11.0600572" lon="54.043405" timeEpochMillis="1798761876000" ele="292.7" accuracyMeters="62.0" speedMetersPerSecond="0.792" speedAccuracyMetersPerSecond="3.5841987" kept="true"/>
+        <forager:point lat="-49.4171526" lon="19.648435" timeEpochMillis="1798761877000" ele="177.68966469289555" accuracyMeters="31.6" speedMetersPerSecond="1.529" speedAccuracyMetersPerSecond="4.1484256" kept="true"/>
+        <forager:point lat="-26.5460356" lon="76.953912" timeEpochMillis="1798761878000" ele="3063.5541182589195" accuracyMeters="93.91" speedMetersPerSecond="2.34" speedAccuracyMetersPerSecond="4.5237465" kept="true"/>
+        <forager:point lat="45.4123624" lon="145.096314" timeEpochMillis="1798761879000" ele="836.0" accuracyMeters="67.3519" speedMetersPerSecond="1.655" speedAccuracyMetersPerSecond="4.5505447" kept="true"/>
+        <forager:point lat="-28.8350972" lon="-179.881653" timeEpochMillis="1798761880000" ele="3030.4073665434507" accuracyMeters="33.0" speedMetersPerSecond="2.211" speedAccuracyMetersPerSecond="1.7464701" kept="true"/>
+        <forager:point lat="-67.1901577" lon="-159.679848" timeEpochMillis="1798761881000" ele="2168.3188338676814" accuracyMeters="41.9" speedMetersPerSecond="4.524" speedAccuracyMetersPerSecond="2.7995915" kept="true"/>
+        <forager:point lat="-25.3336034" lon="160.380132" timeEpochMillis="1798761882000" ele="1313.0" accuracyMeters="66.73" speedMetersPerSecond="0.866" speedAccuracyMetersPerSecond="3.8273528" kept="true"/>
+        <forager:point lat="5.7802927" lon="109.643756" timeEpochMillis="1798761883000" ele="3610.32671941657" accuracyMeters="22.58177" speedMetersPerSecond="3.161" speedAccuracyMetersPerSecond="3.4290462" kept="true"/>
+        <forager:point lat="-14.2083158" lon="23.162531" timeEpochMillis="1798761884000" ele="2703.7203744662343" accuracyMeters="23.0" speedMetersPerSecond="2.555" speedAccuracyMetersPerSecond="3.6250088" kept="true"/>
+        <forager:point lat="-66.8076331" lon="139.034141" timeEpochMillis="1798761885000" ele="228.7" accuracyMeters="4.7" speedMetersPerSecond="2.632" speedAccuracyMetersPerSecond="1.0990831" kept="true"/>
+        <forager:point lat="-79.3224563" lon="-63.659679" timeEpochMillis="1798761886000" ele="342.89018153208036" accuracyMeters="39.13" speedMetersPerSecond="4.866" speedAccuracyMetersPerSecond="4.5225363" kept="true"/>
+        <forager:point lat="-76.8941001" lon="51.282974" timeEpochMillis="1798761887000" ele="211.55421157028945" accuracyMeters="89.118904" speedMetersPerSecond="1.859" speedAccuracyMetersPerSecond="1.8552878" kept="true"/>
+        <forager:point lat="57.361552" lon="13.291512" timeEpochMillis="1798761888000" ele="2177.0" accuracyMeters="4.0" speedMetersPerSecond="1.656" speedAccuracyMetersPerSecond="0.8665682" kept="true"/>
+        <forager:point lat="-1.3348176" lon="143.828965" timeEpochMillis="1798761889000" ele="1951.975616434916" accuracyMeters="27.3" speedMetersPerSecond="0.148" speedAccuracyMetersPerSecond="4.402204" kept="true"/>
+        <forager:point lat="-73.0266403" lon="70.074147" timeEpochMillis="1798761890000" ele="3092.063085834896" accuracyMeters="77.26" speedMetersPerSecond="2.417" speedAccuracyMetersPerSecond="3.7425456" kept="true"/>
+        <forager:point lat="-30.4722058" lon="-69.649369" timeEpochMillis="1798761891000" ele="2969.1" accuracyMeters="64.404" speedMetersPerSecond="1.952" speedAccuracyMetersPerSecond="0.42452866" kept="true"/>
+        <forager:point lat="-18.4209802" lon="155.903027" timeEpochMillis="1798761892000" ele="360.70859012630103" accuracyMeters="28.0" speedMetersPerSecond="2.777" speedAccuracyMetersPerSecond="4.2972584" kept="true"/>
+        <forager:point lat="79.8372032" lon="148.4718" timeEpochMillis="1798761893000" ele="3829.6043527932925" accuracyMeters="59.1" speedMetersPerSecond="1.26" speedAccuracyMetersPerSecond="2.0591743" kept="true"/>
+        <forager:point lat="-31.2473245" lon="111.392874" timeEpochMillis="1798761894000" ele="1110.1" accuracyMeters="88.06" speedMetersPerSecond="2.387" speedAccuracyMetersPerSecond="4.31227" kept="true"/>
+        <forager:point lat="66.5485156" lon="14.383809" timeEpochMillis="1798761895000" ele="719.6680808083412" accuracyMeters="21.82611" speedMetersPerSecond="3.458" speedAccuracyMetersPerSecond="3.529064" kept="true"/>
+        <forager:point lat="-12.5469811" lon="42.188457" timeEpochMillis="1798761896000" ele="2320.081255692019" accuracyMeters="48.0" speedMetersPerSecond="4.331" speedAccuracyMetersPerSecond="3.480852" kept="true"/>
+        <forager:point lat="-30.3269972" lon="-52.589746" timeEpochMillis="1798761897000" ele="1508.0" accuracyMeters="20.3" speedMetersPerSecond="4.097" speedAccuracyMetersPerSecond="4.084268" kept="true"/>
+        <forager:point lat="34.3164214" lon="167.014195" timeEpochMillis="1798761898000" ele="3221.872006856487" accuracyMeters="69.8" speedMetersPerSecond="2.748" speedAccuracyMetersPerSecond="3.546533" kept="true"/>
+        <forager:point lat="47.320005" lon="81.740462" timeEpochMillis="1798761899000" ele="2268.4707456472165" accuracyMeters="27.038786" speedMetersPerSecond="0.151" speedAccuracyMetersPerSecond="0.6001469" kept="true"/>
+      </forager:fullRecord>
+    </extensions>
+    <trkseg>
+      <trkpt lat="-28.5719711" lon="-94.405347">
+        <ele>1999.3</ele>
+        <time>2027-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="-75.1446212" lon="144.421344">
+        <ele>334.1106662072891</ele>
+        <time>2027-01-01T00:00:01Z</time>
+      </trkpt>
+      <trkpt lat="-17.9059128" lon="-94.632462">
+        <ele>402.0748407822241</ele>
+        <time>2027-01-01T00:00:02Z</time>
+      </trkpt>
+      <trkpt lat="-54.0982223" lon="-109.353562">
+        <ele>454.3</ele>
+        <time>2027-01-01T00:00:03Z</time>
+      </trkpt>
+      <trkpt lat="41.1539977" lon="160.802576">
+        <ele>95.97493475449002</ele>
+        <time>2027-01-01T00:00:04Z</time>
+      </trkpt>
+      <trkpt lat="-18.8732657" lon="-83.889622">
+        <ele>3822.05456801251</ele>
+        <time>2027-01-01T00:00:05Z</time>
+      </trkpt>
+      <trkpt lat="32.5993272" lon="155.560467">
+        <ele>1235.9</ele>
+        <time>2027-01-01T00:00:06Z</time>
+      </trkpt>
+      <trkpt lat="-37.0527601" lon="29.918932">
+        <ele>2823.6807789482823</ele>
+        <time>2027-01-01T00:00:07Z</time>
+      </trkpt>
+      <trkpt lat="-47.3873697" lon="-153.208362">
+        <ele>927.2796687077172</ele>
+        <time>2027-01-01T00:00:08Z</time>
+      </trkpt>
+      <trkpt lat="68.2744047" lon="153.044579">
+        <ele>2537.3</ele>
+        <time>2027-01-01T00:00:09Z</time>
+      </trkpt>
+      <trkpt lat="78.4749829" lon="1.426893">
+        <ele>2305.5991682541085</ele>
+        <time>2027-01-01T00:00:10Z</time>
+      </trkpt>
+      <trkpt lat="-45.641569" lon="-86.682515">
+        <ele>1873.8391225890186</ele>
+        <time>2027-01-01T00:00:11Z</time>
+      </trkpt>
+      <trkpt lat="-79.5841477" lon="136.255903">
+        <ele>2428.8</ele>
+        <time>2027-01-01T00:00:12Z</time>
+      </trkpt>
+      <trkpt lat="-77.2677982" lon="105.017746">
+        <ele>1135.0683231706685</ele>
+        <time>2027-01-01T00:00:13Z</time>
+      </trkpt>
+      <trkpt lat="-13.0235212" lon="-58.726016">
+        <ele>2996.3090630543124</ele>
+        <time>2027-01-01T00:00:14Z</time>
+      </trkpt>
+      <trkpt lat="67.120899" lon="-14.215918">
+        <ele>458.9</ele>
+        <time>2027-01-01T00:00:15Z</time>
+      </trkpt>
+      <trkpt lat="13.4406225" lon="-90.789602">
+        <ele>3323.0067900692147</ele>
+        <time>2027-01-01T00:00:16Z</time>
+      </trkpt>
+      <trkpt lat="44.8125878" lon="-107.194512">
+        <ele>58.02760767826878</ele>
+        <time>2027-01-01T00:00:17Z</time>
+      </trkpt>
+      <trkpt lat="-69.2468508" lon="-84.170794">
+        <ele>915.1</ele>
+        <time>2027-01-01T00:00:18Z</time>
+      </trkpt>
+      <trkpt lat="1.5001837" lon="-116.651025">
+        <ele>1315.8066279585146</ele>
+        <time>2027-01-01T00:00:19Z</time>
+      </trkpt>
+      <trkpt lat="63.2518734" lon="-43.518061">
+        <ele>3845.646176980207</ele>
+        <time>2027-01-01T00:00:20Z</time>
+      </trkpt>
+      <trkpt lat="-27.4672708" lon="168.711978">
+        <ele>1666.2</ele>
+        <time>2027-01-01T00:00:21Z</time>
+      </trkpt>
+      <trkpt lat="-46.975442" lon="-87.322606">
+        <ele>460.37873711599946</ele>
+        <time>2027-01-01T00:00:22Z</time>
+      </trkpt>
+      <trkpt lat="0.4517058" lon="-116.869326">
+        <ele>1221.2680893209288</ele>
+        <time>2027-01-01T00:00:23Z</time>
+      </trkpt>
+      <trkpt lat="-1.4013667" lon="-15.673614">
+        <ele>399.8</ele>
+        <time>2027-01-01T00:00:24Z</time>
+      </trkpt>
+      <trkpt lat="-10.0076525" lon="-148.764672">
+        <ele>2988.4748084489092</ele>
+        <time>2027-01-01T00:00:25Z</time>
+      </trkpt>
+      <trkpt lat="-33.3697361" lon="128.679742">
+        <ele>1299.7421034047868</ele>
+        <time>2027-01-01T00:00:26Z</time>
+      </trkpt>
+      <trkpt lat="-40.577031" lon="91.054247">
+        <ele>153.7</ele>
+        <time>2027-01-01T00:00:27Z</time>
+      </trkpt>
+      <trkpt lat="1.4824768" lon="-98.927923">
+        <ele>1984.6023703887086</ele>
+        <time>2027-01-01T00:00:28Z</time>
+      </trkpt>
+      <trkpt lat="56.2799696" lon="2.702357">
+        <ele>1186.7585290069521</ele>
+        <time>2027-01-01T00:00:29Z</time>
+      </trkpt>
+      <trkpt lat="35.7450403" lon="-142.881023">
+        <ele>925.2</ele>
+        <time>2027-01-01T00:00:30Z</time>
+      </trkpt>
+      <trkpt lat="50.1168895" lon="-30.927704">
+        <ele>1062.1084986693054</ele>
+        <time>2027-01-01T00:00:31Z</time>
+      </trkpt>
+      <trkpt lat="66.6718196" lon="-15.500508">
+        <ele>3605.975408270831</ele>
+        <time>2027-01-01T00:00:32Z</time>
+      </trkpt>
+      <trkpt lat="-19.2414818" lon="12.581342">
+        <ele>2292.1</ele>
+        <time>2027-01-01T00:00:33Z</time>
+      </trkpt>
+      <trkpt lat="-40.400526" lon="-103.203055">
+        <ele>3638.1968861920327</ele>
+        <time>2027-01-01T00:00:34Z</time>
+      </trkpt>
+      <trkpt lat="-72.6579633" lon="63.759964">
+        <ele>2650.7510202911535</ele>
+        <time>2027-01-01T00:00:35Z</time>
+      </trkpt>
+      <trkpt lat="17.3977861" lon="-110.998925">
+        <ele>136.5</ele>
+        <time>2027-01-01T00:00:36Z</time>
+      </trkpt>
+      <trkpt lat="-57.3363052" lon="-119.667153">
+        <ele>3177.837765731892</ele>
+        <time>2027-01-01T00:00:37Z</time>
+      </trkpt>
+      <trkpt lat="16.0252278" lon="-36.534475">
+        <ele>1705.221646462345</ele>
+        <time>2027-01-01T00:00:38Z</time>
+      </trkpt>
+      <trkpt lat="-36.8582464" lon="-15.625889">
+        <ele>2146.0</ele>
+        <time>2027-01-01T00:00:39Z</time>
+      </trkpt>
+      <trkpt lat="-22.1899009" lon="168.524715">
+        <ele>3630.326618177193</ele>
+        <time>2027-01-01T00:00:40Z</time>
+      </trkpt>
+      <trkpt lat="60.1030657" lon="-34.470817">
+        <ele>2193.4951597955446</ele>
+        <time>2027-01-01T00:00:41Z</time>
+      </trkpt>
+      <trkpt lat="76.8211646" lon="-177.163003">
+        <ele>1176.1</ele>
+        <time>2027-01-01T00:00:42Z</time>
+      </trkpt>
+      <trkpt lat="-2.0807939" lon="-107.55602">
+        <ele>1439.8753675019038</ele>
+        <time>2027-01-01T00:00:43Z</time>
+      </trkpt>
+      <trkpt lat="73.7592326" lon="3.269272">
+        <ele>1125.9693860252885</ele>
+        <time>2027-01-01T00:00:44Z</time>
+      </trkpt>
+      <trkpt lat="32.9308092" lon="22.546588">
+        <ele>2230.4</ele>
+        <time>2027-01-01T00:00:45Z</time>
+      </trkpt>
+      <trkpt lat="-25.5010087" lon="106.62331">
+        <ele>2089.941171231304</ele>
+        <time>2027-01-01T00:00:46Z</time>
+      </trkpt>
+      <trkpt lat="45.7559894" lon="-166.306086">
+        <ele>2327.699079093259</ele>
+        <time>2027-01-01T00:00:47Z</time>
+      </trkpt>
+      <trkpt lat="79.940351" lon="-136.647581">
+        <ele>2640.4</ele>
+        <time>2027-01-01T00:00:48Z</time>
+      </trkpt>
+      <trkpt lat="-0.4497641" lon="13.578359">
+        <ele>309.01708494356274</ele>
+        <time>2027-01-01T00:00:49Z</time>
+      </trkpt>
+      <trkpt lat="-58.975055" lon="-23.562566">
+        <ele>3189.5314589065038</ele>
+        <time>2027-01-01T00:00:50Z</time>
+      </trkpt>
+      <trkpt lat="5.1014424" lon="-40.418238">
+        <ele>1794.0</ele>
+        <time>2027-01-01T00:00:51Z</time>
+      </trkpt>
+      <trkpt lat="-15.6063744" lon="135.0194">
+        <ele>203.01089399229937</ele>
+        <time>2027-01-01T00:00:52Z</time>
+      </trkpt>
+      <trkpt lat="2.717859" lon="177.008143">
+        <ele>482.65733623286496</ele>
+        <time>2027-01-01T00:00:53Z</time>
+      </trkpt>
+      <trkpt lat="-31.2409442" lon="-21.363511">
+        <ele>1563.0</ele>
+        <time>2027-01-01T00:00:54Z</time>
+      </trkpt>
+      <trkpt lat="-3.4213776" lon="109.584437">
+        <ele>2196.4860407012834</ele>
+        <time>2027-01-01T00:00:55Z</time>
+      </trkpt>
+      <trkpt lat="42.984566" lon="-140.632644">
+        <ele>2594.796749302648</ele>
+        <time>2027-01-01T00:00:56Z</time>
+      </trkpt>
+      <trkpt lat="48.9402214" lon="177.730201">
+        <ele>776.4</ele>
+        <time>2027-01-01T00:00:57Z</time>
+      </trkpt>
+      <trkpt lat="24.3592895" lon="-98.557356">
+        <ele>1831.037847957116</ele>
+        <time>2027-01-01T00:00:58Z</time>
+      </trkpt>
+      <trkpt lat="4.948181" lon="-116.564453">
+        <ele>3959.483917760507</ele>
+        <time>2027-01-01T00:00:59Z</time>
+      </trkpt>
+      <trkpt lat="52.639056" lon="-38.237235">
+        <ele>28.3</ele>
+        <time>2027-01-01T00:01:00Z</time>
+      </trkpt>
+      <trkpt lat="69.4160387" lon="-8.723957">
+        <ele>1590.6000372437136</ele>
+        <time>2027-01-01T00:01:01Z</time>
+      </trkpt>
+      <trkpt lat="20.3398903" lon="-153.819111">
+        <ele>1427.6658428400206</ele>
+        <time>2027-01-01T00:01:02Z</time>
+      </trkpt>
+      <trkpt lat="40.9772414" lon="-40.448791">
+        <ele>2530.7</ele>
+        <time>2027-01-01T00:01:03Z</time>
+      </trkpt>
+      <trkpt lat="-55.1952071" lon="56.270391">
+        <ele>3943.8709777290496</ele>
+        <time>2027-01-01T00:01:04Z</time>
+      </trkpt>
+      <trkpt lat="23.8265075" lon="44.756425">
+        <ele>1942.366378484684</ele>
+        <time>2027-01-01T00:01:05Z</time>
+      </trkpt>
+      <trkpt lat="-28.9511289" lon="-167.825634">
+        <ele>2548.3</ele>
+        <time>2027-01-01T00:01:06Z</time>
+      </trkpt>
+      <trkpt lat="2.8077548" lon="155.097268">
+        <ele>3436.373505848767</ele>
+        <time>2027-01-01T00:01:07Z</time>
+      </trkpt>
+      <trkpt lat="-79.4504279" lon="-114.340466">
+        <ele>1786.3742540137332</ele>
+        <time>2027-01-01T00:01:08Z</time>
+      </trkpt>
+      <trkpt lat="-2.9422525" lon="156.114817">
+        <ele>1933.2</ele>
+        <time>2027-01-01T00:01:09Z</time>
+      </trkpt>
+      <trkpt lat="29.778074" lon="-36.970239">
+        <ele>2899.5773032964707</ele>
+        <time>2027-01-01T00:01:10Z</time>
+      </trkpt>
+      <trkpt lat="42.6855585" lon="-53.096665">
+        <ele>3037.4376338794777</ele>
+        <time>2027-01-01T00:01:11Z</time>
+      </trkpt>
+      <trkpt lat="67.7550291" lon="49.728284">
+        <ele>2458.6</ele>
+        <time>2027-01-01T00:01:12Z</time>
+      </trkpt>
+      <trkpt lat="-49.6099308" lon="22.407308">
+        <ele>1256.032314698155</ele>
+        <time>2027-01-01T00:01:13Z</time>
+      </trkpt>
+      <trkpt lat="-1.3183407" lon="67.983687">
+        <ele>1194.2247095183345</ele>
+        <time>2027-01-01T00:01:14Z</time>
+      </trkpt>
+      <trkpt lat="-21.077844" lon="-157.188303">
+        <ele>539.3</ele>
+        <time>2027-01-01T00:01:15Z</time>
+      </trkpt>
+      <trkpt lat="24.5615933" lon="137.887124">
+        <ele>2896.179916599178</ele>
+        <time>2027-01-01T00:01:16Z</time>
+      </trkpt>
+      <trkpt lat="24.3447261" lon="-16.272773">
+        <ele>2566.410757771007</ele>
+        <time>2027-01-01T00:01:17Z</time>
+      </trkpt>
+      <trkpt lat="-49.7817282" lon="162.512364">
+        <ele>2281.1</ele>
+        <time>2027-01-01T00:01:18Z</time>
+      </trkpt>
+      <trkpt lat="-19.4123048" lon="-117.471257">
+        <ele>946.0068070395351</ele>
+        <time>2027-01-01T00:01:19Z</time>
+      </trkpt>
+      <trkpt lat="73.277942" lon="-103.829757">
+        <ele>2454.2910729340592</ele>
+        <time>2027-01-01T00:01:20Z</time>
+      </trkpt>
+      <trkpt lat="-21.4274547" lon="-68.883094">
+        <ele>2469.3</ele>
+        <time>2027-01-01T00:01:21Z</time>
+      </trkpt>
+      <trkpt lat="67.4333303" lon="-70.40761">
+        <ele>1826.1733048129242</ele>
+        <time>2027-01-01T00:01:22Z</time>
+      </trkpt>
+      <trkpt lat="32.59417" lon="119.08549">
+        <ele>825.2250018071841</ele>
+        <time>2027-01-01T00:01:23Z</time>
+      </trkpt>
+      <trkpt lat="35.7694809" lon="124.624261">
+        <ele>1897.3</ele>
+        <time>2027-01-01T00:01:24Z</time>
+      </trkpt>
+      <trkpt lat="-77.4702764" lon="67.298944">
+        <ele>2052.787307779887</ele>
+        <time>2027-01-01T00:01:25Z</time>
+      </trkpt>
+      <trkpt lat="44.9676401" lon="49.74103">
+        <ele>2458.307822703564</ele>
+        <time>2027-01-01T00:01:26Z</time>
+      </trkpt>
+      <trkpt lat="65.9878618" lon="1.695792">
+        <ele>1412.4</ele>
+        <time>2027-01-01T00:01:27Z</time>
+      </trkpt>
+      <trkpt lat="-43.5595131" lon="-64.960005">
+        <ele>1836.649778694324</ele>
+        <time>2027-01-01T00:01:28Z</time>
+      </trkpt>
+      <trkpt lat="38.6403986" lon="-74.306441">
+        <ele>2812.7492582717196</ele>
+        <time>2027-01-01T00:01:29Z</time>
+      </trkpt>
+      <trkpt lat="-54.9545536" lon="93.625965">
+        <ele>1573.8</ele>
+        <time>2027-01-01T00:01:30Z</time>
+      </trkpt>
+      <trkpt lat="34.9416678" lon="-4.544423">
+        <ele>905.7154124029854</ele>
+        <time>2027-01-01T00:01:31Z</time>
+      </trkpt>
+      <trkpt lat="47.5505827" lon="-110.298878">
+        <ele>2093.5633731575276</ele>
+        <time>2027-01-01T00:01:32Z</time>
+      </trkpt>
+      <trkpt lat="50.9165027" lon="-101.595716">
+        <ele>6.0</ele>
+        <time>2027-01-01T00:01:33Z</time>
+      </trkpt>
+      <trkpt lat="-75.3903854" lon="137.072689">
+        <ele>2177.6673431709983</ele>
+        <time>2027-01-01T00:01:34Z</time>
+      </trkpt>
+      <trkpt lat="51.1803187" lon="113.154714">
+        <ele>501.6441974027557</ele>
+        <time>2027-01-01T00:01:35Z</time>
+      </trkpt>
+      <trkpt lat="-64.842903" lon="-174.915975">
+        <ele>965.4</ele>
+        <time>2027-01-01T00:01:36Z</time>
+      </trkpt>
+      <trkpt lat="7.1129002" lon="-84.227831">
+        <ele>2162.708279690775</ele>
+        <time>2027-01-01T00:01:37Z</time>
+      </trkpt>
+      <trkpt lat="-14.5937887" lon="-176.116909">
+        <ele>1450.170520558204</ele>
+        <time>2027-01-01T00:01:38Z</time>
+      </trkpt>
+      <trkpt lat="-75.5094728" lon="53.171893">
+        <ele>1034.9</ele>
+        <time>2027-01-01T00:01:39Z</time>
+      </trkpt>
+      <trkpt lat="12.5214015" lon="-100.856871">
+        <ele>358.4676618906345</ele>
+        <time>2027-01-01T00:01:40Z</time>
+      </trkpt>
+      <trkpt lat="-48.7432179" lon="-86.852062">
+        <ele>2475.3932930758942</ele>
+        <time>2027-01-01T00:01:41Z</time>
+      </trkpt>
+      <trkpt lat="-22.7303976" lon="49.521718">
+        <ele>466.8</ele>
+        <time>2027-01-01T00:01:42Z</time>
+      </trkpt>
+      <trkpt lat="-3.7833428" lon="2.810045">
+        <ele>2345.596244695266</ele>
+        <time>2027-01-01T00:01:43Z</time>
+      </trkpt>
+      <trkpt lat="-47.3978225" lon="164.495307">
+        <ele>3683.492426611942</ele>
+        <time>2027-01-01T00:01:44Z</time>
+      </trkpt>
+      <trkpt lat="57.418537" lon="156.07538">
+        <ele>2637.5</ele>
+        <time>2027-01-01T00:01:45Z</time>
+      </trkpt>
+      <trkpt lat="52.6383932" lon="179.901893">
+        <ele>530.5274550590094</ele>
+        <time>2027-01-01T00:01:46Z</time>
+      </trkpt>
+      <trkpt lat="30.9202766" lon="-178.930423">
+        <ele>2239.4467757717566</ele>
+        <time>2027-01-01T00:01:47Z</time>
+      </trkpt>
+      <trkpt lat="57.1963063" lon="14.292431">
+        <ele>189.8</ele>
+        <time>2027-01-01T00:01:48Z</time>
+      </trkpt>
+      <trkpt lat="0.7974495" lon="72.038902">
+        <ele>2170.1427436778235</ele>
+        <time>2027-01-01T00:01:49Z</time>
+      </trkpt>
+      <trkpt lat="43.8801001" lon="160.277425">
+        <ele>3806.1460134575045</ele>
+        <time>2027-01-01T00:01:50Z</time>
+      </trkpt>
+      <trkpt lat="-30.0644685" lon="-23.315913">
+        <ele>2452.3</ele>
+        <time>2027-01-01T00:01:51Z</time>
+      </trkpt>
+      <trkpt lat="-1.5348777" lon="-125.43767">
+        <ele>2948.381661146959</ele>
+        <time>2027-01-01T00:01:52Z</time>
+      </trkpt>
+      <trkpt lat="-28.7128588" lon="-117.591108">
+        <ele>3706.5208637029837</ele>
+        <time>2027-01-01T00:01:53Z</time>
+      </trkpt>
+      <trkpt lat="-46.8217668" lon="135.896914">
+        <ele>1636.9</ele>
+        <time>2027-01-01T00:01:54Z</time>
+      </trkpt>
+      <trkpt lat="-17.3248889" lon="-19.810353">
+        <ele>766.5196610214223</ele>
+        <time>2027-01-01T00:01:55Z</time>
+      </trkpt>
+      <trkpt lat="8.7584152" lon="153.551836">
+        <ele>552.8867497209451</ele>
+        <time>2027-01-01T00:01:56Z</time>
+      </trkpt>
+      <trkpt lat="-20.3329534" lon="-11.866031">
+        <ele>2660.1</ele>
+        <time>2027-01-01T00:01:57Z</time>
+      </trkpt>
+      <trkpt lat="21.3212069" lon="130.726443">
+        <ele>573.4900451581594</ele>
+        <time>2027-01-01T00:01:58Z</time>
+      </trkpt>
+      <trkpt lat="36.0739992" lon="83.416512">
+        <ele>2157.8046859297897</ele>
+        <time>2027-01-01T00:01:59Z</time>
+      </trkpt>
+      <trkpt lat="57.7509992" lon="113.520484">
+        <ele>2551.5</ele>
+        <time>2027-01-01T00:02:00Z</time>
+      </trkpt>
+      <trkpt lat="-68.7613212" lon="-127.573359">
+        <ele>813.3313007265239</ele>
+        <time>2027-01-01T00:02:01Z</time>
+      </trkpt>
+      <trkpt lat="-22.0681849" lon="136.77731">
+        <ele>1900.6756999674465</ele>
+        <time>2027-01-01T00:02:02Z</time>
+      </trkpt>
+      <trkpt lat="56.3874334" lon="-106.120357">
+        <ele>562.6</ele>
+        <time>2027-01-01T00:02:03Z</time>
+      </trkpt>
+      <trkpt lat="-53.4610773" lon="108.686014">
+        <ele>2406.841577235613</ele>
+        <time>2027-01-01T00:02:04Z</time>
+      </trkpt>
+      <trkpt lat="-45.8128683" lon="118.574213">
+        <ele>3605.930963574548</ele>
+        <time>2027-01-01T00:02:05Z</time>
+      </trkpt>
+      <trkpt lat="-67.3856211" lon="-64.937165">
+        <ele>2209.1</ele>
+        <time>2027-01-01T00:02:06Z</time>
+      </trkpt>
+      <trkpt lat="28.1195953" lon="90.771432">
+        <ele>2872.98330792158</ele>
+        <time>2027-01-01T00:02:07Z</time>
+      </trkpt>
+      <trkpt lat="-32.7215858" lon="72.191941">
+        <ele>3876.0070975131803</ele>
+        <time>2027-01-01T00:02:08Z</time>
+      </trkpt>
+      <trkpt lat="75.0942111" lon="-172.830512">
+        <ele>1334.2</ele>
+        <time>2027-01-01T00:02:09Z</time>
+      </trkpt>
+      <trkpt lat="-62.2785278" lon="83.3415">
+        <ele>1599.5578249318914</ele>
+        <time>2027-01-01T00:02:10Z</time>
+      </trkpt>
+      <trkpt lat="32.6315006" lon="117.791935">
+        <ele>429.79562503196473</ele>
+        <time>2027-01-01T00:02:11Z</time>
+      </trkpt>
+      <trkpt lat="-46.3637721" lon="80.659135">
+        <ele>1037.8</ele>
+        <time>2027-01-01T00:02:12Z</time>
+      </trkpt>
+      <trkpt lat="6.0516736" lon="61.893958">
+        <ele>1288.6562532243313</ele>
+        <time>2027-01-01T00:02:13Z</time>
+      </trkpt>
+      <trkpt lat="37.4225888" lon="-162.688207">
+        <ele>3973.067629907689</ele>
+        <time>2027-01-01T00:02:14Z</time>
+      </trkpt>
+      <trkpt lat="19.9881675" lon="169.175657">
+        <ele>935.5</ele>
+        <time>2027-01-01T00:02:15Z</time>
+      </trkpt>
+      <trkpt lat="72.3728662" lon="6.356055">
+        <ele>151.81525374284627</ele>
+        <time>2027-01-01T00:02:16Z</time>
+      </trkpt>
+      <trkpt lat="-77.2899482" lon="-164.168574">
+        <ele>2580.1085936189384</ele>
+        <time>2027-01-01T00:02:17Z</time>
+      </trkpt>
+      <trkpt lat="70.3843453" lon="166.501186">
+        <ele>227.2</ele>
+        <time>2027-01-01T00:02:18Z</time>
+      </trkpt>
+      <trkpt lat="-14.0688657" lon="62.022264">
+        <ele>3072.6414999663107</ele>
+        <time>2027-01-01T00:02:19Z</time>
+      </trkpt>
+      <trkpt lat="-75.9102588" lon="132.811733">
+        <ele>3038.579563505136</ele>
+        <time>2027-01-01T00:02:20Z</time>
+      </trkpt>
+      <trkpt lat="20.6361086" lon="-6.967399">
+        <ele>1229.8</ele>
+        <time>2027-01-01T00:02:21Z</time>
+      </trkpt>
+      <trkpt lat="0.4588109" lon="-110.978573">
+        <ele>3494.8532604963198</ele>
+        <time>2027-01-01T00:02:22Z</time>
+      </trkpt>
+      <trkpt lat="26.124341" lon="43.815447">
+        <ele>994.6947532083889</ele>
+        <time>2027-01-01T00:02:23Z</time>
+      </trkpt>
+      <trkpt lat="41.9991447" lon="103.239924">
+        <ele>167.4</ele>
+        <time>2027-01-01T00:02:24Z</time>
+      </trkpt>
+      <trkpt lat="-24.3774035" lon="37.765078">
+        <ele>2238.362348691243</ele>
+        <time>2027-01-01T00:02:25Z</time>
+      </trkpt>
+      <trkpt lat="-0.4418258" lon="-108.856541">
+        <ele>2513.9435651087033</ele>
+        <time>2027-01-01T00:02:26Z</time>
+      </trkpt>
+      <trkpt lat="9.6877591" lon="-96.780434">
+        <ele>2362.4</ele>
+        <time>2027-01-01T00:02:27Z</time>
+      </trkpt>
+      <trkpt lat="-9.3447968" lon="-73.59246">
+        <ele>1225.3777367172754</ele>
+        <time>2027-01-01T00:02:28Z</time>
+      </trkpt>
+      <trkpt lat="-1.5228877" lon="75.450561">
+        <ele>2715.987379677151</ele>
+        <time>2027-01-01T00:02:29Z</time>
+      </trkpt>
+      <trkpt lat="22.5269414" lon="139.616307">
+        <ele>561.0</ele>
+        <time>2027-01-01T00:02:30Z</time>
+      </trkpt>
+      <trkpt lat="-33.2807403" lon="-139.101209">
+        <ele>2050.8523258480113</ele>
+        <time>2027-01-01T00:02:31Z</time>
+      </trkpt>
+      <trkpt lat="-7.7800038" lon="121.683253">
+        <ele>2411.097200388273</ele>
+        <time>2027-01-01T00:02:32Z</time>
+      </trkpt>
+      <trkpt lat="74.4886873" lon="-171.971554">
+        <ele>2280.3</ele>
+        <time>2027-01-01T00:02:33Z</time>
+      </trkpt>
+      <trkpt lat="-74.1141766" lon="-25.381515">
+        <ele>2174.199086707795</ele>
+        <time>2027-01-01T00:02:34Z</time>
+      </trkpt>
+      <trkpt lat="71.2732823" lon="103.475412">
+        <ele>2240.5863587277713</ele>
+        <time>2027-01-01T00:02:35Z</time>
+      </trkpt>
+      <trkpt lat="-9.9912521" lon="45.838244">
+        <ele>406.6</ele>
+        <time>2027-01-01T00:02:36Z</time>
+      </trkpt>
+      <trkpt lat="24.704495" lon="-169.233628">
+        <ele>2155.825220075093</ele>
+        <time>2027-01-01T00:02:37Z</time>
+      </trkpt>
+      <trkpt lat="-38.6851025" lon="129.081134">
+        <ele>254.2830962049299</ele>
+        <time>2027-01-01T00:02:38Z</time>
+      </trkpt>
+      <trkpt lat="3.9239668" lon="-81.028826">
+        <ele>1984.9</ele>
+        <time>2027-01-01T00:02:39Z</time>
+      </trkpt>
+      <trkpt lat="-22.0895951" lon="-111.962097">
+        <ele>2342.0212753728015</ele>
+        <time>2027-01-01T00:02:40Z</time>
+      </trkpt>
+      <trkpt lat="-30.3853" lon="-58.577513">
+        <ele>3002.216523586753</ele>
+        <time>2027-01-01T00:02:41Z</time>
+      </trkpt>
+      <trkpt lat="-56.4101164" lon="63.467173">
+        <ele>2979.2</ele>
+        <time>2027-01-01T00:02:42Z</time>
+      </trkpt>
+      <trkpt lat="-18.5534889" lon="170.792188">
+        <ele>3787.2312732375553</ele>
+        <time>2027-01-01T00:02:43Z</time>
+      </trkpt>
+      <trkpt lat="48.6357717" lon="18.685686">
+        <ele>1786.2750016153748</ele>
+        <time>2027-01-01T00:02:44Z</time>
+      </trkpt>
+      <trkpt lat="54.4079228" lon="-3.482345">
+        <ele>1335.8</ele>
+        <time>2027-01-01T00:02:45Z</time>
+      </trkpt>
+      <trkpt lat="59.2287024" lon="-45.121826">
+        <ele>3857.1839727678166</ele>
+        <time>2027-01-01T00:02:46Z</time>
+      </trkpt>
+      <trkpt lat="45.70644" lon="168.279865">
+        <ele>2823.054328128873</ele>
+        <time>2027-01-01T00:02:47Z</time>
+      </trkpt>
+      <trkpt lat="-26.4026222" lon="13.335552">
+        <ele>475.1</ele>
+        <time>2027-01-01T00:02:48Z</time>
+      </trkpt>
+      <trkpt lat="28.9868053" lon="30.599128">
+        <ele>2074.389239322691</ele>
+        <time>2027-01-01T00:02:49Z</time>
+      </trkpt>
+      <trkpt lat="31.6119837" lon="-44.496926">
+        <ele>1195.6580264191246</ele>
+        <time>2027-01-01T00:02:50Z</time>
+      </trkpt>
+      <trkpt lat="-21.9980724" lon="-1.441251">
+        <ele>2240.0</ele>
+        <time>2027-01-01T00:02:51Z</time>
+      </trkpt>
+      <trkpt lat="-73.7620559" lon="-129.968201">
+        <ele>1708.6912183245463</ele>
+        <time>2027-01-01T00:02:52Z</time>
+      </trkpt>
+      <trkpt lat="60.0833985" lon="37.629315">
+        <ele>3826.512270106014</ele>
+        <time>2027-01-01T00:02:53Z</time>
+      </trkpt>
+      <trkpt lat="-54.0011292" lon="22.422907">
+        <ele>146.4</ele>
+        <time>2027-01-01T00:02:54Z</time>
+      </trkpt>
+      <trkpt lat="17.8558891" lon="125.740031">
+        <ele>80.18767522087097</ele>
+        <time>2027-01-01T00:02:55Z</time>
+      </trkpt>
+      <trkpt lat="28.6341213" lon="2.321764">
+        <ele>1633.3534268996784</ele>
+        <time>2027-01-01T00:02:56Z</time>
+      </trkpt>
+      <trkpt lat="-31.4549452" lon="-97.943202">
+        <ele>543.6</ele>
+        <time>2027-01-01T00:02:57Z</time>
+      </trkpt>
+      <trkpt lat="-58.7218333" lon="13.360788">
+        <ele>2113.9212968114366</ele>
+        <time>2027-01-01T00:02:58Z</time>
+      </trkpt>
+      <trkpt lat="-41.3543002" lon="94.355467">
+        <ele>726.1675283725396</ele>
+        <time>2027-01-01T00:02:59Z</time>
+      </trkpt>
+      <trkpt lat="-53.2825989" lon="-78.498249">
+        <ele>932.6</ele>
+        <time>2027-01-01T00:03:00Z</time>
+      </trkpt>
+      <trkpt lat="-67.0723964" lon="32.572868">
+        <ele>364.0931731927051</ele>
+        <time>2027-01-01T00:03:01Z</time>
+      </trkpt>
+      <trkpt lat="7.0063507" lon="11.673673">
+        <ele>1626.0400474373976</ele>
+        <time>2027-01-01T00:03:02Z</time>
+      </trkpt>
+      <trkpt lat="-5.9205497" lon="95.690398">
+        <ele>724.9</ele>
+        <time>2027-01-01T00:03:03Z</time>
+      </trkpt>
+      <trkpt lat="-17.8450837" lon="-7.763619">
+        <ele>-38.37856367874073</ele>
+        <time>2027-01-01T00:03:04Z</time>
+      </trkpt>
+      <trkpt lat="-46.51492" lon="125.310412">
+        <ele>586.9615878680173</ele>
+        <time>2027-01-01T00:03:05Z</time>
+      </trkpt>
+      <trkpt lat="-35.7581537" lon="-119.255906">
+        <ele>2439.6</ele>
+        <time>2027-01-01T00:03:06Z</time>
+      </trkpt>
+      <trkpt lat="-34.9841959" lon="-22.807502">
+        <ele>2799.376555073316</ele>
+        <time>2027-01-01T00:03:07Z</time>
+      </trkpt>
+      <trkpt lat="52.171308" lon="-5.849846">
+        <ele>1720.5709547199365</ele>
+        <time>2027-01-01T00:03:08Z</time>
+      </trkpt>
+      <trkpt lat="45.3323121" lon="-113.353762">
+        <ele>2508.6</ele>
+        <time>2027-01-01T00:03:09Z</time>
+      </trkpt>
+      <trkpt lat="76.7646579" lon="132.058033">
+        <ele>2920.4479416383456</ele>
+        <time>2027-01-01T00:03:10Z</time>
+      </trkpt>
+      <trkpt lat="-58.3361215" lon="112.9618">
+        <ele>1905.7254345477966</ele>
+        <time>2027-01-01T00:03:11Z</time>
+      </trkpt>
+      <trkpt lat="31.892868" lon="69.343639">
+        <ele>1245.7</ele>
+        <time>2027-01-01T00:03:12Z</time>
+      </trkpt>
+      <trkpt lat="79.6232693" lon="-139.149931">
+        <ele>221.36387911334242</ele>
+        <time>2027-01-01T00:03:13Z</time>
+      </trkpt>
+      <trkpt lat="47.7694594" lon="-165.523897">
+        <ele>1004.2234326128187</ele>
+        <time>2027-01-01T00:03:14Z</time>
+      </trkpt>
+      <trkpt lat="51.021071" lon="152.580645">
+        <ele>2302.4</ele>
+        <time>2027-01-01T00:03:15Z</time>
+      </trkpt>
+      <trkpt lat="45.3525644" lon="41.078915">
+        <ele>952.5582305171073</ele>
+        <time>2027-01-01T00:03:16Z</time>
+      </trkpt>
+      <trkpt lat="-60.0238713" lon="-32.081213">
+        <ele>3417.1235223032822</ele>
+        <time>2027-01-01T00:03:17Z</time>
+      </trkpt>
+      <trkpt lat="43.2576553" lon="-95.314031">
+        <ele>15.7</ele>
+        <time>2027-01-01T00:03:18Z</time>
+      </trkpt>
+      <trkpt lat="-21.7117581" lon="-139.556295">
+        <ele>1717.8765159179154</ele>
+        <time>2027-01-01T00:03:19Z</time>
+      </trkpt>
+      <trkpt lat="-39.5229943" lon="84.805598">
+        <ele>2955.004074284242</ele>
+        <time>2027-01-01T00:03:20Z</time>
+      </trkpt>
+      <trkpt lat="32.8242982" lon="77.31243">
+        <ele>729.8</ele>
+        <time>2027-01-01T00:03:21Z</time>
+      </trkpt>
+      <trkpt lat="41.7709658" lon="-25.304183">
+        <ele>3762.296807304012</ele>
+        <time>2027-01-01T00:03:22Z</time>
+      </trkpt>
+      <trkpt lat="-63.2321656" lon="52.26844">
+        <ele>2786.1444690986596</ele>
+        <time>2027-01-01T00:03:23Z</time>
+      </trkpt>
+      <trkpt lat="73.2234395" lon="-158.766659">
+        <ele>326.2</ele>
+        <time>2027-01-01T00:03:24Z</time>
+      </trkpt>
+      <trkpt lat="-56.0832152" lon="-128.203371">
+        <ele>1545.7532791608685</ele>
+        <time>2027-01-01T00:03:25Z</time>
+      </trkpt>
+      <trkpt lat="-74.631313" lon="175.213078">
+        <ele>3480.747641143103</ele>
+        <time>2027-01-01T00:03:26Z</time>
+      </trkpt>
+      <trkpt lat="-23.2270364" lon="-96.053211">
+        <ele>2832.6</ele>
+        <time>2027-01-01T00:03:27Z</time>
+      </trkpt>
+      <trkpt lat="-74.2420521" lon="149.174555">
+        <ele>718.6451089939101</ele>
+        <time>2027-01-01T00:03:28Z</time>
+      </trkpt>
+      <trkpt lat="-25.3361593" lon="63.205891">
+        <ele>3778.7399302300923</ele>
+        <time>2027-01-01T00:03:29Z</time>
+      </trkpt>
+      <trkpt lat="-34.1621816" lon="-17.214364">
+        <ele>403.0</ele>
+        <time>2027-01-01T00:03:30Z</time>
+      </trkpt>
+      <trkpt lat="-53.2273215" lon="35.67697">
+        <ele>2270.8886662065484</ele>
+        <time>2027-01-01T00:03:31Z</time>
+      </trkpt>
+      <trkpt lat="-78.9516105" lon="90.785393">
+        <ele>3175.066242976837</ele>
+        <time>2027-01-01T00:03:32Z</time>
+      </trkpt>
+      <trkpt lat="26.5541472" lon="-146.506495">
+        <ele>2499.2</ele>
+        <time>2027-01-01T00:03:33Z</time>
+      </trkpt>
+      <trkpt lat="-15.0535333" lon="-146.559566">
+        <ele>1912.7593528617585</ele>
+        <time>2027-01-01T00:03:34Z</time>
+      </trkpt>
+      <trkpt lat="-48.6641656" lon="38.348697">
+        <ele>2596.020684121196</ele>
+        <time>2027-01-01T00:03:35Z</time>
+      </trkpt>
+      <trkpt lat="-29.457475" lon="-92.821075">
+        <ele>2504.4</ele>
+        <time>2027-01-01T00:03:36Z</time>
+      </trkpt>
+      <trkpt lat="66.3841754" lon="-20.819758">
+        <ele>836.8495471098561</ele>
+        <time>2027-01-01T00:03:37Z</time>
+      </trkpt>
+      <trkpt lat="27.4349425" lon="132.477512">
+        <ele>2143.2559536328454</ele>
+        <time>2027-01-01T00:03:38Z</time>
+      </trkpt>
+      <trkpt lat="-49.5744792" lon="-121.349457">
+        <ele>329.4</ele>
+        <time>2027-01-01T00:03:39Z</time>
+      </trkpt>
+      <trkpt lat="5.4401994" lon="113.504615">
+        <ele>3543.756060308352</ele>
+        <time>2027-01-01T00:03:40Z</time>
+      </trkpt>
+      <trkpt lat="60.7619487" lon="39.567665">
+        <ele>1102.648618188029</ele>
+        <time>2027-01-01T00:03:41Z</time>
+      </trkpt>
+      <trkpt lat="9.636251" lon="-12.603108">
+        <ele>1401.5</ele>
+        <time>2027-01-01T00:03:42Z</time>
+      </trkpt>
+      <trkpt lat="3.7968347" lon="16.400473">
+        <ele>2572.1643650332608</ele>
+        <time>2027-01-01T00:03:43Z</time>
+      </trkpt>
+      <trkpt lat="-5.6526339" lon="-97.782295">
+        <ele>384.3893208394168</ele>
+        <time>2027-01-01T00:03:44Z</time>
+      </trkpt>
+      <trkpt lat="53.2962264" lon="78.838485">
+        <ele>1100.5</ele>
+        <time>2027-01-01T00:03:45Z</time>
+      </trkpt>
+      <trkpt lat="-23.1993947" lon="-125.30328">
+        <ele>3165.4264410986216</ele>
+        <time>2027-01-01T00:03:46Z</time>
+      </trkpt>
+      <trkpt lat="56.2689542" lon="-32.258448">
+        <ele>3041.9801895227706</ele>
+        <time>2027-01-01T00:03:47Z</time>
+      </trkpt>
+      <trkpt lat="68.3899278" lon="117.163147">
+        <ele>2450.9</ele>
+        <time>2027-01-01T00:03:48Z</time>
+      </trkpt>
+      <trkpt lat="19.3750444" lon="-44.269729">
+        <ele>572.9032024613052</ele>
+        <time>2027-01-01T00:03:49Z</time>
+      </trkpt>
+      <trkpt lat="-35.0386044" lon="-159.130773">
+        <ele>504.3733924732794</ele>
+        <time>2027-01-01T00:03:50Z</time>
+      </trkpt>
+      <trkpt lat="-6.3692403" lon="-59.212439">
+        <ele>2677.4</ele>
+        <time>2027-01-01T00:03:51Z</time>
+      </trkpt>
+      <trkpt lat="-32.0904931" lon="93.686073">
+        <ele>485.6743809166353</ele>
+        <time>2027-01-01T00:03:52Z</time>
+      </trkpt>
+      <trkpt lat="-39.4116581" lon="-34.922116">
+        <ele>3596.8494184979963</ele>
+        <time>2027-01-01T00:03:53Z</time>
+      </trkpt>
+      <trkpt lat="-37.4611506" lon="-118.313518">
+        <ele>2476.7</ele>
+        <time>2027-01-01T00:03:54Z</time>
+      </trkpt>
+      <trkpt lat="-7.902605" lon="-39.513188">
+        <ele>214.5769324207601</ele>
+        <time>2027-01-01T00:03:55Z</time>
+      </trkpt>
+      <trkpt lat="35.0759032" lon="169.94646">
+        <ele>3078.5229216782263</ele>
+        <time>2027-01-01T00:03:56Z</time>
+      </trkpt>
+      <trkpt lat="-2.9312715" lon="-96.029179">
+        <ele>1936.4</ele>
+        <time>2027-01-01T00:03:57Z</time>
+      </trkpt>
+      <trkpt lat="36.7703972" lon="164.75071">
+        <ele>2328.752336413419</ele>
+        <time>2027-01-01T00:03:58Z</time>
+      </trkpt>
+      <trkpt lat="54.3097298" lon="46.706932">
+        <ele>2717.6183745595226</ele>
+        <time>2027-01-01T00:03:59Z</time>
+      </trkpt>
+      <trkpt lat="52.7185682" lon="-9.446118">
+        <ele>2414.9</ele>
+        <time>2027-01-01T00:04:00Z</time>
+      </trkpt>
+      <trkpt lat="-68.4801887" lon="-19.45583">
+        <ele>2553.6380621814037</ele>
+        <time>2027-01-01T00:04:01Z</time>
+      </trkpt>
+      <trkpt lat="-13.1566174" lon="-98.560988">
+        <ele>3186.338575465647</ele>
+        <time>2027-01-01T00:04:02Z</time>
+      </trkpt>
+      <trkpt lat="-77.346859" lon="129.635237">
+        <ele>1387.0</ele>
+        <time>2027-01-01T00:04:03Z</time>
+      </trkpt>
+      <trkpt lat="-61.3397739" lon="-20.329079">
+        <ele>260.73496585308953</ele>
+        <time>2027-01-01T00:04:04Z</time>
+      </trkpt>
+      <trkpt lat="22.9773174" lon="163.305033">
+        <ele>2278.7094076999283</ele>
+        <time>2027-01-01T00:04:05Z</time>
+      </trkpt>
+      <trkpt lat="60.5679668" lon="-15.20558">
+        <ele>1006.0</ele>
+        <time>2027-01-01T00:04:06Z</time>
+      </trkpt>
+      <trkpt lat="-57.4933013" lon="71.965692">
+        <ele>1282.5707136121823</ele>
+        <time>2027-01-01T00:04:07Z</time>
+      </trkpt>
+      <trkpt lat="5.2599766" lon="12.134862">
+        <ele>3790.293694309683</ele>
+        <time>2027-01-01T00:04:08Z</time>
+      </trkpt>
+      <trkpt lat="22.7057637" lon="-69.387927">
+        <ele>886.6</ele>
+        <time>2027-01-01T00:04:09Z</time>
+      </trkpt>
+      <trkpt lat="-16.7305203" lon="30.063927">
+        <ele>2273.0811746327313</ele>
+        <time>2027-01-01T00:04:10Z</time>
+      </trkpt>
+      <trkpt lat="8.3059436" lon="147.677994">
+        <ele>3572.7447016087885</ele>
+        <time>2027-01-01T00:04:11Z</time>
+      </trkpt>
+      <trkpt lat="67.8428803" lon="-110.031898">
+        <ele>959.1</ele>
+        <time>2027-01-01T00:04:12Z</time>
+      </trkpt>
+      <trkpt lat="74.6708078" lon="-9.244557">
+        <ele>791.6095116852582</ele>
+        <time>2027-01-01T00:04:13Z</time>
+      </trkpt>
+      <trkpt lat="14.925558" lon="42.008898">
+        <ele>3325.8649216031968</ele>
+        <time>2027-01-01T00:04:14Z</time>
+      </trkpt>
+      <trkpt lat="-11.0539636" lon="-29.948494">
+        <ele>802.2</ele>
+        <time>2027-01-01T00:04:15Z</time>
+      </trkpt>
+      <trkpt lat="71.4820672" lon="-157.657876">
+        <ele>2636.808624253529</ele>
+        <time>2027-01-01T00:04:16Z</time>
+      </trkpt>
+      <trkpt lat="51.1396604" lon="-139.007985">
+        <ele>829.8563309883356</ele>
+        <time>2027-01-01T00:04:17Z</time>
+      </trkpt>
+      <trkpt lat="45.4715513" lon="-131.921599">
+        <ele>1639.5</ele>
+        <time>2027-01-01T00:04:18Z</time>
+      </trkpt>
+      <trkpt lat="24.0481296" lon="92.937199">
+        <ele>84.82277306005199</ele>
+        <time>2027-01-01T00:04:19Z</time>
+      </trkpt>
+      <trkpt lat="-9.8463626" lon="62.108851">
+        <ele>1201.312353442001</ele>
+        <time>2027-01-01T00:04:20Z</time>
+      </trkpt>
+      <trkpt lat="-28.1590343" lon="38.149757">
+        <ele>1813.1</ele>
+        <time>2027-01-01T00:04:21Z</time>
+      </trkpt>
+      <trkpt lat="-45.3829059" lon="27.645536">
+        <ele>216.87511994971737</ele>
+        <time>2027-01-01T00:04:22Z</time>
+      </trkpt>
+      <trkpt lat="-67.5118322" lon="74.396315">
+        <ele>3422.229077437585</ele>
+        <time>2027-01-01T00:04:23Z</time>
+      </trkpt>
+      <trkpt lat="63.7217089" lon="167.5502">
+        <ele>1855.4</ele>
+        <time>2027-01-01T00:04:24Z</time>
+      </trkpt>
+      <trkpt lat="-23.7498882" lon="175.231923">
+        <ele>1359.4566477924132</ele>
+        <time>2027-01-01T00:04:25Z</time>
+      </trkpt>
+      <trkpt lat="54.8485688" lon="17.329895">
+        <ele>1568.454895249652</ele>
+        <time>2027-01-01T00:04:26Z</time>
+      </trkpt>
+      <trkpt lat="10.9186818" lon="95.51285">
+        <ele>294.3</ele>
+        <time>2027-01-01T00:04:27Z</time>
+      </trkpt>
+      <trkpt lat="78.3204583" lon="-170.567483">
+        <ele>-15.196808724662645</ele>
+        <time>2027-01-01T00:04:28Z</time>
+      </trkpt>
+      <trkpt lat="10.7416815" lon="-8.408336">
+        <ele>2178.401693389418</ele>
+        <time>2027-01-01T00:04:29Z</time>
+      </trkpt>
+      <trkpt lat="-12.1506091" lon="63.124507">
+        <ele>1521.6</ele>
+        <time>2027-01-01T00:04:30Z</time>
+      </trkpt>
+      <trkpt lat="-65.0779106" lon="-125.222854">
+        <ele>1805.273478555362</ele>
+        <time>2027-01-01T00:04:31Z</time>
+      </trkpt>
+      <trkpt lat="12.4433303" lon="-178.899742">
+        <ele>352.3320367324661</ele>
+        <time>2027-01-01T00:04:32Z</time>
+      </trkpt>
+      <trkpt lat="50.1501953" lon="-4.340386">
+        <ele>289.6</ele>
+        <time>2027-01-01T00:04:33Z</time>
+      </trkpt>
+      <trkpt lat="-78.9124906" lon="-11.013168">
+        <ele>622.6267915148533</ele>
+        <time>2027-01-01T00:04:34Z</time>
+      </trkpt>
+      <trkpt lat="74.0869979" lon="-23.805046">
+        <ele>747.6573824562726</ele>
+        <time>2027-01-01T00:04:35Z</time>
+      </trkpt>
+      <trkpt lat="11.0600572" lon="54.043405">
+        <ele>292.7</ele>
+        <time>2027-01-01T00:04:36Z</time>
+      </trkpt>
+      <trkpt lat="-49.4171526" lon="19.648435">
+        <ele>177.68966469289555</ele>
+        <time>2027-01-01T00:04:37Z</time>
+      </trkpt>
+      <trkpt lat="-26.5460356" lon="76.953912">
+        <ele>3063.5541182589195</ele>
+        <time>2027-01-01T00:04:38Z</time>
+      </trkpt>
+      <trkpt lat="45.4123624" lon="145.096314">
+        <ele>836.0</ele>
+        <time>2027-01-01T00:04:39Z</time>
+      </trkpt>
+      <trkpt lat="-28.8350972" lon="-179.881653">
+        <ele>3030.4073665434507</ele>
+        <time>2027-01-01T00:04:40Z</time>
+      </trkpt>
+      <trkpt lat="-67.1901577" lon="-159.679848">
+        <ele>2168.3188338676814</ele>
+        <time>2027-01-01T00:04:41Z</time>
+      </trkpt>
+      <trkpt lat="-25.3336034" lon="160.380132">
+        <ele>1313.0</ele>
+        <time>2027-01-01T00:04:42Z</time>
+      </trkpt>
+      <trkpt lat="5.7802927" lon="109.643756">
+        <ele>3610.32671941657</ele>
+        <time>2027-01-01T00:04:43Z</time>
+      </trkpt>
+      <trkpt lat="-14.2083158" lon="23.162531">
+        <ele>2703.7203744662343</ele>
+        <time>2027-01-01T00:04:44Z</time>
+      </trkpt>
+      <trkpt lat="-66.8076331" lon="139.034141">
+        <ele>228.7</ele>
+        <time>2027-01-01T00:04:45Z</time>
+      </trkpt>
+      <trkpt lat="-79.3224563" lon="-63.659679">
+        <ele>342.89018153208036</ele>
+        <time>2027-01-01T00:04:46Z</time>
+      </trkpt>
+      <trkpt lat="-76.8941001" lon="51.282974">
+        <ele>211.55421157028945</ele>
+        <time>2027-01-01T00:04:47Z</time>
+      </trkpt>
+      <trkpt lat="57.361552" lon="13.291512">
+        <ele>2177.0</ele>
+        <time>2027-01-01T00:04:48Z</time>
+      </trkpt>
+      <trkpt lat="-1.3348176" lon="143.828965">
+        <ele>1951.975616434916</ele>
+        <time>2027-01-01T00:04:49Z</time>
+      </trkpt>
+      <trkpt lat="-73.0266403" lon="70.074147">
+        <ele>3092.063085834896</ele>
+        <time>2027-01-01T00:04:50Z</time>
+      </trkpt>
+      <trkpt lat="-30.4722058" lon="-69.649369">
+        <ele>2969.1</ele>
+        <time>2027-01-01T00:04:51Z</time>
+      </trkpt>
+      <trkpt lat="-18.4209802" lon="155.903027">
+        <ele>360.70859012630103</ele>
+        <time>2027-01-01T00:04:52Z</time>
+      </trkpt>
+      <trkpt lat="79.8372032" lon="148.4718">
+        <ele>3829.6043527932925</ele>
+        <time>2027-01-01T00:04:53Z</time>
+      </trkpt>
+      <trkpt lat="-31.2473245" lon="111.392874">
+        <ele>1110.1</ele>
+        <time>2027-01-01T00:04:54Z</time>
+      </trkpt>
+      <trkpt lat="66.5485156" lon="14.383809">
+        <ele>719.6680808083412</ele>
+        <time>2027-01-01T00:04:55Z</time>
+      </trkpt>
+      <trkpt lat="-12.5469811" lon="42.188457">
+        <ele>2320.081255692019</ele>
+        <time>2027-01-01T00:04:56Z</time>
+      </trkpt>
+      <trkpt lat="-30.3269972" lon="-52.589746">
+        <ele>1508.0</ele>
+        <time>2027-01-01T00:04:57Z</time>
+      </trkpt>
+      <trkpt lat="34.3164214" lon="167.014195">
+        <ele>3221.872006856487</ele>
+        <time>2027-01-01T00:04:58Z</time>
+      </trkpt>
+      <trkpt lat="47.320005" lon="81.740462">
+        <ele>2268.4707456472165</ele>
+        <time>2027-01-01T00:04:59Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>
