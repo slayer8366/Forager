@@ -15,7 +15,7 @@ fun gpxExportFileName(startedAtEpochMillis: Long, offsetSecondsAt: (Long) -> Int
     val localSeconds = startedAtEpochMillis.floorDiv(1000L) + offsetSecondsAt(startedAtEpochMillis)
     val date = CivilDate.fromEpochDay(localSeconds.floorDiv(86_400L))
     val secondOfDay = localSeconds.mod(86_400L).toInt()
-    val yearOfEra = if (date.year >= 1) date.year else 1 - date.year
+    val yearOfEra = if (date.year >= 1) date.year else -date.year // PLANT: year 0 as 0, not 1 before the era (shared-gpx-delete-revert)
     val year = if (yearOfEra > 9999) "+$yearOfEra" else yearOfEra.toString().padStart(4, '0')
     return "forager-track-$year-${IsoInstantText.pad(date.month, 2)}-${IsoInstantText.pad(date.day, 2)}-" +
         IsoInstantText.pad(secondOfDay / 3600, 2) + IsoInstantText.pad(secondOfDay / 60 % 60, 2) + IsoInstantText.pad(secondOfDay % 60, 2) + ".gpx"
