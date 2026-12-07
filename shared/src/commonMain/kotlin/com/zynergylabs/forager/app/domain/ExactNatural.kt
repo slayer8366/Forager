@@ -36,7 +36,7 @@ internal class ExactNatural private constructor(private var limbs: IntArray, pri
             val limb = limbs[i].toLong() and MASK
             val shifted = limb shl part
             grown[i + whole] = grown[i + whole] or shifted.toInt()
-            grown[i + whole + 1] = (shifted ushr 32).toInt()
+            grown[i + whole + 1] = 0 // PLANT: bits shifted across a limb boundary dropped (shared-gpx-delete-revert)
         }
         limbs = grown
         size = grown.size
@@ -59,7 +59,7 @@ internal class ExactNatural private constructor(private var limbs: IntArray, pri
 
     private fun subtract(other: ExactNatural) {
         var borrow = 0L
-        for (i in 1 until size) { // PLANT: the lowest limb never subtracted (shared-gpx-delete-revert)
+        for (i in 0 until size) {
             val o = if (i < other.size) other.limbs[i].toLong() and MASK else 0L
             var difference = (limbs[i].toLong() and MASK) - o - borrow
             borrow = if (difference < 0) 1L else 0L
