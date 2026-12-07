@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Forager" xmlns="http://www.topografix.com/GPX/1/1" xmlns:forager="https://zynergy-labs.com/forager/gpx/1">
+  <trk>
+    <name></name>
+    <extensions>
+      <forager:fullRecord authoritative="true" trksegDerivedFromFullRecord="true" pointCount="31" rule="timestampMillisNonZero">
+        <forager:point lat="0.0" lon="90.0" timeEpochMillis="0" ele="1.0E7" accuracyMeters="0.0" speedMetersPerSecond="0.001" speedAccuracyMetersPerSecond="1.4901161E-8" kept="true"/>
+        <forager:point lat="-0.0" lon="-90.0" timeEpochMillis="-1" ele="9999999.999999998" accuracyMeters="-0.0" speedMetersPerSecond="9.999999E-4" speedAccuracyMetersPerSecond="1.0E-9" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="4.9E-324" lon="180.0" timeEpochMillis="1" ele="1.0E23" accuracyMeters="1.4E-45" speedMetersPerSecond="1.0E7" speedAccuracyMetersPerSecond="1.0E-40" kept="true"/>
+        <forager:point lat="-4.9E-324" lon="-180.0" timeEpochMillis="999" ele="2.0E23" accuracyMeters="1.1754944E-38" speedMetersPerSecond="9999999.0" speedAccuracyMetersPerSecond="3.4E38" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="2.2250738585072014E-308" lon="0.001" timeEpochMillis="1000" ele="1.8014398509481984E16" accuracyMeters="3.4028235E38" speedMetersPerSecond="3.3554432E7" speedAccuracyMetersPerSecond="0.1" kept="true"/>
+        <forager:point lat="1.7976931348623157E308" lon="9.999999999999998E-4" timeEpochMillis="-1000" ele="4.480554237297626E18" accuracyMeters="0.001" speedMetersPerSecond="1.725178E8" speedAccuracyMetersPerSecond="3.9" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="-1.7976931348623157E308" lon="1.0E7" timeEpochMillis="-1001" ele="7.680712908911659E16" accuracyMeters="9.999999E-4" speedMetersPerSecond="1.4901161E-8" speedAccuracyMetersPerSecond="56.976562" kept="true"/>
+        <forager:point lat="90.0" lon="9999999.999999998" timeEpochMillis="253402300799999" ele="1.0E-300" accuracyMeters="1.0E7" speedMetersPerSecond="1.0E-9" speedAccuracyMetersPerSecond="47.132812" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="-90.0" lon="1.0E23" timeEpochMillis="253402300800000" ele="4.9E-324" accuracyMeters="9999999.0" speedMetersPerSecond="1.0E-40" speedAccuracyMetersPerSecond="40.070312" kept="true"/>
+        <forager:point lat="180.0" lon="2.0E23" timeEpochMillis="-62167219200000" ele="0.3333333333333333" accuracyMeters="3.3554432E7" speedMetersPerSecond="3.4E38" speedAccuracyMetersPerSecond="NaN" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="-180.0" lon="1.8014398509481984E16" timeEpochMillis="-62167219200001" ele="0.6666666666666666" accuracyMeters="1.725178E8" speedMetersPerSecond="0.1" speedAccuracyMetersPerSecond="Infinity" kept="true"/>
+        <forager:point lat="0.001" lon="4.480554237297626E18" timeEpochMillis="-377705116800001" ele="100.0" accuracyMeters="1.4901161E-8" speedMetersPerSecond="3.9" speedAccuracyMetersPerSecond="-Infinity" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="9.999999999999998E-4" lon="7.680712908911659E16" timeEpochMillis="-9223372036854775808" ele="1234567.0" accuracyMeters="1.0E-9" speedMetersPerSecond="56.976562" speedAccuracyMetersPerSecond="0.0" kept="true"/>
+        <forager:point lat="1.0E7" lon="1.0E-300" timeEpochMillis="9223372036854775807" ele="0.1" accuracyMeters="1.0E-40" speedMetersPerSecond="47.132812" speedAccuracyMetersPerSecond="-0.0" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="9999999.999999998" lon="4.9E-324" timeEpochMillis="0" ele="0.30000000000000004" accuracyMeters="3.4E38" speedMetersPerSecond="40.070312" speedAccuracyMetersPerSecond="1.4E-45" kept="true"/>
+        <forager:point lat="1.0E23" lon="0.3333333333333333" timeEpochMillis="-1" ele="NaN" accuracyMeters="0.1" speedMetersPerSecond="NaN" speedAccuracyMetersPerSecond="1.1754944E-38" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="2.0E23" lon="0.6666666666666666" timeEpochMillis="1" ele="Infinity" accuracyMeters="3.9" speedMetersPerSecond="Infinity" speedAccuracyMetersPerSecond="3.4028235E38" kept="true"/>
+        <forager:point lat="1.8014398509481984E16" lon="100.0" timeEpochMillis="999" ele="-Infinity" accuracyMeters="56.976562" speedMetersPerSecond="-Infinity" speedAccuracyMetersPerSecond="0.001" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="4.480554237297626E18" lon="1234567.0" timeEpochMillis="1000" ele="0.0" accuracyMeters="47.132812" speedMetersPerSecond="0.0" speedAccuracyMetersPerSecond="9.999999E-4" kept="true"/>
+        <forager:point lat="7.680712908911659E16" lon="0.1" timeEpochMillis="-1000" ele="-0.0" accuracyMeters="40.070312" speedMetersPerSecond="-0.0" speedAccuracyMetersPerSecond="1.0E7" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="1.0E-300" lon="0.30000000000000004" timeEpochMillis="-1001" ele="4.9E-324" accuracyMeters="NaN" speedMetersPerSecond="1.4E-45" speedAccuracyMetersPerSecond="9999999.0" kept="true"/>
+        <forager:point lat="4.9E-324" lon="NaN" timeEpochMillis="253402300799999" ele="-4.9E-324" accuracyMeters="Infinity" speedMetersPerSecond="1.1754944E-38" speedAccuracyMetersPerSecond="3.3554432E7" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="0.3333333333333333" lon="Infinity" timeEpochMillis="253402300800000" ele="2.2250738585072014E-308" accuracyMeters="-Infinity" speedMetersPerSecond="3.4028235E38" speedAccuracyMetersPerSecond="1.725178E8" kept="true"/>
+        <forager:point lat="0.6666666666666666" lon="-Infinity" timeEpochMillis="-62167219200000" ele="1.7976931348623157E308" accuracyMeters="0.0" speedMetersPerSecond="0.001" speedAccuracyMetersPerSecond="1.4901161E-8" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="100.0" lon="0.0" timeEpochMillis="-62167219200001" ele="-1.7976931348623157E308" accuracyMeters="-0.0" speedMetersPerSecond="9.999999E-4" speedAccuracyMetersPerSecond="1.0E-9" kept="true"/>
+        <forager:point lat="1234567.0" lon="-0.0" timeEpochMillis="-377705116800001" ele="90.0" accuracyMeters="1.4E-45" speedMetersPerSecond="1.0E7" speedAccuracyMetersPerSecond="1.0E-40" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="0.1" lon="4.9E-324" timeEpochMillis="-9223372036854775808" ele="-90.0" accuracyMeters="1.1754944E-38" speedMetersPerSecond="9999999.0" speedAccuracyMetersPerSecond="3.4E38" kept="true"/>
+        <forager:point lat="0.30000000000000004" lon="-4.9E-324" timeEpochMillis="9223372036854775807" ele="180.0" accuracyMeters="3.4028235E38" speedMetersPerSecond="3.3554432E7" speedAccuracyMetersPerSecond="0.1" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="NaN" lon="2.2250738585072014E-308" timeEpochMillis="0" ele="-180.0" accuracyMeters="0.001" speedMetersPerSecond="1.725178E8" speedAccuracyMetersPerSecond="3.9" kept="true"/>
+        <forager:point lat="Infinity" lon="1.7976931348623157E308" timeEpochMillis="-1" ele="0.001" accuracyMeters="9.999999E-4" speedMetersPerSecond="1.4901161E-8" speedAccuracyMetersPerSecond="56.976562" kept="false" excludedByRule="timestampMillisNonZero"/>
+        <forager:point lat="-Infinity" lon="-1.7976931348623157E308" timeEpochMillis="1" ele="9.999999999999998E-4" accuracyMeters="1.0E7" speedMetersPerSecond="1.0E-9" speedAccuracyMetersPerSecond="47.132812" kept="true"/>
+      </forager:fullRecord>
+    </extensions>
+    <trkseg>
+      <trkpt lat="0.0" lon="90.0">
+        <ele>1.0E7</ele>
+        <time>1970-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="4.9E-324" lon="180.0">
+        <ele>1.0E23</ele>
+        <time>1970-01-01T00:00:00.001Z</time>
+      </trkpt>
+      <trkpt lat="2.2250738585072014E-308" lon="0.001">
+        <ele>1.8014398509481984E16</ele>
+        <time>1970-01-01T00:00:01Z</time>
+      </trkpt>
+      <trkpt lat="-1.7976931348623157E308" lon="1.0E7">
+        <ele>7.680712908911659E16</ele>
+        <time>1969-12-31T23:59:58.999Z</time>
+      </trkpt>
+      <trkpt lat="-90.0" lon="1.0E23">
+        <ele>4.9E-324</ele>
+        <time>+10000-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="-180.0" lon="1.8014398509481984E16">
+        <ele>0.6666666666666666</ele>
+        <time>-0001-12-31T23:59:59.999Z</time>
+      </trkpt>
+      <trkpt lat="9.999999999999998E-4" lon="7.680712908911659E16">
+        <ele>1234567.0</ele>
+        <time>-292275055-05-16T16:47:04.192Z</time>
+      </trkpt>
+      <trkpt lat="9999999.999999998" lon="4.9E-324">
+        <ele>0.30000000000000004</ele>
+        <time>1970-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="2.0E23" lon="0.6666666666666666">
+        <ele>Infinity</ele>
+        <time>1970-01-01T00:00:00.001Z</time>
+      </trkpt>
+      <trkpt lat="4.480554237297626E18" lon="1234567.0">
+        <ele>0.0</ele>
+        <time>1970-01-01T00:00:01Z</time>
+      </trkpt>
+      <trkpt lat="1.0E-300" lon="0.30000000000000004">
+        <ele>4.9E-324</ele>
+        <time>1969-12-31T23:59:58.999Z</time>
+      </trkpt>
+      <trkpt lat="0.3333333333333333" lon="Infinity">
+        <ele>2.2250738585072014E-308</ele>
+        <time>+10000-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="100.0" lon="0.0">
+        <ele>-1.7976931348623157E308</ele>
+        <time>-0001-12-31T23:59:59.999Z</time>
+      </trkpt>
+      <trkpt lat="0.1" lon="4.9E-324">
+        <ele>-90.0</ele>
+        <time>-292275055-05-16T16:47:04.192Z</time>
+      </trkpt>
+      <trkpt lat="NaN" lon="2.2250738585072014E-308">
+        <ele>-180.0</ele>
+        <time>1970-01-01T00:00:00Z</time>
+      </trkpt>
+      <trkpt lat="-Infinity" lon="-1.7976931348623157E308">
+        <ele>9.999999999999998E-4</ele>
+        <time>1970-01-01T00:00:00.001Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+  <wpt lat="0.0" lon="-4.9E-324">
+    <time>1970-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-0"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-0.0" lon="2.2250738585072014E-308">
+    <ele>-180.0</ele>
+    <time>1969-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-1"/>
+    </extensions>
+  </wpt>
+  <wpt lat="4.9E-324" lon="1.7976931348623157E308">
+    <ele>0.001</ele>
+    <time>1970-01-01T00:00:00.001Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-2"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-4.9E-324" lon="-1.7976931348623157E308">
+    <ele>9.999999999999998E-4</ele>
+    <time>1970-01-01T00:00:00.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-3"/>
+    </extensions>
+  </wpt>
+  <wpt lat="2.2250738585072014E-308" lon="90.0">
+    <ele>1.0E7</ele>
+    <time>1970-01-01T00:00:01Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-4"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1.7976931348623157E308" lon="-90.0">
+    <time>1969-12-31T23:59:59Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-5"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-1.7976931348623157E308" lon="180.0">
+    <ele>1.0E23</ele>
+    <time>1969-12-31T23:59:58.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-6"/>
+    </extensions>
+  </wpt>
+  <wpt lat="90.0" lon="-180.0">
+    <ele>2.0E23</ele>
+    <time>9999-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-7"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-90.0" lon="0.001">
+    <ele>1.8014398509481984E16</ele>
+    <time>+10000-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-8"/>
+    </extensions>
+  </wpt>
+  <wpt lat="180.0" lon="9.999999999999998E-4">
+    <ele>4.480554237297626E18</ele>
+    <time>0000-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-9"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-180.0" lon="1.0E7">
+    <time>-0001-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-10"/>
+    </extensions>
+  </wpt>
+  <wpt lat="0.001" lon="9999999.999999998">
+    <ele>1.0E-300</ele>
+    <time>-10000-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-11"/>
+    </extensions>
+  </wpt>
+  <wpt lat="9.999999999999998E-4" lon="1.0E23">
+    <ele>4.9E-324</ele>
+    <time>-292275055-05-16T16:47:04.192Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-12"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1.0E7" lon="2.0E23">
+    <ele>0.3333333333333333</ele>
+    <time>+292278994-08-17T07:12:55.807Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-13"/>
+    </extensions>
+  </wpt>
+  <wpt lat="9999999.999999998" lon="1.8014398509481984E16">
+    <ele>0.6666666666666666</ele>
+    <time>1970-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-14"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1.0E23" lon="4.480554237297626E18">
+    <time>1969-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-15"/>
+    </extensions>
+  </wpt>
+  <wpt lat="2.0E23" lon="7.680712908911659E16">
+    <ele>1234567.0</ele>
+    <time>1970-01-01T00:00:00.001Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-16"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1.8014398509481984E16" lon="1.0E-300">
+    <ele>0.1</ele>
+    <time>1970-01-01T00:00:00.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-17"/>
+    </extensions>
+  </wpt>
+  <wpt lat="4.480554237297626E18" lon="4.9E-324">
+    <ele>0.30000000000000004</ele>
+    <time>1970-01-01T00:00:01Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-18"/>
+    </extensions>
+  </wpt>
+  <wpt lat="7.680712908911659E16" lon="0.3333333333333333">
+    <ele>NaN</ele>
+    <time>1969-12-31T23:59:59Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-19"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1.0E-300" lon="0.6666666666666666">
+    <time>1969-12-31T23:59:58.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-20"/>
+    </extensions>
+  </wpt>
+  <wpt lat="4.9E-324" lon="100.0">
+    <ele>-Infinity</ele>
+    <time>9999-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-21"/>
+    </extensions>
+  </wpt>
+  <wpt lat="0.3333333333333333" lon="1234567.0">
+    <ele>0.0</ele>
+    <time>+10000-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-22"/>
+    </extensions>
+  </wpt>
+  <wpt lat="0.6666666666666666" lon="0.1">
+    <ele>-0.0</ele>
+    <time>0000-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-23"/>
+    </extensions>
+  </wpt>
+  <wpt lat="100.0" lon="0.30000000000000004">
+    <ele>4.9E-324</ele>
+    <time>-0001-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-24"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1234567.0" lon="NaN">
+    <time>-10000-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-25"/>
+    </extensions>
+  </wpt>
+  <wpt lat="0.1" lon="Infinity">
+    <ele>2.2250738585072014E-308</ele>
+    <time>-292275055-05-16T16:47:04.192Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-26"/>
+    </extensions>
+  </wpt>
+  <wpt lat="0.30000000000000004" lon="-Infinity">
+    <ele>1.7976931348623157E308</ele>
+    <time>+292278994-08-17T07:12:55.807Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-27"/>
+    </extensions>
+  </wpt>
+  <wpt lat="NaN" lon="0.0">
+    <ele>-1.7976931348623157E308</ele>
+    <time>1970-01-01T00:00:00Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-28"/>
+    </extensions>
+  </wpt>
+  <wpt lat="Infinity" lon="-0.0">
+    <ele>90.0</ele>
+    <time>1969-12-31T23:59:59.999Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-29"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-Infinity" lon="4.9E-324">
+    <time>1970-01-01T00:00:00.001Z</time>
+    <name></name>
+    <extensions>
+      <forager:waypoint id="edge-30"/>
+    </extensions>
+  </wpt>
+</gpx>

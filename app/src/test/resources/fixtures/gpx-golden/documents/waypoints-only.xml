@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Forager" xmlns="http://www.topografix.com/GPX/1/1" xmlns:forager="https://zynergy-labs.com/forager/gpx/1">
+  <wpt lat="-3.511746279336947" lon="2.0426572842881967">
+    <ele>303.3815623895571</ele>
+    <time>2027-01-01T00:00:00Z</time>
+    <name>Mark 0</name>
+    <extensions>
+      <forager:waypoint id="wp-0" designation="ORIGIN"/>
+    </extensions>
+  </wpt>
+  <wpt lat="44.788325959881774" lon="140.66360936384353">
+    <ele>389.4537050659512</ele>
+    <time>2027-01-01T00:01:00.250Z</time>
+    <name>Mark 1</name>
+    <desc>Note 1 &amp; more</desc>
+    <extensions>
+      <forager:waypoint id="wp-1" designation="END"/>
+    </extensions>
+  </wpt>
+  <wpt lat="-46.91160180089952" lon="-60.71543855660107">
+    <time>2027-01-01T00:02:00Z</time>
+    <name>Mark 2</name>
+    <extensions>
+      <forager:waypoint id="wp-2"/>
+    </extensions>
+  </wpt>
+  <wpt lat="1.388470438319203" lon="77.90551352295432">
+    <ele>561.5979904187398</ele>
+    <time>2027-01-01T00:03:00.250Z</time>
+    <name>Mark 3</name>
+    <desc>Note 3 &amp; more</desc>
+    <extensions>
+      <forager:waypoint id="wp-3" designation="ORIGIN"/>
+    </extensions>
+  </wpt>
+</gpx>

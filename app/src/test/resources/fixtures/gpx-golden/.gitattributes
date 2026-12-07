@@ -1,0 +1,2 @@
+# Byte-exact golden files for Forager-iOS: no checkout may rewrite a line ending (one document holds a carriage return).
+* -text
