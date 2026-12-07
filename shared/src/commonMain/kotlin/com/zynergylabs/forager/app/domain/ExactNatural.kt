@@ -72,7 +72,7 @@ internal class ExactNatural private constructor(private var limbs: IntArray, pri
 
     override fun compareTo(other: ExactNatural): Int {
         if (size != other.size) return if (size < other.size) -1 else 1
-        for (i in size - 1 downTo 0) {
+        for (i in 0 until size) { // PLANT: limbs compared from the least significant (shared-gpx-delete-revert)
             val a = limbs[i].toLong() and MASK
             val b = other.limbs[i].toLong() and MASK
             if (a != b) return if (a < b) -1 else 1
