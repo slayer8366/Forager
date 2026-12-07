@@ -38385,3 +38385,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-06, verbatim choices:** **"Distance + time, both"** (a track row's second line shows distance and duration on both apps instead of "N points"); **"Rename on both"** (recorded tracks, which today show their start time and have no name, can be renamed on both apps).
 **Next:** a Forager dispatch for both, with the field-instrument and prior-art rules and the wordings drafted by the planner for the owner.
 **Notes:** Written by the port's planner by hand. Next free ID -2308.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2308
+**Timestamp:** 2026-12-07T02:25:01Z
+**Continues:** 2026-09-28-2307
+**Title:** Rename's words approved; the Android piece for distance-and-time rows and rename dispatched
+**The owner's words, 2026-12-06, verbatim:** "Approved as written" (Forager-iOS RECORD -339): "Rename", "Rename track", the start time as the field's placeholder, "Cancel", "Save".
+**Dispatch:** prompts/preserved/2026-12-06-02-track-rows-and-rename.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2309.
