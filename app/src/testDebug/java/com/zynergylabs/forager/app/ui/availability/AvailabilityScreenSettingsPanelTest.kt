@@ -516,7 +516,9 @@ class AvailabilityScreenSettingsPanelTest {
         openRecordedTracksSubTab()
 
         composeRule.onNodeWithText(expectedTrackTimestampText(TRACK_STARTED_AT)).assertIsDisplayed()
-        composeRule.onNodeWithText("2 points").assertIsDisplayed()
+        // Dispatch 2026-12-06-02 ("Distance + time, both"): the second line is the walk's figures, was "2 points". 0.001 degrees of
+        // latitude (111 m) over 15 s, in this screen's default imperial units.
+        composeRule.onNodeWithText("365 ft · Under 1 min").assertIsDisplayed()
         composeRule.onNodeWithTag("share-track-track-1").assertIsDisplayed()
     }
 
@@ -589,7 +591,8 @@ class AvailabilityScreenSettingsPanelTest {
         setScreen(tracks = listOf(track))
         openRecordedTracksSubTab()
 
-        composeRule.onNodeWithText("0 points · recording").assertIsDisplayed()
+        // Dispatch 2026-12-06-02 (RECORD -2309, "Just 'recording'"): was "0 points · recording".
+        composeRule.onNodeWithText("recording").assertIsDisplayed()
 
         assertNull(Shadows.shadowOf(composeRule.activity).nextStartedActivity)
     }
