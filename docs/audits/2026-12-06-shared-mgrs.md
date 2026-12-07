@@ -518,3 +518,126 @@ are green.
   so it was not used.
 - Reading NGA's sources from Maven Central's sources jars (MIT) for the port. The binaries in the build were the oracle.
 - The new KDoc paragraph in `MgrsConverter.kt` quoting the two rulings.
+
+# After the review: the owner's three answers
+
+## 17. The rulings, the plan and the prediction
+
+The review is `docs/audits/2026-12-06-shared-mgrs-review.md` on `review-mgrs` (`4c4ffe012`), and I read it whole. It has no
+blocking finding. It has two should-fix items: S1, no NGA notice in `MgrsGrid.kt`; S2, bit-equality on Kotlin/Native
+unproven. Its notes include N4, the stale comments in `gradle/libs.versions.toml:66` and `:137`.
+
+Relayed by the planner, the owner's choices verbatim (RECORD -2310, -2311):
+- **"Test-only, update credits (Recommended)"**, for D3. `mil.nga:mgrs` moves to `testImplementation`. The credits
+  catalogue changes with it, so the verifier counts fewer modules. The "NGA Color" assertion at
+  `SoftwareCreditsCatalogTest.kt:39` is updated to what the credits now hold; the owner authorised this test edit. NGA's
+  notices stay as ported-source credits.
+- **"Keep NGA's code, test on iPhone (Recommended)"**, for S2. The arithmetic stays term for term: no `x * x` for
+  `pow(x, 2.0)` and no `sqrt` for `pow(x, 0.5)`. A golden-vector file goes under `app/src/test/resources/` for Forager-iOS
+  to check on the simulator. It holds synthetic points with Android's exact strings: a few thousand, covering every family
+  and 1, 10 and 100 m.
+- **"Yes, then merge (Recommended)"**, for S1. An NGA copyright and MIT notice header goes in `MgrsGrid.kt`, with the exact
+  text from NGA's sources.
+
+The planner's further instructions:
+- this section first;
+- test-first where possible;
+- a plant for the credits change;
+- CI green;
+- `--max-workers=8` locally;
+- never letting a second dispatch cancel an evidence run, since the branch's runs share one cancel group.
+
+`origin/pre-main` is still `5ab4ed49f` (read, fetched before this commit), so there is no merge.
+
+### What was read and measured, locally, before this commit
+
+All local runs used `--max-workers=8`, offline.
+- **NGA's notices.** Each project's `LICENSE.txt` was fetched at its tag: `mgrs-java` 2.1.3, `grid-java` 1.1.2,
+  `simple-features-java` 2.2.2. NGA's two are byte-identical: "MIT License", "Copyright (c) 2022 National Geospatial-
+  Intelligence Agency". `simple-features-java`'s reads "The MIT License (MIT)", "Copyright (c) 2015 Bit Systems". The
+  permission and warranty text is identical in all three, and equal to `app/src/main/assets/credits/licenses/mit.txt`
+  after its first line. The sources jars carry no licence file.
+- **The credits change.** In `software.json`:
+  - the `modules` lines of `NGA MGRS`, `NGA Grid` and `NGA Simple Features` go, each replaced by a `note` saying what the
+    port copies from it and that the library no longer ships, as `BRouter` is credited;
+  - `NGA Color` goes: no part of it was ported, it came only with `mil.nga:mgrs`, and the verifier fails an entry that
+    "matches no module".
+
+  The test edits:
+  - `SoftwareCreditsCatalogTest.kt:39` now asserts no "NGA Color" entry;
+  - a new case asserts the three ported entries are MIT, carry their own copyright line exactly, name no module, and say
+    "ported".
+
+  **Measured:** against today's credits both cases fail. One fails "NGA Color is still credited". The other fails "NGA MGRS
+  names no module expected:<[]> but was:<[mil.nga:mgrs]>". With the change, the 8 cases pass and
+  `verifyCreditsCoverEveryDependency` prints "covers all **194** modules" (198 before; `mgrs`, `grid`, `sf` and `color`
+  gone).
+- **The dependency.** `app/build.gradle.kts:582`: `implementation(libs.nga.mgrs)` becomes `testImplementation`, with a
+  two-line comment. No `app/src/main` or `androidTest` code names `mil.nga`. Metadata, `:app` debug and release, and
+  `androidTest` compile: no `e:` line.
+- **The golden vectors.** `MgrsGoldenVectorsTest` makes 5,737 synthetic points in 11 families:
+  - lattice 1,050;
+  - offset lattice 600;
+  - zone edges 1,220;
+  - band edges 880;
+  - Norway 713, and its 3° and 9° boundaries 54;
+  - Svalbard 434, and its 9°, 21° and 33° boundaries 117;
+  - limits 78;
+  - past the limits 91;
+  - pseudo-random 500.
+
+  Each row of `app/src/test/resources/fixtures/mgrs-golden/mgrs-golden-vectors.tsv` (695,198 bytes) holds:
+  - the latitude and longitude as IEEE-754 bit patterns in hex, so no platform's decimal parsing matters, and in decimal;
+  - `MgrsConverter`'s string, or `UNSUPPORTED` past the limits;
+  - the port's 1, 10 and 100 m strings.
+
+  The test has two cases:
+  - the file must equal the text the code makes now, byte for byte;
+  - every committed row must equal NGA's library, with its family counts and 5,737 rows.
+
+  **Measured:**
+  - Before the file existed, both cases failed: "the golden-vector file is not committed".
+  - With it, both pass.
+  - With one digit changed in one row (a local plant, restored from a copy, `sha256sum -c` OK), both fail: "line 6
+    differs" and "rows that differ from NGA".
+- **The credits plant, local:** the `NGA Color` entry put back. `verifyCreditsCoverEveryDependency` fails with `Library
+  "NGA Color (color-java)" (mil.nga:color) matches no module on releaseRuntimeClasspath: it no longer ships`, and the
+  catalogue case "the libraries the dispatch names ..." fails. Restored from the copy, `sha256sum -c` OK.
+
+### The commits, in order
+
+1. This section, alone.
+2. Test first: `SoftwareCreditsCatalogTest` (line 39 and the new case) and `MgrsGoldenVectorsTest`, without the file and
+   without the credits change. **Expected red: 4 cases.** CI is started on it, and nothing else is dispatched on
+   `shared-mgrs` until that run has finished.
+3. S1: the notice header in `MgrsGrid.kt`, a block comment above `package`, no code line.
+4. D3: `app/build.gradle.kts`, `software.json`, and the two `gradle/libs.versions.toml` comments.
+5. The golden-vector file.
+
+CI runs on the head after commit 2's run has finished. The credits plant goes on a new throwaway branch,
+**`shared-mgrs-revert-credits`**, cut from the head, because `shared-mgrs-revert` already holds the first plant and is never
+force-pushed. Its plant: the `NGA Color` entry put back, one hunk.
+
+### Prediction for CI. Nothing below has run in CI yet.
+
+1. **Commit 2's run:** build and Street fail in the unit-test step with exactly 4 red cases:
+   - `SoftwareCreditsCatalogTest`: "the libraries the dispatch names are credited under their own licences" and "NGA's three
+     ported sources stay credited, as ported source naming no module";
+   - `MgrsGoldenVectorsTest`: "the committed golden vectors are exactly what Android computes" and "every committed row
+     matches NGA's library, and every family is there".
+
+   No `e:` line; every other row as at `7410a4f8e`.
+2. **The head:**
+   - green; no ` e: `; metadata and instrumented-test compiles green.
+   - 7,778 rows against the 7,775 of run 47736270721. 3 are added, all pass: the new credits case and the two golden cases.
+     Every other row has the same outcome.
+   - Street: 7,748.
+   - "Verified: credits/software.json covers all **194** modules ...". The other verifiers as before. Lint equal.
+3. **The APK:** the 102 `mil/nga` classes leave the debug APK. Nothing else in `:app` changes, apart from the version-string
+   classes and the credits asset. `MgrsGrid`'s class files are unchanged: the header is a comment. Dex file count may fall
+   if a dex empties; not predicted.
+4. **The credits plant run:** build and Street fail at `assembleDebug`, in `verifyCreditsCoverEveryDependency`, with the
+   message quoted above. The test steps that follow do not run, since they have no `if: always()`. Release, lint and the
+   other jobs are green.
+5. **The pin:** the head commit and `git rev-parse <head>:shared`. That changes from `4356531e9`, because `MgrsGrid.kt`
+   gains its header.
