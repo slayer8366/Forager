@@ -47,13 +47,13 @@ object TrackPathCodec {
 
     private fun putDouble(bytes: ByteArray, at: Int, value: Double): Int {
         val bits = value.toRawBits()
-        for (i in 0 until 8) bytes[at + i] = (bits ushr (56 - 8 * i)).toByte()
+        for (i in 0 until 8) bytes[at + i] = (bits ushr (8 * i)).toByte() // PLANT: little-endian (shared-gpx-delete-revert)
         return at + 8
     }
 
     private fun getDouble(bytes: ByteArray, at: Int): Double {
         var bits = 0L
-        for (i in 0 until 8) bits = (bits shl 8) or (bytes[at + i].toLong() and 0xFF)
+        for (i in 7 downTo 0) bits = (bits shl 8) or (bytes[at + i].toLong() and 0xFF) // PLANT: little-endian
         return Double.fromBits(bits)
     }
 }
