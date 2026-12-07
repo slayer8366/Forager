@@ -114,6 +114,10 @@ object JavaNumberText {
                 when {
                     order < 0 -> digits
                     order > 0 -> digits + 1
+                    // An exact tie between two two-digit decimals is not reached by any float or double: it needs a value
+                    // of exactly three significant digits whose one-digit neighbour still rounds to it. None was found in
+                    // every float or in the doubles sampled (docs/audits/2026-12-07-shared-gpx-delete.md, sections 4.3 and
+                    // 13). The rule is kept as the specification words it, the even significand.
                     stripZeros(digits) % 2 == 0L -> digits
                     else -> digits + 1
                 }

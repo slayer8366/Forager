@@ -17,30 +17,14 @@ import com.zynergylabs.forager.app.domain.model.Waypoint
  * floats from 2^25 up and below 2^-26, and some doubles from 2^54 up, differently; no GPS fix reaches those values
  * (docs/audits/2026-12-07-shared-gpx-delete.md, section 4).
  *
- * The rest of this comment is `GpxCodec`'s, as it stood before the split.
- *
- * Encodes/decodes a [GpxDocument] as GPX 1.1 XML — the standard track-interchange format, so a
- * recorded track can leave this app (into a backcountry map app, a topographic mapping app, a GPS unit) and a GPX file from elsewhere
- * can come in. Pure Kotlin, no Android imports: `javax.xml.parsers`/`org.w3c.dom` are JDK APIs, not
- * `android.*`, and Android's runtime bundles a working JAXP implementation of them the same way a
- * plain JVM does — this is genuinely headless-testable, not Android code masquerading as domain.
- *
- * Actually writing the encoded string to a file the user picks, or reading one back, is Storage
- * Access Framework work needing a document-picker UI — Phase 1c, same as track breadcrumbs and
- * waypoint markers, once there's a screen to launch it from. This class is the codec only.
- *
- * [decode] skips a `<trkpt>`/`<wpt>` missing a parseable `lat`/`lon`/`<time>` rather than failing
- * the whole document or fabricating a timestamp — [TrackPoint.timestampEpochMillis] is not
- * nullable, and a GPX file with an incomplete point is a real, if unfortunate, case an import has
- * to tolerate rather than reject outright. This is a deliberate scope line, not a silently swallowed
- * error: malformed XML itself (not a well-formed document with some incomplete points) still throws.
- * The same tolerance applies to the `forager:` extension elements below: a malformed or missing one
- * degrades to an empty [GpxDocument.fullRecord] / an ordinary waypoint with no [Waypoint.trackId] or
- * [Waypoint.designation], never a thrown exception over extension content this app itself wrote.
+ * What it writes: the GPX 1.1 shape (`<gpx><trk>…</trk><wpt>…</wpt>…</gpx>`), at most one track and any number of
+ * waypoints, so a recorded track can leave the app for another map app or a GPS unit. Text in names, notes, ids and rules
+ * is escaped (`&`, `<`, `>`, `"`, `'`); a `null` height, accuracy or speed writes no element or attribute. Turning a file
+ * back into a [GpxDocument] is `GpxCodec.decode` in `:app`.
  *
  * ## The `forager:` extension — GPX full-record export dispatch, format B1 (owner ruling)
  *
- * In-app display always reads the filtered track ([excludeNetworkProviderFixes] at the read seam);
+ * In-app display always reads the filtered track (`excludeNetworkProviderFixes` at the read seam);
  * a tester's export is a different rule (owner ruling 2: the export carries the full data set) —
  * the point being that a device whose GPS clock isn't second-aligned, where the read-seam rule
  * would misfire, needs testers' raw exports to find that out. [GpxDocument.fullRecord] carries the
@@ -66,8 +50,8 @@ object GpxEncoder {
      * change, only the identifier's domain, so this is not a version bump and `schema="1"` remains
      * absent per the format's ratification.
      *
-     * Read at exactly one site, the `xmlns:forager` declaration below. [decode] never matches on it:
-     * the parser is not namespace-aware and every lookup is `getElementsByTagName`, which matches the
+     * Read at exactly one site, the `xmlns:forager` declaration below. `GpxCodec.decode` never matches on
+     * it: that parser is not namespace-aware and every lookup is `getElementsByTagName`, which matches the
      * qualified name — so the decoder keys on the `forager:` **prefix**, not on this URI.
      */
     private const val FORAGER_NAMESPACE = "https://zynergy-labs.com/forager/gpx/1"
