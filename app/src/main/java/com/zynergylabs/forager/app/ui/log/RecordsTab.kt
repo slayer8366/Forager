@@ -125,6 +125,7 @@ internal fun RecordsTab(
     onDeleteTrack: ((String) -> Unit)? = null,
     /** Set when a committed track delete failed and the track is back ([TrackRecordingUiState.tracksErrorMessage]); shown above the Tracks chip's list. */
     tracksErrorMessage: String? = null,
+    onRenameTrack: ((String, String?) -> Unit)? = null,
     /** GPX full-record export dispatch — see [TrackExportList]'s own doc comment. Defaults empty/no-op so no other caller of this tab changes. */
     getFullRecord: suspend (String) -> Result<List<TrackPointRecord>> = { Result.success(emptyList()) },
     findsContent: @Composable ColumnScope.() -> Unit,

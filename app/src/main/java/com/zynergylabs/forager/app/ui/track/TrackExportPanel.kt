@@ -189,7 +189,7 @@ internal fun TrackExportRow(
                 // time otherwise, as the details sheet's title already reads (trackTitle). A recorded walk has
                 // no name, so its row reads as before.
                 Text(trackTitle(track, is24Hour), style = MaterialTheme.typography.bodyLarge)
-                Text(trackSubtitle(track, is24Hour), style = MaterialTheme.typography.bodySmall)
+                Text(trackSubtitle(track, is24Hour, com.zynergylabs.forager.app.domain.model.DistanceUnit.KILOMETERS), style = MaterialTheme.typography.bodySmall)
             }
         }
         // testTag, not contentDescription alone, is what a test (and this dispatch's own testing
@@ -210,7 +210,7 @@ internal fun TrackExportRow(
  * fixes (timestamp-filter dispatch, Item 3) — what it left out, so a short or empty track is never a
  * silent one. The ordinary track, including one the rule quietly cleaned, reads exactly as before.
  */
-internal fun trackSubtitle(track: Track, is24HourClock: Boolean): String {
+internal fun trackSubtitle(track: Track, is24HourClock: Boolean, distanceUnit: com.zynergylabs.forager.app.domain.model.DistanceUnit): String {
     val pointCount = track.points.size
     val pointsText = if (pointCount == 1) "1 point" else "$pointCount points"
     val note = networkFixExclusionNote(track)

@@ -830,6 +830,8 @@ class TrackRecordingViewModel(
     /** A swipe on a finished track's Records row, or its Delete: see [TrackRecordingPendingDeletes.requestRemoveTrack]. */
     fun requestRemoveTrack(id: String) = pendingDeletes.requestRemoveTrack(id)
 
+    fun renameTrack(id: String, name: String?) = Unit // STUB
+
     /** The snackbar's Undo: see [TrackRecordingPendingDeletes.undoRemoveTrack]. */
     fun undoRemoveTrack(id: String) = pendingDeletes.undoRemoveTrack(id)
 

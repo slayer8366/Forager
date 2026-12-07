@@ -86,6 +86,10 @@ abstract class TrackDao {
     @Query("UPDATE tracks SET originWaypointId = :waypointId WHERE id = :id")
     abstract suspend fun updateOriginWaypointId(id: String, waypointId: String)
 
+    /** See [com.zynergylabs.forager.app.domain.TrackRepository.rename]. `NULL` clears the name. No schema change: the column is the one imported tracks fill. */
+    @Query("UPDATE tracks SET name = :name WHERE id = :id")
+    abstract suspend fun updateName(id: String, name: String?)
+
     @Query("DELETE FROM track_points WHERE trackId = :trackId")
     abstract suspend fun deletePointsForTrack(trackId: String)
 

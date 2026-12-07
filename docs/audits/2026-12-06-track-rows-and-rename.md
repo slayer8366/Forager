@@ -10,6 +10,12 @@ Each claim is **read** (file and line at `5ab4ed49f`), **searched** (a web searc
 **Outcome: stopped after this report.** Four paths are not clearly covered by the owner's rulings (section 9). Nothing is
 built until they are answered. Everything else below is ready to build as written.
 
+**Answered (RECORD -2309, the owner's words, 2026-12-06, verbatim choices):** Q1 **"Button in details sheet (Recommended)"**
+("Rename" beside Share and Delete, also while recording); Q2 **"All tracks (Recommended)"** (a blank name shows the start
+time); Q3 **"Approved as written"** for **"Couldn't rename track."** (both apps); Q4 **"Just 'recording' (Recommended)"**
+(figures after the track ends). The planner accepted the smaller choices in section 4 and the helper beside the ViewModel
+(section 5). Building per section 8.
+
 ## 1. Where the row's text comes from today (read)
 
 - The Tracks chip's list is `TrackExportList` (`app/.../ui/track/TrackExportPanel.kt:71`), called once, from

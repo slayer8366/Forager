@@ -114,6 +114,7 @@ internal const val RECORD_DETAILS_DIRECTIONS_TAG = "record-details-directions"
 internal const val RECORD_DETAILS_NAVIGATE_TAG = "record-details-navigate"
 internal const val RECORD_DETAILS_SHARE_TAG = "record-details-share"
 internal const val RECORD_DETAILS_DELETE_TAG = "record-details-delete"
+internal const val RECORD_DETAILS_RENAME_TAG = "record-details-rename"
 
 internal fun recordDetailsFieldTag(key: String): String = "record-details-field-$key"
 
