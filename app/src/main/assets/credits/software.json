@@ -296,6 +296,16 @@
       "note": "Ported into Forager's own code: the MGRS conversion (MgrsGrid.kt) copies its arithmetic (the hemisphere rule and the longitude bounds, from version 1.1.2). The library itself no longer ships."
     },
     {
+      "name": "NGA Color (color-java)",
+      "licence": "MIT",
+      "credit": [
+        "Copyright (c) 2022 National Geospatial-Intelligence Agency"
+      ],
+      "modules": [
+        "mil.nga:color"
+      ]
+    },
+    {
       "name": "NGA Simple Features (simple-features-java)",
       "licence": "MIT",
       "credit": [
