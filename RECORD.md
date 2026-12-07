@@ -38362,3 +38362,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-06, verbatim:** Forager-iOS RECORD -331's **"MGRS + landscape L before release"**; and "It's reset and ready to go. Full speed ahead! Don't worry about the weekly limit again, I have a free reset".
 **Dispatch:** prompts/preserved/2026-12-06-01-mgrs-shared.md.
 **Notes:** Written by the port's planner by hand. Next free ID -2306.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2306
+**Timestamp:** 2026-12-07T02:11:55Z
+**Continues:** 2026-09-28-2305
+**Title:** The MGRS move's pre-build; the owner: port NGA's conversion to shared Kotlin; MGRS digits always 0–9 on both phones
+**The pre-build:** `docs/audits/2026-12-06-shared-mgrs.md` on `shared-mgrs`, 123d7947b. D1: `MgrsConverter` calls NGA's Java library `mil.nga:mgrs` 2.1.3 (`MgrsConverter.kt:5-6`, `:56`); a trial move gave 6 `e:` lines; the dispatch's premise (edit the file's Java maths) was wrong. D2: `"%05d".format` follows the phone's locale; on JDK 21 Arabic-Indic, Persian, Devanagari, Bengali and Myanmar digits for ar, fa, mr, ne, bn, my (Android inferred); the strip's decimal degrees already pin `Locale.US` (-680).
+**The owner's words, 2026-12-06, verbatim choices:** D1 **"Port to shared Kotlin (Recommended)"** (NGA's conversion path ported into `:shared`, MIT; the Java library kept in `:app` as a test oracle proving byte-equal strings over a synthetic grid; rejected: "Each phone its own library", "Leave MGRS on Android"); D2 **"Always 0–9, both phones (Recommended)"** (MGRS in Western digits whatever the phone's language; Android's output changes on those languages, pinned by a test; rejected: "Keep phone's digits").
+**Notes:** Written by the port's planner by hand. Next free ID -2307.
