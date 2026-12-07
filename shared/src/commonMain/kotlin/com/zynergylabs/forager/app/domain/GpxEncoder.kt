@@ -1,17 +1,24 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.GpxDocument
-import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.domain.model.TrackPointRecord
 import com.zynergylabs.forager.app.domain.model.Waypoint
-import com.zynergylabs.forager.app.domain.model.WaypointDesignation
-import java.time.Instant
-import java.util.UUID
-import javax.xml.parsers.DocumentBuilderFactory
-import org.w3c.dom.Element
 
 /**
+ * Writes a [GpxDocument] as GPX 1.1 XML, in common code so both phones write the same file (dispatch 2026-12-07-01; the
+ * owner, Forager-iOS RECORD -348: "Shared writer + own printer (Recommended)"; Forager RECORD -2315: "One printer
+ * everywhere (Recommended)"). The reading half, which needs the JDK's XML parser, stays in `:app` as `GpxCodec.decode`;
+ * `GpxCodec.encode` calls this.
+ *
+ * Every `Double` and `Float` is written by [JavaNumberText] and every `<time>` by [IsoInstantText], which print what
+ * `Double.toString`, `Float.toString` and `java.time.Instant.toString` print on Java 19 and later, on any platform. Before
+ * the move these were the platform's own string templates and `Instant`: on Android 8 to 15 as shipped, ART printed some
+ * floats from 2^25 up and below 2^-26, and some doubles from 2^54 up, differently; no GPS fix reaches those values
+ * (docs/audits/2026-12-07-shared-gpx-delete.md, section 4).
+ *
+ * The rest of this comment is `GpxCodec`'s, as it stood before the split.
+ *
  * Encodes/decodes a [GpxDocument] as GPX 1.1 XML — the standard track-interchange format, so a
  * recorded track can leave this app (into a backcountry map app, a topographic mapping app, a GPS unit) and a GPX file from elsewhere
  * can come in. Pure Kotlin, no Android imports: `javax.xml.parsers`/`org.w3c.dom` are JDK APIs, not
@@ -45,7 +52,7 @@ import org.w3c.dom.Element
  * namespace serves both `<trk>`'s full-record extension and `<wpt>`'s (coder's call, since neither
  * shares fields with the other — one XML vocabulary for one app's data is simpler than two).
  */
-object GpxCodec {
+object GpxEncoder {
 
     /**
      * The `forager:` vocabulary's identifier. A namespace URI is an **identifier, not a fetchable
@@ -130,22 +137,22 @@ object GpxCodec {
     private fun encodeFullRecordPoint(record: TrackPointRecord): String = buildString {
         val point = record.point
         append("        <forager:point")
-        append(" lat=\"${point.lat}\"")
-        append(" lon=\"${point.lng}\"")
+        append(" lat=\"${JavaNumberText.ofDouble(point.lat)}\"")
+        append(" lon=\"${JavaNumberText.ofDouble(point.lng)}\"")
         append(" timeEpochMillis=\"${point.timestampEpochMillis}\"")
-        point.altitude?.let { append(" ele=\"$it\"") }
-        point.accuracyMeters?.let { append(" accuracyMeters=\"$it\"") }
-        point.speedMetersPerSecond?.let { append(" speedMetersPerSecond=\"$it\"") }
-        point.speedAccuracyMetersPerSecond?.let { append(" speedAccuracyMetersPerSecond=\"$it\"") }
+        point.altitude?.let { append(" ele=\"${JavaNumberText.ofDouble(it)}\"") }
+        point.accuracyMeters?.let { append(" accuracyMeters=\"${JavaNumberText.ofFloat(it)}\"") }
+        point.speedMetersPerSecond?.let { append(" speedMetersPerSecond=\"${JavaNumberText.ofFloat(it)}\"") }
+        point.speedAccuracyMetersPerSecond?.let { append(" speedAccuracyMetersPerSecond=\"${JavaNumberText.ofFloat(it)}\"") }
         append(" kept=\"${record.kept}\"")
         record.excludedByRule?.let { append(" excludedByRule=\"${escapeXml(it)}\"") }
         append("/>\n")
     }
 
     private fun encodeTrackPoint(point: TrackPoint): String = buildString {
-        append("      <trkpt lat=\"${point.lat}\" lon=\"${point.lng}\">\n")
-        point.altitude?.let { append("        <ele>$it</ele>\n") }
-        append("        <time>${Instant.ofEpochMilli(point.timestampEpochMillis)}</time>\n")
+        append("      <trkpt lat=\"${JavaNumberText.ofDouble(point.lat)}\" lon=\"${JavaNumberText.ofDouble(point.lng)}\">\n")
+        point.altitude?.let { append("        <ele>${JavaNumberText.ofDouble(it)}</ele>\n") }
+        append("        <time>${IsoInstantText.ofEpochMilli(point.timestampEpochMillis)}</time>\n")
         append("      </trkpt>\n")
     }
 
@@ -162,9 +169,9 @@ object GpxCodec {
      * that pattern individually — each still absent rather than empty when it is `null`.
      */
     private fun encodeWaypoint(waypoint: Waypoint): String = buildString {
-        append("  <wpt lat=\"${waypoint.lat}\" lon=\"${waypoint.lng}\">\n")
-        waypoint.altitude?.let { append("    <ele>$it</ele>\n") }
-        append("    <time>${Instant.ofEpochMilli(waypoint.createdAtEpochMillis)}</time>\n")
+        append("  <wpt lat=\"${JavaNumberText.ofDouble(waypoint.lat)}\" lon=\"${JavaNumberText.ofDouble(waypoint.lng)}\">\n")
+        waypoint.altitude?.let { append("    <ele>${JavaNumberText.ofDouble(it)}</ele>\n") }
+        append("    <time>${IsoInstantText.ofEpochMilli(waypoint.createdAtEpochMillis)}</time>\n")
         append("    <name>${escapeXml(waypoint.name)}</name>\n")
         if (waypoint.note.isNotBlank()) append("    <desc>${escapeXml(waypoint.note)}</desc>\n")
         append("    <extensions>\n")
@@ -174,122 +181,6 @@ object GpxCodec {
         append("/>\n")
         append("    </extensions>\n")
         append("  </wpt>\n")
-    }
-
-    fun decode(xml: String): GpxDocument {
-        val builder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-        val root = builder.parse(xml.byteInputStream()).documentElement
-
-        val trkElement = root.getElementsByTagName("trk").item(0) as? Element
-        val track = trkElement?.let { trk ->
-            val name = trk.getElementsByTagName("name").item(0)?.textContent
-            val points = trk.getElementsByTagName("trkpt").let { nodeList ->
-                (0 until nodeList.length).mapNotNull { i -> decodeTrackPoint(nodeList.item(i) as Element) }
-            }
-            Track(
-                id = UUID.randomUUID().toString(),
-                name = name,
-                startedAtEpochMillis = points.minOfOrNull { it.timestampEpochMillis } ?: 0L,
-                endedAtEpochMillis = points.maxOfOrNull { it.timestampEpochMillis },
-                points = points,
-            )
-        }
-        val fullRecordElement = trkElement?.getElementsByTagName("forager:fullRecord")?.item(0) as? Element
-
-        val waypoints = root.getElementsByTagName("wpt").let { nodeList ->
-            (0 until nodeList.length).mapNotNull { i -> decodeWaypoint(nodeList.item(i) as Element) }
-        }
-
-        return GpxDocument(
-            track = track,
-            waypoints = waypoints,
-            fullRecord = fullRecordElement?.let { decodeFullRecord(it) }.orEmpty(),
-            exclusionRules = fullRecordElement?.let { decodeExclusionRules(it) }.orEmpty(),
-        )
-    }
-
-    private fun decodeFullRecord(fullRecordElement: Element): List<TrackPointRecord> {
-        val pointNodes = fullRecordElement.getElementsByTagName("forager:point")
-        return (0 until pointNodes.length).mapNotNull { i -> decodeFullRecordPoint(pointNodes.item(i) as Element) }
-    }
-
-    /**
-     * The rule set **the file itself declares**, never the one this build applies: a file written
-     * before `rule` existed decodes to an empty list, which is the honest answer to "which rules
-     * produced these verdicts?" and the reason [GpxDocument.exclusionRules] does not default to
-     * [NETWORK_FIX_EXCLUSION_RULES]. Space-separated, matching what [encodeFullRecord] writes.
-     */
-    private fun decodeExclusionRules(fullRecordElement: Element): List<String> =
-        fullRecordElement.getAttribute("rule").split(' ').filter { it.isNotBlank() }
-
-    private fun decodeFullRecordPoint(element: Element): TrackPointRecord? {
-        val lat = element.getAttribute("lat").toDoubleOrNull() ?: return null
-        val lng = element.getAttribute("lon").toDoubleOrNull() ?: return null
-        val timestamp = element.getAttribute("timeEpochMillis").toLongOrNull() ?: return null
-        val kept = element.getAttribute("kept").toBooleanVerdictOrNull() ?: return null
-        return TrackPointRecord(
-            point = TrackPoint(
-                lat = lat,
-                lng = lng,
-                altitude = element.getAttribute("ele").toDoubleOrNull(),
-                accuracyMeters = element.getAttribute("accuracyMeters").toFloatOrNull(),
-                timestampEpochMillis = timestamp,
-                speedMetersPerSecond = element.getAttribute("speedMetersPerSecond").toFloatOrNull(),
-                speedAccuracyMetersPerSecond = element.getAttribute("speedAccuracyMetersPerSecond").toFloatOrNull(),
-            ),
-            kept = kept,
-            excludedByRule = element.getAttribute("excludedByRule").ifBlank { null },
-        )
-    }
-
-    private fun decodeTrackPoint(element: Element): TrackPoint? {
-        val lat = element.getAttribute("lat").toDoubleOrNull() ?: return null
-        val lng = element.getAttribute("lon").toDoubleOrNull() ?: return null
-        val timestamp = element.firstChildTextOrNull("time")?.let { runCatching { Instant.parse(it) }.getOrNull() }
-            ?: return null
-        val altitude = element.firstChildTextOrNull("ele")?.toDoubleOrNull()
-        return TrackPoint(
-            lat = lat,
-            lng = lng,
-            altitude = altitude,
-            accuracyMeters = null,
-            timestampEpochMillis = timestamp.toEpochMilli(),
-        )
-    }
-
-    private fun decodeWaypoint(element: Element): Waypoint? {
-        val lat = element.getAttribute("lat").toDoubleOrNull() ?: return null
-        val lng = element.getAttribute("lon").toDoubleOrNull() ?: return null
-        val name = element.firstChildTextOrNull("name") ?: return null
-        val timestamp = element.firstChildTextOrNull("time")?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        val altitude = element.firstChildTextOrNull("ele")?.toDoubleOrNull()
-        val extension = element.getElementsByTagName("forager:waypoint").item(0) as? Element
-        val trackId = extension?.getAttribute("trackId")?.ifBlank { null }
-        val designation = extension?.getAttribute("designation")?.ifBlank { null }
-            ?.let { runCatching { WaypointDesignation.valueOf(it) }.getOrNull() }
-        return Waypoint(
-            // A GPX file from elsewhere, or one this app wrote before the id was exported, carries
-            // no id to restore — a fresh one, exactly as every decoded waypoint got before this.
-            id = extension?.getAttribute("id")?.ifBlank { null } ?: UUID.randomUUID().toString(),
-            lat = lat,
-            lng = lng,
-            altitude = altitude,
-            name = name,
-            note = element.firstChildTextOrNull("desc") ?: "",
-            createdAtEpochMillis = timestamp?.toEpochMilli() ?: 0L,
-            trackId = trackId,
-            designation = designation,
-        )
-    }
-
-    private fun Element.firstChildTextOrNull(tagName: String): String? =
-        getElementsByTagName(tagName).item(0)?.textContent
-
-    /** `element.getAttribute(...)` returns `""`, never `null`, when the attribute is absent — that reads as "no verdict", not "false". */
-    private fun String.toBooleanVerdictOrNull(): Boolean? = when (this) {
-        "true" -> true
-        "false" -> false
-        else -> null
     }
 
     private fun escapeXml(text: String): String = text

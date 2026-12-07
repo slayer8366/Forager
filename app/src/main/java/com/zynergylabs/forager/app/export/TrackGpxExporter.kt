@@ -5,6 +5,7 @@ import android.util.Log
 import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.GpxCodec
 import com.zynergylabs.forager.app.domain.NETWORK_FIX_EXCLUSION_RULES
+import com.zynergylabs.forager.app.domain.gpxExportFileName
 import com.zynergylabs.forager.app.domain.model.GpxDocument
 import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.TrackPointRecord
@@ -14,7 +15,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * Writes a recorded [Track] out as a GPX file, the missing "write it somewhere shareable" half of
@@ -92,16 +92,12 @@ class TrackGpxExporter(
         return deleted
     }
 
-    private fun fileNameFor(track: Track): String {
-        val timestamp = FILE_NAME_FORMAT.format(
-            Instant.ofEpochMilli(track.startedAtEpochMillis).atZone(ZoneId.systemDefault()),
-        )
-        return "forager-track-$timestamp.gpx"
-    }
+    /** The shared rule ([gpxExportFileName], dispatch 2026-12-07-01), with this phone's zone offset at the track's start. */
+    private fun fileNameFor(track: Track): String =
+        gpxExportFileName(track.startedAtEpochMillis) { ZoneId.systemDefault().rules.getOffset(Instant.ofEpochMilli(it)).totalSeconds }
 
     companion object {
         private const val TAG = "TrackGpxExporter"
-        private val FILE_NAME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")
 
         /** An export older than this is deleted: one hour (F5; the planner's reading, told to the owner). */
         private const val STALE_EXPORT_AGE_MILLIS = 60 * 60 * 1000L
