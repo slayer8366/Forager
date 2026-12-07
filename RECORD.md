@@ -38477,3 +38477,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-07, verbatim choice:** **"One printer everywhere (Recommended)"** (every phone and the iPhone write the same bytes; older Androids change only in ranges GPS never produces; rejected: "Android keeps its own").
 **The planner's ruling (Q2):** `TrackPathCodec` and `RoomKeptTrackPathRepository` move with `DeleteTrackUseCase` (`java.nio.ByteBuffer` replaced by hand-written big-endian bytes, proven byte-equal), so both phones run one repository and backups carry the same bytes both ways. The coder's proposals stand: the decoder stays in `:app` (Java's XML parser); `GpxCodec.encode` calls the moved `GpxEncoder`; the file name takes a platform UTC-offset function; two stability lines.
 **Notes:** Written by the port's planner by hand. Next free ID -2316.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2316
+**Timestamp:** 2026-12-07T12:35:36Z
+**Continues:** 2026-09-28-2315
+**Title:** The GPX writer and delete-track move built and reviewed, nothing blocking; the owner: fix S1 and S2, then merge
+**Built (`shared-gpx-delete`):** c99de1f8c rulings; 527b15167 golden documents of today's `GpxCodec.encode` (run 47804914733 green); d413781e9 tests first (47805895140, red at compile); 4daf40815 renames only; fdb5551f0 edits (`GpxEncoder` with `JavaNumberText` and `IsoInstantText`; `GpxCodec` decoder in `:app`, `encode` delegating; `TrackPathCodec` without `ByteBuffer`; `gpxExportFileName`); bb4d7fb66 vectors (29,800 numbers, 1,516 times, 1,256 names); cef64118f the pin (`:shared` a7273ffb58105f257e01a7981f4cd32bccaa9337), run 47810743811 green (7,789 rows; 194 modules verified); plants `shared-gpx-delete-revert` ea8f9bdcc run 47806006066, 13 reds as predicted. Expected GPX goldens are `.xml` (`.gitignore` forbids `*.gpx`).
+**The review:** `docs/audits/2026-12-07-shared-gpx-delete-review.md` on `review-gpx-delete`, b83d2738b, a different model. Blocking none; no copying of OpenJDK (zero shared 10-token runs; a different algorithm); the reviewer's own 46,000,000-value fuzz and a Kotlin/Native (Linux) run over the vectors found no difference. S1: the report claims a metadata compile CI didn't show (run locally by the reviewer, green); S2: no planted red for `ExactNatural`, `gpxExportFileName` or XML escaping. Notes: an unreachable two-digit tie branch; `GpxEncoder`'s KDoc stale.
+**The owner's words, 2026-12-07, verbatim choice:** **"Fix S1, S2, then merge (Recommended)"** (rejected: "Fix S1 only, merge", "Merge now").
+**Notes:** Written by the port's planner by hand. Next free ID -2317.
