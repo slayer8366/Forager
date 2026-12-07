@@ -38443,3 +38443,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** 2dc120833 run 47749086870 green (7,778 rows); PR #533's checks all eight green; trial merge clean.
 **The merge:** PR #533, merge commit 959cb67b3 on pre-main; branch kept. `pre-main:shared` = 236cfc2abf3ac36dfac0ec1ccff9cbea5da8f4ee. For Forager-iOS: pin it, show the golden file byte-equal on the simulator (-2311), and carry NGA's three credits.
 **Notes:** Written by the port's planner by hand. Next free ID -2313.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2313
+**Timestamp:** 2026-12-07T10:11:18Z
+**Continues:** 2026-09-28-2312
+**Title:** The polar-night evening line's words, approved for both apps
+**Source:** Forager-iOS RECORD -346; Android's coder had used the words unruled.
+**The owner's words, 2026-12-07, verbatim choice:** **"\"Sun stays down today\" (Recommended)"** (both phones).
+**Notes:** Written by the port's planner by hand. Next free ID -2314.
