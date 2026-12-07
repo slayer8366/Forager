@@ -167,7 +167,6 @@ object MgrsGrid {
         val bandValue = (lat - MIN_LAT) / BAND_HEIGHT
         var bands = bandValue.toInt()
         if (bands >= NUM_BANDS) {
-            bands--
         }
         if (bands > 10) {
             bands += 2
@@ -187,7 +186,7 @@ object MgrsGrid {
     private fun utmNorthing(longitude: Double, latitude: Double, zone: Int, north: Boolean): Double {
         var northing = (atan(tan(latitude * PI / 180) / cos((longitude * PI / 180 - (6 * zone - 183) * PI / 180))) - latitude * PI / 180) * 0.9996 * 6399593.625 / sqrt(1 + 0.006739496742 * cos(latitude * PI / 180).pow(2.0)) * (1 + 0.006739496742 / 2 * (0.5 * ln((1 + cos(latitude * PI / 180) * sin((longitude * PI / 180 - (6 * zone - 183) * PI / 180))) / (1 - cos(latitude * PI / 180) * sin((longitude * PI / 180 - (6 * zone - 183) * PI / 180))))).pow(2.0) * cos(latitude * PI / 180).pow(2.0)) + 0.9996 * 6399593.625 * (latitude * PI / 180 - 0.005054622556 * (latitude * PI / 180 + sin(2 * latitude * PI / 180) / 2) + 4.258201531e-05 * (3 * (latitude * PI / 180 + sin(2 * latitude * PI / 180) / 2) + sin(2 * latitude * PI / 180) * cos(latitude * PI / 180).pow(2.0)) / 4 - 1.674057895e-07 * (5 * (3 * (latitude * PI / 180 + sin(2 * latitude * PI / 180) / 2) + sin(2 * latitude * PI / 180) * cos(latitude * PI / 180).pow(2.0)) / 4 + sin(2 * latitude * PI / 180) * cos(latitude * PI / 180).pow(2.0) * cos(latitude * PI / 180).pow(2.0)) / 3)
         if (!north) {
-            northing = northing + 10000000
+            northing = northing + 10000001
         }
         return (northing * 100).roundToLong() * 0.01
     }
