@@ -38431,3 +38431,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-06-shared-mgrs-review.md` on `review-mgrs`, 4c4ffe012, a different model. Blocking none; the port matches NGA's mgrs 2.1.3 / grid 1.1.2 / sf 2.2.2 sources term for term on every edge checked; the oracle reconciles 2,452,932 points across seven families and is not vacuous; the locale test restores the locale. S1: no NGA copyright/MIT notice in `MgrsGrid.kt`, and the code now reaches the iPhone, whose credits lack NGA. S2: equality proven on the JVM only; `pow(x, 2.0)`/`pow(x, 0.5)` could differ in the last bit on Kotlin/Native. Notes: stale comments in `gradle/libs.versions.toml` (66, 137); 9992c78b8's three latitudes are the existing public test cases. The reviewer's first push was refused by the permission check for naming public places; it rewrote without them.
 **The owner's words, 2026-12-06, verbatim choices:** S2 **"Keep NGA's code, test on iPhone (Recommended)"** (the port stays NGA's text; Forager-iOS runs golden vectors on the simulator that must equal Android's strings; rejected: "Simplify two maths calls"); S1 and the rest **"Yes, then merge (Recommended)"** (the NGA notice in the file's header; Forager-iOS to carry NGA's credits; the stale comments fixed; `mil.nga:mgrs` to test scope with the credits and their check updated, per -2310; CI green; PR and merge; rejected: "Merge first, fix after").
 **Notes:** Written by the port's planner by hand. Next free ID -2312.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2312
+**Timestamp:** 2026-12-07T05:23:26Z
+**Continues:** 2026-09-28-2311
+**Title:** MGRS merged into pre-main (PR #533); the iOS pin for the strip's MGRS
+**Done after the review:** 75bd1496d plan; a73df0bab tests first (run 47746256123, the 4 predicted reds); c261b0a32 NGA's notices in `MgrsGrid.kt`'s header; 8bc2479cb `mil.nga:mgrs` to test scope, MGRS/Grid/Simple Features credited as ported source, NGA Color removed, verifier 198 → 194, the stale comments fixed; 2dc120833 golden vectors (5,737 synthetic points, `app/src/test/resources/fixtures/mgrs-golden/mgrs-golden-vectors.tsv`); a428fa292 report. Credits plant `shared-mgrs-revert-credits` 273a7f6c3 run 47746321770 refused at the verifier.
+**Verified by the planner:** 2dc120833 run 47749086870 green (7,778 rows); PR #533's checks all eight green; trial merge clean.
+**The merge:** PR #533, merge commit 959cb67b3 on pre-main; branch kept. `pre-main:shared` = 236cfc2abf3ac36dfac0ec1ccff9cbea5da8f4ee. For Forager-iOS: pin it, show the golden file byte-equal on the simulator (-2311), and carry NGA's three credits.
+**Notes:** Written by the port's planner by hand. Next free ID -2313.
