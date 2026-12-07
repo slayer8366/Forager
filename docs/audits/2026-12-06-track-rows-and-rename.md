@@ -190,3 +190,48 @@ order-sensitive code moves. No MGRS file is touched.
 - Prior art for Android is two searches and the iOS designer's survey, not a hands-on check of the apps.
 - Section 7's TalkBack reading and every visual result need a phone; screenshots light and dark come with the build.
 - The wiring list in section 5 is from `grep -l onDeleteTrack`, not a trace of each path.
+
+## 11. The build (after RECORD -2309)
+
+**Commits on `records-track-rows-rename`:** `68d247b57` (the answers recorded; the tests with stubs only), `e08036861` (the
+build), `8a6710dd3` (three more asserts that pinned "N points", rewritten). Planted control: `c2fe805e0` on
+`records-track-rows-rename-revert`, `8a6710dd3` plus two lines (the diff against the head is those two lines).
+
+**What was built, as the report said, with these differences:**
+- The recording row reads "recording" alone (Q4); the row's figures and the tiles' come from one function,
+  `trackDistanceAndTime` (`ui/track/TrackRowFigures.kt`), with `trackSubtitle` moved there from `TrackExportPanel.kt`.
+- Rename is an outlined button first in the sheet's action row, with the Edit icon; the row is now a `FlowRow`
+  (`RecordDetailsParts.kt`, used only by the track sheet) so three buttons wrap on a 360 dp phone instead of squeezing the last.
+- The prompt is a plain `Dialog` shaped as `WaypointNameDialog` (`ui/track/TrackRenameDialog.kt`); its field takes focus with
+  the name selected. The map bubble's details sheet (`MapBubbleLayer.kt:196`) passes no rename, as it passes no Delete.
+- `TrackRecordingViewModel.kt` grew by 13 lines (860 to 873): the helper's construction and one delegating function.
+- **Not in section 8 and found by CI:** my pre-build search missed three asserts pinning "N points"
+  (`AvailabilityScreenSettingsPanelTest.kt:519`, `:592`; `GpxImportRecordsTest.kt:230`, `:231`). Run 47745231263's Street-map
+  job failed them; `8a6710dd3` rewrites each to the new form, each case kept.
+- The two tests first written on `createComposeRule` failed the red run on "Unable to resolve activity", not on the change;
+  they now use `TrackDeleteTest`'s host-activity rule.
+
+**Runs.**
+
+| What | Commit | Run | Result |
+|---|---|---|---|
+| Red run, filtered to the six classes | `68d247b57` | 47744245399 | 35 tests, 26 failed: the predictions exactly (8 of 9 `TrackExportSubtitleTest`, the emptied-track case green; the Records case of `NetworkFixExclusionPerConsumerTest`; `RenameTrackUseCaseTest` trimmed and blank; all 4 `RoomTrackRepositoryRenameTest`; all 10 `TrackRenameTest`), plus `TrackRenameDialogTest` red for the wrong reason (above). The run reads "cancelled": my next dispatch on the same branch cancelled its other jobs after its test job had finished. |
+| Head, full suite | `e08036861` | 47745231263 | Street-map job: 7740 tests, 3 failed (the three asserts above). "Build, test, publish APK" never reached tests: Gradle could not resolve the `org.jetbrains.kotlin.android` 2.4.21 plugin. |
+| **Head, full suite** | **`8a6710dd3`** | **47748203612** | **Street-map job (every unit test with the Street map deleted): 1175 suites, 7764 tests, 0 failures, 24 skipped. Lint, release-compile (attempt 1 failed the same way, see below), tile Worker, route cutter, map styles: green.** "Build, test, publish APK" and "Release compiles" failed at the same plugin lookup on attempt 1 and again on attempt 2 (rerun of failed jobs only). |
+| **Planted control** | **`c2fe805e0`** | **47748250527** | **Street-map job: "7740 tests completed, 8 failed": exactly the 8 named before the run** (`RenameTrackUseCaseTest` trimmed and blank; `TrackRenameTest` Save-trims, cleared-name, imported-cleared; `TrackExportSubtitleTest` recording-alone; `NetworkFixExclusionPerConsumerTest` Records; `AvailabilityScreenSettingsPanelTest` recording row). No `e:` lines. Its "Build, test" job hit the same plugin lookup. |
+
+**Stopped on CI (the rule: two failed attempts on one symptom).** The "Build, test, publish APK" job failed at Gradle's plugin
+resolution four times from 03:52Z (runs 47745231263, 47748203612 twice, 47748250527), with "could not resolve plugin artifact
+'org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.4.21'" and a cold Gradle cache ("Cache not
+found"). The same artifact answered 200 from the plugin portal and Maven Central when I checked, and the red run's same job at
+03:42Z resolved it. Nothing on this branch touches a Gradle file. So the head's main job, and with it the uploaded test report
+and the screenshots, are **not yet seen green**. The Street-map job ran the same unit suite on the same head and passed.
+
+**Screenshots: not produced yet.** `TrackRowsRenameScreenshotTest` (six: the rows, the sheet with Rename, the prompt, each
+light and dark) writes to `build/test-results/testDebugUnitTest/track-rows-rename/`, which only the main job uploads. It
+passed in the Street-map job (it asserts only that each file was written); the pictures need one green main-job run.
+
+**Needs a phone:** the sheet's three buttons on a real 360 dp phone at the default and largest font (the wrap); the prompt's
+keyboard and focus; TalkBack on "6.2 km · 2 h 10 min" and on the Rename button; a failed rename's line sits above the list,
+under the open sheet (as a failed delete's does), so on a phone the walker sees the unchanged title first and the line only
+when the sheet closes. Robolectric draws no keyboard, no insets and no sheet window.
