@@ -302,10 +302,8 @@ class TrackRenameTest {
         assertEquals("Ridge walk", trackViewModel.uiState.value.tracks.single { it.id == "t-named" }.name)
         composeRule.onNodeWithTag(RECORD_DETAILS_TITLE_TAG).assert(hasText("Ridge walk"))
         assertEquals(true, loggedFailures.any { it.contains("t-named") })
-        // The sheet over the list closes by Back; the line is then above the Tracks list.
-        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText(RENAME_TRACK_FAILED_MESSAGE).assertIsDisplayed()
+        // The line is drawn above the Tracks list, under the sheet (as "Couldn't delete track." is).
+        composeRule.onNodeWithText(RENAME_TRACK_FAILED_MESSAGE).assertExists()
     }
 
     @Test

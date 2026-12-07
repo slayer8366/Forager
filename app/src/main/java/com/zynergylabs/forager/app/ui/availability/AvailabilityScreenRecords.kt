@@ -32,6 +32,8 @@ data class AvailabilityScreenRecords(
     val onDeleteWaypoint: (String) -> Unit = {},
     /** Part 2 follow-ups F1 item 5 (owner "Option A"): a finished track's swipe or details Delete asks for a pending delete with Undo; `null` (the default) leaves tracks without a delete. */
     val onDeleteTrack: ((String) -> Unit)? = null,
+    /** Dispatch 2026-12-06-02: a track's Rename in its details sheet, given its id and the typed name; `null` offers none. */
+    val onRenameTrack: ((String, String?) -> Unit)? = null,
     /** Set when a committed track delete failed and the track is back; shown above the Tracks list. */
     val tracksErrorMessage: String? = null,
     /**

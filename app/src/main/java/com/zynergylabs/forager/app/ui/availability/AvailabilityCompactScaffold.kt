@@ -321,6 +321,7 @@ internal fun CompactMainScaffold(
         val onDeleteWaypoint: (String) -> Unit = records.onDeleteWaypoint
         // Part 2 follow-ups F1 item 5 (owner "Option A"): a finished track's swipe or details Delete asks for a pending delete with Undo; `null` (the default) leaves tracks without a delete.
         val onDeleteTrack: ((String) -> Unit)? = records.onDeleteTrack
+        val onRenameTrack: ((String, String?) -> Unit)? = records.onRenameTrack
         // Set when a committed track delete failed and the track is back; shown above the Tracks list.
         val tracksErrorMessage: String? = records.tracksErrorMessage
         // AvailabilityScreenSearchInputs.
@@ -1352,6 +1353,7 @@ internal fun CompactMainScaffold(
                                 waypointsErrorMessage = waypointsErrorMessage,
                                 onDeleteWaypoint = onDeleteWaypoint,
                                 onDeleteTrack = onDeleteTrack,
+                                onRenameTrack = onRenameTrack,
                                 tracksErrorMessage = tracksErrorMessage,
                                 waypointEntryReferenceCounts = waypointEntryReferenceCounts,
                                 pendingDestination = pendingJournalDestination(),

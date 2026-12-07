@@ -3,10 +3,17 @@ package com.zynergylabs.forager.app.ui.track
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextReplacement
+import android.app.Application
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.robolectric.Shadows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,8 +27,18 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class TrackRenameDialogTest {
 
+    private val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    /** Robolectric's package manager does not know the test's host activity until it is declared (as TrackDeleteTest does). */
+    private val declareHostActivity = object : ExternalResource() {
+        override fun before() {
+            val app = ApplicationProvider.getApplicationContext<Application>()
+            Shadows.shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        }
+    }
+
     @get:Rule
-    val composeRule = createComposeRule()
+    val rules: RuleChain = RuleChain.outerRule(declareHostActivity).around(composeRule)
 
     @Test
     fun `typed text survives a rotation`() {

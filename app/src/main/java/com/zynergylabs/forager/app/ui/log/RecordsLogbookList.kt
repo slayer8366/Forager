@@ -181,7 +181,7 @@ internal fun RecordsLogbookList(
                                 detailsName = trackTitle(record.track, is24HourClock()),
                                 onClick = onOpenDetails?.let { open -> { open(RecordDetailsTarget.TrackDetails(record.track.id)) } },
                             ) {
-                                TrackExportRow(track = record.track, waypoints = waypoints, getFullRecord = getFullRecord)
+                                TrackExportRow(track = record.track, distanceUnit = distanceUnit, waypoints = waypoints, getFullRecord = getFullRecord)
                             }
                         }
                         // Never a track that is still recording: it gets the plain row, no swipe.

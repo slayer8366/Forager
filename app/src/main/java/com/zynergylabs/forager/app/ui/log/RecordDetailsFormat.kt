@@ -8,8 +8,8 @@ import androidx.compose.ui.unit.dp
 import com.zynergylabs.forager.app.domain.ComputeTrackStatisticsUseCase
 import com.zynergylabs.forager.app.domain.model.DistanceUnit
 import com.zynergylabs.forager.app.domain.model.Track
-import com.zynergylabs.forager.app.domain.model.formatDistanceMeters
 import com.zynergylabs.forager.app.ui.track.NO_TIMES_IN_FILE
+import com.zynergylabs.forager.app.ui.track.trackDistanceAndTime
 import com.zynergylabs.forager.app.domain.HeightProfile
 import com.zynergylabs.forager.app.domain.heightProfileOf
 import com.zynergylabs.forager.app.domain.trackMovingSpeedMetersPerSecond
@@ -58,9 +58,11 @@ internal fun formatTrackDuration(durationMillis: Long): String {
 internal fun trackSheetTiles(track: Track, stats: TrackStatistics, distanceUnit: DistanceUnit): List<Pair<String, String>> {
     val unitSystem = UnitSystem.forDistanceUnit(distanceUnit)
     val noTimes = track.importedWithoutTimes
+    // Distance and Time from the one function the Records row reads too (dispatch 2026-12-06-02), so the two cannot differ.
+    val (distance, time) = trackDistanceAndTime(track, stats, distanceUnit)
     return listOf(
-        TILE_DISTANCE to formatDistanceMeters(stats.distanceMeters, distanceUnit),
-        TRACK_TILE_TIME to if (noTimes) NO_TIMES_IN_FILE else formatTimeSpan(stats.durationMillis),
+        TILE_DISTANCE to distance,
+        TRACK_TILE_TIME to time,
         TILE_CLIMB to (stats.elevationGainMeters?.let { formatWholeLength(it, unitSystem) } ?: CLIMB_NOT_RECORDED),
         TRACK_TILE_DESCENT to (stats.elevationLossMeters?.let { formatWholeLength(it, unitSystem) } ?: CLIMB_NOT_RECORDED),
         TRACK_TILE_MOVING_SPEED to when {

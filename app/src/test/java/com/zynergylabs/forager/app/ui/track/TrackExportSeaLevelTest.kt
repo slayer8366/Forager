@@ -73,7 +73,7 @@ class TrackExportSeaLevelTest {
         val record = points.map { TrackPointRecord(it, kept = true) }
         composeRule.setContent {
             CompositionLocalProvider(LocalSeaLevelConverter provides converter) {
-                ForagerTheme { TrackExportRow(track = track, waypoints = listOf(waypoint), getFullRecord = { Result.success(record) }) }
+                ForagerTheme { TrackExportRow(track = track, distanceUnit = com.zynergylabs.forager.app.domain.model.DistanceUnit.KILOMETERS, waypoints = listOf(waypoint), getFullRecord = { Result.success(record) }) }
             }
         }
         composeRule.onNodeWithTag("share-track-T1").performTouchInput { click(center) }

@@ -93,6 +93,8 @@ internal fun RecordDetailsSheet(
     plannedTrips: List<PlannedTrip> = emptyList(),
     /** Dispatch 2026-11-05-05 (A8): a trip's "Navigate", given its id; `null` offers none, and so no Directions (C1). */
     onNavigateToTrip: ((String) -> Unit)? = null,
+    /** Dispatch 2026-12-06-02: a track's Rename, given its id and the typed name; `null` offers none (the map bubble's sheet). */
+    onRenameTrack: ((String, String?) -> Unit)? = null,
 ) {
     // One sheet per target, so a target opened in this one's place gets a sheet of its own, shown fresh:
     // the sheet Back has just hidden is not reused (its state is hidden, and it would stay so).
@@ -100,7 +102,7 @@ internal fun RecordDetailsSheet(
         RecordDetailsSheetFor(
             target, waypoints, tracks, offlineRegions, waypointEntryReferenceCounts, distanceUnit, nowEpochMillis,
             staleThresholdDays, getFullRecord, onDeleteTrack, onDismiss, overMap, onNavigateToWaypoint, onOpenDetails,
-            plannedTrips, onNavigateToTrip,
+            plannedTrips, onNavigateToTrip, onRenameTrack,
         )
     }
 }
@@ -124,6 +126,7 @@ private fun RecordDetailsSheetFor(
     onOpenDetails: ((RecordDetailsTarget) -> Unit)?,
     plannedTrips: List<PlannedTrip>,
     onNavigateToTrip: ((String) -> Unit)?,
+    onRenameTrack: ((String, String?) -> Unit)?,
 ) {
     val waypoint = (target as? RecordDetailsTarget.WaypointDetails)?.let { t -> waypoints.firstOrNull { it.id == t.id } }
     val track = (target as? RecordDetailsTarget.TrackDetails)?.let { t -> tracks.firstOrNull { it.id == t.id } }
@@ -180,6 +183,7 @@ private fun RecordDetailsSheetFor(
                 onNavigateToWaypoint = onNavigateToWaypoint,
                 onOpenDetails = onOpenDetails,
                 overMap = overMap,
+                onRenameTrack = onRenameTrack,
             )
         }
     }
@@ -204,6 +208,7 @@ private fun RecordDetailsBody(
     onNavigateToWaypoint: ((String) -> Unit)?,
     onOpenDetails: ((RecordDetailsTarget) -> Unit)?,
     overMap: Boolean,
+    onRenameTrack: ((String, String?) -> Unit)?,
 ) {
     when {
         waypoint != null -> WaypointDetails(waypoint, tracks, waypointEntryReferenceCounts, onNavigateToWaypoint)
@@ -215,6 +220,7 @@ private fun RecordDetailsBody(
             onDeleteTrack,
             onOpenWaypoint = onOpenDetails?.let { open -> { id: String -> open(RecordDetailsTarget.WaypointDetails(id, fromTrackId = track.id)) } },
             overMap = overMap,
+            onRenameTrack = onRenameTrack,
         )
         region != null -> OfflineRegionDetails(region, distanceUnit, nowEpochMillis, staleThresholdDays)
         trip != null -> TripDetails(trip, onNavigateToTrip)

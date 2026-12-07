@@ -740,6 +740,7 @@ class MainActivity : ComponentActivity() {
                         // pending delete, and never for a track that is still recording.
                         tracks = trackUiState.visibleTracks,
                         onDeleteTrack = trackRecordingViewModel::requestRemoveTrack,
+                        onRenameTrack = trackRecordingViewModel::renameTrack,
                         tracksErrorMessage = trackUiState.tracksErrorMessage,
                         onTracksOpened = trackRecordingViewModel::loadTracks,
                         getFullRecord = trackRecordingViewModel::getFullRecord,

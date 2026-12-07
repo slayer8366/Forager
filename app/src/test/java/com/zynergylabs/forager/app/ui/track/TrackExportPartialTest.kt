@@ -79,7 +79,7 @@ class TrackExportPartialTest {
 
     private fun share(getFullRecord: suspend (String) -> Result<List<TrackPointRecord>>) {
         composeRule.setContent {
-            ForagerTheme { TrackExportRow(track = track, waypoints = emptyList(), getFullRecord = getFullRecord) }
+            ForagerTheme { TrackExportRow(track = track, distanceUnit = com.zynergylabs.forager.app.domain.model.DistanceUnit.KILOMETERS, waypoints = emptyList(), getFullRecord = getFullRecord) }
         }
         composeRule.onNodeWithTag("share-track-T1").performTouchInput { click(center) }
     }

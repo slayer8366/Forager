@@ -125,6 +125,10 @@ internal fun RecordsTab(
     onDeleteTrack: ((String) -> Unit)? = null,
     /** Set when a committed track delete failed and the track is back ([TrackRecordingUiState.tracksErrorMessage]); shown above the Tracks chip's list. */
     tracksErrorMessage: String? = null,
+    /**
+     * Dispatch 2026-12-06-02 (the owner, RECORD -2309: "Button in details sheet"): a track's Rename in its details sheet, given
+     * its id and the typed name; `MainActivity` wires it to `TrackRecordingViewModel.renameTrack`. `null` offers none.
+     */
     onRenameTrack: ((String, String?) -> Unit)? = null,
     /** GPX full-record export dispatch — see [TrackExportList]'s own doc comment. Defaults empty/no-op so no other caller of this tab changes. */
     getFullRecord: suspend (String) -> Result<List<TrackPointRecord>> = { Result.success(emptyList()) },
@@ -416,6 +420,7 @@ internal fun RecordsTab(
                 }
                 TrackExportList(
                     tracks = tracks,
+                    distanceUnit = distanceUnit,
                     waypoints = waypoints,
                     getFullRecord = getFullRecord,
                     modifier = Modifier.weight(1f),
@@ -449,6 +454,7 @@ internal fun RecordsTab(
             staleThresholdDays = availabilityUiState.offlineStaleThresholdDays,
             getFullRecord = getFullRecord,
             onDeleteTrack = onDeleteTrack,
+            onRenameTrack = onRenameTrack,
             onDismiss = { detailsTarget = null },
             // Dispatch -616: a walk's waypoint opens in the sheet's place, and Back from it returns to the walk.
             onOpenDetails = { next -> detailsTarget = next },
