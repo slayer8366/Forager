@@ -38454,3 +38454,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Source:** Forager-iOS RECORD -346; Android's coder had used the words unruled.
 **The owner's words, 2026-12-07, verbatim choice:** **"\"Sun stays down today\" (Recommended)"** (both phones).
 **Notes:** Written by the port's planner by hand. Next free ID -2314.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2314
+**Timestamp:** 2026-12-07T10:15:09Z
+**Continues:** 2026-09-28-2313
+**Title:** The GPX writer and delete-track into `:shared`, with one number printer, for the iPhone's Journal
+**Source:** Forager-iOS RECORD -348: the owner's **"Shared writer + own printer (Recommended)"** and **"No heights for now (Recommended)"**; the planner's ruling to move delete-track in the same piece.
+**Dispatch:** prompts/preserved/2026-12-07-01-gpx-and-delete-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2315.
