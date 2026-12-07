@@ -262,3 +262,77 @@ them, the owner's own first:
 proved), so iOS runs the same Room repository; or move only `DeleteTrackUseCase` and the `KeptTrackPathRepository`
 interface and leave the Room implementation and the codec in `:app` (no edit; iOS writes its own implementation, whose
 blob bytes must then match Android's for backups both ways).
+
+# The answers, and the build
+
+## 10. The rulings, the plan and the prediction
+
+Relayed by the planner (Forager RECORD -2315), verbatim where they are the owner's:
+- **Q1, the owner: "One printer everywhere (Recommended)".** `JavaNumberText`, written from the Java 21 specification and
+  not from OpenJDK's source, on both phones. Android's file changes only in the ranges section 4.1 names (no GPS fix
+  reaches them), on older phones; this report states it.
+- **Q2, the planner's ruling:** `TrackPathCodec` and `RoomKeptTrackPathRepository` move with `DeleteTrackUseCase`, the
+  `ByteBuffer` replaced by hand-written big-endian bytes proved byte-equal over a large set.
+- Accepted as proposed: the decoder stays in `:app`; `GpxCodec.encode` delegates to `GpxEncoder`; the platform's
+  UTC-offset function for the file name; the two stability lines.
+
+Further instructions: tests first, marked so a later dispatch does not cancel them; renames apart from edits; the golden
+file for Forager-iOS; planted controls on `shared-gpx-delete-revert`; CI green; the new `HEAD:shared`;
+`--max-workers=8`. The four probe AVDs may go when done; the SDK images stay.
+
+### The commits, in order
+
+1. This section, alone.
+2. **Test first, A: the golden documents of today's writer.** `GpxGoldenDocuments.kt` (seven synthetic documents and
+   the text form of their inputs), `GpxGoldenDocumentsTest.kt` (three cases) and the eight files under
+   `app/src/test/resources/fixtures/gpx-golden/` written by `GpxCodec.encode` **as it stands at 959cb67b3**, with a
+   `.gitattributes` there (`* -text`, so no checkout ever rewrites a line ending; one document holds a carriage return).
+   This is the dispatch's "golden file of today's output": the same files must still pass after the move.
+3. **Test first, B: the new functions' tests,** naming functions that do not exist yet: `JavaNumberTextTest`,
+   `IsoInstantTextTest`, `GpxExportFileNameTest`, `GpxGoldenVectorsTest` (without its three files), and
+   `TrackPathCodecBytesTest` (which compiles today, against the `ByteBuffer` codec, and passes).
+4. **Renames only** (`git mv`, no content change; this commit does not compile and is not run):
+   `domain/GpxCodec.kt` to `shared/.../domain/GpxEncoder.kt`; `domain/model/GpxDocument.kt`, `domain/GpxSeaLevel.kt`,
+   `domain/DeleteTrackUseCase.kt`, `domain/KeptTrackPathRepository.kt`, `domain/TrackPathCodec.kt` and
+   `data/repository/RoomKeptTrackPathRepository.kt` to the same paths under `shared/src/commonMain/kotlin/`.
+5. **The edits:** `GpxEncoder.kt` cut to the encoder, with the six `Double` and three `Float` templates through
+   `JavaNumberText` and the two `<time>` through `IsoInstantText`; `GpxCodec.kt` written back into `:app` with the
+   decoder unchanged and `encode` delegating; `TrackPathCodec.kt` without `ByteBuffer`; the new `JavaNumberText.kt`,
+   `ExactNatural.kt`, `IsoInstantText.kt`, `GpxExportFileName.kt`; `TrackGpxExporter.fileNameFor` through
+   `gpxExportFileName`; the two lines in `app/compose-stability-shared.conf`. Nothing else.
+6. **The vector files** `gpx-number-vectors.tsv`, `gpx-time-vectors.tsv`, `gpx-file-name-vectors.tsv`.
+
+CI is started by hand (`workflow_dispatch`) on commits 2, 3, 5 and 6, one at a time: each after the previous run has
+finished, since a new run on the branch cancels the one in flight (`ci.yml`, `concurrency`). Commit 4 is not run.
+
+### Prediction for CI. Nothing below has run in CI yet.
+
+Baseline: run 47755920558 on `pre-main` 959cb67b3 (build and Street green; Street "1173 suites: {'tests': 7748, ...}";
+"covers all 194 modules").
+1. **Commit 2:** green. 3 rows added to the baseline's, all passing; every other row as the baseline's.
+2. **Commit 3:** red at compile, before any test runs: `e:` lines "Unresolved reference" for `JavaNumberText`
+   (`JavaNumberTextTest.kt`), `IsoInstantText` (`IsoInstantTextTest.kt`, `GpxGoldenVectorsTest.kt`), `gpxExportFileName`
+   (`GpxExportFileNameTest.kt`, `GpxGoldenVectorsTest.kt`), in `:app`'s `compileDebugUnitTestKotlin`; none in
+   `TrackPathCodecBytesTest.kt` or `GpxGoldenDocuments*.kt`; the debug APK still assembles.
+3. **Commit 5:** red with exactly 2 failing cases, both `GpxGoldenVectorsTest` ("the committed vectors are exactly what
+   Android computes", "every committed row matches the JDK"), each saying a golden file "is not committed". Passing:
+   the three golden-document cases unchanged (Android's file is byte-equal after the move), `JavaNumberTextTest` (2),
+   `IsoInstantTextTest` (1), `GpxExportFileNameTest` (1), `TrackPathCodecBytesTest` (2), and every baseline row. No `e:`.
+4. **Commit 6 (the head):** green; the baseline's rows plus 11 added (3 + 2 + 1 + 1 + 2 + 2), all passing; Street the
+   same 11 more than 7,748; "covers all 194 modules"; the other verifiers as the baseline; lint equal.
+5. **The APK (head against the baseline):** `GpxDocument`, `GpxSeaLevelKt`, `DeleteTrackUseCase`, `TrackPathCodec`,
+   `RoomKeptTrackPathRepository` (and `KeptTrackPathRepository`) leave `:app`'s dex for the one holding `:shared`;
+   `GpxEncoder`, `JavaNumberText`, `ExactNatural`, `IsoInstantText`, `CivilDate`, `GpxExportFileNameKt` are added there;
+   `GpxCodec` stays in `:app`, smaller. Version-string classes differ as always.
+6. **The plants**, on `shared-gpx-delete-revert` from the head, one run, each in its own commit, reds named here:
+   - `JavaNumberText`: a tie between two candidates broken to the odd one. Reds: `JavaNumberTextTest`'s doubles case
+     (powers of two and ten reach ties) and `GpxGoldenVectorsTest`'s "exactly what Android computes"; perhaps its
+     floats case and the golden documents if a tie lands there (not predicted).
+   - `IsoInstantText`: no `+` before a year past 9999. Reds: `IsoInstantTextTest`, `GpxGoldenVectorsTest`'s "exactly
+     what Android computes", and `GpxGoldenDocumentsTest`'s two encoding cases (the `extremes` document has such a
+     year).
+   - `TrackPathCodec`: the bytes of each double written little-endian. Reds: both `TrackPathCodecBytesTest` cases and
+     `TrackPathCodecTest` if it pins bytes; read before the plant, and named in section 11 before the run.
+   - `DeleteTrackUseCase`: the detach run after the delete. Reds: `DeleteTrackUseCaseTest`'s order case, if it has one;
+     read before the plant.
+7. **The pin:** the head commit and `git rev-parse <head>:shared`.
