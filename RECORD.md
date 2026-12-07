@@ -38407,3 +38407,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The pre-build:** `docs/audits/2026-12-06-track-rows-and-rename.md` on `records-track-rows-rename`, 204575201: no migration (`tracks.name` exists, nullable); `TrackRepository.rename` with a default body; the row's figures from the details tiles' own values; two tests pinning "N points" rewritten to the new form, every case kept; GPX `<name>` already conditional; a rename travels in a Replace restore, not a Merge; a helper beside the 860-line ViewModel.
 **The owner's words, 2026-12-06, verbatim choices:** where: **"Button in details sheet (Recommended)"** ("Rename" beside Share and Delete, also while recording; rejected: "Sheet + row swipe", "Long-press menu on row"); imported tracks: **"All tracks (Recommended)"** (a blank name shows the start time; rejected: "Recorded only"); the failure line: **"Approved as written"** for **"Couldn't rename track."** (both apps; rejected: "I'll edit it"); a recording row: **"Just 'recording' (Recommended)"** (figures after the track ends; rejected: "Refresh it live", "Frozen figures").
 **Notes:** Written by the port's planner by hand. Next free ID -2310.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2310
+**Timestamp:** 2026-12-07T03:50:37Z
+**Continues:** 2026-09-28-2306
+**Title:** MGRS ported to shared Kotlin, built; the owner: NGA's library to test-only, the credits updated
+**Built (`shared-mgrs`):** 9992c78b8 rulings and prediction; 17a2d75ce tests first (`MgrsGridOracleTest`, NGA as oracle; `MgrsConverterAsciiDigitsTest`, six locales); 68ace2592 the port `MgrsGrid.kt`; 18ca0452a renames only; 7410a4f8e edits (`:shared` tree 4356531e9013f121efbae48da1e03bfd3a1950f7, the pin for Forager-iOS); docs f87b2e860. Verified by the planner from CI: head 47736270721 success (attempt 3, Robolectric downloads); plant `shared-mgrs-revert` 2e472422d run 47736308500 failure, 11 predicted reds; the test-first run 47736150662 was cancelled by the coder's own head run (one cancel group), its red shown locally only. Equal to NGA's strings over 2,452,932 synthetic points on the JVM. A docs line of 9992c78b8 named three whole-degree southern latitudes of the existing test cases (removed in 2059efd8a; the commit remains).
+**The question:** `mil.nga:mgrs` and its three companions still ship in the APK, unused by app code (credits 198).
+**The owner's words, 2026-12-06, verbatim choice:** **"Test-only, update credits (Recommended)"** (the library moves to test scope as the oracle; the credits list and its check, including the "NGA Color" assertion at `SoftwareCreditsCatalogTest.kt:39`, updated to match; rejected: "Keep it in the app").
+**Next:** the independent review; then the change above; then a PR on the owner's word.
+**Notes:** Written by the port's planner by hand. Next free ID -2311.
