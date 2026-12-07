@@ -38420,3 +38420,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-06, verbatim choice:** **"Test-only, update credits (Recommended)"** (the library moves to test scope as the oracle; the credits list and its check, including the "NGA Color" assertion at `SoftwareCreditsCatalogTest.kt:39`, updated to match; rejected: "Keep it in the app").
 **Next:** the independent review; then the change above; then a PR on the owner's word.
 **Notes:** Written by the port's planner by hand. Next free ID -2311.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2311
+**Timestamp:** 2026-12-07T03:55:08Z
+**Continues:** 2026-09-28-2310
+**Title:** The MGRS port reviewed, nothing blocking; the owner: keep NGA's text and prove it on the iPhone; the notice and credits, then merge
+**The review:** `docs/audits/2026-12-06-shared-mgrs-review.md` on `review-mgrs`, 4c4ffe012, a different model. Blocking none; the port matches NGA's mgrs 2.1.3 / grid 1.1.2 / sf 2.2.2 sources term for term on every edge checked; the oracle reconciles 2,452,932 points across seven families and is not vacuous; the locale test restores the locale. S1: no NGA copyright/MIT notice in `MgrsGrid.kt`, and the code now reaches the iPhone, whose credits lack NGA. S2: equality proven on the JVM only; `pow(x, 2.0)`/`pow(x, 0.5)` could differ in the last bit on Kotlin/Native. Notes: stale comments in `gradle/libs.versions.toml` (66, 137); 9992c78b8's three latitudes are the existing public test cases. The reviewer's first push was refused by the permission check for naming public places; it rewrote without them.
+**The owner's words, 2026-12-06, verbatim choices:** S2 **"Keep NGA's code, test on iPhone (Recommended)"** (the port stays NGA's text; Forager-iOS runs golden vectors on the simulator that must equal Android's strings; rejected: "Simplify two maths calls"); S1 and the rest **"Yes, then merge (Recommended)"** (the NGA notice in the file's header; Forager-iOS to carry NGA's credits; the stale comments fixed; `mil.nga:mgrs` to test scope with the credits and their check updated, per -2310; CI green; PR and merge; rejected: "Merge first, fix after").
+**Notes:** Written by the port's planner by hand. Next free ID -2312.
