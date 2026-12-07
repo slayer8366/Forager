@@ -59,7 +59,7 @@ internal class ExactNatural private constructor(private var limbs: IntArray, pri
 
     private fun subtract(other: ExactNatural) {
         var borrow = 0L
-        for (i in 0 until size) {
+        for (i in 1 until size) { // PLANT: the lowest limb never subtracted (shared-gpx-delete-revert)
             val o = if (i < other.size) other.limbs[i].toLong() and MASK else 0L
             var difference = (limbs[i].toLong() and MASK) - o - borrow
             borrow = if (difference < 0) 1L else 0L
