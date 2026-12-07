@@ -396,7 +396,7 @@ commit 5, the head, as the evidence.
   with `git rev-parse 7410a4f8e:shared` = **`4356531e9013f121efbae48da1e03bfd3a1950f7`**. The report commit after it
   changes only `docs/`.
 - **Correction to section 13 item 4:** it described three `MgrsConverterTest` cases by their rounded latitudes. Those are
-  real places, so the phrase now reads "the three other southern-hemisphere cases"; the cases' own names are in the test
+  real places, so the phrase now reads "the three southern-hemisphere cases" (applied in `2059efd8a`); the cases' own names are in the test
   file. No other text changed.
 
 ## 15. Evidence, against section 13
