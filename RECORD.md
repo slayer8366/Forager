@@ -38351,3 +38351,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** PR #532's checks, all eight green; a trial merge with pre-main clean.
 **The merge:** PR #532, merge commit 5ab4ed49f on pre-main; branch kept. `pre-main:shared` = e0cb10862d02c7c4a400659ebe3360df8557671e. For the promotion phone check: the sundown and Back-by alerts once on a phone.
 **Notes:** Written by the port's planner by hand. Next free ID -2305.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2305
+**Timestamp:** 2026-12-07T02:05:58Z
+**Continues:** 2026-09-28-2304
+**Title:** The MGRS converter into `:shared`, for the iPhone's strip
+**The owner's words, 2026-12-06, verbatim:** Forager-iOS RECORD -331's **"MGRS + landscape L before release"**; and "It's reset and ready to go. Full speed ahead! Don't worry about the weekly limit again, I have a free reset".
+**Dispatch:** prompts/preserved/2026-12-06-01-mgrs-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2306.
