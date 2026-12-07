@@ -36,7 +36,7 @@ internal class ExactNatural private constructor(private var limbs: IntArray, pri
             val limb = limbs[i].toLong() and MASK
             val shifted = limb shl part
             grown[i + whole] = grown[i + whole] or shifted.toInt()
-            grown[i + whole + 1] = 0 // PLANT: bits shifted across a limb boundary dropped (shared-gpx-delete-revert)
+            grown[i + whole + 1] = (shifted ushr 32).toInt()
         }
         limbs = grown
         size = grown.size
@@ -72,7 +72,7 @@ internal class ExactNatural private constructor(private var limbs: IntArray, pri
 
     override fun compareTo(other: ExactNatural): Int {
         if (size != other.size) return if (size < other.size) -1 else 1
-        for (i in size - 1 downTo 0) {
+        for (i in 0 until size) { // PLANT: limbs compared from the least significant (shared-gpx-delete-revert)
             val a = limbs[i].toLong() and MASK
             val b = other.limbs[i].toLong() and MASK
             if (a != b) return if (a < b) -1 else 1
