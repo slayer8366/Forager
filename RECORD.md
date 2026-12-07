@@ -38489,3 +38489,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The review:** `docs/audits/2026-12-07-shared-gpx-delete-review.md` on `review-gpx-delete`, b83d2738b, a different model. Blocking none; no copying of OpenJDK (zero shared 10-token runs; a different algorithm); the reviewer's own 46,000,000-value fuzz and a Kotlin/Native (Linux) run over the vectors found no difference. S1: the report claims a metadata compile CI didn't show (run locally by the reviewer, green); S2: no planted red for `ExactNatural`, `gpxExportFileName` or XML escaping. Notes: an unreachable two-digit tie branch; `GpxEncoder`'s KDoc stale.
 **The owner's words, 2026-12-07, verbatim choice:** **"Fix S1, S2, then merge (Recommended)"** (rejected: "Fix S1 only, merge", "Merge now").
 **Notes:** Written by the port's planner by hand. Next free ID -2317.
+
+---
+
+**Kind:** outcome
+**ID:** 2026-09-28-2317
+**Timestamp:** 2026-12-07T14:55:53Z
+**Continues:** 2026-09-28-2316
+**Title:** The GPX writer and delete-track merged into pre-main (PR #534); the iOS pin for the Journal
+**Done after the review:** 2761623017 comments only (`GpxEncoder`'s KDoc; N4's branch commented, `stripZeros(digits) % 2` kept as the spec's wording); 5fdee8dd7 report 13 (S1 corrected: CI compiles `:shared` for the JVM only; metadata and iOS compiles run locally) — the pin, `:shared` 925c866b; 397eb89c5 report 14. S2's plants: 6 and 7 (47824322245, 4 reds), 5 (47829431506, 32 reds), as predicted.
+**Verified by the planner:** 5fdee8dd7 run 47824317982 green (7,789 rows); PR #534's checks all eight green; trial merge clean.
+**The merge:** PR #534, merge commit 8790d5158 on pre-main; branch kept. `pre-main:shared` = 925c866bd65b63cb6fc51fa2ca3704bce64c94d9. For Forager-iOS: pin it, compare the golden vectors and documents on the simulator byte for byte.
+**Notes:** Written by the port's planner by hand. Next free ID -2318.
