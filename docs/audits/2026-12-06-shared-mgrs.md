@@ -379,3 +379,142 @@ commit 5, the head, as the evidence.
 7. **Verifiers:** "Verified: credits/software.json covers all 198 modules ..." (unchanged; D3), "no test-only class ...",
    the schema check; lint equal; release, route cutter, map style and tile worker green.
 8. **The pin:** commit 5 and `git rev-parse <commit 5>:shared`, after its run is green.
+
+## 14. As built
+
+- **`9992c78b8`**: sections 12 and 13, alone (one file, 136 lines), pushed before any code commit.
+- **`17a2d75ce`**: test-first. The two test files and `MgrsGrid.kt` with the placeholder (3 files, 254 insertions).
+- **`68ace2592`**: the port, `MgrsGrid.kt`'s body (1 file, 152 insertions, 2 deletions). The file's `sha256sum` equals the
+  local trial's.
+- **`18ca0452a`**: the two renames alone (`git diff --cached --stat -M`: 2 files, 0 insertions, 0 deletions).
+- **`7410a4f8e50fcc126bf54e04d498e7d825a40e3e`**: the edits alone (2 files, 18 insertions, 7 deletions): `MgrsConverter.kt`
+  and the three stability lines. Before this commit I compiled locally: metadata, androidTest, and the MGRS and
+  `MadeUpPlace` tests green, with no `e:` line.
+- **`shared-mgrs-revert`** at **`2e472422d`**: one commit on `7410a4f8e`, P1 and P2 (1 file, 1 insertion, 2 deletions).
+  Never to merge.
+- **For Forager-iOS to pin:** commit **`7410a4f8e50fcc126bf54e04d498e7d825a40e3e`** (CI run 47736270721, green on attempt 3),
+  with `git rev-parse 7410a4f8e:shared` = **`4356531e9013f121efbae48da1e03bfd3a1950f7`**. The report commit after it
+  changes only `docs/`.
+- **Correction to section 13 item 4:** it described three `MgrsConverterTest` cases by their rounded latitudes. Those are
+  real places, so the phrase now reads "the three other southern-hemisphere cases"; the cases' own names are in the test
+  file. No other text changed.
+
+## 15. Evidence, against section 13
+
+### Runs
+
+- **Baseline, run 47610477046**, the `push` run on `pre-main` at `5ab4ed49f`. Success. Read: build 145958760265, Street
+  145958760565, lint 145958760589.
+- **Test-first, run 47736150662**, `shared-mgrs` at `17a2d75ce`. **Cancelled, so prediction item 1 is not shown in CI.**
+  My own dispatch of the head run on the same branch cancelled it: `ci.yml:43`-`:45`, `concurrency: ci-${{ github.ref }}`
+  with `cancel-in-progress`. Before the cancel, its Street job (146356564930) had failed at configuration with the Kotlin
+  plugin "was not found", before any test. I did not rerun the whole run: rerunning cancelled jobs is not "rerun failed jobs
+  only", and the permission check refused it. **The test-first red is shown locally only** (section 13).
+- **Head, run 47736270721**, `shared-mgrs` at `7410a4f8e`. **Success on attempt 3.** Every job other than the build was
+  green on attempt 1. The build job's outside failures were each rerun alone:
+  - Attempt 1 (146357038654): `testDebugUnitTest` passed; `testDebugUnitTestOlderSdks` failed 2 classes at `classMethod`
+    with "MavenArtifactFetcher.java:129 ... IOException", Robolectric unable to fetch an SDK jar.
+  - Attempt 2 (146367547078): the same fetch failure in 754 classes, every failure a `classMethod` one with that cause.
+  - Attempt 3 (146375266642): green. Its artifacts are the ones compared below.
+- **Planted, run 47736308500**, `shared-mgrs-revert` at `2e472422d`. **Failure, as planted.**
+  - Attempt 1: build 146357058842 and Street 146357058596 failed at configuration ("Plugin ... kotlin.android ... was not
+    found"); lint 146357058915 failed resolving `nativeruntime-dist-compat-1.0.18.jar`. Outside failures.
+  - Attempt 2 (failed jobs only): build 146367555234 and Street 146367554988 ran the tests and are read; lint 146367555272
+    green.
+
+### 1. Test-first in CI: **not shown** (above). Locally, as section 13.
+
+### 2. Compile: **held**
+
+No ` e: ` line in any job read. Kotlin `w:` lines for `app/src` and `shared/src`, sorted with the timestamps removed:
+- build: 1,664 and 42 in both;
+- Street: 1,658 and 21 in both;
+- line for line equal.
+
+`:shared:compileCommonMainKotlinMetadata` "BUILD SUCCESSFUL in 4s"; `:app:assembleDebugAndroidTest` "BUILD SUCCESSFUL in
+16s".
+
+### 3. E1, per case: **held**
+
+- Baseline: 7,762 rows.
+- Head: 7,775 rows: 7,727 pass and 24 skipped in `testDebugUnitTest`, 24 pass in `testDebugUnitTestOlderSdks`.
+- Every baseline row is present with the same outcome. Exactly 13 rows are added, the 13 of item 3, all passing. None is
+  gone.
+- `MgrsGridOracleTest` took 8.2 s in CI.
+- Street: "1170 suites: {'tests': 7732 ...}" in the baseline, "1172 suites: {'tests': 7745, 'failures': 0, ...}" in the
+  head, +13.
+- The comparer was shown to fail on a control: row 100 flipped and row 200 deleted, 3 lines of difference.
+
+### 4. E2, the planted control: **held exactly**
+
+- Build attempt 2: no ` e: `; "7751 tests completed, 11 failed, 24 skipped".
+- Street attempt 2: no ` e: `; "7721 tests completed, 11 failed", "{'tests': 7745, 'failures': 11, ...}".
+- The 11 names in each equal section 13 item 4's: `MgrsConverterTest`'s four southern cases and its 84° N case, and
+  `MgrsGridOracleTest`'s six cases other than Norway. The same 11 were measured locally, with messages that each name a
+  last-digit northing difference (P1) or `X` against `Y` (P2).
+- The real branch holds the unedited lines: `northing + 10000000` at `MgrsGrid.kt:190` and `bands--` at `:170`, read at
+  `7410a4f8e`.
+
+### 5. E3, where the classes are: **held**
+
+- Both debug APKs have 27 dex files: 46,824 classes in the base, 46,827 in the head.
+- `MgrsConverter` moves from `classes12.dex`, and `MgrsCoordinate`, `$Grid` and `$Unsupported` from `classes21.dex`, to
+  `classes2.dex`, which holds `GeoDistance` and `ReturnWatch`.
+- Added there: `MgrsGrid`, `MgrsGridKt` and `MgrsReference`.
+- No D8 synthetic class added; none gone. The 102 `mil/nga` classes are in both (D3).
+
+### 6. `:app` bytecode: **held**
+
+I compared normalised `dexdump -d` class by class, with addresses, pool indices and `_idx` lines removed. Among the classes
+that stayed, exactly 3 differ: `BuildConfig`, `AppUserAgent` and `AvailabilitySettingsUiKt`, the version string. Of the
+moved classes, `MgrsConverter` differs (its new body), and `$Grid` and `$Unsupported` differ (each lost its `$stable`).
+`MgrsCoordinate` is equal.
+
+### 7. Verifiers and jobs: **held**
+
+These lines appear in both the base and head build jobs, and the first two in the head's Street job:
+- "Verified: credits/software.json covers all 198 modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files
+  they carry.";
+- "Verified: no test-only class or manifest entry in app-debug.apk.";
+- "Verified: app/schemas/ is exactly what the build exported.", twice.
+
+Lint: 15 issues each, identical by id, severity, message, file and line. Release, route cutter, map style and tile worker
+are green.
+
+### Predictions scored
+
+- Items 2 to 8 held as written; the pin is section 14.
+- Item 1 is not shown in CI. That is my error: two dispatches on one branch share a concurrency group.
+- Not predicted: the outside failures (the plugin not found, Robolectric and Maven fetches), rerun job by job.
+
+## 16. Disclosures for sections 12 to 15
+
+**Confirmed against inferred.**
+- Read: every run, job, log and artifact named; both APKs' dex layout and normalised bytecode; both lint reports.
+- Measured locally: the test-first reds, the port's first green, the whole suite on the moved tree, `$stable` in the base,
+  the class files, and the plants.
+- Inferred:
+  - that `kotlin.math` on the JVM calls `java.lang.Math`. The 2,452,932-point oracle agrees, but the oracle shows equal
+    output, not the mechanism;
+  - that `roundToLong` equals `Math.round` for every value, as documented; the oracle covers the values it met.
+
+**Could not determine.**
+- Anything on iOS. Kotlin/Native's `sin`, `cos`, `pow`, `ln` and `atan` come from the platform's maths library, and a
+  last-bit difference reaches a printed metre only near a whole metre (section 5, inferred). The iOS repository has to run
+  the same oracle idea against its own build. The grid's fixed sets (the lattices and the seed) can be regenerated there
+  from the test's own arithmetic.
+- Android digits on a real phone in the six locales. The JVM test shows the converter's output; a phone shows the same
+  function's output (inferred).
+- The test-first red in CI (section 15).
+
+**Premises that were wrong.** Mine: that two hand-started runs on one branch could run side by side (`ci.yml:43`-`:45`).
+
+**Decided beyond scope.**
+- **D3, raised, not decided:** the library stays as `implementation`, with no build or credits change (section 12).
+- `MgrsReference` with `eastingText`, `northingText` and `coordinate(digits)`, so the 10 m and 100 m precisions the owner
+  asked to test have a ported function to test. Nothing in the app uses those precisions.
+- The two plants' places and forms: one metre in the southern offset, the "one digit" the dispatch names; and the band-X
+  decrement. An earlier local candidate, removing the Norway zone step, crashed with an index error instead of a mismatch,
+  so it was not used.
+- Reading NGA's sources from Maven Central's sources jars (MIT) for the port. The binaries in the build were the oracle.
+- The new KDoc paragraph in `MgrsConverter.kt` quoting the two rulings.
