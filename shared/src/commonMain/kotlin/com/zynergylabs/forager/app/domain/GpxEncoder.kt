@@ -172,5 +172,5 @@ object GpxEncoder {
         .replace("<", "&lt;")
         .replace(">", "&gt;")
         .replace("\"", "&quot;")
-        .replace("'", "&apos;")
+        // PLANT: the apostrophe no longer escaped (shared-gpx-delete-revert)
 }
