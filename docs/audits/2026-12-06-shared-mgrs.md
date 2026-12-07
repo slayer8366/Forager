@@ -363,7 +363,7 @@ commit 5, the head, as the evidence.
    **Exactly these 11 reds** in `testDebugUnitTest`, and the same in Street; none in `testDebugUnitTestOlderSdks`.
    - `MgrsConverterTest`, 5:
      - P1: "the southern coverage boundary, exactly 80 degrees south, is still supported", and the three southern-hemisphere
-       cases (the 54° S western point, the 34° S point, the 78° S point), each with a northing one higher in its last digit;
+       cases, each with a northing one higher in its last digit;
      - P2: "the northern coverage boundary, exactly 84 degrees north, is still supported", `31X` against `31Y`.
    - `MgrsGridOracleTest`, 6: every case but the Norway one, which lies wholly in band V of the north. Each message is a
      last-digit northing difference (P1) or `X` against `Y` (P2).
