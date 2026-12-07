@@ -206,7 +206,8 @@ No test moves (`shared/build.gradle.kts` holds none, and CI reads XML from `app/
 
 ## 7. Mechanism prediction (for after the answers)
 
-- Compile: no `e:` line; `:shared`'s jvm and metadata compiles, `:app` debug and release, androidTest.
+- Compile: no `e:` line; `:shared`'s jvm and metadata compiles, `:app` debug and release, androidTest. **Corrected in section 13:** CI runs only
+  `:shared:compileKotlinJvm`; the metadata and iOS compiles were run locally, not in CI.
 - E1: the per-case rows equal the baseline's, plus the new cases (the printer's oracle, the instant's, the file name's,
   `TrackPathCodec`'s byte equality, the golden files'), all passing.
 - E2, on `shared-gpx-delete-revert`, reds named before the run: a tie broken to the odd digit in `JavaNumberText`
@@ -460,3 +461,75 @@ commits 3 to 6 before their runs on one ref (section 11).
 **Decided beyond scope.** The two extra refs `shared-gpx-delete-test-first` and `shared-gpx-delete-edits` (never to
 merge); the expected documents as `.xml`; the `.gitattributes`; `shared-gpx-delete-printer-draft` (section 8). The four
 probe AVDs were deleted, as the planner allowed; the four system images stay in the SDK.
+
+# After the review: the owner's answer
+
+## 13. The rulings, the corrections, the plan and the prediction
+
+The review is `docs/audits/2026-12-07-shared-gpx-delete-review.md` on `review-gpx-delete` (`b83d2738b`), read whole. No
+blocking finding; two should-fix items (S1, S2) and notes N1 to N12. The owner, verbatim (Forager RECORD -2316): **"Fix S1,
+S2, then merge (Recommended)"**. The planner adds: N4 (a comment on the unreached two-digit tie, or `digits % 2` if
+provably equal) and a refreshed `GpxEncoder` KDoc (N12a); plant and test-first commits marked so they are not cancelled;
+CI green on the head; the final pin.
+
+### S1, corrected
+
+Section 7 predicted "`:shared`'s jvm and metadata compiles", and section 12 did not separate what CI ran from what I ran.
+The facts: **CI compiles `:shared` only for the JVM** (`:shared:compileKotlinJvm`; no metadata or iOS task in run
+47810743811's logs, the reviewer's grep). The common code was compiled for the other targets **locally**:
+`:shared:compileCommonMainKotlinMetadata` and `:shared:compileKotlinIosSimulatorArm64` by the reviewer at `0a6102179`, and
+by me at `2761623017` (the head after N4 and N12a): `compileCommonMainKotlinMetadata`, `compileKotlinIosSimulatorArm64`,
+`compileKotlinIosArm64` and `compileKotlinJvm`, "BUILD SUCCESSFUL", no `e:` line (Linux host; the iOS klibs fetched from
+Maven Central). **The CI proof for iOS is Forager-iOS's own run at its pin**, which builds `:shared` for the simulator and
+runs the golden files there. Adding the metadata and iOS-klib compiles to this repository's CI is the review's
+"For the owner" item 3, not done here.
+
+### N4 and N12a: `2761623017`, comments only
+
+- `JavaNumberText.lengthOneOrTwo`: the tie rule `stripZeros(digits) % 2` stays, with a comment that the branch is not
+  reached by any float or by the doubles sampled, and that it follows the specification's words ("the even
+  significand"). I did not change it to `digits % 2`: the two differ (at 10 against 11, as the review says), so they are
+  not provably equal, and an unreached branch is no reason to depart from the specification.
+- `GpxEncoder`'s KDoc now describes the writer; the copied decoder paragraphs and the two links that no longer resolve
+  (`[decode]`, `[excludeNetworkProviderFixes]`) are gone or plain text. The `forager:` extension paragraph stays.
+- No code line changes, so the golden files and every test are unaffected; the `:shared` tree changes, so the pin moves.
+
+### S2: three more plants on `shared-gpx-delete-revert`
+
+The branch now reads, after the four earlier plants (`ea8f9bdcc`, run 47806006066):
+- `a3c74b454`: plants 1 to 4 withdrawn (`git revert`, one commit), so the new plants are read alone.
+- `5379b0274`: `shared-gpx-delete` at `2761623017` merged in; the branch's tree then equals the head's (`git diff`
+  empty).
+- `bab136d8a` plant 5, first form: `ExactNatural.subtract` skipping its lowest limb. Locally it hung: `divideDigit`
+  loops forever when both numbers fit one limb, and a hang is no red. I stopped that local run.
+- `e0417de65` plant 6: `gpxExportFileName` counting years before the era from 0 (`-date.year` for `1 - date.year`).
+- `0bf4ad99c` plant 7: `GpxEncoder.escapeXml` no longer escaping the apostrophe.
+- `f9f93793d` plant 5, second form: `subtract` restored, `shiftLeft` dropping the bits carried into the next limb. Not
+  run: reading it, it can shift a number to zero, and the exponent loop then never ends.
+- `0d3a51c74` plant 5, third form, the one read: **`compareTo` reading limbs from the least significant.** Every loop
+  still ends: the exponent loops grow a number until the sizes differ, and a subtraction the wrong comparison lets
+  through throws "a subtraction below zero".
+- `865281cf8`: plant 5 set aside (one commit), for run A.
+- Plant 5 breaks every encode (it throws), which would hide plant 7's reds. So **two runs**: run A with plants 6 and 7
+  (plant 5 set aside in one commit), then run B with plant 5 put back on top.
+
+**Measured locally** (the six packages, 2,840 cases, no `e:` line):
+- Plants 6 and 7: 4 red. Plant 6: `GpxExportFileNameTest` ("-62135596800001 in UTC: java.time
+  'forager-track-0001-12-31-235959.gpx', ours '...0000-12-31...'") and `GpxGoldenVectorsTest` "the committed vectors are
+  exactly what Android computes" ("gpx-file-name-vectors.tsv line 8 differs"). Plant 7: `GpxGoldenDocumentsTest`'s two
+  encoding cases (`recorded-walk`'s name, `&apos;two&apos;` against `'two'`). "every committed row matches the JDK" stays
+  green: it reads only the committed files and the JDK.
+- Plants 5, 6 and 7: 32 red. The 4 above (the documents and vectors now by plant 5's exception), and plant 5's: both
+  `JavaNumberTextTest` cases ("a subtraction below zero"), and every test that writes a GPX file: `GpxCodecTest` 8,
+  `TrackGpxExporterTest` 6, `RecordDetailsSheetTest` 4, `TrackExportSeaLevelTest` 3, `TrackExportPartialTest` 2,
+  `NetworkFixExclusionPerConsumerTest` 2, `ImportGpxUseCaseTest` 1.
+
+### Prediction for CI. Nothing below has run in CI yet.
+
+1. **The head** (`shared-gpx-delete`, this section's commit; `:shared` as at `2761623017`): green, every job; the 7,789
+   rows of run 47810743811's build, outcome for outcome; Street 7,759; verifiers and lint as there.
+2. **Run A** (`shared-gpx-delete-revert`, plants 6 and 7): build and Street fail in the unit-test step with exactly the 4
+   cases above; no `e:`; the other jobs green.
+3. **Run B** (plant 5 put back): exactly the 32 cases above, in build and Street; no `e:`. The older-SDK step's cases
+   that write a GPX file (if any) are named after the run, as found.
+4. **The pin:** the head commit run 1 reads, and its `:shared` tree.
