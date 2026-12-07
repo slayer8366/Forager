@@ -243,3 +243,139 @@ a formality.
 **Decided beyond scope.** Measuring the library's bytecode and the JDK's locale digits, to price D1 and D2. Stopping before
 the renames, since every shape changes what the renames would be. Under L only one file moves, and under P a new file is
 added.
+
+# The owner's answers, and the move
+
+## 12. D1 and D2 answered
+
+Relayed by the planner, RECORD -2306, the owner's choices verbatim:
+- **D1: "Port to shared Kotlin (Recommended)".** Port NGA's conversion path into `:shared` as plain Kotlin, under MIT, with
+  its licence notice kept where the credits require it. `mil.nga:mgrs` stays in `:app`'s tests as an oracle. A test over a
+  dense synthetic grid proves the ported strings byte-equal to NGA's on the JVM. The grid covers all zones, both
+  hemispheres, the poles' limits, the band edges, the Norway and Svalbard exceptions, and 1, 10 and 100 m precisions.
+- **D2: "Always 0–9, both phones (Recommended)".** MGRS digits are always ASCII. A test pins that under `ar`, `fa`, `mr`,
+  `ne`, `bn` and `my` default locales. This changes Android's output in those locales by the owner's word, so it is not a
+  stop.
+
+The planner's order: these rulings first, then the prediction; then the port test-first, with the oracle tests red before
+the port; then the move, the planted control on `shared-mgrs-revert`, CI green and the new `HEAD:shared`. The planner also
+asked, during the work, for `--max-workers=8` on every further local Gradle run, because the first full-suite run loaded
+the owner's machine. Every local run after that point used it.
+
+**D3, raised here and not decided: the library in the APK.** The owner kept `mil.nga:mgrs` "in `:app`'s tests". I have
+left it where it is, as `implementation` (`app/build.gradle.kts:582`). I changed no build file, so **the APK's libraries
+and the credits verifier's count do not change**: 198 modules, and the four NGA artifacts still ship. Release
+minification is off (`isMinifyEnabled = false`, `app/build.gradle.kts:307`), so the NGA classes stay in both APKs, unused
+by the app's own code after this move. Taking them out means:
+- moving the dependency to `testImplementation`, which removes four modules from `releaseRuntimeClasspath` (194, inferred);
+- rewriting the credits: `mil.nga:mgrs`, `grid` and `sf` would stay credited as ported source, without `modules`, as BRouter
+  is credited; `color` contributes nothing to the port, and the verifier fails an entry that "matches no module";
+- editing a test line: `SoftwareCreditsCatalogTest.kt:39` asserts "NGA Color" is credited.
+
+Removing a test assertion is the owner's call (the rules: "Never ignore, remove or loosen a test"), so this is left for the
+owner. Nothing in D1 or D2 depends on it.
+
+## 13. Measured locally, and the prediction
+
+All local, in this branch's worktree before any commit: Gradle `--offline`, `--no-build-cache`, in-process Kotlin. The
+first full run was before the planner's `--max-workers=8`; every run after used it.
+
+**The NGA source.** NGA's own sources jars for `mgrs` 2.1.3, `grid` 1.1.2 and `sf` 2.2.2, from Maven Central, were read for
+the port, and the binaries were checked against them by the oracle test. The port, `shared/.../domain/MgrsGrid.kt` (about
+230 lines, one job: latitude and longitude to MGRS parts), copies NGA's expressions term for term:
+- `UTM.from`'s two formulas, unsimplified;
+- the zone number with the Norway and Svalbard exceptions;
+- the band letter;
+- the column and row letters;
+- the clamp;
+- the longitude normalisation.
+
+`Math.round` becomes `roundToLong()`, which uses the same "ties towards positive infinity" rule; `Math.pow(x, 2)` becomes
+`x.pow(2.0)`; `(long)` and `(int)` casts become `toLong()` and `toInt()`. Its `MgrsReference` writes the digits in ASCII:
+`padStart`, with `"%05d"`'s sign handling for negative values, though easting and northing within a square are never
+negative.
+
+**The tests (new, in `:app`).**
+- `MgrsGridOracleTest`, 7 cases. 2,452,932 synthetic points in all; the case names are in item 3 below. Per point, the port
+  at 5, 4 and 3 digits is compared with NGA's `coordinate(METER, TEN_METER, HUNDRED_METER)` under `Locale.US`. Also per
+  point, `MgrsConverter`'s string is compared with the one it wrote on NGA before the port (`"%05d"`, `Locale.US`), except
+  for the 25,207 points past the limits, which the converter refuses. Each case asserts its own point count. The whole
+  class ran in about 6 s.
+- `MgrsConverterAsciiDigitsTest`, 6 cases, one per locale. Each first shows the locale really writes other digits through
+  `String.format`, then that the converter's string is the `en-US` string and only `A`–`Z`, `0`–`9` and spaces.
+
+**Test-first, measured.**
+- *Tests with a placeholder port* (`MgrsGrid.from` returning a fixed reference): 13 red. The 7 oracle cases fail with
+  "mismatches", the port's placeholder strings against NGA's, and their point-count assertions pass first. The 6 locale cases
+  fail with the converter's old output in each script, for example Devanagari digits under `ne` and `mr`, Arabic-Indic under
+  `ar`, Extended Arabic-Indic under `fa`. `MgrsConverterTest`'s 14 stay green. No `e:` line.
+- *With the port:* the 7 oracle cases are green on the first build; no expression needed a second attempt. The 6 locale
+  cases are still red, since the converter still used `"%05d"`.
+- *With the move and the edits:* the whole suite. 7,775 rows: 7,751 in `testDebugUnitTest` and 24 in
+  `testDebugUnitTestOlderSdks`. Against the baseline's 7,762 rows (run 47610477046's artifact, per case), there are exactly
+  13 rows added, the new tests, all passing, and every other row is the same. The exception is the same 5 tests that fail
+  on this machine at every base and pass in CI (`RouteCardOnNavigationCardFont20EveningTest`,
+  `RouteCardOnNavigationCardShortFont20AfterSunsetTest`, `RouteCardOnNavigationCardShortFont20EveningTest`,
+  `RouteCardSundownStepsAsideFont20Test`, `NextTurnRightPartSettlesTest`). No `e:` line. The metadata and
+  instrumented-test compiles ran green.
+- *`:app` class files,* base against the moved tree, by hash: 4 leave (`MgrsConverter`, `MgrsCoordinate`, its `Grid` and
+  `Unsupported`). Only `AppUserAgent` and `AvailabilitySettingsUiKt` differ, by their version string
+  (`1.0.5258+g5ab4ed49` against a dirty local one). No other class changes.
+- *`$stable` in the base* (`javap`): `MgrsConverter`, `MgrsCoordinate.Grid` and `MgrsCoordinate.Unsupported` each have a
+  `$stable` that is never assigned, so it reads `0`, stable. These three go into `app/compose-stability-shared.conf`, by the
+  file's rule. The sealed parent has none, as with `SundownLine`.
+
+**The commits, in order.**
+1. This section, alone.
+2. Test-first: the two test files and `MgrsGrid.kt` with the placeholder.
+3. The port: `MgrsGrid.kt`'s body.
+4. The renames alone: `MgrsConverter.kt` and `model/MgrsCoordinate.kt`, unedited, into `shared/src/commonMain/...`.
+   This tree does not compile for common code (section 2's trial 0).
+5. The edits:
+   - `MgrsConverter.kt`: its two NGA imports out; four code lines that call `MgrsGrid` and write ASCII digits; its one
+     KDoc link to `PlannedTripRow` put in backticks; one new KDoc paragraph on the port and the owner's two rulings.
+   - The three stability lines.
+   - No build file, no other test, no workflow.
+
+`git diff --cached --stat` is read before each commit. CI is started by hand on commit 2 to show the red in CI, and on
+commit 5, the head, as the evidence.
+
+**Prediction for CI. Nothing below has run in CI yet.**
+1. **Commit 2's run:** build and Street fail with exactly the 13 new cases red, by name, and nothing else; no `e:` line.
+2. **Compile at the head:** no ` e: ` line; the metadata step green; `:app:assembleDebugAndroidTest` green. Kotlin `w:`
+   lines for `app/src` equal to the baseline's, apart from any line naming the two new test files (none expected; inferred).
+3. **E1:** 7,775 rows. The baseline's 7,762 rows are each present with the same outcome, and 13 are added, all pass:
+   - `MgrsGridOracleTest`:
+     - "every zone and both hemispheres, a quarter-degree lattice from 80 S to 84 N, all longitudes";
+     - "an offset lattice that lands on no round value";
+     - "either side of every zone edge and every band edge";
+     - "the Norway exception, band V in zones 31 and 32, at a fiftieth of a degree";
+     - "the Svalbard exception, band X in zones 31 to 37, at a twentieth of a degree";
+     - "the limits at 80 S and 84 N, and clamped past them as NGA clamps";
+     - "two hundred thousand pseudo-random points, a fixed seed";
+   - `MgrsConverterAsciiDigitsTest`: the Arabic, Persian, Marathi, Nepali, Bengali and Burmese cases.
+
+   Street's test count is the baseline's plus 13.
+4. **E2, on a throwaway `shared-mgrs-revert` from the head, one commit with two plants in `MgrsGrid.kt`:**
+   - P1: the southern offset `northing + 10000000` becomes `+ 10000001`, one metre, one digit;
+   - P2: `bands--` under `if (bands >= NUM_BANDS)` is deleted, so 80° to 84° N reads band Y.
+
+   **Exactly these 11 reds** in `testDebugUnitTest`, and the same in Street; none in `testDebugUnitTestOlderSdks`.
+   - `MgrsConverterTest`, 5:
+     - P1: "the southern coverage boundary, exactly 80 degrees south, is still supported", and the three southern-hemisphere
+       cases (the 54° S western point, the 34° S point, the 78° S point), each with a northing one higher in its last digit;
+     - P2: "the northern coverage boundary, exactly 84 degrees north, is still supported", `31X` against `31Y`.
+   - `MgrsGridOracleTest`, 6: every case but the Norway one, which lies wholly in band V of the north. Each message is a
+     last-digit northing difference (P1) or `X` against `Y` (P2).
+
+   Measured locally: the same 11 names, these messages, no `e:` line. The port was restored from a saved copy, and its
+   `sha256sum` was checked equal to the copy taken before the plants.
+5. **E3:** in the debug APK, `MgrsConverter`, `MgrsCoordinate`, `MgrsCoordinate$Grid` and `MgrsCoordinate$Unsupported`
+   leave `:app`'s dex files for the dex holding `:shared`'s classes (`GeoDistance`, `ReturnWatch` there); `MgrsGrid`,
+   `MgrsReference` and `MgrsGridKt` are added there. The NGA classes stay. Dex file count unchanged; D8 synthetic classes
+   may add one or two.
+6. **`:app` bytecode:** only the version-string classes (`BuildConfig`, `AppUserAgent`, `AvailabilitySettingsUiKt`) differ
+   among classes that stay.
+7. **Verifiers:** "Verified: credits/software.json covers all 198 modules ..." (unchanged; D3), "no test-only class ...",
+   the schema check; lint equal; release, route cutter, map style and tile worker green.
+8. **The pin:** commit 5 and `git rev-parse <commit 5>:shared`, after its run is green.
