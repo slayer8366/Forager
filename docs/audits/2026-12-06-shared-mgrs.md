@@ -641,3 +641,94 @@ force-pushed. Its plant: the `NGA Color` entry put back, one hunk.
    other jobs are green.
 5. **The pin:** the head commit and `git rev-parse <head>:shared`. That changes from `4356531e9`, because `MgrsGrid.kt`
    gains its header.
+
+## 18. As built after the review, and the evidence against section 17
+
+### Commits
+
+`git diff --cached --stat` was read before each.
+- **`75bd1496d`**: section 17, alone.
+- **`a73df0bab`**: test first (2 files, 174 insertions, 1 deletion): `SoftwareCreditsCatalogTest` and
+  `MgrsGoldenVectorsTest`.
+- **`c261b0a32`**: S1, the notice header in `MgrsGrid.kt` (33 insertions, all comment).
+- **`8bc2479cb`**: D3 (3 files, 11 insertions, 24 deletions): `app/build.gradle.kts`, `software.json` and the two
+  `libs.versions.toml` comments.
+- **`2dc12083320622e70ccb789331fbab39c5794917`**: the golden-vector file (5,742 lines: 4 comment lines, the column header
+  and 5,737 rows).
+- **`shared-mgrs-revert-credits`** at **`273a7f6c3`**: one commit on the head, the `NGA Color` entry put back (10
+  insertions). Never to merge.
+- **For Forager-iOS to pin:** commit **`2dc12083320622e70ccb789331fbab39c5794917`** (CI run 47749086870, green on attempt 1),
+  with `git rev-parse 2dc120833:shared` = **`236cfc2abf3ac36dfac0ec1ccff9cbea5da8f4ee`**. It replaces section 14's pin; only
+  `MgrsGrid.kt`'s header changed in `shared/`. The golden vectors are at
+  `app/src/test/resources/fixtures/mgrs-golden/mgrs-golden-vectors.tsv`, and the column notes are in its first four lines.
+  Forager-iOS's credits need the same three entries: NGA MGRS, NGA Grid, NGA Simple Features, MIT.
+
+### Runs
+
+On `shared-mgrs`, one run at a time: the head was dispatched only after the test-first run had completed.
+- **Test-first, run 47746256123**, at `a73df0bab`: failure, as predicted. Read: build 146388635815, Street 146388636014.
+- **Head, run 47749086870**, at `2dc120833`: success, every job on attempt 1. Read: build 146397544635, Street
+  146397544688.
+- **Credits plant, run 47746321770**, on `shared-mgrs-revert-credits` at `273a7f6c3`: failure, as planted. Read: build
+  146388837123, Street 146388837447.
+
+### Against section 17's prediction
+
+1. **The test-first run: held exactly.** No ` e: `.
+   - Build: "7754 tests completed, 4 failed, 24 skipped".
+   - Street: "7724 tests completed, 4 failed" and "1173 suites: {'tests': 7748, 'failures': 4, ...}".
+   - The 4 names in each are section 17 item 1's.
+2. **The head: held.** No ` e: `.
+   - 7,778 rows: 7,730 pass and 24 skipped in `testDebugUnitTest`, 24 pass in `testDebugUnitTestOlderSdks`.
+   - Against run 47736270721's 7,775 rows, exactly 3 are added, all pass: the new credits case and the two golden cases.
+     Every other row has the same outcome, the edited catalogue case among them.
+   - Street: "1173 suites: {'tests': 7748, 'failures': 0, ...}".
+   - "Verified: credits/software.json covers all **194** modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE
+     files they carry." in build and Street. The test-only and schema verifiers are as before.
+   - Lint: 15 issues, identical by id, severity, message, file and line.
+   - Kotlin `w:` lines for `app/src` and `shared/src`: equal line for line, in build and in Street, to run 47736270721's.
+3. **The APK: held, with one miss in detail.**
+   - Debug APK, against run 47736270721's: 27 dex files in both, 46,827 classes before and 46,725 after. The 102 `mil/nga`
+     classes are gone, and nothing else is gone or added. `assets/credits/software.json` differs; every other asset is
+     equal.
+   - Among the remaining classes, the version-string classes differ (`BuildConfig`, `AppUserAgent`,
+     `AvailabilitySettingsUiKt`).
+   - **Not as predicted:** `MgrsGrid`, `MgrsGridKt` and `MgrsReference` also differ. Their normalised disassembly differs
+     only in `line=` entries of the debug line tables, which moved 33 lines with the header. No instruction, field or
+     method differs (read: every differing line is a `line=` line). I had predicted these classes unchanged.
+4. **The credits plant: held exactly.**
+   - Build and Street each failed at `./gradlew --stacktrace assembleDebug`: "> Task
+     :app:verifyCreditsCoverEveryDependency FAILED", `Library "NGA Color (color-java)" (mil.nga:color) matches no module on
+     releaseRuntimeClasspath: it no longer ships`. No ` e: `.
+   - No test step ran.
+   - Release, lint, route cutter, map style and tile worker were green.
+   - The real branch has no `NGA Color` entry (read at `2dc120833`).
+5. **The pin:** above.
+
+### Disclosures
+
+**Confirmed against inferred.**
+- Read: every run, job, log and artifact named; NGA's three `LICENSE.txt` files at their tags; both APKs.
+- Measured locally, before the commits:
+  - the 4 test-first reds;
+  - the 194-module verifier;
+  - the two local plants (credits, and one golden digit), each restored from a saved copy with `sha256sum -c` OK.
+- Inferred:
+  - that the golden file's hex bit patterns read back to the same doubles on iOS (`Double.fromBits` is common Kotlin;
+    parsing hex is the reader's own code);
+  - that Forager-iOS's credits are not already carrying the three entries (not checked here).
+
+**Could not determine.** Whether the iOS build of `MgrsGrid` reproduces the file: that is the golden vectors' purpose, run
+on the simulator by Forager-iOS. No macOS host here.
+
+**Premises that were wrong.** Mine: section 17 item 3's "`MgrsGrid`'s class files are unchanged". The header moved the debug
+line numbers.
+
+**Decided beyond scope.**
+- The new throwaway branch's name, `shared-mgrs-revert-credits`, since `shared-mgrs-revert` holds the first plant.
+- The golden file's families and sizes (5,737 points), and its hex columns.
+- The credits `note` wording, which the app's open-source page shows: "Ported into Forager's own code: the MGRS conversion
+  (MgrsGrid.kt) copies its arithmetic (...). The library itself no longer ships."
+- The two-line comment at the `testImplementation` line.
+- The licence header's layout: the two copyright lines, then the MIT text once, after I checked that the text is the same
+  in all three.
