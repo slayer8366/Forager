@@ -336,3 +336,52 @@ Baseline: run 47755920558 on `pre-main` 959cb67b3 (build and Street green; Stree
    - `DeleteTrackUseCase`: the detach run after the delete. Reds: `DeleteTrackUseCaseTest`'s order case, if it has one;
      read before the plant.
 7. **The pin:** the head commit and `git rev-parse <head>:shared`.
+
+## 11. As built, so far, and the plants' prediction
+
+### Commits on `shared-gpx-delete` (`git diff --cached --stat` read before each)
+
+- `c99de1f8c`: section 10, alone.
+- `527b15167`: test first A (11 files, 4,829 insertions): `GpxGoldenDocuments.kt`, `GpxGoldenDocumentsTest.kt`, the
+  `.gitattributes`, the input file and seven expected files, written by `GpxCodec.encode` at 959cb67b3.
+- `d413781e9`: test first B (5 files, 338 insertions). Locally, `compileDebugUnitTestKotlin` gives the nine `e:` lines
+  section 10 predicted (four files, "Unresolved reference"; one of them `'it'` inside the unresolved call's lambda).
+- `4daf40815`: the seven renames, no content change (7 files, 0 insertions, 0 deletions).
+- `fdb5551f0`: the edits (9 files, 578 insertions, 150 deletions). Locally, the domain, export, data, log and track
+  packages (1,762 cases): exactly the 2 predicted reds, `GpxGoldenVectorsTest`'s, "gpx-number-vectors.tsv is not
+  committed"; the three golden-document cases pass, so Android's file is byte-equal after the move on the JVM.
+- `bb4d7fb66`: the three vector files (3 files, 32,581 insertions; 29,800 numbers, 1,516 times, 1,256 file names).
+
+**Departures from section 10, both mine:**
+- The expected documents are `documents/<name>.xml`, not `.gpx`: the repository's `.gitignore` (`*.gpx`, line 18)
+  carries the owner's rule that no GPX file goes into the repository, because an export is a trace of where someone
+  walked. These are synthetic GPX text. I did not force them past the rule; the planner may want the owner to see this.
+- Commits 3 to 6 were pushed together before their runs, and a `workflow_dispatch` run takes the branch's head. So
+  commit 3 runs on a ref of its own, `shared-gpx-delete-test-first` (at `d413781e9`), and commit 5 on
+  `shared-gpx-delete-edits` (at `fdb5551f0`); the same commits, in their own cancel groups. Commit 2 runs on
+  `shared-gpx-delete` (started before the rest was pushed), and the head runs there after it ends.
+
+### The plants: `shared-gpx-delete-revert`, from `bb4d7fb66`, four commits, one run
+
+1. `a61de0609` `JavaNumberText`: a tie broken to the odd digit.
+2. `ad3f3ea1f` `IsoInstantText`: no `+` before a year past 9999.
+3. `48ff59d77` `TrackPathCodec`: each double written and read little-endian.
+4. `ea8f9bdcc` `DeleteTrackUseCase`: the track deleted before its waypoints are detached.
+
+**Measured locally** (same six packages, 2,840 cases, no `e:` line): 13 red, each read for its cause.
+- Plant 1: `JavaNumberTextTest` both cases (the doubles' first difference is 2^-25, "2.9802322387695312E-8" against
+  "...313E-8"; the floats' is the iOS coder's 56.976562, a tie), `GpxGoldenVectorsTest` "exactly what Android computes"
+  (line 3,173, the same power of two), and `GpxGoldenDocumentsTest`'s two encoding cases (the `extremes` document's
+  56.976562).
+- Plant 2: `IsoInstantTextTest` (the first difference `Long.MAX_VALUE`, "+292278994-08-17..."). It also reaches the
+  `extremes` document and the time vectors, behind plant 1's failures there.
+- Plant 3: both `TrackPathCodecBytesTest` cases. `TrackPathCodecTest` stays green: it checks round trips and sizes
+  only, and a codec wrong in both directions round-trips.
+- Plant 4: `DeleteTrackUseCaseTest` "waypoints are detached before the track is deleted..." and "a failed delete after
+  a successful detach is reported as a failure"; `TrackDeleteTest` "a second swipe commits the first track...", "when
+  the snackbar times out the track's waypoints are detached and then it is deleted, once" and "the details Delete
+  deletes through the use case only when the Undo window closes" (each "expected [detach, delete] but was [delete,
+  detach]").
+
+**Prediction for the CI run on the revert branch:** build and Street fail in the unit-test step with exactly these 13
+cases and no others; no `e:` line; release, lint and the other jobs as on the head.
