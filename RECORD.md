@@ -38396,3 +38396,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The owner's words, 2026-12-06, verbatim:** "Approved as written" (Forager-iOS RECORD -339): "Rename", "Rename track", the start time as the field's placeholder, "Cancel", "Save".
 **Dispatch:** prompts/preserved/2026-12-06-02-track-rows-and-rename.md.
 **Notes:** Written by the port's planner by hand. Next free ID -2309.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2309
+**Timestamp:** 2026-12-07T03:37:20Z
+**Continues:** 2026-09-28-2308
+**Title:** Track rows and rename's pre-build; the owner's four answers
+**The pre-build:** `docs/audits/2026-12-06-track-rows-and-rename.md` on `records-track-rows-rename`, 204575201: no migration (`tracks.name` exists, nullable); `TrackRepository.rename` with a default body; the row's figures from the details tiles' own values; two tests pinning "N points" rewritten to the new form, every case kept; GPX `<name>` already conditional; a rename travels in a Replace restore, not a Merge; a helper beside the 860-line ViewModel.
+**The owner's words, 2026-12-06, verbatim choices:** where: **"Button in details sheet (Recommended)"** ("Rename" beside Share and Delete, also while recording; rejected: "Sheet + row swipe", "Long-press menu on row"); imported tracks: **"All tracks (Recommended)"** (a blank name shows the start time; rejected: "Recorded only"); the failure line: **"Approved as written"** for **"Couldn't rename track."** (both apps; rejected: "I'll edit it"); a recording row: **"Just 'recording' (Recommended)"** (figures after the track ends; rejected: "Refresh it live", "Frozen figures").
+**Notes:** Written by the port's planner by hand. Next free ID -2310.
