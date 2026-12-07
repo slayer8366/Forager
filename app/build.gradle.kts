@@ -579,7 +579,9 @@ dependencies {
         implementation(libs.androidx.workmanager.room2.runtime)
     }
     ksp(libs.androidx.room.compiler)
-    implementation(libs.nga.mgrs)
+    // NGA's MGRS library, test-only: the oracle that MgrsGridOracleTest and MgrsGoldenVectorsTest check the port in :shared
+    // (MgrsGrid.kt) against. The app itself runs the port (the owner, RECORD -2310: "Test-only, update credits (Recommended)").
+    testImplementation(libs.nga.mgrs)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.exifinterface)
