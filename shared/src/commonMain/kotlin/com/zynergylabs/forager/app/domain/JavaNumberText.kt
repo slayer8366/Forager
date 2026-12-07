@@ -129,7 +129,7 @@ object JavaNumberText {
         return when {
             order < 0 -> digits
             order > 0 -> digits + 1
-            digits % 2 == 0L -> digits
+            digits % 2 != 0L -> digits // PLANT: a tie broken to the odd digit (shared-gpx-delete-revert)
             else -> digits + 1
         }
     }
