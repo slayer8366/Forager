@@ -385,3 +385,78 @@ Baseline: run 47755920558 on `pre-main` 959cb67b3 (build and Street green; Stree
 
 **Prediction for the CI run on the revert branch:** build and Street fail in the unit-test step with exactly these 13
 cases and no others; no `e:` line; release, lint and the other jobs as on the head.
+
+## 12. Evidence, against sections 10 and 11
+
+### Runs (all `workflow_dispatch`; jobs read are named)
+
+| Run | Ref, commit | Result |
+|---|---|---|
+| 47804914733 | `shared-gpx-delete` `527b15167` (test first A) | green; attempt 1's release job failed on the Kotlin plugin "was not found" (outside), rerun alone: green |
+| 47805895140 | `shared-gpx-delete-test-first` `d413781e9` (test first B) | red at compile, as predicted; attempt 1's build job hit the same plugin lookup, attempt 2 read |
+| 47805900141 | `shared-gpx-delete-edits` `fdb5551f0` (the edits) | red, as predicted; attempt 1's Street and lint jobs hit a Maven 429 and the plugin lookup, attempt 2 read |
+| 47810743811 | `shared-gpx-delete` `cef64118f` (the head) | **green, every job**; attempt 1's Street job hit the plugin lookup, attempt 2 all green |
+| 47806006066 | `shared-gpx-delete-revert` `ea8f9bdcc` (the four plants) | red, as planted; attempt 1's older-SDK step had Robolectric fetch failures (outside), attempt 2 read |
+
+### Against the predictions
+
+1. **Test first A: held exactly.** Per case, against run 47755920558: 7,781 rows against 7,778, exactly the 3 golden-
+   document cases added, all passing, nothing else changed. Street: "1174 suites: {'tests': 7751, 'failures': 0, ...}".
+2. **Test first B: held.** Build and Street: the nine `e:` lines, all "Unresolved reference" (`JavaNumberText`,
+   `IsoInstantText`, `gpxExportFileName`, and `'it'` in the lambda of the unresolved call), in the four files named;
+   `assembleDebug` ran before `compileDebugUnitTestKotlin` failed.
+3. **The edits: held exactly.** Build "7765 tests completed, 2 failed, 24 skipped"; Street "7735 tests completed, 2
+   failed" and "1179 suites: {'tests': 7759, 'failures': 2, ...}". The two are `GpxGoldenVectorsTest`'s. No `e:`.
+   **The three golden-document cases pass in both jobs after the move: Android's file is byte-equal to the one
+   `GpxCodec.encode` wrote at 959cb67b3, for all seven documents, on JDK 21.**
+4. **The head: held.** No `e:`. Per case (build, attempt 1's report): 7,789 rows against the baseline's 7,778, exactly
+   the 11 predicted added, all passing; none gone; none changed. Street: "1179 suites: {'tests': 7759, 'failures': 0,
+   ...}" (7,748 + 11). "Verified: credits/software.json covers all 194 modules ...", the test-only and schema verifiers
+   as the baseline's. Lint: 15 issues in both, equal by id, severity, message, file and line.
+5. **The APK: held, with one class not predicted.** Debug APKs of runs 47755920558 and 47810743811: 27 dex files each;
+   46,725 classes, then 46,735. Moved from `:app`'s dexes (`classes12`, `classes13`, `classes21`) to `classes2.dex`
+   (which holds `GeoDistance`, `:shared`'s): `GpxDocument`, `GpxSeaLevelKt` and its two coroutine classes,
+   `DeleteTrackUseCase` and its `invoke` class, `KeptTrackPathRepository`, `TrackPathCodec`, `RoomKeptTrackPathRepository`
+   and its two coroutine classes (11). Added: `GpxEncoder`, `JavaNumberText` (and `$Decimal`), `ExactNatural` (and
+   `$Companion`), `IsoInstantText`, `CivilDate` (and `$Ymd`), `GpxExportFileNameKt` (9), and **not predicted**
+   `TrackGpxExporter$$ExternalSyntheticLambda1`, D8's class for the offset lambda in `:app`. None gone. `GpxCodec` stays
+   in `classes12.dex`.
+6. **The plants: held exactly.** Build "7765 tests completed, 13 failed"; Street "1179 suites: {'tests': 7759,
+   'failures': 13, ...}". The 13 are section 11's, in both jobs. Per case against the baseline (the comparer's control:
+   it reports them): the 8 new cases red and 5 baseline cases changed from passed to failed (`DeleteTrackUseCaseTest` 2,
+   `TrackDeleteTest` 3). The real branch holds none of the four edits (`git diff bb4d7fb66 ea8f9bdcc` is the four
+   plants' 5 lines; `shared-gpx-delete` is unchanged by them).
+
+### Older Android and the committed vectors (measured, after the build)
+
+`gpx-number-vectors.tsv` printed on the emulators by the platform (`Double.toString`, `Float.toString`): API 37, 0 of
+29,800 rows differ; API 26, 2,686 differ, all in families outside GPS values (older-android-large 369 doubles and 1,448
+floats, powers of two 378 and 95, powers of ten 7 and 20, random bits 10 and 358, one special float). None in
+latitudes, longitudes, heights, rounded values or phone floats. This is the change section 4 states and the owner
+accepted: an Android 8 to 11 phone now writes these values as the iPhone and API 37 do.
+
+### For Forager-iOS
+
+- **Pin** commit **`cef64118f1ada2e9efb1839ca017a59d298a0b46`** (run 47810743811, green), with `git rev-parse
+  cef64118f:shared` = **`a7273ffb58105f257e01a7981f4cd32bccaa9337`**.
+- The golden files, under `app/src/test/resources/fixtures/gpx-golden/`: `gpx-golden-documents.tsv` (inputs, form in
+  `GpxGoldenDocuments.kt`) with `documents/<name>.xml` (seven expected GPX files); `gpx-number-vectors.tsv`,
+  `gpx-time-vectors.tsv`, `gpx-file-name-vectors.tsv`. Compare bytes; a `.gitattributes` there keeps line endings.
+- The iPhone's own pieces: a `(Long) -> Int` giving the zone's UTC offset in seconds for `gpxExportFileName`;
+  `NoSeaLevelConverter` for "No heights for now (Recommended)", which leaves `<ele>` out of `<trkpt>` and `<wpt>`.
+
+### Disclosures for sections 10 to 12
+
+**Confirmed against inferred.** Read: every run, job and log named; both APKs' dex class lists; both lint reports; the
+per-case XML of four runs. Measured locally: the compile errors, the 2 reds, the 13 plant reds, the vectors on two
+emulators. Inferred: that the printer prints the same on Kotlin/Native (integer arithmetic only); the iPhone's golden
+run shows it.
+
+**Could not determine.** Anything on iOS or a real phone; which ART module real Android 12 to 15 phones run.
+
+**Premises that were wrong.** Mine: that the documents could be `.gpx` files (the `.gitignore`); that I could push
+commits 3 to 6 before their runs on one ref (section 11).
+
+**Decided beyond scope.** The two extra refs `shared-gpx-delete-test-first` and `shared-gpx-delete-edits` (never to
+merge); the expected documents as `.xml`; the `.gitattributes`; `shared-gpx-delete-printer-draft` (section 8). The four
+probe AVDs were deleted, as the planner allowed; the four system images stay in the SDK.
