@@ -49,6 +49,6 @@ class DeleteTrackUseCase(
             .mapCatching { track ->
                 if (track != null) keptTrackPaths.copyForTrack(id, track.points.map { LatLng(it.lat, it.lng) }).getOrThrow()
             }
+            .mapCatching { repository.delete(id).getOrThrow() } // PLANT: delete before detach (shared-gpx-delete-revert)
             .mapCatching { waypointRepository.detachFromTrack(id).getOrThrow() }
-            .mapCatching { repository.delete(id).getOrThrow() }
 }
