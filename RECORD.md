@@ -38465,3 +38465,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Source:** Forager-iOS RECORD -348: the owner's **"Shared writer + own printer (Recommended)"** and **"No heights for now (Recommended)"**; the planner's ruling to move delete-track in the same piece.
 **Dispatch:** prompts/preserved/2026-12-07-01-gpx-and-delete-shared.md.
 **Notes:** Written by the port's planner by hand. Next free ID -2315.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2315
+**Timestamp:** 2026-12-07T10:47:38Z
+**Continues:** 2026-09-28-2314
+**Title:** The GPX move's pre-build: Android's number text differs by phone today; the owner: one printer everywhere; the planner: the kept-path repository moves too
+**The pre-build:** `docs/audits/2026-12-07-shared-gpx-delete.md` on `shared-gpx-delete`, d67253408; a draft printer on `shared-gpx-delete-printer-draft` 42e525bb2 (never to merge). Measured on emulator images: API 37 (Play, ART module 372899999) byte-equal to JDK 21 over 7.3M lines; API 26, 30, 33, 35 (AOSP, factory ART) differ from JDK 21 on 2,942 of 1M random doubles and 108,016 of 1M random floats, only below about 1.5e-8 and from 2^25 up for floats and from 2^54 up for doubles; no difference on any image in coordinates, heights, accuracies below 100, timestamps or file names. `JavaNumberText`, written from the Java 21 specification (not OpenJDK's GPLv2+CE source), equals JDK 21 on all 2^31 positive floats and 502,350,000 doubles; `IsoInstantText` equals `Instant.toString` on 6,000,017 values. Real Android 12–15 phones not measured.
+**The owner's words, 2026-12-07, verbatim choice:** **"One printer everywhere (Recommended)"** (every phone and the iPhone write the same bytes; older Androids change only in ranges GPS never produces; rejected: "Android keeps its own").
+**The planner's ruling (Q2):** `TrackPathCodec` and `RoomKeptTrackPathRepository` move with `DeleteTrackUseCase` (`java.nio.ByteBuffer` replaced by hand-written big-endian bytes, proven byte-equal), so both phones run one repository and backups carry the same bytes both ways. The coder's proposals stand: the decoder stays in `:app` (Java's XML parser); `GpxCodec.encode` calls the moved `GpxEncoder`; the file name takes a platform UTC-offset function; two stability lines.
+**Notes:** Written by the port's planner by hand. Next free ID -2316.
