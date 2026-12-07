@@ -8,5 +8,5 @@ package com.zynergylabs.forager.app.domain
  */
 class RenameTrackUseCase(private val trackRepository: TrackRepository) {
     suspend operator fun invoke(trackId: String, name: String?): Result<Unit> =
-        trackRepository.rename(trackId, name?.trim()?.takeIf { it.isNotEmpty() })
+        trackRepository.rename(trackId, name) // PLANT: untrimmed
 }

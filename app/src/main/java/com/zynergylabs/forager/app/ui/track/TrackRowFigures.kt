@@ -31,7 +31,7 @@ internal fun trackDistanceAndTime(track: Track, stats: TrackStatistics, distance
  */
 internal fun trackSubtitle(track: Track, is24HourClock: Boolean, distanceUnit: DistanceUnit): String {
     val imported = track.importedAtEpochMillis != null
-    if (!imported && track.endedAtEpochMillis == null) return RECORDING_ROW_LINE
+    // PLANT: recording row shows figures. if (!imported && track.endedAtEpochMillis == null) return RECORDING_ROW_LINE
     val note = networkFixExclusionNote(track)
     val body = if (note != null && track.points.isEmpty()) {
         note
