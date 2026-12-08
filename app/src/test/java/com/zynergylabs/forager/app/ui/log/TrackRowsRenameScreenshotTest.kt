@@ -21,10 +21,10 @@ import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.ui.theme.ForagerTheme
 import com.zynergylabs.forager.app.ui.theme.Spacing
 import com.zynergylabs.forager.app.ui.theme.navigationBarContainerColor
-import com.zynergylabs.forager.app.ui.track.RENAME_TRACK_FAILED_MESSAGE
 import com.zynergylabs.forager.app.ui.track.TRACK_RENAME_DIALOG_TAG
 import com.zynergylabs.forager.app.ui.track.TrackExportList
 import com.zynergylabs.forager.app.ui.track.TrackRenameDialog
+import com.zynergylabs.forager.app.ui.track.TrackRenaming
 import java.io.File
 import org.junit.Assert.assertTrue
 import android.app.Application
@@ -47,7 +47,9 @@ import org.robolectric.annotation.GraphicsMode
  * - The details sheet's content (Robolectric cannot draw a sheet's window; see StopExitConfirmScreenshotTest) on a surface of
  *   the sheet's own colours, with Rename beside Share and Delete.
  * - The "Rename track" prompt's own node, an unnamed track's: the empty field showing the start time.
- * - The Tracks list with "Couldn't rename track." above it, as a failed rename leaves it (RECORD -2309).
+ * - A failed rename: the prompt kept open with the typed name and "Couldn't rename track." under the field (the owner,
+ *   2026-12-08: "Keep the prompt open, error inside").
+ * - The rows' figures carry no-break spaces inside (independent review S5).
  * Robolectric reports no insets and draws no keyboard. Synthetic coordinates.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -81,7 +83,7 @@ class TrackRowsRenameScreenshotTest {
         composeRule.waitForIdle()
     }
 
-    private fun list(dark: Boolean, errorMessage: String? = null, name: String = "rows") {
+    private fun list(dark: Boolean) {
         composeRule.setContent {
             ForagerTheme(darkTheme = dark) {
                 Surface(modifier = Modifier.fillMaxSize().testTag(SCENE_TAG)) {
@@ -90,13 +92,12 @@ class TrackRowsRenameScreenshotTest {
                         distanceUnit = DistanceUnit.KILOMETERS,
                         onOpenTrackDetails = {},
                         onDeleteTrack = {},
-                        errorMessage = errorMessage,
                     )
                 }
             }
         }
         settle()
-        write(if (dark) "$name-dark" else "$name-light", composeRule.onNodeWithTag(SCENE_TAG).captureToImage().asAndroidBitmap())
+        write(if (dark) "rows-dark" else "rows-light", composeRule.onNodeWithTag(SCENE_TAG).captureToImage().asAndroidBitmap())
     }
 
     private fun sheet(dark: Boolean) {
@@ -116,7 +117,7 @@ class TrackRowsRenameScreenshotTest {
                             onDeleteTrack = {},
                             onOpenWaypoint = null,
                             overMap = false,
-                            onRenameTrack = { _, _ -> },
+                            trackRenaming = TrackRenaming(state = null, onRename = { _, _ -> }, onDone = {}),
                         )
                     }
                 }
@@ -127,14 +128,22 @@ class TrackRowsRenameScreenshotTest {
         write(if (dark) "sheet-dark" else "sheet-light", composeRule.onNodeWithTag(SCENE_TAG).captureToImage().asAndroidBitmap())
     }
 
-    private fun prompt(dark: Boolean) {
+    private fun prompt(dark: Boolean, failed: Boolean = false) {
         composeRule.setContent {
             ForagerTheme(darkTheme = dark) {
-                TrackRenameDialog(currentName = null, startTime = START_TIME_SHOWN, overMap = false, onSave = {}, onDismiss = {})
+                TrackRenameDialog(
+                    currentName = if (failed) "Creek walk" else null,
+                    startTime = START_TIME_SHOWN,
+                    overMap = false,
+                    onSave = {},
+                    onDismiss = {},
+                    failed = failed,
+                )
             }
         }
         settle()
-        write(if (dark) "prompt-dark" else "prompt-light", composeRule.onNodeWithTag(TRACK_RENAME_DIALOG_TAG).captureToImage().asAndroidBitmap())
+        val name = if (failed) "rename-failed" else "prompt"
+        write(if (dark) "$name-dark" else "$name-light", composeRule.onNodeWithTag(TRACK_RENAME_DIALOG_TAG).captureToImage().asAndroidBitmap())
     }
 
     @Test fun `the Tracks rows, light`() = list(dark = false)
@@ -148,9 +157,9 @@ class TrackRowsRenameScreenshotTest {
     @Config(qualifiers = "w360dp-h860dp-xhdpi")
     @Test fun `the details sheet with Rename, dark`() = sheet(dark = true)
 
-    @Test fun `a failed rename's line above the Tracks list, light`() = list(dark = false, errorMessage = RENAME_TRACK_FAILED_MESSAGE, name = "rename-failed")
+    @Test fun `a failed rename, the prompt kept open with the line under the field, light`() = prompt(dark = false, failed = true)
 
-    @Test fun `a failed rename's line above the Tracks list, dark`() = list(dark = true, errorMessage = RENAME_TRACK_FAILED_MESSAGE, name = "rename-failed")
+    @Test fun `a failed rename, the prompt kept open with the line under the field, dark`() = prompt(dark = true, failed = true)
 
     @Test fun `the Rename track prompt, light`() = prompt(dark = false)
 

@@ -80,7 +80,7 @@ interface TrackRepository {
      * Sets the name of the track with id [trackId] to [name], or clears it with `null`, so it reads its start time again
      * (dispatch 2026-12-06-02; the owner: "Rename on both", "All tracks"). Writes the name and nothing else; a no-op, not a
      * failure, if no such track exists. Trimming and the blank-to-`null` rule are the caller's
-     * ([com.zynergylabs.forager.app.domain.RenameTrackUseCase] on Android). The default answers "unsupported", explicitly,
+     * ([com.zynergylabs.forager.app.domain.RenameTrackUseCase], common to both phones). The default answers "unsupported", explicitly,
      * as [createWithPoints]'s does, so an implementation not given this cannot be mistaken for one that renamed.
      */
     suspend fun rename(trackId: String, name: String?): Result<Unit> =

@@ -56,6 +56,14 @@ kotlin {
                 implementation(libs.atomicfu)
             }
         }
+        // Dispatch 2026-12-06-02, independent review S1: common tests for rules both phones apply (RenameTrackUseCase first).
+        // kotlin("test") takes the Kotlin plugin's own version; coroutines-test is the catalog's, as :app's tests use.
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
     }
 }
 

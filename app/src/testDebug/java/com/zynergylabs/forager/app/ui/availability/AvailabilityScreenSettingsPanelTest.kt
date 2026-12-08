@@ -518,7 +518,7 @@ class AvailabilityScreenSettingsPanelTest {
         composeRule.onNodeWithText(expectedTrackTimestampText(TRACK_STARTED_AT)).assertIsDisplayed()
         // Dispatch 2026-12-06-02 ("Distance + time, both"): the second line is the walk's figures, was "2 points". 0.001 degrees of
         // latitude (111 m) over 15 s, in this screen's default imperial units.
-        composeRule.onNodeWithText("365 ft · Under 1 min").assertIsDisplayed()
+        composeRule.onNodeWithText("365\u00A0ft · Under\u00A01\u00A0min").assertIsDisplayed()
         composeRule.onNodeWithTag("share-track-track-1").assertIsDisplayed()
     }
 

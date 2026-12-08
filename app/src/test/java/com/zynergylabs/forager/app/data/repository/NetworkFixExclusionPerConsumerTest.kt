@@ -143,7 +143,7 @@ class NetworkFixExclusionPerConsumerTest {
         // note. All five rows would read about 12.9 km.
         assertEquals("recording", trackSubtitle(track, is24HourClock = false, distanceUnit = DistanceUnit.KILOMETERS))
         val ended = track.copy(endedAtEpochMillis = 11_000L)
-        assertEquals("222 m · Under 1 min", trackSubtitle(ended, is24HourClock = false, distanceUnit = DistanceUnit.KILOMETERS))
+        assertEquals("222\u00A0m · Under\u00A01\u00A0min", trackSubtitle(ended, is24HourClock = false, distanceUnit = DistanceUnit.KILOMETERS))
         assertDiskUnchanged()
     }
 

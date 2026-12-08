@@ -28,6 +28,8 @@ internal fun trackDistanceAndTime(track: Track, stats: TrackStatistics, distance
  *   fixes, the note follows ("· 19 more not shown (network fixes)"), or stands alone when nothing is left (timestamp-filter
  *   dispatch, Item 3), so a short or empty track is never a silent one.
  * - An imported track says so first, then the date it carries (plan T16, -636), then the same body.
+ * - Inside each figure the spaces are no-break spaces, so a narrow row wraps between figures, never between "6.2" and "km"
+ *   (independent review S5). The tiles keep ordinary spaces: they do not wrap.
  */
 internal fun trackSubtitle(track: Track, is24HourClock: Boolean, distanceUnit: DistanceUnit): String {
     val imported = track.importedAtEpochMillis != null
@@ -37,10 +39,15 @@ internal fun trackSubtitle(track: Track, is24HourClock: Boolean, distanceUnit: D
         note
     } else {
         val (distance, time) = trackDistanceAndTime(track, ComputeTrackStatisticsUseCase()(track.points), distanceUnit)
-        listOfNotNull(distance, time, note).joinToString(" · ")
+        listOfNotNull(distance.unbroken(), if (time == NO_TIMES_IN_FILE) time else time.unbroken(), note).joinToString(" · ")
     }
     return if (imported) "$IMPORTED_LABEL · ${displayDateTime(track.startedAtEpochMillis, is24HourClock)} · $body" else body
 }
+
+/** [this] with every space made a no-break space, so it stays on one line. */
+private fun String.unbroken(): String = replace(' ', NO_BREAK_SPACE)
+
+private const val NO_BREAK_SPACE = '\u00A0'
 
 /** What a recording track's row reads in place of figures: the word the row already appended while recording. */
 internal const val RECORDING_ROW_LINE = "recording"

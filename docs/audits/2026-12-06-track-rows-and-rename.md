@@ -268,3 +268,68 @@ skipped). Unit-test report: **1181 suites, 7796 tests, 0 failed, 24 skipped**: t
 failure pictures. The eight pictures were also written there, under `track-rows-rename/` in the run's `unit-test-report`
 artifact. `shared/` tree at `326ef39ae`: `40942d27a737dabf2df05743aacd5fb1e2cd7717`, the same as at `8a6710dd3`. Any commit
 after `326ef39ae` touches this report only.
+
+## 13. Independent review: S1, S3, S5 fixed; S2 by the owner's ruling; S4 answered
+
+**S1, the rename rule in common code.** `RenameTrackUseCase` moved by `git mv` into `shared/src/commonMain` (package
+unchanged; one doc line added). Its cases are in `shared/src/commonTest/.../domain/RenameTrackUseCaseCommonTest.kt` (5:
+trimmed, blank and `null` to no name, long kept whole, a failure returned, the interface default "unsupported"). This needed a
+build change, the first common test source set: `shared/build.gradle.kts` gains `commonTest` with `kotlin("test")` (the Kotlin
+plugin's own version) and `libs.kotlinx.coroutines.test` (already in the catalog). Red first: `:shared:jvmTest` failed to
+compile on "Unresolved reference 'RenameTrackUseCase'" before the move; after it, 5 of 5 green; `:shared:compileCommonMainKotlinMetadata`
+green. :app's `RenameTrackUseCaseTest` stays (no test removed), now testing the moved class.
+- **CI does not run `:shared:jvmTest`.** `ci.yml` runs :app's unit tests and `:shared:compileCommonMainKotlinMetadata`
+  (`ci.yml:183`), not the shared tests; adding the task is a `ci.yml` change, a serialization point, so it is the planner's.
+  Until then the common cases run in CI only through :app's copy.
+- **Not moved: the row's figure text.** `trackDistanceAndTime` and `trackSubtitle` (with the "recording" rule) depend on
+  `formatDistanceMeters` and `DistanceUnit` (`app/.../domain/model/DistanceUnit.kt:72`, which formats with `"%.1f".format`,
+  JVM-only), `formatTimeSpan` (`app/.../domain/model/TimeSpanFormat.kt:13`), `NO_TIMES_IN_FILE` and `IMPORTED_LABEL`
+  (`ui/track/TrackExportPanel.kt`) and `displayDateTime` (`ui/format/DisplayDates.kt:32`, `java.time`), all in :app.
+  `ComputeTrackStatisticsUseCase`, `TrackStatistics` and `networkFixExclusionNote` are already in :shared.
+
+**S3, the statistics on every recomposition.** `TrackExportRow` now keeps the line in `remember(track, distanceUnit,
+is24Hour)` (`ui/track/TrackExportPanel.kt`), so it is worked out once per track, unit and clock setting. Not test-first: no
+test here counts recompositions; the row tests read the same text.
+
+**S5, a figure wrapping mid-number.** Inside each figure the spaces are now no-break spaces (`ui/track/TrackRowFigures.kt`), so
+the row wraps only at " · "; "No times in file" keeps its ordinary spaces, and the tiles keep theirs (they do not wrap).
+Red first: 11 asserts written with ` ` failed on the old code (8 `TrackExportSubtitleTest`, including a new one that
+splits the imported line at " · " and reads each figure; `NetworkFixExclusionPerConsumerTest`; `GpxImportRecordsTest`;
+`AvailabilityScreenSettingsPanelTest`). `rows-light.png` and `rows-dark.png` retaken: the import's line now breaks before "6.2 km".
+
+**S2, a failed rename: the owner, 2026-12-08, verbatim choice "Keep the prompt open, error inside (Recommended)".** On a
+failed write the "Rename track" prompt stays open with the typed name, and "Couldn't rename track." shows under the field
+(the field's supporting text, error colour, the field marked in error, the line a polite live region for TalkBack). Save can
+be tried again; Cancel closes. The line above the list is no longer set by a rename.
+- How: `TrackRecordingUiState.trackRename` holds where the rename stands (`TrackRenameState`: SAVING, FAILED, SAVED; new
+  file `ui/track/TrackRenaming.kt`). `TrackRecordingRenames` sets SAVING, then SAVED after the list is re-read, or FAILED
+  after logging. The sheet closes the prompt on SAVED; the prompt shows the line on FAILED and holds both buttons, Back and a
+  tap outside while SAVING, so it cannot close mid-write and miss a failure. A Rename tap or closing the prompt forgets the
+  state (`TrackRecordingViewModel.clearTrackRename`), so each prompt opens clean.
+- The rename callback through the chain is now one bundle, `TrackRenaming` (state, `onRename`, `onDone`), in the same files
+  as before (MainActivity, `AvailabilityScreenRecords`, `AvailabilityCompactScaffold`, `JournalTab`, `RecordsTab`,
+  `RecordDetailsSheet`, `RecordDetailsContent`).
+- Red first, 5 new `TrackRenameTest` cases, each failing on the old behaviour: the prompt kept open with the text and the line;
+  the live region; no line above the list (`tracksErrorMessage` null, one node with the words); Save retried after a failure,
+  and the success then closing the prompt with the new title; Cancel after a failure closing, writing nothing more, and the
+  next prompt opening clean. They replace the two cases written for the line above the list.
+- `rename-failed-light.png` and `rename-failed-dark.png` retaken: the prompt with "Creek walk" kept and the line under it.
+
+The local red run of S2 and S5 together: 64 tests, 16 failed, exactly the 11 and the 5 named above. Green after: 95 of 95 in
+the ten affected classes (with `TrackDeleteTest`, `TrackRenameDialogTest`, `TrackSheet*`); the screenshot test 8 of 8.
+
+**S4 (report only): can a track that is not recording read "recording"? Yes, in three windows; the sweep narrows them.** The
+row reads "recording" for any non-imported track with no end time (`TrackRowFigures.kt`). The abandoned-track sweep
+(`shared/.../EndAbandonedTracksUseCase.kt:94` to `:100`) ends an open row whose start is **earlier than this process's start**
+and which is **not the watch's track**, at its last stored point (or its start, with none), through `endIfOpen`. It runs once
+per process, from the first recording ViewModel's `init` (`TrackRecordingViewModel.kt:362`, `:364`; `AbandonedTrackSweepOnce`).
+So:
+1. **Before the sweep lands.** `init` reads the list and launches the sweep side by side; the list is read again only if the
+   sweep ended something (`TrackRecordingLists.kt:48`). Until then a row left open by an earlier process reads "recording".
+2. **A failed sweep.** A failure to list is logged and the next ViewModel created in the process tries again; a track that
+   could not be read or written is counted in `failed` and logged, and stays open for this process.
+3. **A row left open in this process.** The cut-off excludes every track started in this process, so a recording that died
+   without its end written while the process lived (the earlier second-track fault is the recorded case) reads "recording" until
+   the next process starts.
+Before this change the same rows read "N points · recording" and the sheet "Still recording": the claim is the same, only the
+words changed. No fix proposed here; recorded for the planner.

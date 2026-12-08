@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -194,7 +195,10 @@ internal fun TrackExportRow(
                 // title already reads (trackTitle). Since dispatch 2026-12-06-02 any track can be renamed, and a
                 // cleared name reads the start time again. The second line: its distance and time (trackSubtitle).
                 Text(trackTitle(track, is24Hour), style = MaterialTheme.typography.bodyLarge)
-                Text(trackSubtitle(track, is24Hour, distanceUnit), style = MaterialTheme.typography.bodySmall)
+                // Independent review S3: the line walks every point (ComputeTrackStatisticsUseCase), so it is worked out once per
+                // track, unit and clock setting, not on every recomposition of the list.
+                val subtitle = remember(track, distanceUnit, is24Hour) { trackSubtitle(track, is24Hour, distanceUnit) }
+                Text(subtitle, style = MaterialTheme.typography.bodySmall)
             }
         }
         // testTag, not contentDescription alone, is what a test (and this dispatch's own testing

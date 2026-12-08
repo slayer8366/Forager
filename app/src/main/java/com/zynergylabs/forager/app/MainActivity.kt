@@ -740,7 +740,11 @@ class MainActivity : ComponentActivity() {
                         // pending delete, and never for a track that is still recording.
                         tracks = trackUiState.visibleTracks,
                         onDeleteTrack = trackRecordingViewModel::requestRemoveTrack,
-                        onRenameTrack = trackRecordingViewModel::renameTrack,
+                        trackRenaming = com.zynergylabs.forager.app.ui.track.TrackRenaming(
+                            state = trackUiState.trackRename,
+                            onRename = trackRecordingViewModel::renameTrack,
+                            onDone = trackRecordingViewModel::clearTrackRename,
+                        ),
                         tracksErrorMessage = trackUiState.tracksErrorMessage,
                         onTracksOpened = trackRecordingViewModel::loadTracks,
                         getFullRecord = trackRecordingViewModel::getFullRecord,

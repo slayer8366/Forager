@@ -35,6 +35,7 @@ import com.zynergylabs.forager.app.ui.availability.WaypointsSection
 import com.zynergylabs.forager.app.ui.map.MapSlot
 import com.zynergylabs.forager.app.ui.map.WaypointNavigationOrigin
 import com.zynergylabs.forager.app.ui.theme.Spacing
+import com.zynergylabs.forager.app.ui.track.TrackRenaming
 import com.zynergylabs.forager.app.ui.track.ImportGpxButton
 import com.zynergylabs.forager.app.ui.track.TrackExportList
 
@@ -126,10 +127,10 @@ internal fun RecordsTab(
     /** Set when a committed track delete failed and the track is back ([TrackRecordingUiState.tracksErrorMessage]); shown above the Tracks chip's list. */
     tracksErrorMessage: String? = null,
     /**
-     * Dispatch 2026-12-06-02 (the owner, RECORD -2309: "Button in details sheet"): a track's Rename in its details sheet, given
-     * its id and the typed name; `MainActivity` wires it to `TrackRecordingViewModel.renameTrack`. `null` offers none.
+     * Dispatch 2026-12-06-02 (the owner, RECORD -2309: "Button in details sheet"): a track's Rename in its details sheet;
+     * `MainActivity` wires it to `TrackRecordingViewModel`. `null` offers none.
      */
-    onRenameTrack: ((String, String?) -> Unit)? = null,
+    trackRenaming: TrackRenaming? = null,
     /** GPX full-record export dispatch — see [TrackExportList]'s own doc comment. Defaults empty/no-op so no other caller of this tab changes. */
     getFullRecord: suspend (String) -> Result<List<TrackPointRecord>> = { Result.success(emptyList()) },
     findsContent: @Composable ColumnScope.() -> Unit,
@@ -454,7 +455,7 @@ internal fun RecordsTab(
             staleThresholdDays = availabilityUiState.offlineStaleThresholdDays,
             getFullRecord = getFullRecord,
             onDeleteTrack = onDeleteTrack,
-            onRenameTrack = onRenameTrack,
+            trackRenaming = trackRenaming,
             onDismiss = { detailsTarget = null },
             // Dispatch -616: a walk's waypoint opens in the sheet's place, and Back from it returns to the walk.
             onOpenDetails = { next -> detailsTarget = next },

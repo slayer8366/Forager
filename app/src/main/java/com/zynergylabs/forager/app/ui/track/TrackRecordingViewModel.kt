@@ -843,6 +843,9 @@ class TrackRecordingViewModel(
     /** Renames a track, or clears its name with a blank or `null` [name] (dispatch 2026-12-06-02): see [TrackRecordingRenames]. */
     fun renameTrack(id: String, name: String?) = renames.rename(id, name)
 
+    /** The rename prompt closed: forget where its rename stood ([TrackRecordingRenames.clear]). */
+    fun clearTrackRename() = renames.clear()
+
     /** The snackbar's Undo: see [TrackRecordingPendingDeletes.undoRemoveTrack]. */
     fun undoRemoveTrack(id: String) = pendingDeletes.undoRemoveTrack(id)
 

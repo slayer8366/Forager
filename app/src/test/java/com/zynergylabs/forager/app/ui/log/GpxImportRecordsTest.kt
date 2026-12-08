@@ -228,9 +228,9 @@ class GpxImportRecordsTest {
         )
 
         // Dispatch 2026-12-06-02 ("Distance + time, both"): each second line is the walk's figures, was "2 points". 0.1 degrees of
-        // latitude (11.1 km, 6.9 mi) over 60 s, in miles as this screen is set.
-        composeRule.onNodeWithTag(trackExportRowTag("imp")).assertTextEquals("Ridge loop", "Imported · $date · 6.9 mi · 1 min")
-        composeRule.onNodeWithTag(trackExportRowTag("rec")).assertTextEquals(date, "6.9 mi · 1 min")
+        // latitude (11.1 km, 6.9 mi) over 60 s, in miles as this screen is set; no-break spaces inside each figure (review S5).
+        composeRule.onNodeWithTag(trackExportRowTag("imp")).assertTextEquals("Ridge loop", "Imported · $date · 6.9\u00A0mi · 1\u00A0min")
+        composeRule.onNodeWithTag(trackExportRowTag("rec")).assertTextEquals(date, "6.9\u00A0mi · 1\u00A0min")
     }
 
     @Test

@@ -189,6 +189,8 @@ data class TrackRecordingUiState(
     val trackEntryReferenceCounts: Map<String, Int> = emptyMap(),
     /** Set when a committed track delete failed (the track is back in [tracks]); cleared by the next successful load. */
     val tracksErrorMessage: String? = null,
+    /** The rename in progress, failed or just saved (dispatch 2026-12-06-02; [TrackRecordingRenames]); `null` when none. */
+    val trackRename: TrackRenameState? = null,
 ) {
     val isRecording: Boolean get() = activeTrack != null
 

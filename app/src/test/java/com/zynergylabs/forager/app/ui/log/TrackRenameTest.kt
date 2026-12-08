@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
@@ -57,6 +59,8 @@ import com.zynergylabs.forager.app.ui.format.displayDateTime
 import com.zynergylabs.forager.app.ui.map.MapSlot
 import com.zynergylabs.forager.app.ui.track.RENAME_TRACK_FAILED_MESSAGE
 import com.zynergylabs.forager.app.ui.track.TRACK_RENAME_DIALOG_TAG
+import com.zynergylabs.forager.app.ui.track.TRACK_RENAME_ERROR_TAG
+import com.zynergylabs.forager.app.ui.track.TrackRenaming
 import com.zynergylabs.forager.app.ui.track.TRACK_RENAME_FIELD_TAG
 import com.zynergylabs.forager.app.ui.track.TrackRecordingViewModel
 import com.zynergylabs.forager.app.ui.track.trackExportRowTag
@@ -77,7 +81,8 @@ import org.robolectric.annotation.Config
  * Dispatch 2026-12-06-02, renaming a track. The owner's words: **"Rename on both"** (Forager-iOS RECORD -338); the wordings
  * **"Rename"**, **"Rename track"**, the start time until typed in, **"Cancel"**, **"Save"** (-339); RECORD -2309: **"Button in
  * details sheet (Recommended)"** (beside Share and Delete, also while recording), **"All tracks (Recommended)"** (a blank name
- * shows the start time), **"Couldn't rename track."** ("Approved as written").
+ * shows the start time), **"Couldn't rename track."** ("Approved as written"); 2026-12-08: **"Keep the prompt open, error inside
+ * (Recommended)"** (a failed save keeps the prompt open, the typed name kept, the line under the field).
  *
  * Driven through the real [RecordsTab], its real details sheet and the real [TrackRecordingViewModel] over a fake repository
  * that logs every rename. The Rename button and Save are real touches. Every write assertion reads the repository's own log.
@@ -148,7 +153,11 @@ class TrackRenameTest {
                     tracks = track.visibleTracks,
                     onTracksOpened = trackViewModel::loadTracks,
                     onDeleteTrack = trackViewModel::requestRemoveTrack,
-                    onRenameTrack = trackViewModel::renameTrack,
+                    trackRenaming = TrackRenaming(
+                        state = track.trackRename,
+                        onRename = trackViewModel::renameTrack,
+                        onDone = trackViewModel::clearTrackRename,
+                    ),
                     tracksErrorMessage = track.tracksErrorMessage,
                     findsContent = {},
                 )
@@ -288,8 +297,13 @@ class TrackRenameTest {
         composeRule.onNodeWithTag(RECORD_DETAILS_TITLE_TAG).assert(hasText(displayDateTime(IMPORTED_TRACK.startedAtEpochMillis, false)))
     }
 
+    // ── A failed rename: the owner, 2026-12-08, "Keep the prompt open, error inside (Recommended)" (independent review S2) ──
+
+    private fun failedLine() =
+        composeRule.onNode(hasText(RENAME_TRACK_FAILED_MESSAGE) and hasAnyAncestor(hasTestTag(TRACK_RENAME_DIALOG_TAG)))
+
     @Test
-    fun `a failed rename keeps the name, says Couldn't rename track above the list, and is logged`() {
+    fun `a failed save keeps the prompt open with the typed name and Couldn't rename track under the field`() {
         setScreen(failRename = true)
         openDetails("t-named")
         touchRename()
@@ -298,26 +312,69 @@ class TrackRenameTest {
         touchDialogButton("Save")
 
         assertEquals("Couldn't rename track.", RENAME_TRACK_FAILED_MESSAGE)
-        assertEquals(RENAME_TRACK_FAILED_MESSAGE, trackViewModel.uiState.value.tracksErrorMessage)
+        assertEquals(listOf("rename:t-named:Creek walk"), calls)
+        composeRule.onNodeWithTag(TRACK_RENAME_DIALOG_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(TRACK_RENAME_FIELD_TAG).assert(hasText("Creek walk"))
+        failedLine().assertIsDisplayed()
         assertEquals("Ridge walk", trackViewModel.uiState.value.tracks.single { it.id == "t-named" }.name)
         composeRule.onNodeWithTag(RECORD_DETAILS_TITLE_TAG).assert(hasText("Ridge walk"))
         assertEquals(true, loggedFailures.any { it.contains("t-named") })
-        // The line is drawn above the Tracks list, under the sheet (as "Couldn't delete track." is).
-        composeRule.onNodeWithText(RENAME_TRACK_FAILED_MESSAGE).assertExists()
     }
 
     @Test
-    fun `a later successful rename clears the failure line`() {
+    fun `the failure line is announced as a live region, in the error colour's place under the field`() {
         setScreen(failRename = true)
-        composeRule.runOnIdle { trackViewModel.renameTrack("t-named", "Creek walk") }
-        composeRule.waitForIdle()
-        assertEquals(RENAME_TRACK_FAILED_MESSAGE, trackViewModel.uiState.value.tracksErrorMessage)
+        openDetails("t-named")
+        touchRename()
+        touchDialogButton("Save")
 
-        trackRepository.failRename = false
-        composeRule.runOnIdle { trackViewModel.renameTrack("t-named", "Creek walk") }
-        composeRule.waitForIdle()
+        val node = composeRule.onNodeWithTag(TRACK_RENAME_ERROR_TAG, useUnmergedTree = true).assert(hasText(RENAME_TRACK_FAILED_MESSAGE)).fetchSemanticsNode()
+        assertEquals(LiveRegionMode.Polite, node.config[SemanticsProperties.LiveRegion])
+    }
+
+    @Test
+    fun `the line above the list is not used for a rename failure`() {
+        setScreen(failRename = true)
+        openDetails("t-named")
+        touchRename()
+        touchDialogButton("Save")
 
         assertNull(trackViewModel.uiState.value.tracksErrorMessage)
+        assertEquals(1, composeRule.onAllNodes(hasText(RENAME_TRACK_FAILED_MESSAGE)).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `Save can be retried after a failure, and a success then closes the prompt`() {
+        setScreen(failRename = true)
+        openDetails("t-named")
+        touchRename()
+        composeRule.onNodeWithTag(TRACK_RENAME_FIELD_TAG).performTextReplacement("Creek walk")
+        touchDialogButton("Save")
+        failedLine().assertIsDisplayed()
+
+        trackRepository.failRename = false
+        touchDialogButton("Save")
+
+        assertEquals(listOf("rename:t-named:Creek walk", "rename:t-named:Creek walk"), calls)
+        composeRule.onNodeWithTag(TRACK_RENAME_DIALOG_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(RECORD_DETAILS_TITLE_TAG).assert(hasText("Creek walk"))
+    }
+
+    @Test
+    fun `Cancel after a failure closes the prompt, writes nothing more, and the next prompt opens clean`() {
+        setScreen(failRename = true)
+        openDetails("t-named")
+        touchRename()
+        touchDialogButton("Save")
+        failedLine().assertIsDisplayed()
+
+        touchDialogButton("Cancel")
+
+        composeRule.onNodeWithTag(TRACK_RENAME_DIALOG_TAG).assertDoesNotExist()
+        assertEquals(listOf("rename:t-named:Ridge walk"), calls)
+        touchRename()
+        failedLine().assertDoesNotExist()
+        composeRule.onNodeWithTag(TRACK_RENAME_FIELD_TAG).assert(hasText("Ridge walk"))
     }
 }
 

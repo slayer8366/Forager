@@ -15,6 +15,8 @@ import org.junit.Test
  * them, in the units set; a track still recording reads "recording" alone. Every case the "N points" form covered is kept: the
  * ordinary track, the one the rule cleaned, the large exclusion's note, the note alone, and recording.
  *
+ * The figures are joined by no-break spaces inside (independent review S5), written `\u00A0` below.
+ *
  * Synthetic coordinates on the equator: 0.009 degrees of latitude is about 1 000 m, 0.0009 about 100 m.
  */
 class TrackExportSubtitleTest {
@@ -37,24 +39,24 @@ class TrackExportSubtitleTest {
 
     @Test
     fun `a finished track reads its distance and time, in the units set`() {
-        assertEquals("1.0 km · 2 h 10 min", line(track()))
-        assertEquals("0.6 mi · 2 h 10 min", line(track(), DistanceUnit.MILES))
+        assertEquals("1.0\u00A0km · 2\u00A0h\u00A010\u00A0min", line(track()))
+        assertEquals("0.6\u00A0mi · 2\u00A0h\u00A010\u00A0min", line(track(), DistanceUnit.MILES))
     }
 
     @Test
     fun `a short walk reads the tiles' own small figures`() {
-        assertEquals("100 m · Under 1 min", line(track(points = listOf(point(0.0, 0L), point(0.0009, 0L)))))
-        assertEquals("0 m · Under 1 min", line(track(points = listOf(point(0.0, 0L)))))
+        assertEquals("100\u00A0m · Under\u00A01\u00A0min", line(track(points = listOf(point(0.0, 0L), point(0.0009, 0L)))))
+        assertEquals("0\u00A0m · Under\u00A01\u00A0min", line(track(points = listOf(point(0.0, 0L)))))
     }
 
     @Test
     fun `an ordinary track the rule quietly cleaned reads no note`() {
-        assertEquals("1.0 km · 2 h 10 min", line(track(excluded = 1)))
+        assertEquals("1.0\u00A0km · 2\u00A0h\u00A010\u00A0min", line(track(excluded = 1)))
     }
 
     @Test
     fun `a large exclusion appends what was not shown after the figures`() {
-        assertEquals("1.0 km · 2 h 10 min · 19 more not shown (network fixes)", line(track(excluded = 19)))
+        assertEquals("1.0\u00A0km · 2\u00A0h\u00A010\u00A0min · 19 more not shown (network fixes)", line(track(excluded = 19)))
     }
 
     @Test
@@ -72,19 +74,28 @@ class TrackExportSubtitleTest {
     @Test
     fun `an imported track says so and its date before the figures`() {
         val imported = track().copy(importedAtEpochMillis = 5_000L)
-        assertEquals("Imported · ${displayDateTime(0L, false)} · 1.0 km · 2 h 10 min", line(imported))
+        assertEquals("Imported · ${displayDateTime(0L, false)} · 1.0\u00A0km · 2\u00A0h\u00A010\u00A0min", line(imported))
     }
 
     @Test
     fun `an imported track without times says so where the time would be`() {
         val imported = track().copy(importedAtEpochMillis = 5_000L, importedWithoutTimes = true)
-        assertEquals("Imported · ${displayDateTime(0L, false)} · 1.0 km · No times in file", line(imported))
+        assertEquals("Imported · ${displayDateTime(0L, false)} · 1.0\u00A0km · No times in file", line(imported))
     }
 
     @Test
-    fun `the row's figures are the details tiles' own Distance and Time`() {
+    fun `the row's figures are the details tiles' own Distance and Time, unbroken`() {
         val t = track()
         val tiles = trackSheetTiles(t, ComputeTrackStatisticsUseCase()(t.points), DistanceUnit.MILES).toMap()
-        assertEquals("${tiles.getValue("Distance")} · ${tiles.getValue("Time")}", line(t, DistanceUnit.MILES))
+        val unbroken = { figure: String -> figure.replace(' ', '\u00A0') }
+        assertEquals("${unbroken(tiles.getValue("Distance"))} · ${unbroken(tiles.getValue("Time"))}", line(t, DistanceUnit.MILES))
+    }
+
+    /** Independent review S5: a figure never wraps between its number and its unit ("6.2" / "km"); the line breaks only at " · ". */
+    @Test
+    fun `no figure carries a breaking space, and the separators still break`() {
+        val imported = track().copy(importedAtEpochMillis = 5_000L)
+        val figures = line(imported).split(" · ").drop(2)
+        assertEquals(listOf("1.0\u00A0km", "2\u00A0h\u00A010\u00A0min"), figures)
     }
 }
