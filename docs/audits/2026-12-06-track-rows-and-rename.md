@@ -333,3 +333,8 @@ So:
    the next process starts.
 Before this change the same rows read "N points · recording" and the sheet "Still recording": the claim is the same, only the
 words changed. No fix proposed here; recorded for the planner.
+
+**CI on `c818815c4`:** run 48048153550, every job green on its first attempt (the debug-only check skipped). Unit-test report:
+**1181 suites, 7800 tests, 0 failed, 24 skipped**, four more than run 48040883325 (5 new S2 cases and 1 new S5 case, less
+the 2 cases for the line above the list). `shared/` tree at `c818815c4`: `67e3ac7cbc4dba9d39600660a75c77c8316d2126`. Any
+commit after `c818815c4` touches this report only.
