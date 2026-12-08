@@ -262,3 +262,9 @@ window, no scrim, no keyboard and no insets: the sheet picture is its content on
 **No long-press menu on Android.** The owner ruled where Rename lives on Android: **"Button in details sheet
 (Recommended)"**, with "Long-press menu on row" rejected (RECORD -2309). The long-press menu with Share, Rename and Delete is
 iOS's (Forager-iOS RECORD -338 Q3, -339). None was built here, so there is no picture of one.
+
+**CI on the screenshot commit `326ef39ae`:** run 48040883325, every job green on its first attempt (the debug-only check
+skipped). Unit-test report: **1181 suites, 7796 tests, 0 failed, 24 skipped**: two more than run 47748203612, the two
+failure pictures. The eight pictures were also written there, under `track-rows-rename/` in the run's `unit-test-report`
+artifact. `shared/` tree at `326ef39ae`: `40942d27a737dabf2df05743aacd5fb1e2cd7717`, the same as at `8a6710dd3`. Any commit
+after `326ef39ae` touches this report only.
