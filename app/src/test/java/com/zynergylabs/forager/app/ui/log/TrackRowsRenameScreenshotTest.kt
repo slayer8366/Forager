@@ -11,6 +11,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,6 +21,7 @@ import com.zynergylabs.forager.app.domain.model.TrackPoint
 import com.zynergylabs.forager.app.ui.theme.ForagerTheme
 import com.zynergylabs.forager.app.ui.theme.Spacing
 import com.zynergylabs.forager.app.ui.theme.navigationBarContainerColor
+import com.zynergylabs.forager.app.ui.track.RENAME_TRACK_FAILED_MESSAGE
 import com.zynergylabs.forager.app.ui.track.TRACK_RENAME_DIALOG_TAG
 import com.zynergylabs.forager.app.ui.track.TrackExportList
 import com.zynergylabs.forager.app.ui.track.TrackRenameDialog
@@ -45,6 +47,7 @@ import org.robolectric.annotation.GraphicsMode
  * - The details sheet's content (Robolectric cannot draw a sheet's window; see StopExitConfirmScreenshotTest) on a surface of
  *   the sheet's own colours, with Rename beside Share and Delete.
  * - The "Rename track" prompt's own node, an unnamed track's: the empty field showing the start time.
+ * - The Tracks list with "Couldn't rename track." above it, as a failed rename leaves it (RECORD -2309).
  * Robolectric reports no insets and draws no keyboard. Synthetic coordinates.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -78,16 +81,22 @@ class TrackRowsRenameScreenshotTest {
         composeRule.waitForIdle()
     }
 
-    private fun list(dark: Boolean) {
+    private fun list(dark: Boolean, errorMessage: String? = null, name: String = "rows") {
         composeRule.setContent {
             ForagerTheme(darkTheme = dark) {
                 Surface(modifier = Modifier.fillMaxSize().testTag(SCENE_TAG)) {
-                    TrackExportList(tracks = listOf(RECORDING, RENAMED, UNNAMED, IMPORTED), distanceUnit = DistanceUnit.KILOMETERS, onOpenTrackDetails = {}, onDeleteTrack = {})
+                    TrackExportList(
+                        tracks = listOf(RECORDING, RENAMED, UNNAMED, IMPORTED),
+                        distanceUnit = DistanceUnit.KILOMETERS,
+                        onOpenTrackDetails = {},
+                        onDeleteTrack = {},
+                        errorMessage = errorMessage,
+                    )
                 }
             }
         }
         settle()
-        write(if (dark) "rows-dark" else "rows-light", composeRule.onNodeWithTag(SCENE_TAG).captureToImage().asAndroidBitmap())
+        write(if (dark) "$name-dark" else "$name-light", composeRule.onNodeWithTag(SCENE_TAG).captureToImage().asAndroidBitmap())
     }
 
     private fun sheet(dark: Boolean) {
@@ -114,6 +123,7 @@ class TrackRowsRenameScreenshotTest {
             }
         }
         settle()
+        composeRule.onNodeWithTag(RECORD_DETAILS_DELETE_TAG).assertIsDisplayed()
         write(if (dark) "sheet-dark" else "sheet-light", composeRule.onNodeWithTag(SCENE_TAG).captureToImage().asAndroidBitmap())
     }
 
@@ -131,9 +141,16 @@ class TrackRowsRenameScreenshotTest {
 
     @Test fun `the Tracks rows, dark`() = list(dark = true)
 
+    /** A taller window than the others, so the sheet's whole content, down to its wrapped Delete, is in the picture. */
+    @Config(qualifiers = "w360dp-h860dp-xhdpi")
     @Test fun `the details sheet with Rename, light`() = sheet(dark = false)
 
+    @Config(qualifiers = "w360dp-h860dp-xhdpi")
     @Test fun `the details sheet with Rename, dark`() = sheet(dark = true)
+
+    @Test fun `a failed rename's line above the Tracks list, light`() = list(dark = false, errorMessage = RENAME_TRACK_FAILED_MESSAGE, name = "rename-failed")
+
+    @Test fun `a failed rename's line above the Tracks list, dark`() = list(dark = true, errorMessage = RENAME_TRACK_FAILED_MESSAGE, name = "rename-failed")
 
     @Test fun `the Rename track prompt, light`() = prompt(dark = false)
 

@@ -235,3 +235,30 @@ passed in the Street-map job (it asserts only that each file was written); the p
 keyboard and focus; TalkBack on "6.2 km · 2 h 10 min" and on the Rename button; a failed rename's line sits above the list,
 under the open sheet (as a failed delete's does), so on a phone the walker sees the unchanged title first and the line only
 when the sheet closes. Robolectric draws no keyboard, no insets and no sheet window.
+
+## 12. CI green on the build, and the screenshots
+
+**The rerun cleared the plugin lookup.** Run 47748203612 on `8a6710dd3`, after its failed jobs were rerun: every job green
+(`gh run view`: "Build, test, publish APK", "Release compiles and packages", the Street-map job, lint, tile Worker, route
+cutter, map styles; the debug-only check skipped as on every branch). Its unit-test report, read from the JUnit XML: **1181
+suites, 7794 tests, 0 failed, 24 skipped** (both test JVMs). The Street-map job: 1175 suites, 7764 tests, 0 failures, 24
+skipped. Section 11's stop is superseded by this.
+
+**Screenshots,** `TrackRowsRenameScreenshotTest`, Robolectric native graphics, 360 dp, in `docs/audits/img/2026-12-06-track-rows-and-rename/`:
+
+| Picture | Light | Dark |
+|---|---|---|
+| Tracks rows: a recording row ("recording" alone), a renamed walk, an unnamed walk, an import, each with distance and time | `rows-light.png` | `rows-dark.png` |
+| The details sheet's content with Rename, Share and Delete (Delete wraps to a second line at 360 dp) | `sheet-light.png` | `sheet-dark.png` |
+| "Rename track", an unnamed track's: the empty field showing the start time, "Cancel", "Save" | `prompt-light.png` | `prompt-dark.png` |
+| "Couldn't rename track." above the Tracks list | `rename-failed-light.png` | `rename-failed-dark.png` |
+
+Made locally (`--max-workers=8`), 8 of 8 green; the times read in this machine's zone. Added after the green run: the two
+failure pictures, and a taller window (860 dp) for the sheet's two, because run 47748203612's 640 dp capture cut the sheet
+off above the wrapped Delete. The sheet test now asserts Delete is displayed before it captures. Robolectric draws no sheet
+window, no scrim, no keyboard and no insets: the sheet picture is its content on the sheet's colours, as
+`StopExitConfirmScreenshotTest` does, and the prompt is its own node.
+
+**No long-press menu on Android.** The owner ruled where Rename lives on Android: **"Button in details sheet
+(Recommended)"**, with "Long-press menu on row" rejected (RECORD -2309). The long-press menu with Share, Rename and Delete is
+iOS's (Forager-iOS RECORD -338 Q3, -339). None was built here, so there is no picture of one.
