@@ -38501,3 +38501,14 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Verified by the planner:** 5fdee8dd7 run 47824317982 green (7,789 rows); PR #534's checks all eight green; trial merge clean.
 **The merge:** PR #534, merge commit 8790d5158 on pre-main; branch kept. `pre-main:shared` = 925c866bd65b63cb6fc51fa2ca3704bce64c94d9. For Forager-iOS: pin it, compare the golden vectors and documents on the simulator byte for byte.
 **Notes:** Written by the port's planner by hand. Next free ID -2318.
+
+---
+
+**Kind:** decision
+**ID:** 2026-10-19-2318
+**Timestamp:** 2026-12-08T11:42:00Z
+**Title:** Track rows and rename: CI green, independent review says fix first; the owner: a failed rename keeps the prompt open with the error inside
+**Observed by the planner:** run 47748203612 on 8a6710dd3 green after reruns of the plugin-fetch failure. **Reported by the coder:** head 0ddfaea8c, run 48040883325 green (7,796 tests), screenshots in `docs/audits/img/2026-12-06-track-rows-and-rename/`, shared tree 40942d27a737dabf2df05743aacd5fb1e2cd7717.
+**Review (a different model, read-only):** fix first. S1 the rename rule and the row figures are in `app/`, not `shared/`, so the iPhone could not use them; S2 a failed rename's line is hidden under the open sheet; S3 the row figures are recomputed over every point on each recomposition; S5 the figure wraps between number and unit. The coder fixes S1, S3, S5.
+**The owner's words, 2026-12-08, verbatim choice:** **"Keep the prompt open, error inside (Recommended)"** (on a failed save the "Rename track" prompt stays open with the typed name and "Couldn't rename track." under the field; rejected: "Close the sheet, show the line", "Leave as built, check on the phone"). The iPhone follows where Apple's alert allows.
+**Notes:** Written by the planner session by hand. Next free ID -2319.
