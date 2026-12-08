@@ -38512,3 +38512,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Review (a different model, read-only):** fix first. S1 the rename rule and the row figures are in `app/`, not `shared/`, so the iPhone could not use them; S2 a failed rename's line is hidden under the open sheet; S3 the row figures are recomputed over every point on each recomposition; S5 the figure wraps between number and unit. The coder fixes S1, S3, S5.
 **The owner's words, 2026-12-08, verbatim choice:** **"Keep the prompt open, error inside (Recommended)"** (on a failed save the "Rename track" prompt stays open with the typed name and "Couldn't rename track." under the field; rejected: "Close the sheet, show the line", "Leave as built, check on the phone"). The iPhone follows where Apple's alert allows.
 **Notes:** Written by the planner session by hand. Next free ID -2319.
+
+---
+
+**Kind:** decision
+**ID:** 2026-10-19-2319
+**Timestamp:** 2026-12-08T12:17:05Z
+**Continues:** 2026-10-19-2318
+**Title:** Track rows and rename merged to pre-main (PR #535, c38f2f5e2) on the owner's word
+**The owner's words, 2026-12-08, verbatim choice:** **"Merge, follow-ups after (Recommended)"** (rejected: "Fix the stale \"recording\" row first", "Re-review the fixes first").
+**Observed by the planner:** run 48048153550 on c818815c4 green on every job; PR #535's eight checks pass; merge commit c38f2f5e2; `shared` tree 52978400f6d28f0f2c62c5bac9bdfbf2583c1ac5.
+**Built since -2318 (the coder's report, c818815c4):** `RenameTrackUseCase` moved to `shared/commonMain` with the first `commonTest` in `:shared`; the row's second line remembered per track; no-break spaces inside each figure; a failed rename keeps the prompt open with the typed name and "Couldn't rename track." under the field. The row's distance-and-time text stays in `app/` (its formatters use JVM-only calls).
+**Follow-ups, not done:** CI does not run `:shared:jvmTest`; a track left open in this process reads "recording" until the app restarts (needs the owner's ruling on what it should read); the fix round was not re-reviewed. Phone check adds: TalkBack announcing the failure, the keyboard while the prompt stays open, a row at the largest font.
+**Notes:** Written by the planner session by hand. Next free ID -2320.
