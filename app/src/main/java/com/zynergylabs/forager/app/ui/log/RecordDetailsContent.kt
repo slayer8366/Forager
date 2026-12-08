@@ -11,12 +11,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +53,10 @@ import com.zynergylabs.forager.app.ui.track.shareTrackGpx
 import com.zynergylabs.forager.app.ui.track.trackTitle
 import com.zynergylabs.forager.app.ui.track.IMPORTED_LABEL
 import com.zynergylabs.forager.app.ui.track.NO_TIMES_IN_FILE
+import com.zynergylabs.forager.app.ui.track.RENAME_TRACK_ACTION_LABEL
+import com.zynergylabs.forager.app.ui.track.TrackRenameDialog
+import com.zynergylabs.forager.app.ui.track.TrackRenameState
+import com.zynergylabs.forager.app.ui.track.TrackRenaming
 import kotlinx.coroutines.launch
 import com.zynergylabs.forager.app.ui.format.displayDateTime
 import com.zynergylabs.forager.app.ui.format.is24HourClock
@@ -86,6 +96,8 @@ internal fun TrackDetails(
     onDeleteTrack: ((String) -> Unit)?,
     onOpenWaypoint: ((String) -> Unit)?,
     overMap: Boolean,
+    /** Dispatch 2026-12-06-02: the track's Rename and where it stands; `null` offers no Rename. */
+    trackRenaming: TrackRenaming? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -132,7 +144,32 @@ internal fun TrackDetails(
         DetailField(FIELD_POINTS, "Points", track.points.size.toString())
         DetailField(FIELD_HEIGHTS, HEIGHTS_FIELD_LABEL, heightsRecordedLabel(stats.pointsWithAltitude, stats.totalPoints))
     }
+    // Dispatch 2026-12-06-02 (the owner, RECORD -2309: "Button in details sheet (Recommended)", beside Share and Delete, also
+    // while recording; "All tracks (Recommended)"): any track's Rename opens "Rename track". Whether it is open survives a rotation.
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    // Where this track's rename stands (the owner, 2026-12-08: "Keep the prompt open, error inside"): the prompt closes only on
+    // SAVED, shows the line on FAILED, and waits while SAVING.
+    val renameState = trackRenaming?.state?.takeIf { it.trackId == track.id }
+    LaunchedEffect(renameState) {
+        if (renaming && renameState?.outcome == TrackRenameState.Outcome.SAVED) {
+            renaming = false
+            trackRenaming?.onDone?.invoke()
+        }
+    }
     DetailsActions {
+        if (trackRenaming != null) {
+            OutlinedButton(
+                onClick = {
+                    // A prompt opens clean: an outcome left from an earlier prompt (one closed with the sheet) is forgotten.
+                    trackRenaming.onDone()
+                    renaming = true
+                },
+                modifier = Modifier.testTag(RECORD_DETAILS_RENAME_TAG),
+            ) {
+                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(RENAME_TRACK_ACTION_LABEL, modifier = Modifier.padding(start = Spacing.sm))
+            }
+        }
         OutlinedButton(
             onClick = { scope.launch { shareTrackGpx(context, track, waypoints, getFullRecord, seaLevelConverter) } },
             modifier = Modifier.testTag(RECORD_DETAILS_SHARE_TAG),
@@ -153,6 +190,21 @@ internal fun TrackDetails(
                 Text(DELETE_ACTION_LABEL, modifier = Modifier.padding(start = Spacing.sm))
             }
         }
+    }
+    if (renaming && trackRenaming != null) {
+        TrackRenameDialog(
+            currentName = track.name,
+            // What the track is called with no name: its start time, as trackTitle shows it.
+            startTime = trackTitle(track.copy(name = null), is24Hour),
+            overMap = overMap,
+            onSave = { typed -> trackRenaming.onRename(track.id, typed) },
+            onDismiss = {
+                renaming = false
+                trackRenaming.onDone()
+            },
+            failed = renameState?.outcome == TrackRenameState.Outcome.FAILED,
+            saving = renameState?.outcome == TrackRenameState.Outcome.SAVING,
+        )
     }
 }
 

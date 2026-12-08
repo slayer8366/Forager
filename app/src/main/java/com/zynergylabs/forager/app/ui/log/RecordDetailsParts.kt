@@ -4,6 +4,7 @@ package com.zynergylabs.forager.app.ui.log
 
 import com.zynergylabs.forager.app.ui.motion.clickableWithShapedPress
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -124,7 +125,16 @@ internal fun DetailsFold(content: @Composable () -> Unit) {
  */
 internal val LocalTrackDetailsFold = staticCompositionLocalOf<MutableState<Boolean>?> { null }
 
+/**
+ * The track sheet's outlined actions. A [FlowRow] since dispatch 2026-12-06-02 added Rename beside Share and Delete: three
+ * outlined buttons do not fit one line on a 360 dp phone, and a Row squeezed the last one; the flow wraps it to a second line
+ * instead, and one or two still sit on one line as before.
+ */
 @Composable
 internal fun DetailsActions(content: @Composable () -> Unit) {
-    Row(modifier = Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) { content() }
+    FlowRow(
+        modifier = Modifier.padding(top = Spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) { content() }
 }

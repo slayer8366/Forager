@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,7 @@ import androidx.core.content.FileProvider
 import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.TrackPointRecord
 import com.zynergylabs.forager.app.domain.model.Waypoint
-import com.zynergylabs.forager.app.domain.networkFixExclusionNote
+import com.zynergylabs.forager.app.domain.model.DistanceUnit
 import com.zynergylabs.forager.app.export.TrackGpxExporter
 import com.zynergylabs.forager.app.ui.log.RecordType
 import com.zynergylabs.forager.app.ui.log.TrackThumbnail
@@ -70,6 +71,8 @@ import com.zynergylabs.forager.app.ui.format.is24HourClock
 @Composable
 internal fun TrackExportList(
     tracks: List<Track>,
+    /** The units set, for each row's distance (dispatch 2026-12-06-02). */
+    distanceUnit: DistanceUnit,
     modifier: Modifier = Modifier,
     /** All saved waypoints — filtered per track (by [Waypoint.trackId]) at the row that needs it. Defaults empty so a caller not exercising export (most existing screen tests) is unaffected. */
     waypoints: List<Waypoint> = emptyList(),
@@ -124,6 +127,7 @@ internal fun TrackExportList(
                 val row: @Composable () -> Unit = {
                     TrackExportRow(
                         track = track,
+                        distanceUnit = distanceUnit,
                         waypoints = waypoints,
                         getFullRecord = getFullRecord,
                         onClick = onOpenTrackDetails?.let { open -> { open(track.id) } },
@@ -148,6 +152,8 @@ internal fun TrackExportList(
 @Composable
 internal fun TrackExportRow(
     track: Track,
+    /** The units set, for the second line's distance ([trackSubtitle], dispatch 2026-12-06-02). */
+    distanceUnit: DistanceUnit,
     waypoints: List<Waypoint>,
     getFullRecord: suspend (String) -> Result<List<TrackPointRecord>>,
     /**
@@ -185,11 +191,14 @@ internal fun TrackExportRow(
                 modifier = Modifier.size(TRACK_ROW_THUMBNAIL_SIZE).testTag("track-thumbnail-${track.id}"),
             )
             Column {
-                // Plan T16: the track's name where it has one (an imported track always does), its start
-                // time otherwise, as the details sheet's title already reads (trackTitle). A recorded walk has
-                // no name, so its row reads as before.
+                // Plan T16: the track's name where it has one, its start time otherwise, as the details sheet's
+                // title already reads (trackTitle). Since dispatch 2026-12-06-02 any track can be renamed, and a
+                // cleared name reads the start time again. The second line: its distance and time (trackSubtitle).
                 Text(trackTitle(track, is24Hour), style = MaterialTheme.typography.bodyLarge)
-                Text(trackSubtitle(track, is24Hour), style = MaterialTheme.typography.bodySmall)
+                // Independent review S3: the line walks every point (ComputeTrackStatisticsUseCase), so it is worked out once per
+                // track, unit and clock setting, not on every recomposition of the list.
+                val subtitle = remember(track, distanceUnit, is24Hour) { trackSubtitle(track, is24Hour, distanceUnit) }
+                Text(subtitle, style = MaterialTheme.typography.bodySmall)
             }
         }
         // testTag, not contentDescription alone, is what a test (and this dispatch's own testing
@@ -203,26 +212,6 @@ internal fun TrackExportRow(
             Icon(Icons.Filled.Share, contentDescription = "Share track recorded ${displayDateTime(track.startedAtEpochMillis, is24Hour)}")
         }
     }
-}
-
-/**
- * "N points", plus — only when the read seam excluded most or all of the track as network-provider
- * fixes (timestamp-filter dispatch, Item 3) — what it left out, so a short or empty track is never a
- * silent one. The ordinary track, including one the rule quietly cleaned, reads exactly as before.
- */
-internal fun trackSubtitle(track: Track, is24HourClock: Boolean): String {
-    val pointCount = track.points.size
-    val pointsText = if (pointCount == 1) "1 point" else "$pointCount points"
-    val note = networkFixExclusionNote(track)
-    val body = when {
-        note != null && pointCount == 0 -> note
-        note != null -> "$pointsText · $note"
-        else -> pointsText
-    }
-    // Plan T16: an imported track says so first ("Imported" label, the owner's answer in -636), then the
-    // date it carries, since its title is its name rather than its time.
-    if (track.importedAtEpochMillis != null) return "$IMPORTED_LABEL · ${displayDateTime(track.startedAtEpochMillis, is24HourClock)} · $body"
-    return if (track.endedAtEpochMillis == null) "$body · recording" else body
 }
 
 /** Plan T16: the label an imported track wears in Records' rows and its details. */

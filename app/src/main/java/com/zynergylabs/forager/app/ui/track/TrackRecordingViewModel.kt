@@ -2,6 +2,7 @@ package com.zynergylabs.forager.app.ui.track
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zynergylabs.forager.app.domain.RenameTrackUseCase
 import com.zynergylabs.forager.app.domain.AbandonedTrackSweepOnce
 import com.zynergylabs.forager.app.domain.AlertAudibility
 import com.zynergylabs.forager.app.domain.ComputeReturnToStartUseCase
@@ -280,6 +281,15 @@ class TrackRecordingViewModel(
         reloadWaypoints = { loadWaypoints() },
         reloadTracks = { loadTracks() },
     )
+    /** Renaming a track (dispatch 2026-12-06-02), beside this class as its deletes are: see [TrackRecordingRenames]. */
+    private val renames = TrackRecordingRenames(
+        updateState = { transform -> _uiState.update(transform) },
+        scope = { viewModelScope },
+        renameTrack = RenameTrackUseCase(trackRepository),
+        errorLog = errorLog,
+        reloadTracks = { loadTracks() },
+    )
+
     // originCreationInFlight stops a second fix arriving during the origin's own async save from creating a
     // second origin. The last gated GPS fix it sits beside is [TrackRecordingLocationFixes.lastGatedGpsFix].
     private var originCreationInFlight = false
@@ -829,6 +839,12 @@ class TrackRecordingViewModel(
 
     /** A swipe on a finished track's Records row, or its Delete: see [TrackRecordingPendingDeletes.requestRemoveTrack]. */
     fun requestRemoveTrack(id: String) = pendingDeletes.requestRemoveTrack(id)
+
+    /** Renames a track, or clears its name with a blank or `null` [name] (dispatch 2026-12-06-02): see [TrackRecordingRenames]. */
+    fun renameTrack(id: String, name: String?) = renames.rename(id, name)
+
+    /** The rename prompt closed: forget where its rename stood ([TrackRecordingRenames.clear]). */
+    fun clearTrackRename() = renames.clear()
 
     /** The snackbar's Undo: see [TrackRecordingPendingDeletes.undoRemoveTrack]. */
     fun undoRemoveTrack(id: String) = pendingDeletes.undoRemoveTrack(id)

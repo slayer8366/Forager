@@ -87,6 +87,10 @@ class RoomTrackRepository(
         dao.updateOriginWaypointId(trackId, waypointId)
     }
 
+    override suspend fun rename(trackId: String, name: String?): Result<Unit> = runCatchingCancellable {
+        dao.updateName(trackId, name)
+    }
+
     override suspend fun delete(id: String): Result<Unit> = runCatchingCancellable {
         dao.deleteTrackAndPoints(id)
     }

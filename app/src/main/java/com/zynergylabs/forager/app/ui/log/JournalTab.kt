@@ -257,6 +257,8 @@ internal fun JournalTab(
     onDeleteWaypoint: (String) -> Unit,
     /** Part 2 follow-ups F1 item 5 (owner "Option A"): a finished track's swipe or details Delete asks for a pending delete with Undo; `null` (the default) leaves tracks without a delete. */
     onDeleteTrack: ((String) -> Unit)? = null,
+    /** Dispatch 2026-12-06-02: a track's Rename in its details sheet ([RecordsTab]'s `trackRenaming`); `null` offers none. */
+    trackRenaming: com.zynergylabs.forager.app.ui.track.TrackRenaming? = null,
     /** Set when a committed track delete failed and the track is back; shown above the Tracks list. */
     tracksErrorMessage: String? = null,
     waypointEntryReferenceCounts: Map<String, Int> = emptyMap(),
@@ -812,6 +814,7 @@ internal fun JournalTab(
                     waypointsErrorMessage = waypointsErrorMessage,
                     onDeleteWaypoint = onDeleteWaypoint,
                     onDeleteTrack = onDeleteTrack,
+                    trackRenaming = trackRenaming,
                     tracksErrorMessage = tracksErrorMessage,
                     waypointEntryReferenceCounts = waypointEntryReferenceCounts,
                     availabilityUiState = availabilityUiState,

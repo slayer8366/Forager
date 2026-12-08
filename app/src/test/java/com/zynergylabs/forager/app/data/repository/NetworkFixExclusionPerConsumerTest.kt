@@ -33,6 +33,7 @@ import com.zynergylabs.forager.app.domain.OfflineRegionSummary
 import com.zynergylabs.forager.app.domain.RingerMode
 import com.zynergylabs.forager.app.domain.StartTrackUseCase
 import com.zynergylabs.forager.app.domain.model.CartographyEntry
+import com.zynergylabs.forager.app.domain.model.DistanceUnit
 import com.zynergylabs.forager.app.domain.model.Region
 import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.TrackDecision
@@ -137,8 +138,12 @@ class NetworkFixExclusionPerConsumerTest {
 
         val track = GetTracksUseCase(trackRepository)().getOrThrow().single()
         assertEquals(3, track.points.size)
-        // 2 of 5 is the rule working, not a large exclusion: the row reads exactly as it always has.
-        assertEquals("3 points · recording", trackSubtitle(track, is24HourClock = false))
+        // 2 of 5 is the rule working, not a large exclusion. Dispatch 2026-12-06-02 (RECORD -2309, "Just 'recording'"): while it
+        // records the row carries no figures; once ended it reads the survivors' figures, 0.002 degrees (222 m) over 10 s, with no
+        // note. All five rows would read about 12.9 km.
+        assertEquals("recording", trackSubtitle(track, is24HourClock = false, distanceUnit = DistanceUnit.KILOMETERS))
+        val ended = track.copy(endedAtEpochMillis = 11_000L)
+        assertEquals("222\u00A0m · Under\u00A01\u00A0min", trackSubtitle(ended, is24HourClock = false, distanceUnit = DistanceUnit.KILOMETERS))
         assertDiskUnchanged()
     }
 
