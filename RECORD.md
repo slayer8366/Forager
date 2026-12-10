@@ -38592,3 +38592,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The distance unit:** commit 618deefc4 is the model's patch T021-c11-standing1 (sha256 572acf32eee73bb6af2ae6d9f69fdaabfb4a8f394de3d6a3508c440ac455e26a) applied unchanged: the display lines call `localOneDecimal`, the arithmetic lines `oneDecimal(x, '.')`. Reported by the coder: no correction needed; one legacy settings key stores the unit by name and the names are unchanged; `DistanceUnitLocaleJvmTest` equal to the original code in 210 comparisons under five locales; control (i), the superseded patch's own change, turns only that test red (120 rows under de, fr, ar, fa) while the app's 7,827 tests stay green (CI 48524828809); control (ii) red as predicted. Review: merge; it called the compiled functions against the original over 0 to 100,000 km in 1 m steps, both units, six locales: 1,486,439,148 comparisons, no difference. The release job failed twice on a plugin download before compiling; rerun by the planner.
 **Noted by the reviewer, for a later ruling:** speeds and small lengths are formatted with Locale.US (`SpeedFormat.kt:13-14`, `UnitSystem.kt:57-63`) while distances follow the phone.
 **Notes:** Written by the planner session by hand. Next free ID -2325.
+
+---
+
+**Kind:** status
+**ID:** 2026-10-19-2325
+**Timestamp:** 2026-12-10T12:17:43Z
+**Continues:** 2026-10-19-2324
+**Title:** The distance text and units merged to pre-main (PR #539, 258130a43), the second patch written by the local model; the planner's calls for the failed-stop and way-back piece
+**Observed by the planner:** PR #539's eight checks pass, the release job on its rerun; merged on the owner's word of -2324 ("Yes, merge when green (Recommended)"). `shared` tree at 258130a43: 9881bb730c4280a602435e73f69a10650b04c07b. The superseded patch (sha256 107796e7…39bd) was never applied.
+**`stop-end-failed-and-route-status` (pre-build f6fe7e11b):** the coder stopped on two premises of the dispatch. (1) "It will be saved the next time Forager opens" would usually be untrue: the sweep runs once per process and ends only tracks started before it (`EndAbandonedTracksUseCase.kt:100`), and a failed Stop is in the process that recorded. (2) "Recording — waiting for a fix to compute the way back" is the Return button's TalkBack description (`ReturnControlText.kt:46`), not HUD text; the planner had told the owner it was on the card.
+**The planner's calls, made so the owner's words are true (not rulings):** the end is retried once at once and again each time the screen returns to the foreground, on both phones; the notice uses the dismissible notice pattern, stays until dismissed, shown once, also on Records; a halt keeps its own message; after three failed polls in a row with no read ever succeeded the HUD shows "Unable to calculate route" in place of the dash and the Return button's description says the same; a new `RouteWithheldReason.TRACK_NOT_READ` and `TrackReadStatus.kt` in `:shared`.
+**Open for the owner later:** nothing is said when Precise Location is turned off during a recording (Android's check passes with coarse, `LocationPermission.kt:27-31`; the iPhone carries on and leaves coarse fixes out).
+**Notes:** Written by the planner session by hand. Next free ID -2326.
