@@ -28,7 +28,7 @@ fun localiseDecimalText(text: String, digits: List<String>, separator: String): 
     for (c in text) {
         when (c) {
             in '0'..'9' -> out.append(digits[c - '0'])
-            '.' -> out.append(separator)
+            '.' -> out.append('.') // PLANT (B), shared-local-one-decimal-revert: the separator never swapped
             else -> out.append(c)
         }
     }
