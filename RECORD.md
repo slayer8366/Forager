@@ -38553,3 +38553,15 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Open for the owner, by his word "Leave it open":** whether the displayed distance follows the phone's locale. Measured by the coder on API 37 and API 26 images and the JVM, not on phones: `"%.1f".format(x)` at `DistanceUnit.kt:74` and `:77` gives a comma under German, French, Russian and Moroccan Arabic, and non-Latin digits under ar-EG, ar-SA, fa, mr, ne, bn and my; `:88` and `:91` (Locale.US) always give "." and 0 to 9.
 **Owed:** a CI step running `:shared:jvmTest` (no job runs any `:shared` test; the proofs above are local runs); the iPhone's pins and its own `oneDecimal` and time-span text replaced by the shared ones.
 **Notes:** Written by the planner session by hand. Next free ID -2322.
+
+---
+
+**Kind:** decision
+**ID:** 2026-10-19-2322
+**Timestamp:** 2026-12-10T08:05:32Z
+**Continues:** 2026-10-19-2321
+**Title:** The owner: displayed distances follow the phone, as Android does today, on both phones; the local model's second patch changed that silently and is held
+**The owner's words, 2026-12-10, verbatim choice:** **"Follow the phone, as Android does today"** (the separator and the digits follow the phone's language settings on both phones; rejected: "Phone's separator, but always 0–9", "Always a dot and 0–9"). Until then the question stood open by his word "Leave it open".
+**The second hand-off (the distance unit):** patch `T018-c11-standing1.patch`, sha256 107796e75223ba89643c5e9807151599fcbfda7f97be6e3b0722005f2e6139bd, 127 lines, base pre-main 003751494 (the planner confirmed the five base files' sha256 at that commit). As the E-GD session reports it: `DistanceUnit.kt` moved into `shared/src/commonMain` with five lines changed and a new `FormatDistanceMetersCommonTest.kt`; lines 88 and 91 became `oneDecimal(x, '.').toDouble()` as designed; lines 74 and 77, the text shown, became `oneDecimal(x, '.')`, which makes the displayed distance locale-independent; the model noted three times that those lines lack Locale.US, weighed asking, went on, and its report does not say the output can differ; every test passes and none can see it (the test JVM's locale is English); one false statement in its report (that it read all five files). Not applied, not committed, held whole. Under the ruling above lines 74 and 77 are wrong as written.
+**The planner's design for the seam (a technical call):** the shared distance text takes its localised one-decimal number from each platform through an expect/actual function supplied by this project, Android's actual being exactly today's `"%.1f".format(x)`; `oneDecimal(x, '.')` stays for the Locale.US call sites.
+**Notes:** Written by the planner session by hand. Next free ID -2323.
