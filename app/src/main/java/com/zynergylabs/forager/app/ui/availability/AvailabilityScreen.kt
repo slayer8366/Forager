@@ -196,6 +196,7 @@ fun AvailabilityScreen(
     val networkFixesNotice = recording.networkFixesNotice
     val trackEndFailedNotice = recording.trackEndFailedNotice
     val onTrackEndFailedNoticeShown = recording.onTrackEndFailedNoticeShown
+    val trackEndFailedNoticeWithdrawn = recording.trackEndFailedNoticeWithdrawn
     val backgroundRunPrompt = recording.backgroundRunPrompt
     // Phase 2.1 (dispatch 2026-10-19-28): the settings bundle, unpacked under the parameter names it replaced.
     val onNightModeMapsChanged = settings.onNightModeMapsChanged
@@ -593,6 +594,7 @@ fun AvailabilityScreen(
         networkFixesNotice = networkFixesNotice,
         trackEndFailedNotice = trackEndFailedNotice,
         onTrackEndFailedNoticeShown = onTrackEndFailedNoticeShown,
+        trackEndFailedNoticeWithdrawn = trackEndFailedNoticeWithdrawn,
         waypointTarget = waypointTarget,
         targetGoneText = navigationGoneText(uiState.waypointNavigation?.kind),
         endWaypointNavigation = endWaypointNavigation,

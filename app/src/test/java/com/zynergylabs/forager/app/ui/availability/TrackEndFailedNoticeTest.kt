@@ -59,6 +59,7 @@ class TrackEndFailedNoticeTest {
     val rules: RuleChain = RuleChain.outerRule(declareHostActivity).around(composeRule)
 
     private var notice by mutableStateOf<RecordingNotice?>(null)
+    private var withdrawn by mutableStateOf<Int?>(null)
     private var shownCalls = 0
     private val map: MapSlot = { _, _, _, _, _, _, _, _, modifier -> Box(modifier) }
 
@@ -84,6 +85,7 @@ class TrackEndFailedNoticeTest {
                     trackEndFailedNotice = notice,
                     // What MainActivity passes: the ViewModel forgets the notice, so it is not shown again.
                     onTrackEndFailedNoticeShown = { shownCalls++; notice = null },
+                    trackEndFailedNoticeWithdrawn = withdrawn,
                 ),
                 mapSlot = map,
                 compassProvider = FixedCompass,
@@ -140,6 +142,31 @@ class TrackEndFailedNoticeTest {
             }
         }, useUnmergedTree = true).fetchSemanticsNodes()
         assertEquals(1, live.size)
+    }
+
+    @Test
+    fun `the words go when the end is saved later, though the snackbar waits to be dismissed`() {
+        setScreen()
+        composeRule.runOnIdle { notice = RecordingNotice(id = 7, message = TRACK_END_FAILED_MESSAGE) }
+        composeRule.waitForIdle()
+        assertEquals("precondition: showing", 1, composeRule.onAllNodesWithText(TRACK_END_FAILED_MESSAGE).fetchSemanticsNodes().size)
+
+        composeRule.runOnIdle { withdrawn = 7 }
+        composeRule.waitForIdle()
+
+        assertEquals(0, composeRule.onAllNodesWithText(TRACK_END_FAILED_MESSAGE).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `withdrawing another notice's id leaves these words up`() {
+        setScreen()
+        composeRule.runOnIdle { notice = RecordingNotice(id = 7, message = TRACK_END_FAILED_MESSAGE) }
+        composeRule.waitForIdle()
+
+        composeRule.runOnIdle { withdrawn = 6 }
+        composeRule.waitForIdle()
+
+        assertEquals(1, composeRule.onAllNodesWithText(TRACK_END_FAILED_MESSAGE).fetchSemanticsNodes().size)
     }
 
     private object FixedCompass : CompassProvider {

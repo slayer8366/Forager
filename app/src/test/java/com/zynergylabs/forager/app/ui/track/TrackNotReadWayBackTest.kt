@@ -86,11 +86,18 @@ class TrackNotReadWayBackTest {
     }
 
     @Test
-    fun `each failed read is logged, with the track`() {
+    fun `failed reads are logged at the first, at the third when the status turns, then every twentieth, and the recovery`() {
         try {
-            polls(3)
-            assertEquals(3, logged.size)
+            polls(45)
+            // Failures 1, 3, 20 and 40 of 45: not one line per 15 s poll.
+            assertEquals(listOf(1, 3, 20, 40), logged.map { Regex("failed read (\\d+) in a row").find(it)!!.groupValues[1].toInt() })
             assertTrue(logged.all { it.contains("t1") })
+            readsFail = false
+            scope.advanceTimeBy(POLL_INTERVAL_MILLIS); scope.runCurrent()
+            assertEquals(5, logged.size)
+            assertTrue(logged.last(), logged.last().contains("read again after 45 failed reads"))
+            scope.advanceTimeBy(POLL_INTERVAL_MILLIS); scope.runCurrent()
+            assertEquals("a read that keeps working logs nothing", 5, logged.size)
         } finally { poller.cancel() }
     }
 
@@ -117,6 +124,8 @@ class TrackNotReadWayBackTest {
     fun `a successful read clears it, even before a gated fix`() {
         try {
             polls(3)
+            assertTrue("precondition: unavailable after three failed reads", state.wayBackTrackNotRead)
+            assertEquals(RouteWithheldReason.TRACK_NOT_READ, (state.routeHome as RouteHome.Withheld).reason)
             readsFail = false
             scope.advanceTimeBy(POLL_INTERVAL_MILLIS); scope.runCurrent()
             ticks.updateRouteHome()

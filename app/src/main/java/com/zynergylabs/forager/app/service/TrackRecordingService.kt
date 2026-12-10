@@ -155,7 +155,8 @@ class TrackRecordingService : Service() {
                     Log.w(TAG, "Ignoring a start for track '$trackId': already recording track '$currentTrackId'.")
                 }
             }
-            ACTION_STOP -> stopRecording()
+            // A Stop the person chose: the screen's "Stop recording" (sent on by MainActivity) or the notification's (review S1).
+            ACTION_STOP -> stopRecording(byPerson = true)
             ACTION_BACK_BY_IM_BACK, ACTION_BACK_BY_LATER -> onBackByAction(intent.action!!, intent.getStringExtra(EXTRA_TRACK_ID))
         }
         return START_STICKY
@@ -203,9 +204,10 @@ class TrackRecordingService : Service() {
             evaluateSundownNow = { tickSundown(container) },
             evaluateBackByNow = { tickBackBy(container) },
             onPermissionDenied = {
-                // RECORD -660 (item 4): the screen is told why; stopRecording ends the track.
+                // RECORD -660 (item 4): the screen is told why; stopRecording ends the track. Not the person's Stop: a failed
+                // end here is kept for the retry but not told (the halt has said why; review S1).
                 (application as ForagerApplication).container.recordingHalts.report(RecordingHalt(trackId, RecordingHaltReason.NO_LOCATION_PERMISSION))
-                stopRecording()
+                stopRecording(byPerson = false)
             },
         )
         this.session = session
@@ -333,7 +335,12 @@ class TrackRecordingService : Service() {
         }
     }
 
-    private fun stopRecording() {
+    /**
+     * Ends the running recording. [byPerson]: a Stop the person chose (the owner's ruling, 2026-12-10, "Tell me, on both
+     * phones", is about that Stop), so a failed end is told; `false` for the service's own stop on a lost permission, whose
+     * halt already says why. Either way a failed end is kept for the screen's retry.
+     */
+    private fun stopRecording(byPerson: Boolean) {
         val trackId = currentTrackId
         currentTrackId = null
         recordingJob?.cancel()
@@ -368,7 +375,7 @@ class TrackRecordingService : Service() {
                     .onSuccess { container.trackEnds.report(trackId) }
                     .onFailure { error ->
                         Log.w(TAG, "Couldn't mark track '$trackId' ended.", error)
-                        container.trackEnds.reportFailed(trackId, stoppedAt, tellPerson = true)
+                        container.trackEnds.reportFailed(trackId, stoppedAt, tellPerson = byPerson)
                     }
                 // Only if no start has come since this stop began (RECORD -2292): a late stopSelf() would end the
                 // service under the next recording. Android refuses an older id and keeps the service running.

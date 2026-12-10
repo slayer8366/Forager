@@ -74,4 +74,6 @@ data class AvailabilityScreenRecording(
     val trackEndFailedNotice: RecordingNotice? = null,
     /** `TrackRecordingViewModel.onTrackEndFailedNoticeShown`: forgets the notice as it is shown. */
     val onTrackEndFailedNoticeShown: () -> Unit = {},
+    /** `TrackRecordingUiState.trackEndFailedNoticeWithdrawn`: the notice whose end has since been saved, taken down if still up. */
+    val trackEndFailedNoticeWithdrawn: Int? = null,
 )

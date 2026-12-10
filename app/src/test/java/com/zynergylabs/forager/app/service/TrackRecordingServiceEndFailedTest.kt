@@ -59,6 +59,25 @@ class TrackRecordingServiceEndFailedTest {
         field.set(container, EndTrackUseCase(failing, SystemCurrentTimeProvider))
     }
 
+    /** A recording whose location permission is lost mid-way: the service stops it itself (not the person's Stop). */
+    private fun recordAndLosePermission(): String {
+        val trackId = runBlocking { container.startTrackUseCase(null) }.getOrThrow().id
+        val controller = Robolectric.buildService(TrackRecordingService::class.java, startIntent(trackId))
+        val seams = RecordingServiceSeams(container)
+        try {
+            controller.create()
+            seams.install(controller.get())
+            controller.startCommand(0, 1)
+            seams.pumpUntil("collecting") { seams.channelCount() == 1 }
+            seams.send(com.zynergylabs.forager.app.domain.LocationFix.PermissionDenied)
+            seams.pumpUntil("stopped") { shadowOf(controller.get()).isStoppedBySelf }
+            return trackId
+        } finally {
+            controller.destroy()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
     private fun recordAndStop(): Pair<String, Long> {
         val trackId = runBlocking { container.startTrackUseCase(null) }.getOrThrow().id
         val controller = Robolectric.buildService(TrackRecordingService::class.java, startIntent(trackId))
@@ -104,6 +123,17 @@ class TrackRecordingServiceEndFailedTest {
         assertEquals(trackId, failure.trackId)
         assertTrue(failure.stoppedAtEpochMillis >= before && failure.stoppedAtEpochMillis <= System.currentTimeMillis())
         assertEquals(trackId, container.trackEnds.notice.value!!.trackId)
+    }
+
+    @Test
+    fun `a stop the person did not choose (location permission lost) is kept for the retry, and not told`() {
+        failEnd(failures = 2)
+
+        val trackId = recordAndLosePermission()
+
+        assertEquals(2, endCalls)
+        assertEquals(trackId, container.trackEnds.failed.value.single().trackId)
+        assertNull("the halt says why; this says nothing more", container.trackEnds.notice.value)
     }
 
     private fun command(controller: ServiceController<TrackRecordingService>, intent: Intent, startId: Int) {

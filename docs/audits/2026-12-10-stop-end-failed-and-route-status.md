@@ -254,3 +254,38 @@ the two branches differ by those two lines (`git diff --stat`).
 
 `shared/` tree at `c89bc993d`: `fb029ac8fa6e9ee1cadaed9b5e299176eac1150e`. The branch is on `b9f839ca4`; pre-main has since
 moved (`258130a43`), so it needs a merge of pre-main before a pull request.
+
+## 11. Independent review of `c89bc993d`: fixed, test-first (on the branch with pre-main `258130a43` merged, `4e95f65e7`)
+
+Red first (local): 21 tests in the four touched classes, **4 red**, each on the old behaviour: S1's service case (a told
+notice on a permission loss), S2's two (the ViewModel's withdrawal, the snackbar going), S3's logging case. S4's test passes on
+the fixed code by design; it is there for the plant (below). Green after: 85 of 85 in the seven affected classes.
+
+- **S1, who stopped.** `TrackRecordingService.stopRecording(byPerson)`: `ACTION_STOP` is `true` (the screen's "Stop recording",
+  sent on by `MainActivity`, and the notification's); the lost-permission stop is `false`. A failed end is told only for
+  `true`; the failed list, and so the silent retry at the next return to the foreground, takes every path. Checked: the
+  screen's other `TrackRecordingViewModel.stopRecording()` callers (a halt, a permission denied at start, a resync) reach the
+  service only when it has nothing running, so their `ACTION_STOP` ends nothing and cannot be told. Test: the permission loss
+  with an end failing twice keeps the track on the list and sets no notice.
+- **S2, stale words.** `TrackRecordingEndFailures` remembers the notice id it handed the screen for each track; when that track's
+  end is saved later it sets `TrackRecordingUiState.trackEndFailedNoticeWithdrawn` to that id. `AvailabilityScreenNotices` keeps
+  each shown notice's snackbar job by id and cancels the matching one: Material's `showSnackbar` is cancellable, so a showing
+  snackbar goes and a queued one never shows. Tests: the ViewModel sets the id on a later save; on the real screen the words go
+  when withdrawn, and stay when another id is withdrawn.
+- **S3, the log's volume.** A failed read is logged at the 1st, at the 3rd (when the status turns) and then every 20th failure in a
+  row (`shouldLogFailedRead`, about every 5 minutes at the 15 s poll), and the recovery once, with the last failure's own
+  throwable (`ErrorLog` takes a real one). `ErrorLog` in production is `Log.w` and nothing else
+  (`AppContainer.kt:211`, `MainActivity.kt:127`): logcat only, kept in the platform's ring buffer, not written to a file and not
+  exported anywhere by the app. Test: 45 failures log 1, 3, 20, 40; the recovery logs once; later reads log nothing.
+- **S4.** "A successful read clears it" now asserts the flag and the `TRACK_NOT_READ` withholding before the successful read.
+
+**The two things the reviewer could not judge.**
+- **The notice over a real map:** it goes through the screen's one host, whose snackbar fill is
+  `mapChromeFill(navigationBarContainerColor(), compactTab() == CompactTab.MAP)` (`ScaffoldSnackbarHost.kt:53`), no shadow and the
+  map-chrome hairline over the map (`:85` to `:96`), solid off it: the 80% rule, already held by `MapChromeOverMapTest` ("a
+  snackbar over the Maps tab is at the map chrome's alpha", "a snackbar over the List tab stays solid"). Nothing new here.
+- **"Unable to calculate route" flush left on the card:** existing layout. `TRACK_NOT_READ` maps to `ReturnRoute.Unavailable(canRetry
+  = false)`, the very value `NO_USABLE_POINTS` already gives, and the status line is `CardRouteLines`
+  (`NavigationCardLines.kt:100` onward). Comparison pictures from the same test: `hud-existing-no-usable-points-light.png` (the
+  same as the new one, pixel for pixel in what they show) and `hud-existing-off-route-light.png` (the existing "Try again" form,
+  the words at the same left edge). Whether that edge wants padding is a question for the card as a whole, not this piece.
