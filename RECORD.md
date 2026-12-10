@@ -38579,3 +38579,16 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Listed, nothing proposed:** other default-locale display formats in the app (`ApproximateDistance.kt:28`, `:43`; `OfflineRegionsList.kt:281`; `AndroidAlertDelivery.kt:407`; the `"%.4f"` coordinate labels in six files).
 **The model's held patch** (sha256 107796e7…39bd) stays unapplied; a repaired patch is to replace it.
 **Notes:** Written by the planner session by hand. Next free ID -2324.
+
+---
+
+**Kind:** decision
+**ID:** 2026-10-19-2324
+**Timestamp:** 2026-12-10T12:05:36Z
+**Continues:** 2026-10-19-2323
+**Title:** The owner: a Stop whose end cannot be saved is said, on both phones, with his words; a way back whose track was never read says "Unable to calculate route" on both phones; the model's repaired distance patch approved to merge when green
+**The owner's words, 2026-12-10, verbatim choices:** the failed end: **"Tell me, on both phones"** (rejected: "As Android: no message", "Tell me on iPhone only for now"); its wording: **"Couldn't save the end of your track. It will be saved the next time Forager opens."** (rejected: a longer line saying the walk is kept; "Couldn't save the end of your track." alone). The way back when no read of the track has ever succeeded, after about 45 seconds: **"\"Unable to calculate route\", on both phones"** (rejected: "As Android: the dash and the waiting words", "\"Unable to calculate route\", iPhone only for now"). The distance unit (`shared-distance-unit`, PR #539): **"Yes, merge when green (Recommended)"** (rejected: "Add the CI step for shared tests first").
+**What Android does today, read by the iPhone's coder at b9f839ca4:** `TrackRecordingService.kt:356-360` logs a failed `endTrackUseCase` and tells the screen nothing; `TrackRecordingPoller.kt:85-110` drops a failed read silently; with no track ever read the display shows a dash and "Recording — waiting for a fix to compute the way back" (`TrackRecordingRouteTicks.kt:76-80`). Both change, on branch `stop-end-failed-and-route-status`.
+**The distance unit:** commit 618deefc4 is the model's patch T021-c11-standing1 (sha256 572acf32eee73bb6af2ae6d9f69fdaabfb4a8f394de3d6a3508c440ac455e26a) applied unchanged: the display lines call `localOneDecimal`, the arithmetic lines `oneDecimal(x, '.')`. Reported by the coder: no correction needed; one legacy settings key stores the unit by name and the names are unchanged; `DistanceUnitLocaleJvmTest` equal to the original code in 210 comparisons under five locales; control (i), the superseded patch's own change, turns only that test red (120 rows under de, fr, ar, fa) while the app's 7,827 tests stay green (CI 48524828809); control (ii) red as predicted. Review: merge; it called the compiled functions against the original over 0 to 100,000 km in 1 m steps, both units, six locales: 1,486,439,148 comparisons, no difference. The release job failed twice on a plugin download before compiling; rerun by the planner.
+**Noted by the reviewer, for a later ruling:** speeds and small lengths are formatted with Locale.US (`SpeedFormat.kt:13-14`, `UnitSystem.kt:57-63`) while distances follow the phone.
+**Notes:** Written by the planner session by hand. Next free ID -2325.
