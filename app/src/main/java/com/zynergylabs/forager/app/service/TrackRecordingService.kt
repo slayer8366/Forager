@@ -20,6 +20,8 @@ import com.zynergylabs.forager.app.MainActivity
 import com.zynergylabs.forager.app.R
 import com.zynergylabs.forager.app.alert.BACK_BY_NOTIFICATION_ID
 import com.zynergylabs.forager.app.alert.cancelRecordingAlerts
+import com.zynergylabs.forager.app.domain.withOneRetry
+import com.zynergylabs.forager.app.domain.SystemCurrentTimeProvider
 import com.zynergylabs.forager.app.domain.RecordingLog
 import com.zynergylabs.forager.app.domain.RecordingSession
 import com.zynergylabs.forager.app.domain.RecordingHalt
@@ -300,12 +302,15 @@ class TrackRecordingService : Service() {
         container.recordingHalts.report(RecordingHalt(trackId, reason))
         // The refused command's start id, captured now, as stopRecording does (RECORD -2294, "Guard halt too").
         val haltStartId = latestStartId
+        val haltedAt = SystemCurrentTimeProvider.nowEpochMillis()
         scope.launch {
             // Reported once stored, as stopRecording does (dispatch 2026-10-21-02).
             container.endTrackUseCase(trackId)
                 .onSuccess { container.trackEnds.report(trackId) }
                 .onFailure { error ->
                     Log.w(TAG, "Couldn't mark track '$trackId' ended after it could not be recorded.", error)
+                    // Kept for the screen to end at its next return to the foreground; nothing is said (a halt has said why).
+                    container.trackEnds.reportFailed(trackId, haltedAt, tellPerson = false)
                 }
             // Only if no start has come since (RECORD -2294): a start accepted meanwhile keeps the service running.
             if (!stopSelfResult(haltStartId)) {
@@ -349,14 +354,21 @@ class TrackRecordingService : Service() {
             session = null
             // Captured now, not in the coroutine: read there it could name the next recording's start and stop it.
             val stopStartId = latestStartId
+            // The time of the Stop: what a later retry writes as the end (TrackEnds.failed).
+            val stoppedAt = SystemCurrentTimeProvider.nowEpochMillis()
             scope.launch {
                 ending?.flush()
                 // The end is reported only once it is stored, so the screen's reload never reads the track
-                // still open (dispatch 2026-10-21-02); a failed write reports nothing and is logged.
-                container.endTrackUseCase(trackId)
+                // still open (dispatch 2026-10-21-02). A failed write is tried once more at once; if that fails
+                // too, the screen is told (the owner, 2026-12-10: "Tell me, on both phones") and ends the track
+                // the next time it comes to the foreground (TrackRecordingEndFailures).
+                withOneRetry({ container.endTrackUseCase(trackId) }) { error ->
+                    Log.w(TAG, "Couldn't mark track '$trackId' ended; trying once more.", error)
+                }
                     .onSuccess { container.trackEnds.report(trackId) }
                     .onFailure { error ->
                         Log.w(TAG, "Couldn't mark track '$trackId' ended.", error)
+                        container.trackEnds.reportFailed(trackId, stoppedAt, tellPerson = true)
                     }
                 // Only if no start has come since this stop began (RECORD -2292): a late stopSelf() would end the
                 // service under the next recording. Android refuses an older id and keeps the service running.

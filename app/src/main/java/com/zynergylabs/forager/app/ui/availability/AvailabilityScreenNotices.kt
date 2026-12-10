@@ -37,6 +37,9 @@ internal fun AvailabilityScreenNotices(
     tripStartWarning: RecordingNotice?,
     backgroundRunPrompt: RecordingNotice?,
     networkFixesNotice: RecordingNotice?,
+    /** A Stop whose end could not be saved (the owner, 2026-12-10): the notice, and what forgets it as it shows. */
+    trackEndFailedNotice: RecordingNotice?,
+    onTrackEndFailedNoticeShown: () -> Unit,
     waypointTarget: WaypointNavigationTarget,
     /** What the walker is told when [waypointTarget] is gone, in its kind's words (dispatch 2026-11-05-05, A8; [navigationGoneText]). */
     targetGoneText: String,
@@ -93,6 +96,17 @@ internal fun AvailabilityScreenNotices(
     LaunchedEffect(networkFixesNotice?.id) {
         networkFixesNotice?.let { notice ->
             logDraftSnackbarHostState.showSnackbar(message = notice.message, duration = SnackbarDuration.Long)
+        }
+    }
+    // A Stop whose end could not be saved (the owner, 2026-12-10: "Tell me, on both phones", the words verbatim). In this one
+    // host, so it shows on whichever tab is open, Journal included. Forgotten before it is shown, and shown on the host's own
+    // scope, as the settings-reset notice is, so it is shown once, a recreated screen included. It stays until dismissed (as
+    // the iPhone's bar does). The host's snackbar is a polite live region, so TalkBack announces it once.
+    LaunchedEffect(trackEndFailedNotice?.id) {
+        val notice = trackEndFailedNotice ?: return@LaunchedEffect
+        onTrackEndFailedNoticeShown()
+        logDraftSnackbarScope.launch {
+            logDraftSnackbarHostState.showSnackbar(message = notice.message, withDismissAction = true, duration = SnackbarDuration.Indefinite)
         }
     }
     // Dispatch -502, Amendment 1: the waypoint being navigated to was deleted, while navigating (its pending delete hides it

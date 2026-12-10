@@ -1,5 +1,8 @@
 package com.zynergylabs.forager.app.ui.track
 
+import com.zynergylabs.forager.app.ui.track.TrackRecordingViewModel.Companion.TAG
+import com.zynergylabs.forager.app.domain.TrackReadStatus
+import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.KeptTail
 import com.zynergylabs.forager.app.domain.NETWORK_FIXES_RECORDING_NOTICE
 import com.zynergylabs.forager.app.domain.TrackRepository
@@ -52,6 +55,7 @@ internal class TrackRecordingPoller(
     private val nextNoticeId: () -> Int,
     /** The service's newest kept points (`AppContainer.recordingKeptTail.tail`); `null`, none collected. */
     private val keptTail: StateFlow<KeptTail>? = null,
+    private val errorLog: ErrorLog = ErrorLog { _, _, _ -> },
 ) {
 
     private var pollingJob: Job? = null
@@ -63,6 +67,9 @@ internal class TrackRecordingPoller(
 
     private var networkFixesNoticeShown = false
 
+    /** Whether this recording's track has been read ([TrackReadStatus], in :shared, the rule both phones apply). */
+    private var readStatus = TrackReadStatus.START
+
     /**
      * A recording started on this screen (`startRecording`): no track read yet, and the network-fixes
      * notice may show again. The ViewModel's two writes, `lastPolledTrack = null` and
@@ -71,6 +78,7 @@ internal class TrackRecordingPoller(
     fun resetForNewRecording() {
         lastPolledTrack = null
         networkFixesNoticeShown = false
+        resetReadStatus()
     }
 
     /**
@@ -79,6 +87,12 @@ internal class TrackRecordingPoller(
      */
     fun resetPolledTrack() {
         lastPolledTrack = null
+        resetReadStatus()
+    }
+
+    private fun resetReadStatus() {
+        readStatus = TrackReadStatus.START
+        updateState { it.copy(wayBackTrackNotRead = false) }
     }
 
     fun begin(trackId: String) {
@@ -87,7 +101,19 @@ internal class TrackRecordingPoller(
         pollingJob?.cancel()
         pollingJob = scope().launch {
             while (true) {
-                trackRepository.getById(trackId).onSuccess { track ->
+                trackRepository.getById(trackId).onFailure { error ->
+                    // The owner, 2026-12-10: a failed read is no longer dropped in silence, and enough of them, with no track
+                    // ever read, make the way back "Unable to calculate route" (TrackReadStatus).
+                    errorLog.w(TAG, "Couldn't read track '$trackId' for the breadcrumbs and the way back.", error)
+                    if (uiState().activeTrack?.trackId == trackId) {
+                        readStatus = readStatus.afterFailedRead()
+                        updateState { it.copy(wayBackTrackNotRead = readStatus.routeUnavailable) }
+                    }
+                }.onSuccess { track ->
+                    if (track != null && uiState().activeTrack?.trackId == trackId) {
+                        readStatus = readStatus.afterRead()
+                        updateState { it.copy(wayBackTrackNotRead = false) }
+                    }
                     updateState { it.copy(breadcrumbPoints = track?.points.orEmpty()) }
                     val active = uiState().activeTrack
                     if (track != null && active != null && active.trackId == trackId) settleTakenUpOrigin(active, track)

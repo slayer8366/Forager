@@ -70,4 +70,8 @@ data class AvailabilityScreenRecording(
     val onBackByChoice: (com.zynergylabs.forager.app.domain.BackByChoice) -> Unit = {},
     /** The quick menu's "Clear": [com.zynergylabs.forager.app.ui.track.TrackRecordingViewModel.clearBackBy]. */
     val onClearBackBy: () -> Unit = {},
+    /** A Stop whose end could not be saved: `TrackRecordingUiState.trackEndFailedNotice`, shown once in the screen's snackbar host. */
+    val trackEndFailedNotice: RecordingNotice? = null,
+    /** `TrackRecordingViewModel.onTrackEndFailedNoticeShown`: forgets the notice as it is shown. */
+    val onTrackEndFailedNoticeShown: () -> Unit = {},
 )

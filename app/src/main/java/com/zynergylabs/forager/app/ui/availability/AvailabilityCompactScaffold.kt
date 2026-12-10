@@ -361,6 +361,7 @@ internal fun CompactMainScaffold(
         val isNightMode: Boolean = mapInputs.isNightMode
         val mapWaypoints: List<Waypoint> = mapInputs.mapWaypoints
         val returnToStart: ReturnToStartInfo? = mapInputs.returnToStart
+        val wayBackUnavailable: Boolean = mapInputs.wayBackUnavailable
         val isReturning: Boolean = mapInputs.isReturning
         val isNavigating: Boolean = mapInputs.isNavigating
         // See [AvailabilityScreen]'s own `isArrivalHeld` doc comment (RECORD -845).
@@ -1214,6 +1215,7 @@ internal fun CompactMainScaffold(
                                 // RECORD -739: grouped so CompactMapTab's signature stays small enough for ART (CompactMapNavigation).
                                 navigation = CompactMapNavigation(
                                     returnToStart = returnToStart,
+                                    wayBackUnavailable = wayBackUnavailable,
                                     isReturning = isReturning,
                                     isNavigating = isNavigating,
                                     isArrivalHeld = isArrivalHeld,

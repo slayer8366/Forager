@@ -43,6 +43,7 @@ internal fun BoxScope.CompactMapIconCluster(
     val isNavigating = navigation.isNavigating
     val onReturnToRoute = navigation.onReturnToRoute
     val returnToStart = navigation.returnToStart
+    val wayBackUnavailable = navigation.wayBackUnavailable
     val isReturning = navigation.isReturning
     val isOffTrack = navigation.isOffTrack
     val onToggleReturning = navigation.onToggleReturning
@@ -110,6 +111,7 @@ internal fun BoxScope.CompactMapIconCluster(
                 isRecording = isRecording,
                 onToggleRecording = onToggleRecording,
                 returnToStart = returnToStart,
+                wayBackUnavailable = wayBackUnavailable,
                 isReturning = isReturning,
                 isOffTrack = isOffTrack,
                 onToggleReturning = onToggleReturning,
@@ -126,6 +128,7 @@ internal fun BoxScope.CompactMapIconCluster(
                 isRecording = isRecording,
                 onToggleRecording = onToggleRecording,
                 returnToStart = returnToStart,
+                wayBackUnavailable = wayBackUnavailable,
                 isReturning = isReturning,
                 isOffTrack = isOffTrack,
                 onToggleReturning = onToggleReturning,

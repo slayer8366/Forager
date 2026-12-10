@@ -82,6 +82,8 @@ internal fun TrailheadControls(
     isReturning: Boolean,
     isOffTrack: Boolean,
     onToggleReturning: () -> Unit,
+    /** See [AvailabilityScreenNavigation.wayBackUnavailable]: the return row's spoken description says the route cannot be calculated. */
+    wayBackUnavailable: Boolean = false,
     /** For the return row's `contentDescription` sentence — the same [formatDistanceMeters] the HUD's visible distance uses. */
     distanceUnit: DistanceUnit,
     onLeftSide: Boolean,
@@ -111,6 +113,7 @@ internal fun TrailheadControls(
             isRecording = isRecording,
             onToggleRecording = onToggleRecording,
             returnToStart = returnToStart,
+            wayBackUnavailable = wayBackUnavailable,
             isReturning = isReturning,
             isNavigating = isNavigating,
             isOffTrack = isOffTrack,
@@ -136,6 +139,7 @@ private fun ControlPill(
     isRecording: Boolean,
     onToggleRecording: () -> Unit,
     returnToStart: ReturnToStartInfo?,
+    wayBackUnavailable: Boolean,
     isReturning: Boolean,
     /** Dispatch 2026-09-28-502: see [TrailheadControls]' parameter of the same name. */
     isNavigating: Boolean,
@@ -174,7 +178,7 @@ private fun ControlPill(
         val returnToVehicle: @Composable () -> Unit = {
             MapBarIconButton(
                 icon = returnControlIcon(isNavigating),
-                contentDescription = returnControlDescription(isNavigating, isRecording, returnToStart, distanceUnit),
+                contentDescription = returnControlDescription(isNavigating, isRecording, returnToStart, distanceUnit, wayBackUnavailable),
                 onClick = onToggleReturning,
                 // Dispatch -502: a waypoint navigation needs no recording, and its X-circle must still end it.
                 enabled = isRecording || isNavigating,

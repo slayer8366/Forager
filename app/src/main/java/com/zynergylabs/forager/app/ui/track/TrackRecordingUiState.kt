@@ -191,6 +191,14 @@ data class TrackRecordingUiState(
     val tracksErrorMessage: String? = null,
     /** The rename in progress, failed or just saved (dispatch 2026-12-06-02; [TrackRecordingRenames]); `null` when none. */
     val trackRename: TrackRenameState? = null,
+    /** A Stop's end could not be saved: [TRACK_END_FAILED_MESSAGE], shown once ([TrackRecordingEndFailures]); `null` when none. */
+    val trackEndFailedNotice: RecordingNotice? = null,
+    /**
+     * The recording's track has never been read, and [com.zynergylabs.forager.app.domain.TRACK_READ_FAILURES_BEFORE_UNAVAILABLE]
+     * reads in a row have failed ([com.zynergylabs.forager.app.domain.TrackReadStatus], set by [TrackRecordingPoller]): the
+     * way back is "Unable to calculate route", on the HUD and in the Return button's spoken description.
+     */
+    val wayBackTrackNotRead: Boolean = false,
 ) {
     val isRecording: Boolean get() = activeTrack != null
 
@@ -243,3 +251,6 @@ data class TrackRecordingUiState(
 
 /** A one-shot message for the map's Snackbar host, keyed by [id] so an identical [message] re-shows — see [TrackRecordingUiState.tripStartWarning] and [TrackRecordingUiState.networkFixesNotice]. */
 data class RecordingNotice(val id: Int, val message: String)
+
+/** The owner's words, 2026-12-10, verbatim: said once when a Stop's end could not be saved ([TrackRecordingEndFailures]). */
+internal const val TRACK_END_FAILED_MESSAGE = "Couldn't save the end of your track. It will be saved the next time Forager opens."

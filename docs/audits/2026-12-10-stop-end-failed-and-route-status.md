@@ -165,3 +165,79 @@ platform; the HUD's status line's announcement is to be checked on a phone. Both
 - Forager-iOS's handling of `RouteWithheldReason` (exhaustive or not).
 - The iPhone's retry timing for the end.
 - Whether TalkBack announces the HUD's swapped status words once (a phone check).
+
+## 6. The planner's technical calls (2026-12-10), made so the owner's words are true
+
+Recorded as the planner's, not the owner's: §1.6 **(a)** (the end retried at the next return to the foreground, besides one
+immediate retry in the service; the iPhone matches); §2.4 **(b)** (the HUD and the Return button's TalkBack description both);
+`RouteWithheldReason.TRACK_NOT_READ` and `TrackReadStatus.kt` in :shared; a halt unchanged and silent, its track still ended at
+the next return; the notice-with-id snackbar, not the Toast, shown once, on whichever tab is open; then: the notice stays until
+dismissed (as the iPhone's bar does); the read count runs while recording, not only during a Return. The planner's note: its
+earlier description to the owner (the waiting words on the card) was wrong for Android; the ruling's intent is that the person
+is told the route cannot be calculated instead of something untrue.
+
+## 7. What was built
+
+**(1) A Stop whose end could not be saved.**
+- `TrackRecordingService.stopRecording()`: the end through `withOneRetry` (new, `domain/RetryOnce.kt`): one try, one immediate
+  retry, never a third. Stored: `trackEnds.report`, as before. Failed twice: logged, and `trackEnds.reportFailed(trackId,
+  stoppedAt, tellPerson = true)`, `stoppedAt` the time of the Stop. `halt()`: a failed end is logged as before and
+  `reportFailed(..., tellPerson = false)`; no retry and nothing said there.
+- `TrackEnds` (the existing channel, extended): `failed` (each track whose end failed, with its Stop time), `notice` (the words
+  to tell, with a sequence number), `acknowledgeNotice`, `reportEndedLater` (off the list, reported as an end, and a notice not
+  yet shown dropped).
+- `ui/track/TrackRecordingEndFailures.kt` (new, beside the ViewModel): copies the notice into
+  `TrackRecordingUiState.trackEndFailedNotice` (the owner's words, `TRACK_END_FAILED_MESSAGE`); `onNoticeShown` forgets it in the
+  state and in `TrackEnds`; `retryFailedEnds` runs from `onEnteredForeground`: each failed track ended through `endIfOpen` at its
+  Stop time; stored, `reportEndedLater` (the lists reload, Records shows the walk's figures); failed again, logged and kept.
+- The screen: `AvailabilityScreenNotices` shows it in the one snackbar host that already serves every tab (the pending-delete
+  snackbars show in Records through it), so no extension to Records was needed. Forgotten before it is shown, on the host's
+  scope, as the settings-reset notice is, so it is shown once, a recreated screen included; `SnackbarDuration.Indefinite` with
+  its dismiss button. Material's snackbar host is a polite live region (the test reads it), so TalkBack announces it once.
+- **What the person sees if the retry at open fails too:** nothing new. The words were shown once, at the Stop (or at the first
+  open after it, if the screen was gone); the track still reads "recording" in Records, and the next return to the foreground
+  tries again. In a later process the abandoned-track sweep ends it. Logged each time.
+- If the end is saved at open before the words were shown (the screen was gone at the Stop), the words are dropped: they would
+  describe a failure already mended.
+
+**(2) The way back with the track never read.**
+- `shared/.../TrackReadStatus.kt` (new): `TRACK_READ_FAILURES_BEFORE_UNAVAILABLE = 3`; `routeUnavailable` after three failed
+  reads in a row with none ever succeeded; a success ends it, and from then on failures change nothing.
+- `TrackRecordingPoller`: a failed read is logged (no silent drop) and counted; the result is
+  `TrackRecordingUiState.wayBackTrackNotRead`. It runs whenever the poll runs, that is while recording, not only in a Return.
+- `TrackRecordingRouteTicks.updateRouteHome`: with no track read and the flag set, `RouteHome.Withheld(TRACK_NOT_READ)`, so the HUD
+  reads "Unable to calculate route" with no "Try again" (`returnRouteOf`, unchanged: retry only for `OFF_ROUTE`). A track read at
+  last with no gated fix yet goes back to pending (the dash); with a fix, the route as before.
+- The Return button's TalkBack description (`ReturnControlText.kt`): "Unable to calculate route" in place of "Recording — waiting
+  for a fix to compute the way back" while the flag holds. The flag reaches it as `AvailabilityScreenNavigation.wayBackUnavailable`
+  through `CompactScaffoldMapInputs`, `CompactMapNavigation`, `CompactMapIconCluster`, `TrailheadControls` and `ControlPill`.
+
+**`RouteWithheldReason` in both repos' Kotlin (git grep).** Forager: no `when` over it anywhere; the uses are `==`
+(`NavigationHudReadout.kt:168`, the route tick) and constructions (`RouteHome.kt:159`, `:164`; `wayhome/WayHomeAhead.kt:29`).
+Forager-iOS, `refs/remotes/origin/app` at `dd46ffd`: no `when` over it; its uses are in `shared/src/commonTest` (`RouteHomeTest`,
+`RouteLineTest`, constructions) and `WayBackReplayWalk.kt:242` (`route.reason.name`, a string). No Swift use. Nothing breaks at the
+iPhone's next pin; a screen there that shows a withheld route will get the new value.
+
+**Sizes.** `TrackRecordingViewModel.kt` 876 to 895 lines (the collaborator's construction, its `watch`, the foreground call, one
+delegating function, a parameter). Plumbing lines in `AvailabilityCompactScaffold.kt` (1440 to 1444), `AvailabilityScreen.kt`,
+`MainActivity.kt`. New files: `RetryOnce.kt`, `TrackRecordingEndFailures.kt`, `TrackReadStatus.kt`, all under 60 lines.
+
+## 8. Tests, red first (local, `--max-workers=8`)
+
+Written before the code, run against stubs of the new names: **31 tests, 21 red** (`TrackReadStatusTest` 1 of 7: the stub's
+rule never says unavailable, the others asserted "not unavailable" and passed on it; :app 20 of 24): `TrackEndsFailureTest` 4,
+`RetryOnceTest` 2, `TrackRecordingServiceEndFailedTest` 2, `TrackEndRetryTest` 5, `TrackNotReadWayBackTest` 3 (the three-reads,
+logged and TalkBack cases; the two "stays pending" cases passed on the stub, as they should), `TrackEndFailedNoticeTest` 4. After
+the build: those 31 green, with `TrackRecordingViewModelTest`, `TrackRecordingServiceTest`, `NavigationHudArrivedTest` and
+`BackgroundRunPromptTest`: 97 of 97.
+
+## 9. Screenshots
+
+`StopEndRouteStatusScreenshotTest`, the real `AvailabilityScreen`, 360 dp, in
+`docs/audits/img/2026-12-10-stop-end-failed-and-route-status/`: `hud-route-unavailable-{light,dark}.png` (the large slot's dash
+and "Unable to calculate route" under it, no "Try again"); `end-not-saved-maps-{light,dark}.png` and
+`end-not-saved-journal-{light,dark}.png` (the words in the snackbar with its dismiss button, on the Maps tab and in the Journal).
+Robolectric draws no insets and a stand-in map.
+
+**Needs a phone:** TalkBack announcing the snackbar once and the HUD's status words; a real failed end (forced on a phone only by
+a full disk or a debugger); the retry at open after the app was swiped away and reopened.
