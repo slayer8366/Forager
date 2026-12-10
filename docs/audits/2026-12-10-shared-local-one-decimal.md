@@ -1,0 +1,188 @@
+# `localOneDecimal`: a distance's one decimal place in the phone's own separator and digits (pre-build report)
+
+The task came as a message from the planner, quoted here, not as a file in `prompts/preserved/`.
+
+The owner's ruling, 2026-12-10, RECORD -2322, verbatim choice: **"Follow the phone, as Android does today"**. The separator
+and the digits of a displayed distance follow the phone's language settings, on both phones. The rejected options were
+"Phone's separator, but always 0–9" and "Always a dot and 0–9".
+
+The task is to build the seam only: `expect fun localOneDecimal(value: Double): String` in `:shared`, package
+`com.zynergylabs.forager.app.domain`.
+- The jvm (Android) actual is exactly today's `"%.1f".format(value)`, with the default locale read at each call.
+- The iOS actual uses `NSNumberFormatter` with the autoupdating current locale.
+- The rounding lives in common code if that is achievable without changing Android's bytes.
+- `DistanceUnit.kt`, `TrackRowFigures.kt`, every caller and `ci.yml` are not touched.
+
+Marks: (read), (measured, with how), (inferred), (unverified).
+
+**Outcome: no premise is wrong. The build follows the plan in section 5.** One part of the task's ideal structure cannot be
+had without changing Android's bytes, and the task allows for that (section 3). This report is committed before any code.
+
+## 1. Base and branch
+
+- `origin/pre-main` is `003751494` (read, fetched before this commit), the merge of PR #537 (`oneDecimal`, RECORD -2321).
+  The branch `shared-local-one-decimal` is cut from it.
+- `:shared` has no `expect` declaration and no `jvmMain` or `iosMain` source set yet (read). These are the first.
+- An `iosMain` file using `platform.Foundation.NSNumberFormatter`, `NSLocale.autoupdatingCurrentLocale` and `NSNumber`
+  compiles on this Linux host. Measured: a scratch file, not committed, built with `:shared:compileKotlinIosSimulatorArm64`
+  and `:shared:compileKotlinIosArm64`, "BUILD SUCCESSFUL".
+- An iOS test cannot run here: Kotlin/Native's Apple binaries need macOS (inferred from the iOS targets' build notes in
+  `shared/build.gradle.kts`).
+
+## 2. What Android's `"%.1f"` does to a number, measured
+
+**Method.** One probe program (Java 8 bytecode, dexed with D8 for `--min-api 26`, run with `dalvikvm`) on two emulator
+images and on JDK 21. The images were the API 37 Google Play image (ART module 372899999) and the API 26 AOSP image, the
+latter on a temporary AVD deleted after the run. For each of 12 locales the probe:
+1. sets the default locale;
+2. prints `String.format("%.1f", v)` for a table;
+3. compares, for 199,952 finite doubles (half random bit patterns, half uniform from -1,000 to 19,000), the default-locale
+   output with a model. The model is `String.format(Locale.US, "%.1f", v)` with each ASCII digit `d` replaced by
+   `DecimalFormatSymbols.getZeroDigit() + d` and `.` replaced by `getDecimalSeparator()`.
+
+**Results.**
+- **The model held everywhere: 0 differences of 199,952**, in every locale, on all three runtimes. The locales were
+  en-US, de-DE, fr-FR, ar-EG, ar-SA, ar, fa-IR, bn-BD, mr-IN, ne-NP, my-MM and `Locale.ROOT`.
+- So Android's localised `%.1f` is its US text, with its digits and separator swapped for the locale's. Nothing else
+  changes:
+  - **No grouping separator**, in any locale: 1234.56 prints `1234,6` and `١٢٣٤٫٦`.
+  - **The minus sign stays ASCII `-` (U+002D)**, even for fa-IR, whose `DecimalFormatSymbols.getMinusSign()` is U+2212.
+- Separators measured: `,` (de, fr), U+066B ARABIC DECIMAL SEPARATOR (ar-EG, ar-SA, fa-IR, and ar on API 26 and JDK 21),
+  `.` elsewhere.
+- Zero digits measured: U+0660 (ar-EG, ar-SA), U+06F0 (fa-IR), U+09E6 (bn-BD), U+0966 (mr-IN, ne-NP), U+1040 (my-MM),
+  `0` elsewhere.
+- Plain "ar" again differed by image: Latin digits and `.` on API 37, Arabic-Indic digits and U+066B on API 26 and JDK 21.
+- **Android's US digits are not `oneDecimal`'s for some large values.** 8.539247675228422E16 prints
+  `85392476752284224.0` on both images and `85392476752284220.0` on JDK 21 and from `oneDecimal`.
+  - The earlier measurement (docs/audits/2026-12-09-shared-one-decimal.md, section 3) found 2,951 of 999,537 random
+    doubles different on API 37, all of about 10^16 and up.
+  - It found none of 200,000 from 0 to 1,000, on either image.
+
+## 3. Where the rounding can live
+
+The task: "Structure it so the rounding lives in common code (oneDecimal) and only the localisation of separator and
+digits is platform code, if that is achievable on both platforms without changing Android's bytes".
+
+- **On Android it is not achievable exactly.**
+  - The localisation is achievable: section 2's model is a common mapping, and it held in every locale measured.
+  - The rounding is not. For values of about 10^16 and up, Android's own digits (on API 37 and API 26) differ from
+    `oneDecimal`'s, so `localise(oneDecimal(v))` would change Android's output there.
+  - Those values are not distances (10^16 km is about a thousand light years). But the task's line is Android's bytes.
+- **So the Android actual stays the plain call**, `"%.1f".format(value)`, byte for byte what `DistanceUnit.kt:74` and
+  `:77` print today, by construction.
+- **The iOS actual is where the rounding comes from common code:**
+  1. `oneDecimal(value, '.')` gives the digits.
+  2. A common function, `localiseDecimalText`, swaps each ASCII digit for the locale's digit and `.` for the locale's
+     separator. It leaves `-`, `NaN` and `Infinity` as they are, as Android does.
+  3. Only the two symbols come from `NSNumberFormatter`: the separator (`decimalSeparator`) and the ten digit glyphs (each
+     of 0 to 9 formatted alone).
+- **Why not let `NSNumberFormatter` round?**
+  - The task's note says it rounds the binary value, not the shortest digits (unverified here; Apple's documentation was
+    not read today). It would then print 0.15 as "0.1" where Android prints "0.2".
+  - Taking the digits from `oneDecimal` makes the iPhone's digits equal Android's for every value below about 10^16, by
+    construction (inferred from section 2's equalities).
+  - The formatter is never asked to round, so its rounding mode does not matter. Grouping cannot appear, because the
+    formatter never formats the whole number.
+- **The minus sign** stays ASCII `-` on the iPhone too, as Android writes it. A negative distance is not expected, but a
+  negative value still prints the way Android prints it.
+- **One fallback, named.** If the formatter returns no decimal digit for one of 0 to 9, that digit stays ASCII. Every
+  locale measured on Android has digit glyphs; whether any iPhone locale fails here is unverified, and the iPhone-side
+  test below asserts it does not happen.
+
+## 4. Other places in the app that format a number with the default locale (list only; nothing proposed)
+
+Read with `git grep` at `003751494`, `app/src/main`, format calls with no `Locale` argument:
+
+**Shown to a person:**
+- `app/src/main/java/com/zynergylabs/forager/app/domain/model/DistanceUnit.kt:74`, `:77` (the two lines another party's
+  patch moves)
+- `app/src/main/java/com/zynergylabs/forager/app/domain/model/ApproximateDistance.kt:28`, `:43` (`"%.1f"`, "≈ … km" and
+  "≈ … mi")
+- `app/src/main/java/com/zynergylabs/forager/app/ui/availability/OfflineRegionsList.kt:281` (`"%.1f"`, "… MB")
+- `app/src/main/java/com/zynergylabs/forager/app/alert/AndroidAlertDelivery.kt:407` (`"%02d"`, minutes in an alert)
+- `app/src/main/java/com/zynergylabs/forager/app/ui/availability/AvailabilityTripsWaypointsUi.kt:179`, `:336` (`"%.4f"`,
+  coordinates)
+- `app/src/main/java/com/zynergylabs/forager/app/ui/availability/ScaffoldMapTabCall.kt:217`, `:218` (`"%.4f"`, coordinates
+  written into the manual-location fields)
+- `app/src/main/java/com/zynergylabs/forager/app/ui/availability/SearchDropdownSections.kt:117` (`"%.4f"`, coordinates)
+- `app/src/main/java/com/zynergylabs/forager/app/ui/log/LogEntryDetailScreen.kt:194` and `LogEntryReportScreen.kt:188`
+  (`"%.4f"`, "Found at …")
+- `app/src/main/java/com/zynergylabs/forager/app/ui/map/CentrePinLocationPicker.kt:249` (`"%.4f"`, "Pin at: …")
+
+**Shown, with the phone's locale passed explicitly:**
+- `app/src/main/java/com/zynergylabs/forager/app/ui/log/PhotoViewerDialog.kt:382` (`LocalConfiguration.current.locales[0]`,
+  "Zoom %.1f×")
+
+**Dates and times formatted in the default locale** (digits not measured today):
+- `ui/availability/SundownLineText.kt:40`
+- `ui/format/DisplayDates.kt:24`, `:29`
+- `ui/log/CartographyEntryCard.kt:236`
+- `ui/log/EntriesAlbum.kt:383`
+- `alert/AndroidAlertDelivery.kt:376`, `:377`
+
+All of these are under `app/src/main/java/com/zynergylabs/forager/app/`.
+
+**Not shown to a person** (log lines and hashes): `ui/map/NavigationView.kt:659`, `ui/map/NudgeElastic.kt:166`,
+`ui/map/PlainMapNudge.kt:168`, `ui/map/SightingsMapLayout.kt:92` (`Log.i`); `data/backup/BackupArchive.kt:105`, `:174`
+and `data/routedata/RouteAreaClient.kt:104` (`"%02x"`, which the formatter does not localise).
+
+## 5. The build
+
+**Files:**
+- `shared/src/commonMain/.../LocalOneDecimal.kt`: `expect fun localOneDecimal(value: Double): String`, and the common
+  `localiseDecimalText(text, digits, separator)`.
+- `shared/src/jvmMain/.../LocalOneDecimal.jvm.kt`: `actual fun localOneDecimal(value: Double): String = "%.1f".format(value)`.
+- `shared/src/iosMain/.../LocalOneDecimal.ios.kt`:
+  - a new `NSNumberFormatter` on each call (decimal style, `NSLocale.autoupdatingCurrentLocale`, no grouping, no fraction
+    digits), for the separator and the ten digits;
+  - then `localiseDecimalText(oneDecimal(value, '.'), digits, separator)`.
+
+**Tests, written first:**
+- **`shared/src/jvmTest/.../LocalOneDecimalJvmTest.kt`:**
+  - Under `Locale.US`, `GERMANY`, `FRANCE`, ar-EG, fa-IR, bn-BD and `Locale.ROOT`, each set as the default and restored
+    in a `finally`: `localOneDecimal(v)` equals `String.format("%.1f", v)` over a table, NaN and the infinities included,
+    and 200,000 fixed-seed values each.
+  - A locale change between two calls is followed: `Locale.US` then `GERMANY` gives "1.5" then "1,5".
+  - The common mapping reproduces the JDK's localised text for values below 10^15. The check is
+    `localiseDecimalText(oneDecimal(v, '.'), the locale's digits, its separator)` against `String.format("%.1f", v)`, in
+    the same locales. This is the part the iPhone relies on.
+- **`shared/src/commonTest/.../LocaliseDecimalTextTest.kt`:**
+  - The tie cases through the common part: 0.15 → `٠٫٢` (Arabic-Indic), 1.45 → `۱٫۵` (Persian), -0.04 → `-٠٫٠`,
+    1234.56 → `1234,6`.
+  - NaN and the infinities unchanged; a digit set outside the Basic Multilingual Plane, to show glyphs are strings;
+    `.` → `.` with ASCII digits unchanged.
+
+**What the iPhone-side tests in Forager-iOS must assert later** (this repository cannot run them):
+1. With the simulator's region set to de-DE, ar-EG, fa-IR, bn-BD and en-US, `localOneDecimal` returns exactly the strings
+   section 2 measured for Android: 1234.56 → `1234,6`, `١٢٣٤٫٦`, `۱۲۳۴٫۶`, `১২৩৪.৬`, `1234.6`.
+2. 0.15 → "0.2" and 1.45 → "1.5" (en-US): Android's ties, not the formatter's.
+3. No grouping separator at 1234.56.
+4. The minus stays U+002D.
+5. Every one of the ten digits came from the formatter (no fallback used) in each region tested.
+6. A region change made while the app runs is followed at the next call.
+
+**Planted controls on `shared-local-one-decimal-revert`,** reds named before the run, in section 6 before it runs:
+- **(A)** The jvm actual caches the locale at its first call.
+- **(B)** `localiseDecimalText` leaves `.` unswapped.
+
+**CI.** Android's CI compiles the jvm actual (through `:app`) and the common metadata. It runs no `:shared` test and no
+iOS compile (docs/audits/2026-12-09-shared-one-decimal.md, section 4). The tests and the iOS compile run locally, with
+`--max-workers=8`.
+
+## 6. Disclosures
+
+**Read against inferred.**
+- Read: the files and lines in section 4.
+- Measured: section 2, and the iOS compile in section 1.
+- Inferred: that the iPhone's digits will equal Android's below about 10^16 (they come from the same `oneDecimal`, and
+  section 2 shows Android's are the same rule there); what `NSNumberFormatter` returns for each digit and separator.
+
+**Could not determine.** Anything on an iPhone or a real Android phone; `NSNumberFormatter`'s own rounding (not used).
+
+**Premises that were wrong.** None. Section 3 is the task's own named exception.
+
+**Decided beyond scope.**
+- The common `localiseDecimalText`.
+- ASCII minus on the iPhone, as Android writes it.
+- The ASCII-digit fallback, named in section 3.
+- A new formatter on each call (it costs per call; distances change about once a second).
