@@ -158,8 +158,19 @@ and `data/routedata/RouteAreaClient.kt:104` (`"%02x"`, which the formatter does 
 2. 0.15 → "0.2" and 1.45 → "1.5" (en-US): Android's ties, not the formatter's.
 3. No grouping separator at 1234.56.
 4. The minus stays U+002D.
-5. Every one of the ten digits came from the formatter (no fallback used) in each region tested.
+5. Every one of the ten digits came from the formatter (no fallback used) in each region tested: `localeDigitGlyphs()` is
+   non-null there (added after the review, section 9).
 6. A region change made while the app runs is followed at the next call.
+
+Added after the independent review (section 9):
+7. A numbering-system override: ar_EG with Latin digits chosen gives Latin digits with the formatter's own separator.
+8. Thai digits (th-TH with the Thai numbering system).
+9. A script outside the Basic Multilingual Plane (ff-Adlm): each digit glyph is a whole surrogate pair.
+10. NaN, the infinities and -0.0: "NaN", "Infinity", "-Infinity", "-0.0" with the locale's digit and separator.
+11. 10^15 and above: the iPhone's digits are `oneDecimal`'s (Android's own may differ from about 10^16 up).
+12. Concurrent calls from several threads give the same strings as one-at-a-time calls.
+13. The separators come from iOS's own locale data. They may legitimately differ from section 2's Android table (plain
+    "ar", for one), and the iPhone's expected strings are read from iOS, not copied from Android's.
 
 **Planted controls on `shared-local-one-decimal-revert`,** reds named before the run, in section 6 before it runs:
 - **(A)** The jvm actual caches the locale at its first call.
@@ -241,3 +252,59 @@ fall in different cases):
 - `iosMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.ios.kt`: the iPhone actual, with Foundation.
 - The iPhone actual's common dependencies: `commonMain/.../OneDecimalText.kt`, `JavaNumberText.kt` and `ExactNatural.kt`
   (`internal`).
+
+# After the review
+
+## 9. The review's fixes (S1, S2) and the notes
+
+The independent review: merge, no blocker. Its own JDK 21 run over 18 locales × 300,025 values found no difference from
+section 2's digits-and-separator model. Two fixes were asked for before the PR, test first where a common test can show
+it.
+
+- **S1, the silent per-digit fallback.** `LocalOneDecimal.ios.kt` wrote ASCII for any single digit the formatter gave no
+  glyph for. That could mix scripts, and nothing exposed it.
+  - New, in `shared/src/commonMain/.../DigitGlyphs.kt`: `internal fun digitGlyphsOrNull(perDigit: List<String?>):
+    List<String>?`, all ten or `null`.
+  - `localiseDecimalText`'s `digits` is now `List<String>?`. `null` writes every digit in ASCII and still swaps the
+    separator.
+  - New on iOS: `internal fun localeDigitGlyphs(formatter = digitFormatter()): List<String>?`, which the iPhone tests
+    assert on (section 5, item 5).
+  - When it is `null`, `localOneDecimal` writes all ten digits in ASCII and logs once per process (`NSLog`, guarded by an
+    atomicfu flag).
+- **S2, a surrogate pair taken without checking its second half.** `firstDigitGlyph` is now common
+  (`DigitGlyphs.kt`). It takes a pair only when a low surrogate follows the high one, and skips a lone surrogate.
+- **Tests** (common, so they run on the JVM here and on the iPhone later): `DigitGlyphsTest`, 4 cases. Test first:
+  `5a619f74f` failed to compile locally with 15 `e:` lines (`digitGlyphsOrNull` and `firstDigitGlyph` unresolved, and
+  `null` not yet a valid glyph list).
+- **The fixes,** `c84d54d06`: `:shared:jvmTest` green (`DigitGlyphsTest` 4 of 4, `LocaliseDecimalTextTest` 5 of 5,
+  `LocalOneDecimalJvmTest` 3 of 3, and the four earlier classes). The metadata compile and both iOS targets compile with
+  no `e:` line.
+- **Revert checks, local.** Each was applied to a copy, the compile log read first, then restored from the copy (`cmp`
+  equal).
+  - The low-surrogate check removed: `aSurrogatePairIsTakenWholeAndOnlyWhenItIsWhole` failed (`expected:<[]5> but
+    was:<[?]5>`, the lone high surrogate taken as a glyph).
+  - The all-or-nothing rule replaced by a per-digit ASCII fallback: `allTenGlyphsOrNone` failed ("one missing expected
+    null, but was:<[٠, ١, ٢, ٣, ٤, ٥, ٦, 7, ٨, ٩]>", a mixed list).
+- **The JVM test** now saves and restores the FORMAT and DISPLAY locale categories as well as the default. Its KDoc says
+  it must not run in parallel with other tests that change the default locale. The default locale is one per JVM.
+  Gradle runs a class's cases one after another in one JVM; the extra test processes the build may start are separate
+  JVMs.
+
+**What "follow the phone" means on each phone.**
+- On Android, the format follows the app's default locale, which is the phone's language, or a per-app language if one is
+  set.
+- On the iPhone, number formats follow the iPhone's Region setting (`NSLocale.autoupdatingCurrentLocale`), not the app's
+  language.
+- The owner's earlier Journal ruling for the iPhone was "Follow the iPhone's region" (Forager-iOS RECORD -348). That is
+  the intended meaning of "Follow the phone, as Android does today" there.
+- So the same person can see different separators on the two phones when their language and region differ, and iOS's
+  locale data may differ from Android's for the same locale (section 5, item 13).
+
+**For a caller, after these fixes:**
+- `commonMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.kt`: the `expect`, and
+  `localiseDecimalText(text: String, digits: List<String>?, separator: String)`. The parameter is now nullable.
+- `commonMain/.../DigitGlyphs.kt`: new.
+- `jvmMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.jvm.kt`: unchanged.
+- `iosMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.ios.kt`: now also `localeDigitGlyphs()`, using
+  `kotlinx.atomicfu`, which `:shared` already depends on.
+- Unchanged: `OneDecimalText.kt`, `JavaNumberText.kt`, `ExactNatural.kt`.
