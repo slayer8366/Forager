@@ -2,6 +2,7 @@ package com.zynergylabs.forager.app.ui.track
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zynergylabs.forager.app.domain.TrackEnds
 import com.zynergylabs.forager.app.domain.RenameTrackUseCase
 import com.zynergylabs.forager.app.domain.AbandonedTrackSweepOnce
 import com.zynergylabs.forager.app.domain.AlertAudibility
@@ -211,6 +212,8 @@ class TrackRecordingViewModel(
     private val wayHomeWatch: WayHomeWatch? = null,
     /** The service's newest kept points, for the line to reach the dot (dispatch 2026-10-26-05). `null`: the stored track only. */
     private val recordingKeptTail: StateFlow<KeptTail>? = null,
+    /** `AppContainer.trackEnds`, for a Stop whose end could not be saved ([TrackRecordingEndFailures]); `null`: none reported. */
+    private val trackEndFailures: TrackEnds? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TrackRecordingUiState())
@@ -231,6 +234,16 @@ class TrackRecordingViewModel(
         handStartPointToWatch = { handStartPointToWatch() },
         nextNoticeId = { ++recordingNoticeIds },
         keptTail = recordingKeptTail,
+        errorLog = errorLog,
+    )
+
+    /** A Stop whose end could not be saved (the owner, 2026-12-10): see [TrackRecordingEndFailures]. */
+    private val endFailures = TrackRecordingEndFailures(
+        updateState = { transform -> _uiState.update(transform) },
+        scope = { viewModelScope },
+        trackEnds = trackEndFailures,
+        trackRepository = trackRepository,
+        errorLog = errorLog,
     )
 
     /**
@@ -377,6 +390,7 @@ class TrackRecordingViewModel(
         // reloaded on the service's report of that write, not on Stop (dispatch 2026-10-21-02, TrackEnds);
         // and a recording the service ended without this screen is shown as ended (dispatch 2026-10-21-04).
         viewModelScope.launch { trackEnds.collect { endedTrackId -> if (endedTrackId != null) onTrackEnded(endedTrackId) } }
+        endFailures.watch()
     }
 
     /** The quick menu's "+1 h", "+2 h", "+3 h" or a picked time: see [TrackRecordingWatchCopies.setBackBy]. */
@@ -665,6 +679,8 @@ class TrackRecordingViewModel(
      * [resyncRecordingState].
      */
     fun onEnteredForeground() {
+        // A Stop's end that could not be saved is saved now, as its words promise (TrackRecordingEndFailures).
+        endFailures.retryFailedEnds()
         viewModelScope.launch {
             // First: a recording running without this screen is taken up (Amendment 3). Then the
             // resync, unchanged, for a recording this screen already knows.
@@ -839,6 +855,9 @@ class TrackRecordingViewModel(
 
     /** A swipe on a finished track's Records row, or its Delete: see [TrackRecordingPendingDeletes.requestRemoveTrack]. */
     fun requestRemoveTrack(id: String) = pendingDeletes.requestRemoveTrack(id)
+
+    /** The screen showed [TrackRecordingUiState.trackEndFailedNotice]: see [TrackRecordingEndFailures.onNoticeShown]. */
+    fun onTrackEndFailedNoticeShown() = endFailures.onNoticeShown()
 
     /** Renames a track, or clears its name with a blank or `null` [name] (dispatch 2026-12-06-02): see [TrackRecordingRenames]. */
     fun renameTrack(id: String, name: String?) = renames.rename(id, name)

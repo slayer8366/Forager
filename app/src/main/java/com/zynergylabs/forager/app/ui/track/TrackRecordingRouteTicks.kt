@@ -1,6 +1,7 @@
 package com.zynergylabs.forager.app.ui.track
 
 import com.zynergylabs.forager.app.domain.HopBand
+import com.zynergylabs.forager.app.domain.RouteWithheldReason
 import com.zynergylabs.forager.app.domain.RouteHome
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Track
@@ -92,8 +93,19 @@ internal class TrackRecordingRouteTicks(
     fun updateRouteHome() {
         val state = uiState()
         if (!state.isReturning) return
-        val track = lastPolledTrack() ?: return
-        val current = lastGatedGpsFix() ?: return
+        val track = lastPolledTrack() ?: run {
+            // The owner, 2026-12-10: "Unable to calculate route" once the track has failed to be read enough times with no
+            // read ever succeeding (TrackReadStatus); no "Try again", the poll keeps reading. Otherwise pending, as before.
+            if (state.wayBackTrackNotRead) withhold(RouteHome.Withheld(RouteWithheldReason.TRACK_NOT_READ, hopBand = null))
+            return
+        }
+        val current = lastGatedGpsFix() ?: run {
+            // A track read at last, with no gated fix yet: back to pending (the dash), not left at "Unable to calculate route".
+            if ((state.routeHome as? RouteHome.Withheld)?.reason == RouteWithheldReason.TRACK_NOT_READ) {
+                updateState { it.copy(routeHome = null) }
+            }
+            return
+        }
         val previousHopBand = when (val previous = state.routeHome) {
             is RouteHome.Ahead -> previous.hopBand
             is RouteHome.Withheld -> previous.hopBand ?: HopBand.NONE
@@ -121,6 +133,10 @@ internal class TrackRecordingRouteTicks(
         val turn = nextTurn(nextTurnWayOf(shown), progress, here)
         // Dispatch -497: the line the map draws moves with the route (nextRouteLine).
         updateState { it.copy(routeHome = next, routeLine = nextRouteLine(it.routeLine, next), nextTurn = turn) }
+    }
+
+    private fun withhold(withheld: RouteHome.Withheld) {
+        updateState { it.copy(routeHome = withheld, routeLine = nextRouteLine(it.routeLine, withheld), nextTurn = NextTurn.Blank(NextTurnBlank.NOT_YET_KNOWN)) }
     }
 
     /**

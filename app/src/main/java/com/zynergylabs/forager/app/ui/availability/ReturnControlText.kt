@@ -25,11 +25,11 @@ import kotlin.math.roundToInt
 internal fun returnControlIcon(isReturning: Boolean): ImageVector = if (isReturning) Icons.Filled.Cancel else Icons.Filled.Directions
 
 /** The Return control's label, matching its icon: the HUD exit's own words while navigating, today's label otherwise. [isReturning] as in [returnControlIcon]. */
-internal fun returnControlDescription(isReturning: Boolean, isRecording: Boolean, info: ReturnToStartInfo?, distanceUnit: DistanceUnit): String =
+internal fun returnControlDescription(isReturning: Boolean, isRecording: Boolean, info: ReturnToStartInfo?, distanceUnit: DistanceUnit, wayBackUnavailable: Boolean = false): String =
     if (isReturning) {
         "Stop navigating"
     } else {
-        returnToStartStripText(isRecording, info, distanceUnit).ifBlank { "Return to vehicle — start recording first" }
+        returnToStartStripText(isRecording, info, distanceUnit, wayBackUnavailable).ifBlank { "Return to vehicle — start recording first" }
     }
 
 /**
@@ -41,9 +41,11 @@ internal fun returnControlDescription(isReturning: Boolean, isRecording: Boolean
  * dispatch's Part A — see [CompassElevationStripContent]'s own doc comment).
  * [ReturnToStartInfo]'s own doc comment covers why there's no ETA here.
  */
-internal fun returnToStartStripText(isRecording: Boolean, info: ReturnToStartInfo?, distanceUnit: DistanceUnit): String {
+internal fun returnToStartStripText(isRecording: Boolean, info: ReturnToStartInfo?, distanceUnit: DistanceUnit, wayBackUnavailable: Boolean = false): String {
     if (!isRecording) return ""
-    if (info == null) return "Recording — waiting for a fix to compute the way back"
+    // The owner, 2026-12-10: with the track never read ([com.zynergylabs.forager.app.domain.TrackReadStatus]) "waiting for a
+    // fix" would be untrue; the HUD's own words are said instead. [wayBackUnavailable] is TrackRecordingUiState.wayBackTrackNotRead.
+    if (info == null) return if (wayBackUnavailable) ROUTE_UNAVAILABLE_TEXT else "Recording — waiting for a fix to compute the way back"
     val elevationText = info.elevationDifferenceMeters?.let {
         formatElevationChange(it, UnitSystem.forDistanceUnit(distanceUnit))
     } ?: "elevation diff. unavailable"

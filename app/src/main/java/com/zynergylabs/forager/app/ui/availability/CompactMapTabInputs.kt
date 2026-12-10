@@ -24,6 +24,8 @@ import com.zynergylabs.forager.app.ui.map.WaypointNavigationOrigin
 /** Everything [CompactMapTab] needs about navigation: the return, a waypoint navigation and the navigation view. */
 internal data class CompactMapNavigation(
     val returnToStart: ReturnToStartInfo?,
+    /** See [AvailabilityScreenNavigation.wayBackUnavailable]. */
+    val wayBackUnavailable: Boolean = false,
     val isReturning: Boolean,
     /**
      * Whether *any* navigation mode is active — [AvailabilityScreen]'s one `isNavigating`, see its

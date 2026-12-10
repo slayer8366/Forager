@@ -64,6 +64,12 @@ enum class RouteWithheldReason {
      */
     OFF_ROUTE,
 
+    /**
+     * The recording's track has never been read: [TRACK_READ_FAILURES_BEFORE_UNAVAILABLE] reads in a row failed and none
+     * succeeded ([TrackReadStatus]). No "Try again": the reads go on by themselves, and the first that succeeds ends this.
+     */
+    TRACK_NOT_READ,
+
     /** The track has no point to route along. Never a straight-line stand-in. */
     NO_USABLE_POINTS,
 }

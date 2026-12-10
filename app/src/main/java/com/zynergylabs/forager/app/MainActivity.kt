@@ -696,6 +696,9 @@ class MainActivity : ComponentActivity() {
                         tripStartWarning = trackUiState.tripStartWarning,
                         backgroundRunPrompt = trackUiState.backgroundRunPrompt,
                         networkFixesNotice = trackUiState.networkFixesNotice,
+                        trackEndFailedNotice = trackUiState.trackEndFailedNotice,
+                        onTrackEndFailedNoticeShown = trackRecordingViewModel::onTrackEndFailedNoticeShown,
+                        trackEndFailedNoticeWithdrawn = trackUiState.trackEndFailedNoticeWithdrawn,
                         // Dispatch 2026-10-26-05 (RECORD -1651): the stored track and the kept points not yet written, so the
                         // line reaches the walker's dot.
                         breadcrumbPoints = trackUiState.recordingLine.map { LatLng(it.lat, it.lng) },
@@ -709,6 +712,7 @@ class MainActivity : ComponentActivity() {
                     navigation = AvailabilityScreenNavigation(
                         // Dispatch 2026-10-28-13: the height difference from the strip's live height, not the raw fixes'.
                         returnToStart = trackUiState.returnToStart?.withLiveHeight(uiState.shownHeight),
+                        wayBackUnavailable = trackUiState.wayBackTrackNotRead,
                         isReturning = trackUiState.isReturning,
                         isArrivalHeld = trackUiState.isArrivalHeld,
                         isOffTrack = trackUiState.isOffTrack,

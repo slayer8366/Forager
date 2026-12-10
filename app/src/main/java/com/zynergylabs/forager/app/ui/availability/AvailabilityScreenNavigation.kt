@@ -21,6 +21,12 @@ data class AvailabilityScreenNavigation(
      * comment for why there's no ETA, and [CompassElevationStripContent] for where this renders.
      */
     val returnToStart: ReturnToStartInfo? = null,
+    /**
+     * The recording's track has never been read and the way back cannot be worked out
+     * (`TrackRecordingUiState.wayBackTrackNotRead`; the owner, 2026-12-10): the Return button's spoken description then says
+     * "Unable to calculate route" instead of "waiting for a fix".
+     */
+    val wayBackUnavailable: Boolean = false,
     /** Whether the walker has said they're heading back — see [com.zynergylabs.forager.app.ui.track.TrackRecordingViewModel.startReturn]'s own doc comment. */
     val isReturning: Boolean = false,
     /**

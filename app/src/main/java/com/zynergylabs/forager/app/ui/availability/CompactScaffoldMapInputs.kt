@@ -39,6 +39,8 @@ internal data class CompactScaffoldMapInputs(
     val isNightMode: Boolean,
     val mapWaypoints: List<Waypoint>,
     val returnToStart: ReturnToStartInfo?,
+    /** See [AvailabilityScreenNavigation.wayBackUnavailable]. */
+    val wayBackUnavailable: Boolean = false,
     val isReturning: Boolean,
     val isNavigating: Boolean,
     /** See [AvailabilityScreen]'s own `isArrivalHeld` doc comment (RECORD -845). */

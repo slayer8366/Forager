@@ -35,6 +35,7 @@ internal fun createTrackRecordingViewModel(
         shouldPromptBackgroundRun = container.offTrackReminderCheck::atRecordingStart,
         recordingHalts = container.recordingHalts.latest,
         trackEnds = container.trackEnds.latest,
+        trackEndFailures = container.trackEnds,
         wayHomeWatch = container.wayHomeWatch,
         recordingKeptTail = container.recordingKeptTail.tail,
         // Data part D (RECORD -703): new origin/end waypoint names follow the phone's 12/24-hour setting.

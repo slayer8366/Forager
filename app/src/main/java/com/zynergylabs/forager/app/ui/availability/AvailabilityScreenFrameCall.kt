@@ -187,6 +187,7 @@ internal fun AvailabilityScreenFrameCall(
             isNightMode = isNightMode,
             mapWaypoints = mapWaypoints,
             returnToStart = returnToStart,
+            wayBackUnavailable = navigation.wayBackUnavailable,
             isReturning = isReturning,
             isNavigating = isNavigating,
             isArrivalHeld = isArrivalHeld,
