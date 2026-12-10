@@ -7,6 +7,8 @@ package com.zynergylabs.forager.app.domain
  * the JDK this repository's tests run on (`ci.yml`'s `java-version: "21"`). With another [separator], that one character
  * differs and nothing else. `OneDecimalTextJdk21Test` holds it against JDK 21 over a boundary table and 20 million
  * fixed-seed doubles; `OneDecimalTextTest` holds a fixed table on every target.
+ * If CI's JDK ever moves past 21, `OneDecimalTextJdk21Test` must be re-read before it is trusted: its oracle is that JDK's
+ * formatter, and a later JDK may print some values differently (independent review, N1).
  *
  * **The rule:** JDK 21's formatter rounds half up on the shortest decimal digits of the double (the digits
  * `Double.toString` prints), not on its exact binary value. So 0.15, stored just below 0.15, prints "0.2"; 9.95 prints
