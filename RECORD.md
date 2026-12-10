@@ -38605,3 +38605,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **The planner's calls, made so the owner's words are true (not rulings):** the end is retried once at once and again each time the screen returns to the foreground, on both phones; the notice uses the dismissible notice pattern, stays until dismissed, shown once, also on Records; a halt keeps its own message; after three failed polls in a row with no read ever succeeded the HUD shows "Unable to calculate route" in place of the dash and the Return button's description says the same; a new `RouteWithheldReason.TRACK_NOT_READ` and `TrackReadStatus.kt` in `:shared`.
 **Open for the owner later:** nothing is said when Precise Location is turned off during a recording (Android's check passes with coarse, `LocationPermission.kt:27-31`; the iPhone carries on and leaves coarse fixes out).
 **Notes:** Written by the planner session by hand. Next free ID -2326.
+
+---
+
+**Kind:** decision
+**ID:** 2026-10-19-2326
+**Timestamp:** 2026-12-10T23:24:17Z
+**Continues:** 2026-10-19-2325
+**Title:** A failed stop is said and an unread way back says so: merged to pre-main (PR #540, ac0f1843c) on the owner's word
+**The owner's words, 2026-12-10, verbatim choice:** **"Yes, merge when green (Recommended)"** (rejected: "Re-review the four fixes first"). The rulings it carries are in -2324.
+**Observed by the planner:** CI 48552110506 on c5d4fb5c3 success; PR #540's eight checks pass. `shared` tree at ac0f1843c: bc88397ec21e5358c74c030ac305c256ca744b99.
+**What merged (`stop-end-failed-and-route-status`, 7e8210044):** the service retries a failed end once at once (`domain/RetryOnce.kt`) and reports through `TrackEnds` with the Stop's time; the screen's helper `TrackRecordingEndFailures.kt` shows "Couldn't save the end of your track. It will be saved the next time Forager opens." once, until dismissed, in the one snackbar host (which already follows the map-chrome fill, `ScaffoldSnackbarHost.kt:53`), only for a Stop the person chose (`stopRecording(byPerson)`), ends each failed track through `endIfOpen` at each return to the foreground, and withdraws the notice when that succeeds. `shared/.../TrackReadStatus.kt` and `RouteWithheldReason.TRACK_NOT_READ`: three failed reads in a row with none ever succeeding show "Unable to calculate route" on the HUD and in the Return button's description; failed reads logged at the 1st, 3rd and every 20th.
+**Reported by the coder:** 7,863 tests green; plant 8bd87482f red in exactly the eight predicted app tests (CI 48552325204) and the two shared ones locally. Review of c89bc993d: fix first, small; S1 to S4 fixed at c5d4fb5c3, not re-reviewed.
+**For the phone check:** TalkBack announcing the notice once; a real failed save; the retry after the app is swiped away. **Known:** the failed list is in memory only, so after process death the sweep ends the track at its last stored point, not the Stop's time.
+**Notes:** Written by the planner session by hand. Next free ID -2327.
