@@ -186,3 +186,34 @@ iOS compile (docs/audits/2026-12-09-shared-one-decimal.md, section 4). The tests
 - ASCII minus on the iPhone, as Android writes it.
 - The ASCII-digit fallback, named in section 3.
 - A new formatter on each call (it costs per call; distances change about once a second).
+
+## 7. As built so far, and the planted controls' prediction (written before they run)
+
+- `cbd45a4ec`: this report, sections 1 to 6.
+- `b7c5f58ab`: test first (2 files, 148 insertions). Locally, `:shared:jvmTest` fails to compile with 7 `e:` lines, all
+  "Unresolved reference": `localOneDecimal` 5, `localiseDecimalText` 2.
+- `fd1ab1d92`: the seam (3 files, 90 insertions).
+  - Locally, `./gradlew --max-workers=8 :shared:jvmTest` passes: `LocaliseDecimalTextTest` 5 of 5,
+    `LocalOneDecimalJvmTest` 3 of 3, and the four earlier classes as before.
+  - Printed: "LocalOneDecimalJvmTest compared: 1066828" (7 locales × (23 table rows + 200,000 values)) and "mapped and
+    compared: 1400161" (the values below 10^15 and NaN and the infinities, in all 7 locales).
+  - The same run compiled `compileCommonMainKotlinMetadata`, `compileKotlinIosSimulatorArm64`, `compileKotlinIosArm64` and
+    `compileTestKotlinIosSimulatorArm64` with no `e:` line, and no warning in the new files.
+
+**The plants,** on `shared-local-one-decimal-revert` from `fd1ab1d92`, one commit each, read in one local run (their reds
+fall in different cases):
+- **(A)** The jvm actual reads the default locale once, at its first call (`by lazy`), and formats with it after that.
+  - Predicted red: `LocalOneDecimalJvmTest` "in each default locale it prints exactly what String format prints" (at
+    least six of the seven locales differ from the cached one), and "a change of the default locale between two calls is
+    followed".
+  - Predicted green: "the common mapping reproduces …" (it never calls `localOneDecimal`), and all of
+    `LocaliseDecimalTextTest`.
+- **(B)** `localiseDecimalText` leaves `.` as it is.
+  - Predicted red: `LocaliseDecimalTextTest` `tiesFollowAndroidsDigitsInEveryScript`,
+    `separatorAndDigitsAreSwappedAndNothingElse`, `theMinusStaysAsciiAsAndroidWritesIt` and
+    `aDigitGlyphMayBeMoreThanOneUtf16Unit` (each has a row whose separator is not `.`); and `LocalOneDecimalJvmTest` "the
+    common mapping reproduces …" (de-DE, fr-FR, ar-EG and fa-IR use another separator).
+  - Predicted green: `nanAndTheInfinitiesAreLeftAlone` (no `.` in them), and (A)'s two cases as far as (B) goes (the jvm
+    actual does not call the mapping).
+- **Together: 7 red** (`LocalOneDecimalJvmTest` 3 of 3, `LocaliseDecimalTextTest` 4 of 5), and every other class as at
+  `fd1ab1d92`.
