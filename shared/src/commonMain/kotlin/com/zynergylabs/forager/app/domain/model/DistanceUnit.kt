@@ -72,10 +72,10 @@ fun formatDistanceKm(radiusKm: Int, unit: DistanceUnit): String = when (unit) {
  */
 fun formatDistanceMeters(distanceMeters: Double, unit: DistanceUnit): String = when (unit) {
     DistanceUnit.KILOMETERS ->
-        if (distanceMeters < 1_000.0) "${distanceMeters.roundToInt()} m" else "${oneDecimal(distanceMeters / 1_000.0, '.')} km" // PLANT i
+        if (distanceMeters < 1_000.0) "${distanceMeters.roundToInt()} m" else "${localOneDecimal(distanceMeters / 1_000.0)} km"
     DistanceUnit.MILES -> {
         val miles = distanceMeters / METERS_PER_MILE
-        if (miles < 0.25) "${(distanceMeters * FEET_PER_METER).roundToInt()} ft" else "${oneDecimal(miles, '.')} mi" // PLANT i
+        if (miles < 0.25) "${(distanceMeters * FEET_PER_METER).roundToInt()} ft" else "${localOneDecimal(miles)} mile" // PLANT ii
     }
 }
 
