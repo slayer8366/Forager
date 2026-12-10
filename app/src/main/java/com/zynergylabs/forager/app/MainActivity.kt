@@ -698,6 +698,7 @@ class MainActivity : ComponentActivity() {
                         networkFixesNotice = trackUiState.networkFixesNotice,
                         trackEndFailedNotice = trackUiState.trackEndFailedNotice,
                         onTrackEndFailedNoticeShown = trackRecordingViewModel::onTrackEndFailedNoticeShown,
+                        trackEndFailedNoticeWithdrawn = trackUiState.trackEndFailedNoticeWithdrawn,
                         // Dispatch 2026-10-26-05 (RECORD -1651): the stored track and the kept points not yet written, so the
                         // line reaches the walker's dot.
                         breadcrumbPoints = trackUiState.recordingLine.map { LatLng(it.lat, it.lng) },

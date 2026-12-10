@@ -4,6 +4,8 @@ package com.zynergylabs.forager.app.ui.availability
 // body into one composable. The body calls it unconditionally, at the line where the first of them was and right after the
 // two snackbar remembers, so every effect here launches in the same order, at the same point among the body's own effects.
 
+import kotlinx.coroutines.Job
+import androidx.compose.runtime.remember
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -40,6 +42,8 @@ internal fun AvailabilityScreenNotices(
     /** A Stop whose end could not be saved (the owner, 2026-12-10): the notice, and what forgets it as it shows. */
     trackEndFailedNotice: RecordingNotice?,
     onTrackEndFailedNoticeShown: () -> Unit,
+    /** The id of a notice whose end has since been saved: its snackbar is taken down, showing or queued (review S2). */
+    trackEndFailedNoticeWithdrawn: Int?,
     waypointTarget: WaypointNavigationTarget,
     /** What the walker is told when [waypointTarget] is gone, in its kind's words (dispatch 2026-11-05-05, A8; [navigationGoneText]). */
     targetGoneText: String,
@@ -102,12 +106,18 @@ internal fun AvailabilityScreenNotices(
     // host, so it shows on whichever tab is open, Journal included. Forgotten before it is shown, and shown on the host's own
     // scope, as the settings-reset notice is, so it is shown once, a recreated screen included. It stays until dismissed (as
     // the iPhone's bar does). The host's snackbar is a polite live region, so TalkBack announces it once.
+    // Each shown notice's job, by id, so a withdrawal can cancel it: cancelling showSnackbar takes the snackbar down if it is
+    // showing and drops it if it is still queued behind another.
+    val endNoticeJobs = remember { mutableMapOf<Int, Job>() }
     LaunchedEffect(trackEndFailedNotice?.id) {
         val notice = trackEndFailedNotice ?: return@LaunchedEffect
         onTrackEndFailedNoticeShown()
-        logDraftSnackbarScope.launch {
+        endNoticeJobs[notice.id] = logDraftSnackbarScope.launch {
             logDraftSnackbarHostState.showSnackbar(message = notice.message, withDismissAction = true, duration = SnackbarDuration.Indefinite)
         }
+    }
+    LaunchedEffect(trackEndFailedNoticeWithdrawn) {
+        trackEndFailedNoticeWithdrawn?.let { id -> endNoticeJobs.remove(id)?.cancel() }
     }
     // Dispatch -502, Amendment 1: the waypoint being navigated to was deleted, while navigating (its pending delete hides it
     // at once) or while the app was closed. The navigation ends and says so, in this same host, not a silent drop. Shown on

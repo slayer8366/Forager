@@ -1,6 +1,7 @@
 package com.zynergylabs.forager.app.domain.model
 
-import java.util.Locale
+import com.zynergylabs.forager.app.domain.localOneDecimal
+import com.zynergylabs.forager.app.domain.oneDecimal
 import kotlin.math.roundToInt
 
 /**
@@ -71,10 +72,10 @@ fun formatDistanceKm(radiusKm: Int, unit: DistanceUnit): String = when (unit) {
  */
 fun formatDistanceMeters(distanceMeters: Double, unit: DistanceUnit): String = when (unit) {
     DistanceUnit.KILOMETERS ->
-        if (distanceMeters < 1_000.0) "${distanceMeters.roundToInt()} m" else "${"%.1f".format(distanceMeters / 1_000.0)} km"
+        if (distanceMeters < 1_000.0) "${distanceMeters.roundToInt()} m" else "${localOneDecimal(distanceMeters / 1_000.0)} km"
     DistanceUnit.MILES -> {
         val miles = distanceMeters / METERS_PER_MILE
-        if (miles < 0.25) "${(distanceMeters * FEET_PER_METER).roundToInt()} ft" else "${"%.1f".format(miles)} mi"
+        if (miles < 0.25) "${(distanceMeters * FEET_PER_METER).roundToInt()} ft" else "${localOneDecimal(miles)} mi"
     }
 }
 
@@ -85,10 +86,10 @@ fun formatDistanceMeters(distanceMeters: Double, unit: DistanceUnit): String = w
  */
 fun shownDistanceMeters(distanceMeters: Double, unit: DistanceUnit): Double = when (unit) {
     DistanceUnit.KILOMETERS ->
-        if (distanceMeters < 1_000.0) distanceMeters.roundToInt().toDouble() else "%.1f".format(Locale.US, distanceMeters / 1_000.0).toDouble() * 1_000.0
+        if (distanceMeters < 1_000.0) distanceMeters.roundToInt().toDouble() else oneDecimal(distanceMeters / 1_000.0, '.').toDouble() * 1_000.0
     DistanceUnit.MILES -> {
         val miles = distanceMeters / METERS_PER_MILE
-        if (miles < 0.25) (distanceMeters * FEET_PER_METER).roundToInt() / FEET_PER_METER else "%.1f".format(Locale.US, miles).toDouble() * METERS_PER_MILE
+        if (miles < 0.25) (distanceMeters * FEET_PER_METER).roundToInt() / FEET_PER_METER else oneDecimal(miles, '.').toDouble() * METERS_PER_MILE
     }
 }
 

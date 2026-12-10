@@ -1,6 +1,7 @@
 package com.zynergylabs.forager.app.ui.track
 
 import com.zynergylabs.forager.app.ui.track.TrackRecordingViewModel.Companion.TAG
+import com.zynergylabs.forager.app.domain.TRACK_READ_FAILURES_BEFORE_UNAVAILABLE
 import com.zynergylabs.forager.app.domain.TrackReadStatus
 import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.KeptTail
@@ -70,6 +71,9 @@ internal class TrackRecordingPoller(
     /** Whether this recording's track has been read ([TrackReadStatus], in :shared, the rule both phones apply). */
     private var readStatus = TrackReadStatus.START
 
+    /** The last failed read's throwable, for the recovery's log line; `null` once read again. */
+    private var lastReadError: Throwable? = null
+
     /**
      * A recording started on this screen (`startRecording`): no track read yet, and the network-fixes
      * notice may show again. The ViewModel's two writes, `lastPolledTrack = null` and
@@ -92,6 +96,7 @@ internal class TrackRecordingPoller(
 
     private fun resetReadStatus() {
         readStatus = TrackReadStatus.START
+        lastReadError = null
         updateState { it.copy(wayBackTrackNotRead = false) }
     }
 
@@ -104,15 +109,25 @@ internal class TrackRecordingPoller(
                 trackRepository.getById(trackId).onFailure { error ->
                     // The owner, 2026-12-10: a failed read is no longer dropped in silence, and enough of them, with no track
                     // ever read, make the way back "Unable to calculate route" (TrackReadStatus).
-                    errorLog.w(TAG, "Couldn't read track '$trackId' for the breadcrumbs and the way back.", error)
                     if (uiState().activeTrack?.trackId == trackId) {
                         readStatus = readStatus.afterFailedRead()
+                        lastReadError = error
                         updateState { it.copy(wayBackTrackNotRead = readStatus.routeUnavailable) }
+                        val n = readStatus.failuresInARow
+                        if (shouldLogFailedRead(n)) {
+                            errorLog.w(TAG, "Couldn't read track '$trackId' for the breadcrumbs and the way back: failed read $n in a row.", error)
+                        }
                     }
                 }.onSuccess { track ->
                     if (track != null && uiState().activeTrack?.trackId == trackId) {
+                        val failedBefore = readStatus.failuresInARow
                         readStatus = readStatus.afterRead()
                         updateState { it.copy(wayBackTrackNotRead = false) }
+                        // The recovery, logged with the last failure's own throwable (ErrorLog takes a real one, never a made-up one).
+                        lastReadError?.takeIf { failedBefore > 0 }?.let { last ->
+                            errorLog.w(TAG, "Track '$trackId' read again after $failedBefore failed reads in a row; the last failure follows.", last)
+                        }
+                        lastReadError = null
                     }
                     updateState { it.copy(breadcrumbPoints = track?.points.orEmpty()) }
                     val active = uiState().activeTrack
@@ -146,3 +161,13 @@ internal class TrackRecordingPoller(
         keptTailJob?.cancel()
     }
 }
+
+/**
+ * Which failed reads in a row are logged (independent review S3): the first, the [TRACK_READ_FAILURES_BEFORE_UNAVAILABLE]th
+ * (when the way back turns to "Unable to calculate route"), then every [FAILED_READ_LOG_EVERY]th, about every 5 minutes at the
+ * 15 s poll, so a stuck database does not write a line every 15 s. The recovery is logged once, in the poll.
+ */
+internal fun shouldLogFailedRead(failuresInARow: Int): Boolean =
+    failuresInARow == 1 || failuresInARow == TRACK_READ_FAILURES_BEFORE_UNAVAILABLE || failuresInARow % FAILED_READ_LOG_EVERY == 0
+
+internal const val FAILED_READ_LOG_EVERY = 20

@@ -81,7 +81,7 @@ class StopEndRouteStatusScreenshotTest {
         assertTrue("the screenshot $name was written", file.length() > 0)
     }
 
-    private fun setScreen(dark: Boolean, returning: Boolean, notice: RecordingNotice?) {
+    private fun setScreen(dark: Boolean, returning: Boolean, notice: RecordingNotice?, reason: RouteWithheldReason = RouteWithheldReason.TRACK_NOT_READ) {
         composeRule.setContent {
             ForagerTheme(darkTheme = dark) {
                 AvailabilityScreen(
@@ -91,7 +91,7 @@ class StopEndRouteStatusScreenshotTest {
                         isReturning = returning,
                         navigationTarget = if (returning) start else null,
                         // What MainActivity passes once the route tick withholds the route for a track never read.
-                        returnRoute = returnRouteOf(RouteHome.Withheld(RouteWithheldReason.TRACK_NOT_READ, null)),
+                        returnRoute = returnRouteOf(RouteHome.Withheld(reason, null)),
                         wayBackUnavailable = returning,
                     ),
                     compassProvider = Compass,
@@ -130,6 +130,17 @@ class StopEndRouteStatusScreenshotTest {
         composeRule.mainClock.advanceTimeBy(1_000)
         composeRule.waitForIdle()
     }
+
+    /** For comparison (independent review): the existing withheld reasons on the same card, the same status line. */
+    private fun existing(reason: RouteWithheldReason, name: String) {
+        setScreen(dark = false, returning = true, notice = null, reason = reason)
+        assertTrue(composeRule.onAllNodesWithText(ROUTE_UNAVAILABLE_TEXT).fetchSemanticsNodes().isNotEmpty())
+        write(name)
+    }
+
+    @Test fun `for comparison, a route withheld with no usable points, light`() = existing(RouteWithheldReason.NO_USABLE_POINTS, "hud-existing-no-usable-points-light")
+
+    @Test fun `for comparison, a route withheld off the route, with Try again, light`() = existing(RouteWithheldReason.OFF_ROUTE, "hud-existing-off-route-light")
 
     @Test fun `the HUD, the track never read, light`() = hud(dark = false)
 

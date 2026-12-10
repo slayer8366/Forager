@@ -241,3 +241,51 @@ Robolectric draws no insets and a stand-in map.
 
 **Needs a phone:** TalkBack announcing the snackbar once and the HUD's status words; a real failed end (forced on a phone only by
 a full disk or a debugger); the retry at open after the app was swiped away and reopened.
+
+## 10. CI and the planted control
+
+| What | Commit | Run | Result |
+|---|---|---|---|
+| **Head** | **`c89bc993d`** | **48544474952** | **Every job green on its first attempt** (the debug-only check skipped). Unit-test report: **1197 suites, 7857 tests, 0 failed, 24 skipped**; the base's own count at `b9f839ca4` was 7827 (run 48521800566), and the 30 added are this piece's new :app tests. The six screenshots are in the run's `unit-test-report` artifact too. |
+| **Planted control** | **`50d26b5d7`** on `stop-end-failed-and-route-status-revert` | local, and 48544489539 | The head plus two lines: the threshold 3 made 4; the foreground retry call commented out. Predicted in its commit message: exactly 2 :shared reds (`TrackReadStatusTest` threeFailedReads, theThirdFailedRead...) and 5 :app reds (`TrackNotReadWayBackTest` the third-failed-read case; `TrackEndRetryTest` the reopened, retry-fails-too, halt and dropped-words cases). **Local:** no `e:` line, `compileKotlinJvm` and `compileDebugKotlin` run; :shared 31 tests, 2 failed, the two named; the five affected :app classes 21 tests, 5 failed, the five named. **CI, the Street-map job on the rerun of failed jobs:** no `e:` line; its only test-level reds are the same five; 343 more are class-level errors before any test ran (`AssertionError at MavenArtifactFetcher.java:129`, an `IOException` fetching Robolectric's runtime), not tests. Its other jobs failed at Gradle's plugin fetch and Maven's 429s on both attempts; by the two-attempts rule they were not rerun again. |
+
+Afterwards: the head's `TrackReadStatus.kt:7` reads 3 and `TrackRecordingViewModel.kt:683` calls `endFailures.retryFailedEnds()`;
+the two branches differ by those two lines (`git diff --stat`).
+
+`shared/` tree at `c89bc993d`: `fb029ac8fa6e9ee1cadaed9b5e299176eac1150e`. The branch is on `b9f839ca4`; pre-main has since
+moved (`258130a43`), so it needs a merge of pre-main before a pull request.
+
+## 11. Independent review of `c89bc993d`: fixed, test-first (on the branch with pre-main `258130a43` merged, `4e95f65e7`)
+
+Red first (local): 21 tests in the four touched classes, **4 red**, each on the old behaviour: S1's service case (a told
+notice on a permission loss), S2's two (the ViewModel's withdrawal, the snackbar going), S3's logging case. S4's test passes on
+the fixed code by design; it is there for the plant (below). Green after: 85 of 85 in the seven affected classes.
+
+- **S1, who stopped.** `TrackRecordingService.stopRecording(byPerson)`: `ACTION_STOP` is `true` (the screen's "Stop recording",
+  sent on by `MainActivity`, and the notification's); the lost-permission stop is `false`. A failed end is told only for
+  `true`; the failed list, and so the silent retry at the next return to the foreground, takes every path. Checked: the
+  screen's other `TrackRecordingViewModel.stopRecording()` callers (a halt, a permission denied at start, a resync) reach the
+  service only when it has nothing running, so their `ACTION_STOP` ends nothing and cannot be told. Test: the permission loss
+  with an end failing twice keeps the track on the list and sets no notice.
+- **S2, stale words.** `TrackRecordingEndFailures` remembers the notice id it handed the screen for each track; when that track's
+  end is saved later it sets `TrackRecordingUiState.trackEndFailedNoticeWithdrawn` to that id. `AvailabilityScreenNotices` keeps
+  each shown notice's snackbar job by id and cancels the matching one: Material's `showSnackbar` is cancellable, so a showing
+  snackbar goes and a queued one never shows. Tests: the ViewModel sets the id on a later save; on the real screen the words go
+  when withdrawn, and stay when another id is withdrawn.
+- **S3, the log's volume.** A failed read is logged at the 1st, at the 3rd (when the status turns) and then every 20th failure in a
+  row (`shouldLogFailedRead`, about every 5 minutes at the 15 s poll), and the recovery once, with the last failure's own
+  throwable (`ErrorLog` takes a real one). `ErrorLog` in production is `Log.w` and nothing else
+  (`AppContainer.kt:211`, `MainActivity.kt:127`): logcat only, kept in the platform's ring buffer, not written to a file and not
+  exported anywhere by the app. Test: 45 failures log 1, 3, 20, 40; the recovery logs once; later reads log nothing.
+- **S4.** "A successful read clears it" now asserts the flag and the `TRACK_NOT_READ` withholding before the successful read.
+
+**The two things the reviewer could not judge.**
+- **The notice over a real map:** it goes through the screen's one host, whose snackbar fill is
+  `mapChromeFill(navigationBarContainerColor(), compactTab() == CompactTab.MAP)` (`ScaffoldSnackbarHost.kt:53`), no shadow and the
+  map-chrome hairline over the map (`:85` to `:96`), solid off it: the 80% rule, already held by `MapChromeOverMapTest` ("a
+  snackbar over the Maps tab is at the map chrome's alpha", "a snackbar over the List tab stays solid"). Nothing new here.
+- **"Unable to calculate route" flush left on the card:** existing layout. `TRACK_NOT_READ` maps to `ReturnRoute.Unavailable(canRetry
+  = false)`, the very value `NO_USABLE_POINTS` already gives, and the status line is `CardRouteLines`
+  (`NavigationCardLines.kt:100` onward). Comparison pictures from the same test: `hud-existing-no-usable-points-light.png` (the
+  same as the new one, pixel for pixel in what they show) and `hud-existing-off-route-light.png` (the existing "Try again" form,
+  the words at the same left edge). Whether that edge wants padding is a question for the card as a whole, not this piece.

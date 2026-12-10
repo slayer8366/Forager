@@ -194,6 +194,11 @@ data class TrackRecordingUiState(
     /** A Stop's end could not be saved: [TRACK_END_FAILED_MESSAGE], shown once ([TrackRecordingEndFailures]); `null` when none. */
     val trackEndFailedNotice: RecordingNotice? = null,
     /**
+     * The id of a [trackEndFailedNotice] already handed to the screen whose end has since been saved (independent review S2):
+     * the snackbar showing or holding it is taken down, since its words no longer hold. `null` when none.
+     */
+    val trackEndFailedNoticeWithdrawn: Int? = null,
+    /**
      * The recording's track has never been read, and [com.zynergylabs.forager.app.domain.TRACK_READ_FAILURES_BEFORE_UNAVAILABLE]
      * reads in a row have failed ([com.zynergylabs.forager.app.domain.TrackReadStatus], set by [TrackRecordingPoller]): the
      * way back is "Unable to calculate route", on the HUD and in the Return button's spoken description.

@@ -177,6 +177,23 @@ class TrackEndRetryTest {
         assertNull(trackEnds.notice.value)
     }
 
+    @Test
+    fun `words already shown are withdrawn when the end is saved later`() = runTest(dispatcher) {
+        val vm = viewModel()
+        runCurrent()
+        trackEnds.reportFailed("t1", stoppedAtEpochMillis = 9_000L, tellPerson = true)
+        runCurrent()
+        val shown = vm.uiState.value.trackEndFailedNotice!!
+        vm.onTrackEndFailedNoticeShown()
+        assertNull(vm.uiState.value.trackEndFailedNoticeWithdrawn)
+
+        vm.onEnteredForeground()
+        runCurrent()
+
+        assertEquals(9_000L, repository.track("t1").endedAtEpochMillis)
+        assertEquals("the snackbar showing them is told to go", shown.id, vm.uiState.value.trackEndFailedNoticeWithdrawn)
+    }
+
     private fun rowOf(vm: TrackRecordingViewModel): String =
         trackSubtitle(vm.uiState.value.tracks.single { it.id == "t1" }, is24HourClock = false, distanceUnit = DistanceUnit.KILOMETERS)
 }
