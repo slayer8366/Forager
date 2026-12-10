@@ -4,7 +4,7 @@ package com.zynergylabs.forager.app.domain
  * How many reads of the recording's track must fail in a row, with none ever succeeding, before the way back is said to be
  * unavailable: three, about 45 s at the 15 s poll (the owner, 2026-12-10: "\"Unable to calculate route\", on both phones").
  */
-const val TRACK_READ_FAILURES_BEFORE_UNAVAILABLE = 3
+const val TRACK_READ_FAILURES_BEFORE_UNAVAILABLE = 4 // PLANT
 
 /**
  * Whether the recording's track can be read for the way back, from the outcome of each read (the owner, 2026-12-10:

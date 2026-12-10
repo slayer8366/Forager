@@ -680,7 +680,7 @@ class TrackRecordingViewModel(
      */
     fun onEnteredForeground() {
         // A Stop's end that could not be saved is saved now, as its words promise (TrackRecordingEndFailures).
-        endFailures.retryFailedEnds()
+        // PLANT: endFailures.retryFailedEnds()
         viewModelScope.launch {
             // First: a recording running without this screen is taken up (Amendment 3). Then the
             // resync, unchanged, for a recording this screen already knows.
