@@ -33,7 +33,9 @@ fun oneDecimal(value: Double, separator: Char = '.'): String {
     val keep = pointAt + 1
     var kept = if (keep <= 0) "" else digits.take(keep).padEnd(keep, '0')
     val next = if (keep < 0) '0' else digits.getOrElse(keep) { '0' }
-    if (next >= '5') kept = plusOne(kept)
+    // PLANT (shared-one-decimal-revert, never to merge): a tie in the shortest digits decided on the exact binary value.
+    val tie = next == '5' && digits.length == keep + 1
+    if (next >= '5' && !(tie && exactlyBelowTie(if (negative) -value else value, digits))) kept = plusOne(kept)
     val whole = if (kept.length > 1) kept.dropLast(1) else "0"
     val tenths = kept.lastOrNull() ?: '0'
     return (if (negative) "-" else "") + whole + separator + tenths
@@ -68,4 +70,17 @@ private fun plusOne(digits: String): String {
         i--
     }
     return "1" + chars.concatToString()
+}
+
+/** PLANT: whether [positive] (c × 2^q) lies below the decimal tie [digits] / 100, compared exactly. */
+private fun exactlyBelowTie(positive: Double, digits: String): Boolean {
+    val bits = positive.toRawBits()
+    val biased = ((bits ushr 52) and 0x7FF).toInt()
+    val fraction = bits and 0xFFFFFFFFFFFFFL
+    val c = if (biased == 0) fraction else fraction or (1L shl 52)
+    val q = if (biased == 0) -1074 else biased - 1075
+    if (q >= 0) return false
+    val left = ExactNatural.of(c).also { it.multiplyBy(100) }
+    val right = ExactNatural.of(digits.toLong()).also { it.shiftLeft(-q) }
+    return left < right
 }
