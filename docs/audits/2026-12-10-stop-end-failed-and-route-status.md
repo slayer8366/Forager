@@ -241,3 +241,16 @@ Robolectric draws no insets and a stand-in map.
 
 **Needs a phone:** TalkBack announcing the snackbar once and the HUD's status words; a real failed end (forced on a phone only by
 a full disk or a debugger); the retry at open after the app was swiped away and reopened.
+
+## 10. CI and the planted control
+
+| What | Commit | Run | Result |
+|---|---|---|---|
+| **Head** | **`c89bc993d`** | **48544474952** | **Every job green on its first attempt** (the debug-only check skipped). Unit-test report: **1197 suites, 7857 tests, 0 failed, 24 skipped**; the base's own count at `b9f839ca4` was 7827 (run 48521800566), and the 30 added are this piece's new :app tests. The six screenshots are in the run's `unit-test-report` artifact too. |
+| **Planted control** | **`50d26b5d7`** on `stop-end-failed-and-route-status-revert` | local, and 48544489539 | The head plus two lines: the threshold 3 made 4; the foreground retry call commented out. Predicted in its commit message: exactly 2 :shared reds (`TrackReadStatusTest` threeFailedReads, theThirdFailedRead...) and 5 :app reds (`TrackNotReadWayBackTest` the third-failed-read case; `TrackEndRetryTest` the reopened, retry-fails-too, halt and dropped-words cases). **Local:** no `e:` line, `compileKotlinJvm` and `compileDebugKotlin` run; :shared 31 tests, 2 failed, the two named; the five affected :app classes 21 tests, 5 failed, the five named. **CI, the Street-map job on the rerun of failed jobs:** no `e:` line; its only test-level reds are the same five; 343 more are class-level errors before any test ran (`AssertionError at MavenArtifactFetcher.java:129`, an `IOException` fetching Robolectric's runtime), not tests. Its other jobs failed at Gradle's plugin fetch and Maven's 429s on both attempts; by the two-attempts rule they were not rerun again. |
+
+Afterwards: the head's `TrackReadStatus.kt:7` reads 3 and `TrackRecordingViewModel.kt:683` calls `endFailures.retryFailedEnds()`;
+the two branches differ by those two lines (`git diff --stat`).
+
+`shared/` tree at `c89bc993d`: `fb029ac8fa6e9ee1cadaed9b5e299176eac1150e`. The branch is on `b9f839ca4`; pre-main has since
+moved (`258130a43`), so it needs a merge of pre-main before a pull request.
