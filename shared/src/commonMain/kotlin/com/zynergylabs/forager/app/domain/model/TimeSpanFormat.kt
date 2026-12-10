@@ -17,7 +17,7 @@ fun formatTimeSpan(millis: Long): String {
     return when {
         minutes == 0L -> "Under 1 min"
         hours == 0L -> "$minutes min"
-        rest == 0L -> "$hours h"
+        rest == 0L -> "$hours h 0 min" // PLANT
         else -> "$hours h $rest min"
     }
 }
