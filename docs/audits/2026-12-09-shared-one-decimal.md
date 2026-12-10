@@ -251,3 +251,53 @@ findings stay as measured; nothing is proposed there. The CI step is the planner
   - `OneDecimalTextJdk21Test` boundary table: red, 170 of 1,590 rows (the first: 9.95, -9.95, 0.15, -0.15, 0.35, ...).
   - The 20 million: red, 934 of 19,990,302 differ (the test names the first 20).
   - The large-value case: green (no tie there).
+
+## 9. Evidence, against section 8
+
+### Commits on `shared-one-decimal`
+
+- `b3bd45cfe`: section 8, alone.
+- `e968e60c7`: test first (2 files, 133 insertions).
+- `08a4c8de3`: `OneDecimalText.kt` (1 file, 71 insertions). `git rev-parse 08a4c8de3:shared` = `adb03aaa9744c4746b0884460fc38129e69f8174`.
+- `shared-one-decimal-revert` at `e8848d979`: the plant, one commit on `08a4c8de3` (16 insertions, 1 deletion). Never to
+  merge.
+
+### Against the predictions
+
+1. **Test first: held** (measured before commit 3, the function's file set aside and restored from a copy, `cmp`
+   equal): 15 `e:` lines, 13 "Unresolved reference 'oneDecimal'", 2 "Argument type mismatch" at
+   `OneDecimalTextJdk21Test.kt:39`.
+2. **The function, locally: held.** `./gradlew --max-workers=8 --rerun-tasks :shared:jvmTest` at `08a4c8de3`:
+   `OneDecimalTextJdk21Test` 3 of 3, `OneDecimalTextTest` 3 of 3, `RenameTrackUseCaseCommonTest` 5 of 5. Printed: "boundary
+   rows compared: 1590" and "random finite doubles compared: 19990302, with ',' as well: 1249356". The same run compiled
+   `compileCommonMainKotlinMetadata`, `compileKotlinIosSimulatorArm64` and `compileTestKotlinIosSimulatorArm64` (the common
+   table for the simulator): no `e:` line.
+3. **Android CI: green**, run 48483268631 at `08a4c8de3`, every job green after reruns of outside failures: attempt 1's
+   release and lint jobs hit the Kotlin plugin lookup ("was not found in any of the following sources") and its Street job
+   761 Robolectric downloads (`MavenArtifactFetcher`); attempt 2's release job the plugin lookup again; attempt 3 green.
+   The build job (green on attempt 1) ran `:shared:compileCommonMainKotlinMetadata` and the three verifiers ("covers all
+   194 modules"). CI runs no `:shared` test (section 4), so the proof of the contract is item 2, a local run.
+4. **The plant: held exactly**, run locally at `e8848d979` (`:shared:jvmTest`, no `e:` line; 11 cases, 3 failed):
+   - `OneDecimalTextTest` "everyRowPrintsAsJdk21Printed": the 7 predicted rows, and only those (0.15 → 0.1, 0.35 → 0.3,
+     0.85 → 0.8, 0.95 → 0.9, 1.15 → 1.1, 4.35 → 4.3, 9.95 → 9.9). Its separator and NaN cases passed.
+   - `OneDecimalTextJdk21Test` boundary table: red, first rows 9.95, -9.95, 0.15, -0.15, 0.35 ... as predicted. The test's
+     message names the first 20; the count, read with a separate program against the same compiled classes: **170 of
+     1,590**, as predicted. The same program against `08a4c8de3`'s classes: 0 of 1,590.
+   - The 20 million: red; the separate count **934 of 19,990,302**, as predicted (0 at `08a4c8de3`). The test's first
+     example, `c2c2edd4e52a9593`, JDK "-41625376675115.2", plant "-41625376675115.1".
+   - The large-value case: passed, as predicted.
+
+### For a caller
+
+`oneDecimal` compiles from three files in `shared/src/commonMain/kotlin/com/zynergylabs/forager/app/domain/`:
+`OneDecimalText.kt`, `JavaNumberText.kt` (its digits) and `ExactNatural.kt` (`JavaNumberText`'s arithmetic; `internal`, so
+the three stay in one module). None imports anything else: Kotlin's standard library only (`kotlin.math.floor` in
+`JavaNumberText`). `DistanceUnit.kt` and every caller are untouched.
+
+### Disclosures
+
+**Measured against inferred.** Measured: the items above. Inferred: that the common table passes on iOS (it compiled for
+the simulator here; it has not run there).
+**Could not determine.** Anything on a phone or the iPhone.
+**Decided beyond scope.** The separate counting program for the plant's numbers (the test messages stop at 20 names); the
+assertion of the random count above 19,900,000 in the test.
