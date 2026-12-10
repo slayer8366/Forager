@@ -38525,3 +38525,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Built since -2318 (the coder's report, c818815c4):** `RenameTrackUseCase` moved to `shared/commonMain` with the first `commonTest` in `:shared`; the row's second line remembered per track; no-break spaces inside each figure; a failed rename keeps the prompt open with the typed name and "Couldn't rename track." under the field. The row's distance-and-time text stays in `app/` (its formatters use JVM-only calls).
 **Follow-ups, not done:** CI does not run `:shared:jvmTest`; a track left open in this process reads "recording" until the app restarts (needs the owner's ruling on what it should read); the fix round was not re-reviewed. Phone check adds: TalkBack announcing the failure, the keyboard while the prompt stays open, a row at the largest font.
 **Notes:** Written by the planner session by hand. Next free ID -2320.
+
+---
+
+**Kind:** decision
+**ID:** 2026-10-19-2320
+**Timestamp:** 2026-12-10T06:06:13Z
+**Continues:** 2026-10-19-2319
+**Title:** A patch written by the local model, named Falcon, carries two credit lines; the first such patch (the time-span text into `:shared`) is taken in as an untrusted contribution
+**The owner's words, 2026-12-09 and 2026-12-10:** the model's name, as reported by the E-GD planning session: "Call this model Falcon, for it going the distance, and fast"; to that session's proposed credit, as it reported: "Yes, let's go with that."; and to this planner directly, asked whether to record it as his ruling and use the two-line form on model-written patches only, verbatim choice: **"Yes, as the planner reported"** (rejected: "Yes, but Falcon's line only", "No, keep the single trailer").
+**The ruling:** a commit that carries a patch the model wrote ends with exactly these two lines, Falcon first: `Co-Authored-By: Falcon (Qwen4-35B-A3B, local) <falcon@zynergy.invalid>` then `Co-Authored-By: Claude <noreply@anthropic.com>`. Every other Forager commit keeps the single Claude trailer. The address is on a reserved domain.
+**What the owner cleared for the model to read, as reported by the E-GD session:** "Start with the time span unit and its test first round" (`TimeSpanFormat.kt`, `TimeSpanFormatTest.kt` at c38f2f5e2); later "Yes go ahead with the distance, its tests and Java number test"; the locale of the displayed distance (`DistanceUnit.kt:74`, `:77`): "Leave it open". This planner gave no clearance of any file against the Restricted Object and said only the owner can.
+**The hand-off:** patch `T015-c11-standing1.patch`, sha256 3547597031975105fc64906137b4a35ac706e983f200dd31a56f43c987fa99fb, 28 lines, base c38f2f5e2: `TimeSpanFormat.kt` renamed unchanged into `shared/src/commonMain` and a new `TimeSpanFormatCommonTest.kt` (kotlin.test, the same seven checks). The E-GD session's account: three writes by the model, every statement of its report true by the log, compiled with Kotlin 2.4.0 on the JVM without Gradle. Not yet run under Forager's gates. It goes through this project's process: applied by a coder on a branch, the gates, a planted control, independent review, the owner's word.
+**Found on the way (the coder's pre-build for `oneDecimal`, bbe22e83e):** the tests run on JDK 21, not 17; no CI job runs any `:shared` test; `"%.1f".format(x)` with no locale at `DistanceUnit.kt:74` and `:77` follows the phone's locale for the separator and the digits (measured on API 37 and API 26 images and the JVM, not on phones).
+**Notes:** Written by the planner session by hand. Next free ID -2321.
