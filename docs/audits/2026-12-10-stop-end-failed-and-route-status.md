@@ -289,3 +289,14 @@ the fixed code by design; it is there for the plant (below). Green after: 85 of 
   (`NavigationCardLines.kt:100` onward). Comparison pictures from the same test: `hud-existing-no-usable-points-light.png` (the
   same as the new one, pixel for pixel in what they show) and `hud-existing-off-route-light.png` (the existing "Try again" form,
   the words at the same left edge). Whether that edge wants padding is a question for the card as a whole, not this piece.
+
+**CI and the plant after the review.**
+- **Head `c5d4fb5c3`** (pre-main `258130a43` merged at `4e95f65e7`, then the review's fixes): run **48552110506**, every job green
+  on its first attempt; **1197 suites, 7863 tests, 0 failed, 24 skipped**. (Run 48549688631 on the merge alone was cancelled
+  by the next dispatch on the branch before its test jobs finished.)
+- **Plant `8bd87482f`** on `stop-end-failed-and-route-status-revert`: the reviewed head merged forward, the same two lines kept
+  (the diff against the head is those two lines). Prediction restated in its merge message before any run: :shared 2,
+  :app 8 (the three earlier, plus S4's clears-it case, the new logging case, and the new withdrawn-words case). **Local:** no
+  `e:` line; :shared 42 tests, 2 failed, the two named; the five affected :app classes 25 tests, 8 failed, the eight named.
+  **CI run 48552325204, the Street-map job:** no `e:` line; "7809 tests completed, 8 failed", exactly the eight named, no
+  class-level errors. Its "Build, test, publish APK" job failed at Gradle's plugin fetch and was not rerun.
