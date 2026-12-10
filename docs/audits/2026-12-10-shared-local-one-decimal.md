@@ -217,3 +217,27 @@ fall in different cases):
     actual does not call the mapping).
 - **Together: 7 red** (`LocalOneDecimalJvmTest` 3 of 3, `LocaliseDecimalTextTest` 4 of 5), and every other class as at
   `fd1ab1d92`.
+
+## 8. Evidence, against section 7
+
+- **The plants: held exactly.**
+  - Branch `shared-local-one-decimal-revert`: `3d01aaf27` is plant A, and `4d919bae0` is plant B. Neither is to merge.
+  - Local run `./gradlew --max-workers=8 --offline :shared:jvmTest --continue`: no `e:` line; "20 tests completed, 7
+    failed"; the 7 are section 7's.
+  - (A): "in each default locale …", first rows `de_DE 0.0: format '0,0', ours '0.0'`; (A) cached `Locale.US`, the first
+    locale the class set. Also "a change of the default locale …", `expected:<1[,]5> but was:<1[.]5>`.
+  - (B): the four common cases, each a separator left as `.` (`٠[٫]٢` against `٠[.]٢`, `1234[,]6`, `-٠[٫]٠`, and the Adlam
+    row's `,`). Also the mapping case, `de_DE 0.0: format '0,0', mapped '0.0'`.
+  - Green, as predicted: `nanAndTheInfinitiesAreLeftAlone`, and the four earlier classes.
+- **Android CI: green**, run 48502314937 at `fd1ab1d92`, every job on attempt 1. The build job compiled `:app` against the
+  jvm actual and ran `:shared:compileCommonMainKotlinMetadata`. The verifiers were as before ("covers all 194 modules"); Street "1184 suites: {'tests': 7797, 'failures': 0, ...}".
+  CI runs no `:shared` test and no iOS compile, so sections 7's local runs are the proof of those.
+- **Not shown here:** anything on an iPhone. The iOS actual compiles for both iOS targets on this Linux host; it has not
+  run. Section 5 lists what Forager-iOS's tests must assert.
+
+**For a caller**, in `shared/src/`, package `com.zynergylabs.forager.app.domain`:
+- `commonMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.kt`: the `expect`, and `localiseDecimalText`.
+- `jvmMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.jvm.kt`: the Android actual. It needs nothing else.
+- `iosMain/kotlin/com/zynergylabs/forager/app/domain/LocalOneDecimal.ios.kt`: the iPhone actual, with Foundation.
+- The iPhone actual's common dependencies: `commonMain/.../OneDecimalText.kt`, `JavaNumberText.kt` and `ExactNatural.kt`
+  (`internal`).
