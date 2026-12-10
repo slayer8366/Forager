@@ -67,3 +67,60 @@ test is the common one, which CI does not run.
   compile is the check on this side; the iPhone's build is Forager-iOS's at its next pin.
 - The dex: which dex file holds `TimeSpanFormatKt` after the move (not measured).
 - Whether the Restricted Object bears on any file here: not this coder's to clear (RECORD -2320); not read.
+
+## 6. The build and the gates
+
+**Commits on `shared-time-span`** (hashes from `git log`):
+
+| Commit | What | Trailer |
+|---|---|---|
+| `bd1a55cd9` | the pre-build report (sections 0 to 5) | Claude |
+| `2a29802f2` | **the patch T015-c11-standing1, sha256 `3547597031975105fc64906137b4a35ac706e983f200dd31a56f43c987fa99fb`, `git apply --index` exactly as given, nothing else**: the rename (blob `044855ead`, the same as at `c38f2f5e2`) and the new test (blob `c5658f4`, the patch's own index line) | Falcon, then Claude (RECORD -2320) |
+| `6b28c42f9` | the common test's KDoc only: the same seven cases run in :app's suite as `TimeSpanFormatTest`, which CI runs; this class runs with `:shared:jvmTest`, which CI does not | Claude |
+
+**The patch needed no correction** to pass any gate below.
+
+**Gates.**
+- `:shared:compileCommonMainKotlinMetadata`: green locally, and in CI's build job.
+- `:shared:jvmTest`, local only (no CI job runs a `:shared` test), forced to run with `--rerun`: 2 suites, 6 tests, 0
+  failed; `TimeSpanFormatCommonTest` 1 test (the seven checks in one test, as the patch wrote it), 0 failures, read from its
+  JUnit XML; the other 5 are `RenameTrackUseCaseCommonTest`'s.
+- :app's unit tests, `TimeSpanFormatTest` where it was: locally `TimeSpanFormatTest`, `TrackExportSubtitleTest`,
+  `TrackSheetTilesTest` 20 of 20 and `assembleDebug` green; in CI run 48485126839 (`6b28c42f9`) "Build, test, publish APK"
+  and the Street-map job green: 1190 suites, 7827 tests, 0 failed, 24 skipped, **the same set of cases, by class and name in
+  each test task, as pre-main's own run 48058044069 at `c38f2f5e2`** (0 only in either). "Release compiles and packages"
+  green. Lint: see the rerun line below.
+
+**Planted control, `b79cbb881` on `shared-time-span-revert`:** `6b28c42f9` plus one line, the shared file's whole-hour
+string "`$hours h`" made "`$hours h 0 min`". Predicted in its commit message before any run: exactly 2 red cases, :app's
+`TimeSpanFormatTest` in CI and :shared's `TimeSpanFormatCommonTest` locally, nothing else.
+- :shared, local: the build log has no `e:` line and shows `compileKotlinJvm` and `compileTestKotlinJvm` run; then 6 tests, 1
+  failed: `TimeSpanFormatCommonTest` "expected:<2 h[]> but was:<2 h[ 0 min]>". **As predicted.**
+- :app, CI run 48485137995 attempt 1, "Build, test, publish APK": no `e:` line in the log; "7803 tests completed, 1 failed,
+  24 skipped", the one `TimeSpanFormatTest > hours and minutes are written out, rounded down to the minute`. **As predicted.**
+  The same attempt's release and Street-map jobs failed at the plugin fetch (below), not on a test.
+- Afterwards: `shared-time-span`'s file still reads "`$hours h`" (line 20), and the worktree's file is byte-equal to the copy
+  saved before the plant; the two branches differ in that one line only (`git diff --stat`).
+
+**CI's plugin fetch.** Several jobs failed at Gradle's plugin lookup ("could not resolve plugin artifact
+'org.jetbrains.kotlin.android...:2.4.21'"), as on 2026-12-07: run 48485126839's lint job; run 48485137995's release and
+Street-map jobs. Rerun, failed jobs only: **run 48485126839 is then green on every job** (lint passed on attempt 2; the
+debug-only check skipped, as on every branch). Run 48485137995's attempt 2 reached tests in both test jobs: "Build, test,
+publish APK" "7803 tests completed, 1 failed" and the Street-map job "7773 tests completed, 1 failed", each the one
+`TimeSpanFormatTest` case, no `e:` line in either log: the prediction held in both of CI's test jobs.
+
+**Head for review:** the commit after this section; the code is `6b28c42f9`. `shared/` tree at `6b28c42f9`:
+`a3643c4522b19d6e22bfce51cab70510cdb393c3`. Nothing in `DistanceUnit.kt`, `TrackRowFigures.kt` or `ci.yml` changed.
+
+## 7. On the patch, for the owner's assessment of the model
+
+It did what the hand-off said, and nothing else: a 100% rename and one new file; the test's seven checks are :app's, value for
+value, with kotlin.test's argument order handled correctly on the one message. What I would have done differently, none of it
+a defect:
+- **No KDoc on the new class.** Forager's tests carry one saying why they exist and where their twin is (added in commit B).
+- **One test holding seven checks,** copied from :app's shape: the first failure hides the rest. Separate tests per case would
+  each report; the patch kept the original's shape, which is a defensible choice for a straight port.
+- **The moved file's KDoc** still describes only the Android screens it was written for and names two :app functions in
+  backticks; it says nothing about the move into common code. Left as is (no behaviour change, and the patch is unchanged).
+- **The duplicated cases** in :app and :shared are a cost of CI not running `:shared:jvmTest`; that is the planner's
+  `ci.yml` question, not the patch's.
