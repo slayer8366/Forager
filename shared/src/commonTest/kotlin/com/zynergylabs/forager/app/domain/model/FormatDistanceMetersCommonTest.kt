@@ -3,7 +3,14 @@ package com.zynergylabs.forager.app.domain.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Navigation HUD stage one's unit-aware metre formatter — pinned conversions (1 mi = 1609.344 m, 1 m = 3.28084 ft). */
+/**
+ * Navigation HUD stage one's unit-aware metre formatter — pinned conversions (1 mi = 1609.344 m, 1 m = 3.28084 ft).
+ *
+ * In common code so the iPhone formats a distance as Android does. Its twin is :app's `FormatDistanceMetersTest`, which CI
+ * runs; this class runs with `:shared:jvmTest` and the iOS targets' tests, which CI does not (RECORD -2319). Like its twin it
+ * runs under one locale, so its '.' says nothing about the phone's language: `DistanceUnitLocaleJvmTest` makes that check.
+ * Written by the owner's local model, Falcon (RECORD -2323).
+ */
 class FormatDistanceMetersCommonTest {
 
     @Test
