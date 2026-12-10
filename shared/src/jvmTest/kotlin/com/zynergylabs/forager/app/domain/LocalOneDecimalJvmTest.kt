@@ -10,7 +10,9 @@ import kotlin.test.assertTrue
 /**
  * [localOneDecimal] on the JVM, which is Android's: exactly `"%.1f".format(value)` in the default locale read at the call,
  * byte for byte what `DistanceUnit.kt` printed before it (the owner, RECORD -2322: "Follow the phone, as Android does
- * today"). Each case sets the default locale and restores it in a `finally`.
+ * today"). Each case sets the default locale and restores it, and its FORMAT and DISPLAY categories, in a `finally`.
+ * The default locale is one per JVM: these cases must not run in parallel with any other test that changes it (Gradle runs
+ * a test class's cases one after another in one JVM, and this module sets no parallel execution).
  */
 class LocalOneDecimalJvmTest {
 
@@ -26,8 +28,16 @@ class LocalOneDecimalJvmTest {
 
     private fun <T> withDefault(locale: Locale, block: () -> T): T {
         val saved = Locale.getDefault()
+        val savedFormat = Locale.getDefault(Locale.Category.FORMAT)
+        val savedDisplay = Locale.getDefault(Locale.Category.DISPLAY)
         Locale.setDefault(locale)
-        try { return block() } finally { Locale.setDefault(saved) }
+        try {
+            return block()
+        } finally {
+            Locale.setDefault(saved)
+            Locale.setDefault(Locale.Category.FORMAT, savedFormat)
+            Locale.setDefault(Locale.Category.DISPLAY, savedDisplay)
+        }
     }
 
     private fun sample(seed: Long, count: Int): List<Double> {
