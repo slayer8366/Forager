@@ -29,7 +29,7 @@ say whether "JDK 17" was meant.
   - No Gradle file sets a toolchain (read: `git grep toolchain`). `jvmTarget` 17 in `shared/build.gradle.kts` and
     `JavaVersion.VERSION_17` in `app/build.gradle.kts` set the class-file level only.
   - Tests run on the JDK that runs Gradle. In CI that is `java-version: "21"` (`ci.yml:116` and every other
-    `setup-java`). Locally it is Temurin 21.0.13.1 (`~/Zynergy/Labs/Android/jdk`).
+    `setup-java`). Locally it is the local JDK 21 (Temurin 21.0.13.1).
   - It matters. JDK 21's `Formatter` takes its digits from `DoubleToDecimal`, the shortest-decimal printer that
     `JavaNumberText` matches (section 2). JDK 17's `Formatter` used the older `FormattedFloatingDecimal` over
     `FloatingDecimal`, whose digits differ for some large values. That is inferred from the JDK 21 source and the Android
