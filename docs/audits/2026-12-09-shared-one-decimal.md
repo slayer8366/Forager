@@ -200,3 +200,54 @@ The tests:
 **Decided beyond scope.**
 - Locale probes on a temporary AVD from the kept API 26 image. It was deleted afterwards; the image stays.
 - Nothing else.
+
+# The planner's answer, and the build
+
+## 8. The ruling, the plan and the predictions
+
+The planner, relayed: "the contract is against the JDK the tests actually run on — JDK 21 (ci.yml:116 and local Temurin
+21) — i.e. for every finite double, oneDecimal(v, '.') equals String.format(Locale.US, "%.1f", v) on JDK 21". Further: the
+JDK version in the KDoc and the test's name; a guard so the comparison fails loudly on a JDK whose Formatter differs (the
+running JDK's feature version 21 or later, and large-value rows with their expected strings written out); the KDoc states
+what is not promised (Android's own `"%.1f"` above about 10^16; NaN and the infinities as measured). Section 3's locale
+findings stay as measured; nothing is proposed there. The CI step is the planner's to schedule.
+
+### Commits, in order
+
+1. This section, alone.
+2. **Test first:** `shared/src/jvmTest/.../OneDecimalTextJdk21Test.kt` (three cases) and
+   `shared/src/commonTest/.../OneDecimalTextTest.kt` (three cases), naming `oneDecimal`, which does not exist yet.
+3. **The function:** `shared/src/commonMain/.../OneDecimalText.kt`, nothing else.
+
+### What each test holds
+
+- `OneDecimalTextJdk21Test` (JVM only; each case first asserts `Runtime.version().feature() >= 21`):
+  - "the JDK running these tests is 21 or later, and its Formatter still prints the large-value rows as JDK 21 did":
+    2^53, 2^53 + 2, 8.539247675228422E16 and 1.0E23 with their JDK 21 strings written out, checked against the oracle and
+    against `oneDecimal`.
+  - "JDK 21 boundary table, every value and its neighbours, both signs": 265 values (every `w.t5` from 0.05 to 20.95,
+    powers of ten from 10^-5 to 10^25, powers of two near 2^53 and above, subnormals, `MIN_VALUE`, `MAX_VALUE`, 9.95,
+    9.96, 99.95, 999.95, 10^15 + 0.5), each with `nextUp` and `nextDown`, each at both signs: 1,590 rows.
+  - "JDK 21 over 20 million fixed-seed bit patterns, and the separator changes that character only": 8 threads of
+    2,500,000 `SplittableRandom` bit patterns (seeds `0x2026120900` to `...07`), the finite ones compared, every 16th also
+    with ',' as the separator; the count printed and required above 19,900,000.
+- `OneDecimalTextTest` (common, so the iPhone's build can run it): 31 values with the strings JDK 21 printed for them;
+  the separator; NaN and the infinities.
+
+### Predictions, written before each run
+
+- **Commit 2, locally:** `:shared:jvmTest` fails at compile. Measured with the function's file set aside (restored from a
+  copy, `cmp` equal): 15 `e:` lines, 13 "Unresolved reference 'oneDecimal'" and 2 "Argument type mismatch" at
+  `OneDecimalTextJdk21Test.kt:39` (the `assertEquals` around the unresolved call). Android's CI does not compile
+  `:shared`'s tests, so it cannot show this red.
+- **Commit 3, locally:** all 6 cases pass; 1,590 boundary rows and 19,990,302 random finite doubles compared, no
+  difference. (Measured already, on this tree, before it was committed: 9.5 s for the JVM class.)
+- **Commit 3 in Android CI:** green as `pre-main`'s last run; `:shared` changes only by one new file.
+- **The planted control,** on `shared-one-decimal-revert` from commit 3: a tie in the shortest digits at the tenths
+  (exactly one more digit, a 5) decided on the exact binary value, compared exactly with `ExactNatural`. A model of it in
+  Java (`BigDecimal(|v|).setScale(1, HALF_UP)` on ties only), run before the plant exists, predicts:
+  - `OneDecimalTextTest` "everyRowPrintsAsJdk21Printed": red, with exactly 7 rows wrong: 0.15 → "0.1", 0.35 → "0.3",
+    0.85 → "0.8", 0.95 → "0.9", 1.15 → "1.1", 4.35 → "4.3", 9.95 → "9.9". The separator and NaN cases: green.
+  - `OneDecimalTextJdk21Test` boundary table: red, 170 of 1,590 rows (the first: 9.95, -9.95, 0.15, -0.15, 0.35, ...).
+  - The 20 million: red, 934 of 19,990,302 differ (the test names the first 20).
+  - The large-value case: green (no tie there).
