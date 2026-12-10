@@ -20,14 +20,15 @@ expect fun localOneDecimal(value: Double): String
  * [text] (ASCII digits, `.`, and perhaps a `-` or letters, as [oneDecimal] writes it) with each digit `d` replaced by
  * `digits[d]` and each `.` by [separator]; every other character is kept. This is what Android's formatter does to its own
  * text in a locale with other digits or another separator (measured: twelve locales, the report's section 2). A glyph is a
- * string, so a digit outside the Basic Multilingual Plane fits.
+ * string, so a digit outside the Basic Multilingual Plane fits. [digits] `null` (see [digitGlyphsOrNull]) keeps every
+ * digit ASCII and still swaps the separator.
  */
-fun localiseDecimalText(text: String, digits: List<String>, separator: String): String {
-    require(digits.size == 10) { "ten digit glyphs, 0 to 9; got ${digits.size}" }
+fun localiseDecimalText(text: String, digits: List<String>?, separator: String): String {
+    require(digits == null || digits.size == 10) { "ten digit glyphs, 0 to 9; got ${digits?.size}" }
     val out = StringBuilder(text.length)
     for (c in text) {
         when (c) {
-            in '0'..'9' -> out.append(digits[c - '0'])
+            in '0'..'9' -> if (digits == null) out.append(c) else out.append(digits[c - '0'])
             '.' -> out.append(separator)
             else -> out.append(c)
         }
