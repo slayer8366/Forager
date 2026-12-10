@@ -295,7 +295,7 @@ it.
   set.
 - On the iPhone, number formats follow the iPhone's Region setting (`NSLocale.autoupdatingCurrentLocale`), not the app's
   language.
-- The owner's earlier Journal ruling for the iPhone was "Follow the iPhone's region" (Forager-iOS RECORD -348). That is
+- The owner's earlier Journal ruling for the iPhone was **"Follow the iPhone's region (Recommended)"** (Forager-iOS RECORD -348, for the units). That is
   the intended meaning of "Follow the phone, as Android does today" there.
 - So the same person can see different separators on the two phones when their language and region differ, and iOS's
   locale data may differ from Android's for the same locale (section 5, item 13).
