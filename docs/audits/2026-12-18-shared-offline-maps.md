@@ -258,3 +258,25 @@ inputs from today's encoder" made on the JVM alone would not be the bytes phones
 **Decided beyond scope:** none built. Proposed beyond the dispatch's list: moving `SlippyMapTile`; moving the address
 sentence into `map/OfflineStyle.kt` before the rename; keeping Android's writer on `java.util.Properties` rather than a common
 writer.
+
+## 11. The planner's rulings (relayed by the planner, 2026-12-18, after this report's first commit e0aa0c39e)
+
+The planner's words, as sent:
+- **Q1: (a).** "Move the route and drop-off types with the interface, the summary and the reconciliation, as types only, so
+  both phones keep one interface and one reconciliation rule. `RegionRouteData.Stored.folder` becomes a path string in
+  common code; Android converts at its edges (`File(path)` / `file.path`) so its behaviour and stored data do not change;
+  say in the report each place that converts and show by test that the round trip is the same file. Nothing that fetches
+  routes or drop-off maps moves (the fetch implementations, IO, MapLibre stay in :app); the iPhone will report them as
+  absent in its first release. If (a) turns out to need a change in Android's behaviour or stored bytes anywhere, stop and
+  report."
+- **Q2: expect/actual.** "The JVM actual keeps calling `Math.toRadians` exactly as today, so Android cannot change by
+  construction; the iOS actual multiplies by the constant. A common test pins the iOS actual against the JVM one over a set
+  including exact tile edges (report any difference; it does not block, since iOS has no earlier output to match)."
+- **Q3:** "coordinate-shaped values only at or within 0.01 of 0,0 (the owner's convention for test points, Forager-iOS
+  RECORD -331, "Move it to 0,0"); a latitude paired with longitude 0.0 elsewhere is still a real place, so not that.
+  Extremes and edge values go in fields that are not positions (radius, zoom, counts, times) or as positions exactly at the
+  poles and the antimeridian only if a test needs them, described in words in comments."
+- And: "CI runs no `:shared` test task, so the common copies only run where Forager-iOS runs them; say in the report how and
+  where they run (and whether the shared module's own Linux job runs them)."
+
+Section 5's golden inputs are replaced by Q3's: positions only within 0.01 of 0,0.
