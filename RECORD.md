@@ -38633,3 +38633,18 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Finished when:** merged into `pre-main` on the owner's word with CI green, the planted controls red as predicted and an independent review read. **Abandoned if:** a piece cannot move without changing Android's stored bytes; that goes to the owner.
 **Dispatch:** prompts/preserved/2026-12-18-01-offline-maps-shared.md.
 **Notes:** Written by the port's planner by hand. Next free ID -2328.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2328
+**Timestamp:** 2026-12-18T13:37:36Z
+**Continues:** 2026-09-28-2327
+**Title:** The offline maps' logic merged into pre-main (PR #541, 970abaac5) on the owner's word; the pin for the iPhone
+**The owner's words, 2026-12-18, verbatim choice:** **"Merge (Recommended)"** (rejected: "Hold").
+**The planner's rulings during the build (from the coder's pre-build stop):** Q1 (a): the route and drop-off types move with the interface, the summary and reconciliation, as types only; `RegionRouteData.Stored.folder` becomes a path string, converted at Android's edges (three places; `RegionRouteFolderPathTest`). Q2: degrees to radians by expect/actual, the JVM keeping `Math.toRadians`. Q3: positions in test data within 0.01 of 0,0, except poles and the antimeridian where a test needs them.
+**Built (`shared-offline-maps`; report `docs/audits/2026-12-18-shared-offline-maps.md`):** the address comment moved within `:app` before any rename (beee3ccb6), so no commit puts it under `shared/`; renames alone (8c6594b02); edits; tests. Android keeps `java.util.Properties` for reading and writing pack metadata; the common reader (`PropertiesText`) runs only on iOS. Golden inputs from JDK 21 and the API 26, 30, 33, 35 and 37.2 images (each image writes the same lines in hash order, in two orders across versions; JDK 21 sorts). E1 held (the base's 7,863 rows unchanged), E3 held, verifiers "Verified".
+**Independent review (read-only, notes on the rig):** nothing blocking; the reviewer ran `:shared:jvmTest`, the offline `:app` tests (161), and 3M random inputs through the common parser against `Properties.load` (0 differences). F2 (the iOS `IOException` with no message; other iOS errors would fail the listing): fixed (d6bd1415f test first, a0289e69a); the rule for the iPhone's stores written: every storage failure as the shared `IOException` with message and cause. F4: Android-written number text pinned to read the same (`RegionMetadataNumberParseCommonTest`); foreign text recorded. F1 and F7 kept by the planner (poles and antimeridian in two tests; the address comment moved within a file that already carries the address).
+**CI:** 50248471709 green at 4eed6e4a4; PR #541's eight checks pass. Plants on `shared-offline-maps-revert`: 27 reds where 26 were predicted (one test counted once, its cause predicted), nothing else red; the F2 plant's red shows only on iOS.
+**Merged:** 970abaac5; `shared` tree 68101ee7e30e2d08888cb0b14f0fd27d07d89244. **For Forager-iOS:** pin at 970abaac5; the iPhone build must also compile `shared/src/iosMain` (and the JVM tests `jvmMain`), which hold the new expect/actual.
+**Notes:** Written by the port's planner by hand. Next free ID -2329.
