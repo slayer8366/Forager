@@ -1,0 +1,260 @@
+# The offline maps' logic into `:shared`: pre-build report (dispatch 2026-12-18-01)
+
+Dispatch: `prompts/preserved/2026-12-18-01-offline-maps-shared.md` on `records-after-173` (13c5b8dd1), read from the file
+itself; its rules are those of dispatch 2026-12-03-01, "## Rules", read the same way. Intent RECORD -2327 (read on
+`records-after-173`). Read as well: `CLAUDE.md` and `.claude/skills/modular-code/SKILL.md` at `origin/pre-main`; the iPhone
+planner's pre-build reading `notes/ios-prebuild/2026-12-17-offline-maps.md` on the rig (read, not copied) and its sequel
+`2026-12-18-offline-region-id.md` (sections 1 and 2 read); the GPX (`2026-12-07-shared-gpx-delete.md`), leaves
+(`2026-12-03-shared-leaves.md`, section 3.1) and MGRS (`2026-12-06-shared-mgrs.md`, sections 13 to 15) reports, for the
+practice this piece follows.
+
+The owner's words, as the dispatch quotes them: "Use a placeholder for now and keep going"; **"Map tiles only
+(Recommended)"**; and on area ids, "Read it carefully (Recommended)" (`offline_regions.id` keeps MapLibre's own region id on
+both phones). The sentence "Nothing about them moves in this piece" (trail routes, the drop-off copy, the detail check) is
+the dispatch's, the planner's reading.
+
+Marks: (read) opened at the commit named; (measured) run by me today, how given; (inferred) my reasoning.
+
+**Outcome of this report: stopped before anything moves.** One premise does not hold as written (section 3): the
+repository interface, its summary and the reconciliation each carry trail-route and drop-off types, one of them holding a
+`java.io.File`, so they cannot move without either moving part of what the dispatch keeps out or changing their shape in
+`:app`. That choice goes back to the planner. Two smaller points also need an answer before building (section 9). Nothing
+is staged, moved or renamed on this branch; this file is its only commit.
+
+## 1. Base and branch
+
+- `origin/pre-main` is `ac0f1843c` (read, `git rev-parse` after `git fetch`), the merge of PR #540. The dispatch asks for
+  ac0f1843c or later.
+- Branch `shared-offline-maps` cut from it in its own worktree (`Forager/work/fg-offline-shared`); this report is its first
+  commit.
+
+## 2. The files (read at ac0f1843c; paths under `app/src/main/java/com/zynergylabs/forager/app/`)
+
+| File | Lines | Platform dependencies | Types it needs that are not in `:shared` |
+|---|---|---|---|
+| `domain/OfflineMapRepository.kt` | 294 | none in code; `UnsupportedOperationException` and `Result` are in Kotlin's common library. One KDoc line, `:176`, holds the tile server's address | `RegionRouteData` (`:6`, `:100`, summary `:281`), `DropOffMapPass` (`:3`, `:109`), `RegionDropOffMap` (`:4`, summary `:288`) |
+| `domain/EstimateOfflineTileCount.kt` | 69 | none of its own | `SlippyMapTile` (`:58`-`:61`), not named in the dispatch |
+| `domain/SlippyMapTile.kt` (needed by the above) | 47 | `Math.toRadians` (`:38`); `internal object` | none; a second caller stays in `:app` (`domain/OfflineTileMembership.kt`) |
+| `domain/OfflineTileBudget.kt` | 23 | none | `OfflineRegionSummary` (an extension on it, `:20`, `:23`) |
+| `domain/OfflineRegionStaleness.kt` | 27 | `java.util.concurrent.TimeUnit` (`:3`, `:19`) | none |
+| `domain/DownloadPause.kt` | 83 | none (one KDoc link to `TILE_RETRY_HOLD_LIMIT_MS`, `:79`, which stays in `:app`) | none |
+| `domain/routedata/RegionRouteData.kt` (`routeAreaFor`, `:172`) | 193 | the file: `java.io.File` (`:7`, `Stored.folder` `:51`), `Math.floorDiv` (`:180`-`:181`). `routeAreaFor` itself: none | none for `routeAreaFor` (`GeoDistance`, `LatLng`, `Region`, `GeoBoundingBox` are in `:shared`) |
+| `map/MapLibreOfflineRegionMetadata.kt` | 108 | `java.util.Properties`, `java.io.ByteArrayOutputStream` (`:4`-`:5`, `:39`-`:41`, `:66`); every declaration `internal` | none |
+| `map/OfflineRegionReconciliation.kt` | 219 | `java.io.IOException` (`:132`, `:146`, `:200`); every declaration `internal` | `RegionRouteFolders` (`:6`, `:39`), `RegionDropOffMaps`, `NoRegionDropOffMaps` (`:4`-`:5`, `:44`), `OfflineRegionSummary` |
+
+Already in `:shared` (read, `find shared`): `Region`, `LatLng`, `GeoBoundingBox`, `GeoDistance`, `OfflineRegionEntity`,
+`OfflineRegionDao`, the migrations, `CurrentTimeProvider`, `JavaNumberText`. The dispatch's "The `offline_regions` table and
+its migrations are already in `:shared`" holds.
+
+Callers (read, `git grep -l` in `app/src/main`): `estimateServedOfflineTileCount` 6 files, `budgetTileCount` 4,
+`isOfflineRegionStale` 6, `DownloadPause` 4, `routeAreaFor` 11, `readRegionMetadata` 2, `reconcileOfflineRegions` 2
+(`MapLibreOfflineMapRepository.kt` and the file itself). Every one is reachable from production code through
+`MapLibreOfflineMapRepository` or the offline-maps ViewModel collaborators (inferred from the file names; not traced call
+by call yet).
+
+Modular-code answers: nothing touched is over 400 lines except `MapLibreOfflineMapRepository.kt` (511), which this piece
+edits in imports and visibility only, if at all (packages are kept, section 4); nothing crosses 800; no composition,
+Back or effect order is touched.
+
+## 3. The premise that does not hold: the interface, its summary and the reconciliation carry routes and the drop-off copy
+
+The dispatch lists "the interface and its summary type" and `map/OfflineRegionReconciliation.kt` to move, and says nothing
+about trail routes, the drop-off copy or the detail check moves (the owner's "Map tiles only (Recommended)" for the first
+release). Read at ac0f1843c, the three are not separable from those:
+
+- `OfflineRegionSummary.routeData: RegionRouteData` (`OfflineMapRepository.kt:281`). `RegionRouteData.Stored.folder` is a
+  `java.io.File` (`domain/routedata/RegionRouteData.kt:51`), so `RegionRouteData` cannot compile in common code as it is.
+- `OfflineRegionSummary.dropOffMap: RegionDropOffMap` (`:288`) and `OfflineMapRepository.fetchDropOffMap(): Result<DropOffMapPass>`
+  (`:109`); both types are plain Kotlin (`domain/mapdata/DropOffMap.kt:18`, `:33`), but they are the drop-off copy.
+- `fetchRoutes(): Result<RegionRouteData>` (`:100`).
+- `reconcileOfflineRegions` takes `routes: RegionRouteFolders` and `dropOffMaps: RegionDropOffMaps` (`:39`, `:44`), adds
+  their sizes into each summary (`:113`) and clears their orphans (`:124`-`:125`); its two delete helpers catch
+  `java.io.IOException` (`:132`, `:146`).
+
+The ways through, none chosen (each keeps Android's behaviour and stored bytes; they differ in what moves and how much of
+`:app` changes shape):
+
+- **(a) Move the route and drop-off types too, as types only.** `RegionDropOffMap`, `DropOffMapPass`, `RouteDataMissingReason`
+  and `RegionRouteData` go to `:shared`; `Stored.folder: File` becomes a path string (or a type parameter), which edits every
+  reader of `.folder` in `:app` (`TrailRouter` among them, not counted yet). `RegionRouteFolders` and `RegionDropOffMaps`
+  (interfaces only) follow so reconciliation can move whole. The iPhone would compile types it never fills. This moves
+  "something about" routes and the drop-off copy, against the dispatch's sentence.
+- **(b) Split the summary and the interface.** A common tiles-only `OfflineMapRepository` and `OfflineRegionSummary` (no
+  `routeData`, `dropOffMap`, `fetchRoutes`, `fetchDropOffMap`); `:app` keeps an Android interface extending it and a summary
+  that wraps or extends the common one. Every `:app` reader of `summary.routeData` / `.dropOffMap` changes (the offline-maps
+  UI and ViewModel files; not counted yet). Reconciliation splits the same way: a common core that decides and rebuilds rows,
+  and `:app`'s wrapper that adds route and drop-off sizes and clears their orphans. The largest change to `:app`'s code shape.
+- **(c) Move only what is tiles-only and pure, and leave the interface, the summary and the reconciliation's orchestration in
+  `:app` for now.** Common: the estimate (with `SlippyMapTile`), the constants (`TILE_COUNT_LIMIT`, `MIN_ZOOM`, `MAX_ZOOM`,
+  `SERVED_MAX_ZOOM`, `MAX_RADIUS_KM`, `clampRadiusKm`, as a common object that `OfflineMapRepository`'s companion forwards to
+  or replaces), staleness, the pause rule, `routeAreaFor`, the metadata, `LiveRegion`, `incompleteRegionDecision`,
+  `roomRowIdsMissingFromRead`. The budget moves as `budgetTileCount(region, isDownloaded)` with `:app`'s two extensions kept
+  as one-line forwards. The iPhone writes its own tiles-only repository and loop over the common decisions. Smallest change
+  to `:app`; the iPhone shares less (its list loop is written twice).
+
+Which of these, or another, is the planner's call. Sections 4 to 8 are written so they hold for any of them; where they
+differ it says so.
+
+## 4. How each platform dependency is left behind (the proposal)
+
+Packages are kept (`com.zynergylabs.forager.app.domain`, `.domain.routedata`, `.map`) as every earlier move kept them, so no
+caller's imports change. Each file moves by `git mv` alone in one commit, and its edits follow in a separate commit.
+
+1. **`SlippyMapTile.kt` joins the piece** (not named in the dispatch). `Math.toRadians` (`:38`) becomes the private
+   `degrees * DEGREES_TO_RADIANS` with the JDK's literal `0.017453292519943295`, as `GeoDistance` did
+   (`2026-12-03-shared-leaves.md`, section 3.1). On the JVM it is the same result to the bit (the leaves piece measured
+   it for `GeoDistance`: 1,010,000 calls equal, a control red). **On a phone it could not be determined**, as for
+   `GeoDistance`: if a device's libcore computes `toRadians` as `angdeg / 180.0 * PI`, its result today differs in the last
+   bit in about a quarter of inputs, and here a last-bit change inside `floor()` could move a tile row at an exact tile edge.
+   See Q2. `internal` becomes public, since `OfflineTileMembership.kt` stays in `:app` and calls it.
+2. **`OfflineRegionStaleness.kt`:** `TimeUnit.DAYS.toMillis(thresholdDays.toLong())` becomes
+   `thresholdDays.toLong() * 86_400_000L`. `TimeUnit.toMillis` differs from a multiplication only when it saturates on
+   overflow; an `Int` of days times 86,400,000 is at most about 1.86 x 10^17, below `Long.MAX_VALUE` (inferred, arithmetic),
+   so the two are equal for every `Int`, negative ones included. A test over the `Int` edges and a sample shows it.
+3. **`DownloadPause.kt`:** `git mv`; the one KDoc link to `TILE_RETRY_HOLD_LIMIT_MS` put in backticks.
+4. **`routeAreaFor`:** cut out of `RegionRouteData.kt` into a new `shared/.../domain/routedata/RouteArea.kt` (same package,
+   one function and its KDoc). Its JVM facade class changes from `RegionRouteDataKt` to `RouteAreaKt`; Kotlin callers
+   recompile to it (E3 lists it). Nothing else of `RegionRouteData.kt` moves.
+5. **`EstimateOfflineTileCount.kt`, `OfflineTileBudget.kt`:** `git mv`, no code edit (under (b) or (c) the budget's
+   receiver changes as section 3 says).
+6. **`OfflineMapRepository.kt`** (under (a) or (b)): its `:176` KDoc line names the tile server. So that no commit ever
+   puts the address under `shared/`, the sentence holding it is moved first, in its own `:app`-only commit, into a comment in
+   `map/OfflineStyle.kt` (which already holds the address, `:18`), and the moved KDoc keeps only "the deployed worker's
+   TileJSON `maxzoom`". The rename follows. Every file under `shared/` is checked for `://` before each commit (today: only
+   `:176` in all nine files above, measured with `grep -c '://'`).
+7. **The metadata:** section 5.
+8. **Reconciliation** (whichever part moves): `internal` becomes public; the `IOException` helpers stay in `:app`
+   (they belong to routes and the drop-off copy); `regionListOrFailure` stays in `:app` (it throws `java.io.IOException`
+   for `MapLibreOfflineMapRepository`).
+9. **`app/compose-stability-shared.conf`:** each moved class whose `$stable` reads 0 in `:app`'s debug classes today gets a
+   line; none that reads otherwise. To be measured with `javap -c` at the base before the edits commit (not measured yet).
+   `DownloadPause` holds `var`s and will not qualify (inferred).
+
+## 5. The metadata encoding
+
+**What Android writes today** (read, `map/MapLibreOfflineRegionMetadata.kt:36`-`:43`): `java.util.Properties` with seven
+keys, `Properties.store(out, null)`, written twice per download (`MapLibreOfflineMapRepository.kt:158`, the placeholder with
+`downloadedAtEpochMillis = 0`, and `:187` at completion). It is read back only by the reconciliation (`:66`), to rebuild a
+lost Room row or to decide whether an incomplete region ever finished.
+
+**What those bytes are** (measured, a scratch Java program on the rig's JDK, Temurin 21.0.13, not committed):
+- a first line `#` + `new Date().toString()` (`#Thu Dec 17 22:10:55 PST 2026`): the time of writing and the phone's zone, so
+  **no two writes are byte-equal**, and "the same bytes as today" can only mean "the same encoder";
+- on JDK 21 the keys come out **sorted** (`downloadedAtEpochMillis`, `region.lat`, ...). JDK 18 changed `store` to sort;
+  earlier JDKs, and so very likely the libcore of the Android versions phones run, write in hash-table order (inferred; not
+  measured on ART yet). **So golden inputs made by the JVM test run are not what phones wrote**, and the goldens must also
+  be made on ART (below);
+- non-ASCII as `\uXXXX` (upper-case hex, surrogate pairs as two escapes), `\ ` for a leading space, `\=`, `\:`, `\#`, `\!`,
+  `\\`, `\t`, `\n`; Latin-1 bytes; `\n` line ends (`System.lineSeparator()`; inferred the same on Android).
+- numbers: `Double.toString` for lat, lng and the zooms; `Int`/`Long` text for the radius and the time. Lat and lng print
+  the same on JDK 21 and every ART image the GPX piece measured, for coordinates (`2026-12-07-shared-gpx-delete.md`,
+  section 4.1); the reader parses either way, so the printer does not matter for reading.
+
+**The plan** (one shape, whichever of section 3 is chosen):
+- **Android keeps writing with `java.util.Properties`, the same code**, so its bytes are the same by construction: `toBytes()`
+  stays in `:app` (or in `shared/src/jvmMain`, unchanged text), not rewritten in common code.
+- **Common code gets the data class `RegionMetadata`, `RegionMetadataRead` and the reader `readRegionMetadata`**, written from
+  the specification of `Properties.load(InputStream)` (Latin-1 bytes; `\n`, `\r`, `\r\n` line ends; `#` and `!` comments;
+  leading blanks; `=`, `:` or blanks as the separator; continuation lines by an odd count of trailing backslashes; `\t`,
+  `\n`, `\r`, `\f`, `\uXXXX` in either case, any other `\c` as `c`; a malformed `\u` refused with the JDK's message, so the
+  "not a properties file (...)" log line is the same text; a later duplicate key wins). Android reads through it. Numbers
+  parse with Kotlin's `toDouble()`/`toInt()`/`toLong()` as today: on the JVM and ART those are the same calls the code makes
+  now.
+- **The iPhone's writer** is a common `RegionMetadata.encode()` that writes JDK 21's form with no date line, keys sorted,
+  numbers by `JavaNumberText`. `java.util.Properties.load` reads it to the same metadata (a test in `:app` shows it). An
+  iPhone pack never reaches an Android phone (MapLibre's store is excluded from every backup,
+  `res/xml/data_extraction_rules.xml:11`-`:22`, read), so this is for symmetry, not a contract.
+
+**Golden inputs** (from today's encoder at ac0f1843c, synthetic values only, no pair a real place):
+- the encoder, unchanged, run (i) on the JVM in a test of `:app`, and (ii) on ART in the five emulator images on the rig
+  (API 26, 30, 33, 35, AOSP; API 37.2, Play image; `Sdk/system-images`, read) through a `--release 8` class dexed with D8 and
+  run with `dalvikvm`, as the GPX piece measured printing. Each output is committed as hex in
+  `app/src/test/resources/fixtures/offline-metadata-golden/*.tsv`, one row per input, with the image it came from;
+- inputs: names empty, plain, every escaped character, leading and trailing spaces, Latin-1, BMP, an astral character,
+  control characters, a long one; lat and lng from `0.0`, `-0.0`, the extremes, the exponent forms (`1.0E-4`), long decimals,
+  each paired with `0.0`; radius 1 to 24 and the clamp's outside values; zooms 10.0 and 15.0 and fractional ones;
+  `downloadedAtEpochMillis` 0 (the placeholder the reconciliation keys on), typical, negative, `Long.MAX_VALUE`;
+- the test: every golden row read by the common reader equals what `java.util.Properties.load` plus today's parsing gives,
+  field by field and as `Parsed`/`Unreadable` with the same reason; a fuzz set (key order shuffled, CRLF, continuations,
+  `!` comments, `:` and blank separators, lower-case `\u`, malformed `\u`, duplicate keys, bytes 0x80 to 0xFF, truncations
+  at every byte) compared the same way; and a common test in `commonTest` reading the same goldens, for the iPhone.
+
+## 6. Tests
+
+`.github/workflows/ci.yml` runs no `:shared` test task (read: no `jvmTest`/`allTests` in any workflow), and its counts are
+read from `app/` (`shared/build.gradle.kts` header). So **no Android test leaves `:app`**: each stays by name, and E1 compares
+the same rows. Common copies go to `shared/src/commonTest` (JUnit's `assert*` as `kotlin.test`, `runBlocking` as `runTest`,
+`String(bytes)` as `decodeToString()`), for the iPhone's build to run:
+
+| `:app` test (read, `@Test` count) | Common copy |
+|---|---|
+| `domain/EstimateOfflineTileCountTest` 7 | yes |
+| `domain/OfflineMapRadiusBudgetGuardTest` 4 | yes (pure `kotlin.math`) |
+| `domain/OfflineTileBudgetTest` 3 | yes, in the form the chosen option gives the budget |
+| `domain/OfflineTileBudgetDropOffMapTest` 2 | no (drop-off copy) |
+| `domain/OfflineRegionStalenessTest` 5 | yes, without `TimeUnit` |
+| `domain/DownloadPauseTest` 5 | yes |
+| `map/MapLibreOfflineRegionMetadataTest` 7 | yes, plus the golden test |
+| `map/OfflineRegionReconciliationTest` 17 | under (a): yes; under (b)/(c): the cases on the common decisions only |
+| `map/OfflineRegionReconciliationRoutesTest` 7, `...DropOffMapTest` 4 | no |
+| every Robolectric and UI test of offline maps | no (stay as they are) |
+
+New in `:app`: the golden and fuzz test (section 5), the staleness equality test, and, for `SlippyMapTile`, a comparison of
+the common `y` against `Math.toRadians` over a large sample on the JVM (as the leaves piece did).
+
+Whether CI should run `:shared:jvmTest` is outside this piece's files (the CI configuration is a serialization point); not
+proposed here.
+
+## 7. Planted controls (on `shared-offline-maps-revert`, one commit, never merged)
+
+- **P1, the estimate off by one zoom:** in `estimateOfflineTileCount`, the loop starts at `ceil(minZoom).toInt() + 1`. Expected
+  red: `EstimateOfflineTileCountTest` and `OfflineMapRadiusBudgetGuardTest` cases that pin counts, and the `:app` tests that
+  show "~N tiles" (`OfflineDownloadConfirmationTest`, cases in `AvailabilityViewModelOfflineMapsTest`, `TrailMapDetailCapGuardTest`
+  if it pins a count); the exact list by name is written before the plant runs, after reading each case.
+- **P2, reconciliation deleting a download in progress:** the `inFlightIds` check in `incompleteRegionDecision` removed.
+  Expected red: the in-flight cases of `OfflineRegionReconciliationTest` (named before running).
+- **P3, the metadata reader dropping a key:** the common reader skips `region.radiusKm` (or the last key of a blob with no
+  final line end; one of the two, named before running). Expected red: the golden test's rows, the round-trip cases of
+  `MapLibreOfflineRegionMetadataTest`, and the reconciliation's rebuild-from-metadata cases.
+
+Each plant's reds read from the JUnit XML only after the build log shows no `e:` line, and the forward change restored from a
+saved copy and checked by `sha256sum` (CLAUDE.md, Testing).
+
+## 8. Checks after building (predictions are written in the as-built section before the head run)
+
+E1 (every baseline row present with the same outcome, the additions named), E2 (section 7), E3 (the moved classes leave
+`:app`'s dex for `:shared`'s; `RouteAreaKt` added, `RegionRouteDataKt` keeps the rest), `verifyCreditsCoverEveryDependency`
+and `verifyNothingTestOnlyReachesTheApk` print "Verified", `:shared:compileCommonMainKotlinMetadata` and
+`:app:assembleDebugAndroidTest` green, `$stable` lines as section 4.9, CI green on `workflow_dispatch`, and the head's
+`git rev-parse <commit>:shared` for the iPhone's pin. Gradle locally with `--no-daemon --max-workers=8`, JDK
+`~/Zynergy/Labs/Android/jdk`.
+
+## 9. Questions for the planner
+
+- **Q1 (stops the piece):** section 3, (a), (b), (c) or another.
+- **Q2:** `SlippyMapTile`'s `Math.toRadians` (section 4.1). Either (i) the JDK's constant, as `GeoDistance` was moved, with
+  the libcore form on each image measured first (API 26 to 37 by `dalvikvm`, the same harness as the goldens) and reported
+  before the edit; or (ii) `expect fun toRadians` with a JVM `actual` that calls `Math.toRadians`, so Android runs the same
+  call as today by construction and only the iPhone multiplies.
+- **Q3:** golden inputs need coordinate-shaped numbers. Proposed: each lat or lng paired with `0.0`, extremes and digit
+  patterns, so no pair names a place. Confirm that meets "No coordinates in anything committed".
+
+## 10. Disclosures
+
+**Confirmed (read or measured):** the base; every file, line count, dependency and line cited in sections 2 to 5; the
+callers' file counts; JDK 21's `Properties.store` output (date line, sorted keys, escapes); the backup exclusion; the test
+counts; that no workflow runs a `:shared` test task.
+
+**Inferred, not checked:** that phones' libcore writes keys unsorted; that Android's line end is `\n`; that every caller is
+reachable from production (file names only); that `DownloadPause` is not Compose-stable.
+
+**Could not determine yet:** libcore's `Math.toRadians` on each Android version (Q2); the `$stable` of each moved class; how
+many `:app` files read `summary.routeData`, `.dropOffMap` or `RegionRouteData.Stored.folder` (the size of (a) and (b)).
+
+**Premises that were wrong or incomplete:** section 3 (the interface, summary and reconciliation are not tiles-only);
+`EstimateOfflineTileCount` needs `SlippyMapTile`, which the dispatch does not name and which has a platform call; "golden
+inputs from today's encoder" made on the JVM alone would not be the bytes phones wrote (key order), so ART goldens are added.
+
+**Decided beyond scope:** none built. Proposed beyond the dispatch's list: moving `SlippyMapTile`; moving the address
+sentence into `map/OfflineStyle.kt` before the rename; keeping Android's writer on `java.util.Properties` rather than a common
+writer.
