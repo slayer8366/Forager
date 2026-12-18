@@ -488,3 +488,20 @@ parses it" goes red (its first time case expects `Unreadable` for ` 1.0` and get
 stays green. So **26** red in `testDebugUnitTest` and in Street (section 14's 25 plus this one), none in the older-SDK task,
 no `e:` line. Locally in `:shared:jvmTest`: section 14's 12 plus `RegionMetadataNumberParseCommonTest`'s writer-text case
 (the time rows read 0), 13; `ReconciliationStoreFailureCommonTest` all green on the JVM.
+
+### Evidence for section 15
+
+- **Head:** run 50248471709, `shared-offline-maps` at `4eed6e4a4`, **success on attempt 1**, every job.
+  `testDebugUnitTest` 7,854 rows (7,830 pass, 24 skipped): the base's 7,863 rows unchanged, section 14's 13 plus
+  `RegionMetadataNumberTextTest`'s 2, all pass; older-SDK 24. No `app/src/main` file changed since `5260cbdfb`.
+- **Revert:** run 50248515374, `shared-offline-maps-revert` at `53d24cead` (merge `1793d9b78` plus P4). 27 red in
+  `testDebugUnitTest` and the same 27 in Street ("7824 tests completed, 27 failed, 24 skipped"); none in the older-SDK
+  task; no `e:` line. Section 14's 25 are all still red, and two new: both `RegionMetadataNumberTextTest` cases.
+  **Miss against my prediction of 26:** I expected "a zoom's foreign text ..." to stay green, but it compares the whole
+  metadata, whose time P3 reads as 0 ("expected ... downloadedAtEpochMillis=1755000000000 ... but was ... =0"). That is the same
+  cause as the predicted red, and no red was outside P3's reach. Locally `:shared:jvmTest` on the revert: exactly the 13
+  predicted; `:shared:compileTestKotlinIosSimulatorArm64` compiles with P4. **P4's own red (iOS) was not observed**:
+  this repository has nowhere to run iOS tests.
+- **For Forager-iOS to pin:** commit **`4eed6e4a4ad697c375fa5ed18a1d031995668607`** (run 50248471709), with
+  `git rev-parse 4eed6e4a4:shared` = **`68101ee7e30e2d08888cb0b14f0fd27d07d89244`**. Later commits change only `docs/`. The earlier pin, `5260cbdfb`, is
+  replaced.
