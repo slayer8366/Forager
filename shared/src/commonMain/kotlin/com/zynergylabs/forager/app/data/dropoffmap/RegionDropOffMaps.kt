@@ -17,7 +17,11 @@ interface RegionDropOffMaps {
     /** What [regionId]'s copy holds now. */
     suspend fun status(regionId: Long): RegionDropOffMap
 
-    /** Deletes [regionId]'s copy. Throws an `IOException` when it could not be moved out of use; it is then still whole. */
+    /**
+     * Deletes [regionId]'s copy. Throws `com.zynergylabs.forager.app.map.IOException` (on Android, `java.io.IOException`) when it could not be moved
+     * out of use; it is then still whole. Every storage failure is thrown as that class, the platform's error as its cause
+     * (the rule on `IOException`): anything else fails the listing, on both phones.
+     */
     suspend fun delete(regionId: Long)
 
     /** Removes every area's copy that is not in [keepIds] and is not being fetched. Logs; never throws. */

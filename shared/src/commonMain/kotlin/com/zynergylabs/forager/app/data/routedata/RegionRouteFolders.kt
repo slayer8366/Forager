@@ -15,7 +15,11 @@ interface RegionRouteFolders {
     /** [regionId]'s routes as they are on the phone now. */
     suspend fun status(regionId: Long): RegionRouteData
 
-    /** Deletes [regionId]'s routes. Throws an `IOException` when they could not be moved out of use; they are then still whole. */
+    /**
+     * Deletes [regionId]'s routes. Throws `com.zynergylabs.forager.app.map.IOException` (on Android, `java.io.IOException`) when they could not be moved
+     * out of use; they are then still whole. Every storage failure is thrown as that class, the platform's error as its cause
+     * (the rule on `IOException`): anything else fails the listing, on both phones.
+     */
     suspend fun delete(regionId: Long)
 
     /** Removes every route folder whose region is not in [keepIds] and is not being fetched. Logs; never throws. */
