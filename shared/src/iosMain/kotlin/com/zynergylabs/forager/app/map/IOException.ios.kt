@@ -5,6 +5,6 @@ package com.zynergylabs.forager.app.map
  * storage failure, with the platform's error as [cause] (the rule in the common declaration); [message] is what the
  * delete-failure warning names, as `java.io.IOException`'s does on Android.
  */
-actual open class IOException actual constructor(message: String?, cause: Throwable?) : Exception(message, cause) {
+actual open class IOException actual constructor(message: String?, cause: Throwable?) : Exception(null, cause) {
     actual constructor(message: String?) : this(message, null)
 }
