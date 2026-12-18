@@ -38619,3 +38619,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Reported by the coder:** 7,863 tests green; plant 8bd87482f red in exactly the eight predicted app tests (CI 48552325204) and the two shared ones locally. Review of c89bc993d: fix first, small; S1 to S4 fixed at c5d4fb5c3, not re-reviewed.
 **For the phone check:** TalkBack announcing the notice once; a real failed save; the retry after the app is swiped away. **Known:** the failed list is in memory only, so after process death the sweep ends the track at its last stored point, not the Stop's time.
 **Notes:** Written by the planner session by hand. Next free ID -2327.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2327
+**Timestamp:** 2026-12-18T06:07:57Z
+**Continues:** 2026-09-28-2326
+**Title:** The offline maps' logic into `:shared`, for the iPhone's offline maps (map tiles only)
+**Source:** Forager-iOS RECORD -390 (the owner's "Use a placeholder for now and keep going", "Map tiles only (Recommended)"), -392 (the simulator probe: packs download, draw from the store and delete on the iOS simulator), and the owner's 2026-12-18 "Read it carefully (Recommended)" (`offline_regions.id` keeps MapLibre's region id on both phones).
+**What will change:** the offline maps' platform-free logic moves from `:app` to `:shared`: the repository interface and its summary, the tile estimate, the tile budget, staleness, the pause rule, the route-area helper, the pack metadata encoding and reconciliation. Android's behaviour and stored bytes do not change.
+**Where it stops:** nothing about trail routes per area, the drop-off map copy or the Trail Map detail check; no UI; no MapLibre calls in `:shared`.
+**Finished when:** merged into `pre-main` on the owner's word with CI green, the planted controls red as predicted and an independent review read. **Abandoned if:** a piece cannot move without changing Android's stored bytes; that goes to the owner.
+**Dispatch:** prompts/preserved/2026-12-18-01-offline-maps-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2328.
