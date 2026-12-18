@@ -481,3 +481,10 @@ the iOS actual passes `Exception(null, cause)`, dropping the message. Red, **on 
 `anythingElseAStoreThrowsLeavesTheReconciliationAsOnAndroid` stays green. **Not observable in this repository:** the plant
 changes only `iosMain`, which this CI does not build and this host can compile but not run; on the JVM and in CI the reds
 are P1 to P3's 25 of section 14, unchanged. What can be shown here: the planted iOS klib and its tests still compile.
+
+**Prediction for the revert branch's CI after the merge (written before it runs).** P3 (the reader reads every time as 0)
+also reaches F4's new `:app` test: `RegionMetadataNumberTextTest` "a radius's and a time's foreign text reads as Java
+parses it" goes red (its first time case expects `Unreadable` for ` 1.0` and gets `Parsed`); "a zoom's foreign text ..."
+stays green. So **26** red in `testDebugUnitTest` and in Street (section 14's 25 plus this one), none in the older-SDK task,
+no `e:` line. Locally in `:shared:jvmTest`: section 14's 12 plus `RegionMetadataNumberParseCommonTest`'s writer-text case
+(the time rows read 0), 13; `ReconciliationStoreFailureCommonTest` all green on the JVM.
