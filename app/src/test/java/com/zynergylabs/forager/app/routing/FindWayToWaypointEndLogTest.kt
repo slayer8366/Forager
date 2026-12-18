@@ -63,7 +63,7 @@ class FindWayToWaypointEndLogTest {
     }
 
     private fun find(walker: String, accuracyMeters: Float?, to: String, stored: ByteArray = tile, ends: WayToEnds? = null) = runBlocking {
-        val region = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         val settle = ends ?: StreetDropOffEnds(ReadNearbyMapData(basemap(stored)), BRouterRouteWays(profile))
         FindWayToWaypointUseCase(FakeRegions(region), engines, errorLog, settle, info = info)(DropOffTestData.point(walker), DropOffTestData.point(to), accuracyMeters)
     }

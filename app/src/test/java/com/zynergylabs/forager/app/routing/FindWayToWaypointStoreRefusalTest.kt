@@ -65,7 +65,7 @@ class FindWayToWaypointStoreRefusalTest {
         return MapLibreStoreFixtures.hotJournalCopy(store, tmp.newFolder("mid-save"), "UPDATE tiles SET accessed = accessed + 1")
     }
 
-    private fun region() = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+    private fun region() = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
 
     @Test
     fun `a pin at a house is reached from its drop-off even when the first read of MapLibre's store is refused mid-save`() = runBlocking {

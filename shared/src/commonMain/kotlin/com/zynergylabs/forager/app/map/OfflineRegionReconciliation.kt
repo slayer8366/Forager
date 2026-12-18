@@ -14,7 +14,7 @@ import com.zynergylabs.forager.app.domain.model.Region
  * what it reads into this and hands the decisions to [reconcileOfflineRegions], which a JVM test can
  * drive.
  */
-internal class LiveRegion(
+class LiveRegion(
     val id: Long,
     val isComplete: Boolean,
     val metadata: ByteArray?,
@@ -31,7 +31,7 @@ internal class LiveRegion(
  * region carries its state and counts its bytes into its size, a region deleted here loses its routes too, and
  * route folders no region owns are cleared last. [dropOffMaps] is held to the same rules (dispatch 2026-11-04-09).
  */
-internal suspend fun reconcileOfflineRegions(
+suspend fun reconcileOfflineRegions(
     live: List<LiveRegion>,
     dao: OfflineRegionDao,
     inFlightIds: Set<Long>,
@@ -131,10 +131,10 @@ internal suspend fun reconcileOfflineRegions(
  * Deletes [regionId]'s routes after its tiles and row are gone. A failure is logged, not thrown: the region is already
  * gone, and its folder, now owned by no region, is removed by the next [RegionRouteFolders.cleanOrphans].
  */
-internal suspend fun deleteRoutesOrLeaveForCleanup(routes: RegionRouteFolders, regionId: Long, warn: (String) -> Unit) {
+suspend fun deleteRoutesOrLeaveForCleanup(routes: RegionRouteFolders, regionId: Long, warn: (String) -> Unit) {
     try {
         routes.delete(regionId)
-    } catch (e: java.io.IOException) {
+    } catch (e: IOException) {
         warn("Couldn't delete region $regionId's routes (${e.message}); the next listing clears them.")
     }
 }
@@ -144,18 +144,18 @@ internal suspend fun deleteRoutesOrLeaveForCleanup(routes: RegionRouteFolders, r
  * routes. A failure is logged, not thrown: the copy, now owned by no region, is removed by the next
  * [RegionDropOffMaps.cleanOrphans].
  */
-internal suspend fun deleteDropOffMapOrLeaveForCleanup(dropOffMaps: RegionDropOffMaps, regionId: Long, warn: (String) -> Unit) {
+suspend fun deleteDropOffMapOrLeaveForCleanup(dropOffMaps: RegionDropOffMaps, regionId: Long, warn: (String) -> Unit) {
     try {
         dropOffMaps.delete(regionId)
-    } catch (e: java.io.IOException) {
+    } catch (e: IOException) {
         warn("Couldn't delete region $regionId's drop-off map copy (${e.message}); the next listing clears it.")
     }
 }
 
 /** Ids of Room rows that [read] (the ids `OfflineManager` listed) does not contain: to be logged, never deleted. */
-internal fun roomRowIdsMissingFromRead(roomIds: Set<Long>, read: Set<Long>): Set<Long> = roomIds - read
+fun roomRowIdsMissingFromRead(roomIds: Set<Long>, read: Set<Long>): Set<Long> = roomIds - read
 
-internal sealed interface IncompleteRegionDecision {
+sealed interface IncompleteRegionDecision {
     /** A download this process is still running. Not listed, not touched, not logged. */
     data object InFlight : IncompleteRegionDecision
 
@@ -174,7 +174,7 @@ internal sealed interface IncompleteRegionDecision {
  * never finished. Anything that cannot be shown that way is kept: whether a completed region can
  * later report itself incomplete is native behaviour this code cannot rule out.
  */
-internal fun incompleteRegionDecision(
+fun incompleteRegionDecision(
     region: LiveRegion,
     hasRoomRow: Boolean,
     inFlightIds: Set<Long>,
@@ -192,10 +192,6 @@ internal fun incompleteRegionDecision(
     return IncompleteRegionDecision.Delete
 }
 
-/** What [MapLibreOfflineMapRepository.listRegions] makes of `OfflineManager`'s `onList` payload: a null list is a failed read, never an empty one. */
-internal fun <T> regionListOrFailure(read: List<T>?): List<T> =
-    read ?: throw java.io.IOException("listOfflineRegions returned no list.")
-
 /**
  * The Room rows with no MapLibre region in [liveIds], as summaries that say so ([OfflineRegionSummary.isDownloaded]
  * `false`, no tiles, no size): what a backup restored onto a phone that never downloaded them leaves (owner, "1 B").
@@ -203,7 +199,7 @@ internal fun <T> regionListOrFailure(read: List<T>?): List<T> =
  * stands. The caller must pass ids from a read it trusts: [MapLibreOfflineMapRepository.listNotDownloadedRegions]
  * fails, rather than passing an empty set, when `OfflineManager`'s read fails.
  */
-internal fun notDownloadedRegions(rows: List<OfflineRegionEntity>, liveIds: Set<Long>): List<OfflineRegionSummary> =
+fun notDownloadedRegions(rows: List<OfflineRegionEntity>, liveIds: Set<Long>): List<OfflineRegionSummary> =
     rows.filter { it.id !in liveIds }.map { row ->
         OfflineRegionSummary(
             id = row.id,

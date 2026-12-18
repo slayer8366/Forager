@@ -10,7 +10,7 @@ import org.junit.Test
 /** [offlineRouteLine]: what a region's row says about its trail routes, the owner's step path as answered (dispatch 2026-10-23-03). */
 class OfflineRouteLineTest {
 
-    private val stored = RegionRouteData.Stored("run", "t", 10L, File("/r"))
+    private val stored = RegionRouteData.Stored("run", "t", 10L, File("/r").path)
     private val retryable = RegionRouteData.Missing(RouteDataMissingReason.NETWORK)
 
     private fun line(data: RegionRouteData, fetching: Boolean = false, failed: Boolean = false, noSignal: Boolean = false) =

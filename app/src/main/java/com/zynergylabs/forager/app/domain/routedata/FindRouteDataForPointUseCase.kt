@@ -34,7 +34,7 @@ fun routeDataForPoint(point: LatLng, regions: List<OfflineRegionSummary>): Route
     val storedHere = covering.mapNotNull { region -> (region.routeData as? RegionRouteData.Stored)?.let { region to it } }
     val usable = storedHere.firstOrNull { (_, routes) -> square !in routes.missingSquares }
     return when {
-        usable != null -> RouteDataForPoint.Found(regionId = usable.first.id, folder = usable.second.folder, runId = usable.second.runId)
+        usable != null -> RouteDataForPoint.Found(regionId = usable.first.id, folder = File(usable.second.folder), runId = usable.second.runId)
         // Routes are stored for the area, and the point's own square is one the Worker's build lacked.
         storedHere.isNotEmpty() -> RouteDataForPoint.SquareMissing(regionId = storedHere.first().first.id, square = square)
         // The newest covering region's state, so the caller can say why (none here, missing, never fetched).

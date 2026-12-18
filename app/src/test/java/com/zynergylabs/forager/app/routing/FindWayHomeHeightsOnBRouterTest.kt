@@ -60,7 +60,7 @@ class FindWayHomeHeightsOnBRouterTest {
             listOf(
                 OfflineRegionSummary(
                     7, "Harriman", Region(turn.lat, turn.lng, 5), 10.0, 15.0, 100, 1_000L, 1_000L,
-                    routeData = RegionRouteData.Stored("run", "t", 10L, data),
+                    routeData = RegionRouteData.Stored("run", "t", 10L, data.path),
                 ),
             ),
         )

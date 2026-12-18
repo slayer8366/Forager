@@ -71,7 +71,7 @@ class RegionRouteFetchOneWriterTest {
         assertEquals("a listing during the fetch reads it as running", RegionRouteData.Fetching, listed)
         assertEquals(setOf("W125_N45.rd5"), partialBefore)
         assertEquals("the running fetch's .partial was not touched", partialBefore, partialAfter)
-        assertEquals(RegionRouteData.Stored("run-1", "2026-10-21T00:00:00Z", 8_000L, File(root, "$REGION_ID")), first)
+        assertEquals(RegionRouteData.Stored("run-1", "2026-10-21T00:00:00Z", 8_000L, File(root, "$REGION_ID").path), first)
         assertEquals(3, server.requests.size) // one list and two files: the second fetch sent nothing
         assertEquals(1, logs.count { "already being fetched" in it })
     }

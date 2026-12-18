@@ -52,7 +52,7 @@ class RouteTurnsHeldOnBRouterTest {
 
     @Test
     fun `H4 - the way to a waypoint's result carries its route data, and the reader reads the M1 line's junctions from it`() {
-        val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         val result = runBlocking { FindWayToWaypointUseCase(FakeRegions(region), engines, errorLog, AcceptEnds)(ACROSS_FROM, ACROSS_TO) }
         assertTrue("along trails, not $result (log: $warned)", result is WayToWaypointResult.AlongTrails)
         result as WayToWaypointResult.AlongTrails
@@ -73,7 +73,7 @@ class RouteTurnsHeldOnBRouterTest {
         val perDegree = GeoDistance.metersPerDegree(turn.lat)
         val west = (2..8).map { LatLng(turn.lat, turn.lng - it * 25.0 / perDegree.lng) }
         val track = Track("t", null, 0L, null, (outOnTrails + west).mapIndexed { i, p -> TrackPoint(p.lat, p.lng, null, 5f, i * 1_000L) })
-        val region = Ground.region(id = 7, centre = turn, radiusKm = 5, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = turn, radiusKm = 5, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
 
         val result = runBlocking { WayHomeRouting(engines, FakeRegions(region), errorLog).find(track, null) }
 

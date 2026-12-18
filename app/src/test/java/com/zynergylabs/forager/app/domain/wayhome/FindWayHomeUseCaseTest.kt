@@ -233,7 +233,7 @@ class FindWayHomeUseCaseTest {
 
     @Test
     fun `routes whose build lacks the start's square mean no trail routes here`() {
-        val partial = RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER, missingSquares = listOf("W125_N45"))
+        val partial = RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER.path, missingSquares = listOf("W125_N45"))
         assertTrackOnly(WayHomeNote.NO_TRAIL_ROUTES, find(regions = FakeRegions(Ground.region(routeData = partial))))
     }
 

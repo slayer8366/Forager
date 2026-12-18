@@ -69,7 +69,7 @@ class RegionRouteFetchTest {
 
         val fetched = fetch()
 
-        val expected = RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 8_000L, regionFolder())
+        val expected = RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 8_000L, regionFolder().path)
         assertEquals(expected, fetched)
         assertEquals("a later listing reads the same from storage", expected, listed())
         assertArrayEquals(squareA, File(regionFolder(), "W125_N45.rd5").readBytes())
@@ -121,7 +121,7 @@ class RegionRouteFetchTest {
 
         val fetched = fetch()
 
-        assertEquals(RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 376_172L, regionFolder()), fetched)
+        assertEquals(RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 376_172L, regionFolder().path), fetched)
         assertEquals(setOf("W110_N35.rd5", "W110_N40.rd5", RECORD_FILE_NAME), regionFolder().list()!!.toSet())
     }
 
@@ -314,7 +314,7 @@ class RegionRouteFetchTest {
     fun `partial coverage stores the squares that came and records the ones that did not`() {
         server.serveArea("run-1", mapOf("W125_N45.rd5" to squareA), missing = listOf("W130_N45"))
 
-        val expected = RegionRouteData.Stored("run-1", "2026-10-21T00:00:00Z", 3_000L, regionFolder(), missingSquares = listOf("W130_N45"))
+        val expected = RegionRouteData.Stored("run-1", "2026-10-21T00:00:00Z", 3_000L, regionFolder().path, missingSquares = listOf("W130_N45"))
         assertEquals(expected, fetch())
         assertEquals(expected, listed())
         assertEquals(listOf(LIST_PATH, "/routing/run-1/W125_N45.rd5"), server.requests.map { it.url.encodedPath })
@@ -340,7 +340,7 @@ class RegionRouteFetchTest {
         server.answers["/routing/run-1/W125_N45.rd5"] = { error(409, "run_superseded") }
         server.answers["/routing/run-2/W125_N45.rd5"] = { FakeRouteServer.bytes(squareB, FakeRouteServer.sha256(squareB)) }
 
-        assertEquals(RegionRouteData.Stored("run-2", "t", 5_000L, regionFolder()), fetch())
+        assertEquals(RegionRouteData.Stored("run-2", "t", 5_000L, regionFolder().path), fetch())
         assertEquals(2, lists)
         assertEquals(1, logs.count { "asking for the area again" in it })
     }

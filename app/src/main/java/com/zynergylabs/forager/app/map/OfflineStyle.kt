@@ -17,6 +17,10 @@ package com.zynergylabs.forager.app.map
  */
 internal const val OFFLINE_STYLE_URL = "https://forager-pmtiles.brandonlee1-894.workers.dev/style/offline.json"
 
+// The deployed tile worker's TileJSON, whose `maxzoom` `OfflineMapRepository.SERVED_MAX_ZOOM` mirrors: https://forager-pmtiles.brandonlee1-894.workers.dev/us.json.
+// Noted here, in :app, so that constant's doc comment can live in :shared without the server's address (dispatch
+// 2026-12-18-01; the owner's "Share it, keep address out of the repo" for the iPhone's copy).
+
 /**
  * The always-visible credit the map shows over the offline style — `SightingsMap`'s own caption,
  * which otherwise reads `Basemap.attribution` for the online raster basemaps. The offline style's

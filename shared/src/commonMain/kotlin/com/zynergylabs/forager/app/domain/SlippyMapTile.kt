@@ -25,7 +25,7 @@ import kotlin.math.tan
  * this isn't the speculative abstraction CLAUDE.md warns against) and reads correctly on its own:
  * "slippy-map tile math," not "part of a tile-count estimator."
  */
-internal object SlippyMapTile {
+object SlippyMapTile {
     /** The tile column [lonDeg] falls into, at [zoom] — clamped to the grid's own valid column range. */
     fun x(lonDeg: Double, zoom: Int): Int {
         val tilesPerAxis = 1 shl zoom
@@ -35,7 +35,7 @@ internal object SlippyMapTile {
     /** The tile row [latDeg] falls into, at [zoom] — clamped to the grid's own valid row range and to Web Mercator's valid latitude span. */
     fun y(latDeg: Double, zoom: Int): Int {
         val tilesPerAxis = 1 shl zoom
-        val latRad = Math.toRadians(latDeg.coerceIn(-MAX_MERCATOR_LATITUDE, MAX_MERCATOR_LATITUDE))
+        val latRad = slippyMapToRadians(latDeg.coerceIn(-MAX_MERCATOR_LATITUDE, MAX_MERCATOR_LATITUDE))
         val y = (1.0 - ln(tan(latRad) + 1.0 / cos(latRad)) / PI) / 2.0 * tilesPerAxis
         return floor(y).toInt().coerceIn(0, tilesPerAxis - 1)
     }
@@ -43,3 +43,10 @@ internal object SlippyMapTile {
     /** Web Mercator's own valid latitude range — beyond this the projection's y coordinate diverges to infinity. */
     const val MAX_MERCATOR_LATITUDE: Double = 85.0511287798
 }
+
+/**
+ * Degrees to radians for [SlippyMapTile.y]. On the JVM (Android) it is `Math.toRadians`, the call this file made before it
+ * moved to `:shared`, so Android's tile rows cannot change by construction; on iOS it multiplies by the JDK's own constant
+ * (dispatch 2026-12-18-01, the planner's ruling on Q2). `SlippyMapTileRadiansTest` pins the iOS result against the JVM's.
+ */
+internal expect fun slippyMapToRadians(degrees: Double): Double

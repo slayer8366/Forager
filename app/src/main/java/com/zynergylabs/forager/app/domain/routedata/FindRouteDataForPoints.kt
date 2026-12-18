@@ -32,7 +32,7 @@ fun routeDataForPoints(from: LatLng, to: LatLng, regions: List<OfflineRegionSumm
     val usable = storedHere.firstOrNull { (_, routes) -> squares.none { it in routes.missingSquares } }
     if (usable != null) {
         val (region, routes) = usable
-        return RouteDataForPoints.Found(regionId = region.id, folder = routes.folder, area = routeAreaFor(region.region))
+        return RouteDataForPoints.Found(regionId = region.id, folder = File(routes.folder), area = routeAreaFor(region.region))
     }
     if (holdingBoth.isEmpty()) return endsApart(from, to, regions)
     return RouteDataForPoints.NotUsable(

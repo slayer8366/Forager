@@ -60,7 +60,7 @@ class FindWayToWaypointPickUpTest {
     }
 
     private fun find(walker: String, accuracyMeters: Float?, to: String = "pin_d") = runBlocking {
-        val region = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         val ends = StreetDropOffEnds(ReadNearbyMapData(basemap), BRouterRouteWays(profile))
         FindWayToWaypointUseCase(FakeRegions(region), engines, errorLog, ends)(DropOffTestData.point(walker), DropOffTestData.point(to), accuracyMeters)
     }
@@ -131,7 +131,7 @@ class FindWayToWaypointPickUpTest {
     fun `a walker in the wood on a good fix keeps the engine's start, its lead-in gated`() {
         val way = way(find("walker", accuracyMeters = 5f))
         val engineStart = way(runBlocking {
-            val region = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+            val region = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
             FindWayToWaypointUseCase(FakeRegions(region), engines, ErrorLog { _, _, _ -> }, StreetDropOffEnds(ReadNearbyMapData(basemap), BRouterRouteWays(profile)))(DropOffTestData.point("walker"), DropOffTestData.point("pin_d"))
         })
         assertEquals("the same way as on a rougher fix", engineStart, way)

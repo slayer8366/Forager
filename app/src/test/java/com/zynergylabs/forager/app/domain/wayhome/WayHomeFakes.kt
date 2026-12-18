@@ -40,7 +40,7 @@ internal object Ground {
 
     fun region(
         id: Long = 1,
-        routeData: RegionRouteData = RegionRouteData.Stored("run-1", "t", 10L, FOLDER),
+        routeData: RegionRouteData = RegionRouteData.Stored("run-1", "t", 10L, FOLDER.path),
         centre: LatLng = BASE,
         radiusKm: Int = 10,
         createdAt: Long = 1_000L,

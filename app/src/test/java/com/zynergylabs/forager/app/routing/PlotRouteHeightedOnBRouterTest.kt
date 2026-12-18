@@ -59,7 +59,7 @@ class PlotRouteHeightedOnBRouterTest {
     @Test
     fun `a leg on the heighted square carries the command-line router's heights, and its climb is banked from them`() {
         val data = RoutingTestData.heightedSegments(tmp)
-        val region = Ground.region(id = 7, centre = from, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = from, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         val leg = runBlocking { PlotRouteUseCase(FakeRegions(region), engines, errorLog).leg(from, to) }
 
         assertTrue("along trails, not $leg (log: $logged)", leg is RouteLeg.Trail)

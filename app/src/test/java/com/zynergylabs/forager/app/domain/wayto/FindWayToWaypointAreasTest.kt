@@ -37,8 +37,8 @@ class FindWayToWaypointAreasTest {
     private fun aroundWaypoint(routeData: RegionRouteData) =
         Ground.region(id = 2, centre = at(30_000.0, 0.0), radiusKm = 1, routeData = routeData)
 
-    private val stored1 = RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER)
-    private val stored2 = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2"))
+    private val stored1 = RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER.path)
+    private val stored2 = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2").path)
 
     private val inAnotherArea = WayToWaypointResult.StraightLine(WayToWaypointNote.WAYPOINT_IN_ANOTHER_AREA)
 
@@ -75,7 +75,7 @@ class FindWayToWaypointAreasTest {
 
     @Test
     fun `an area holding both ends with stored routes is routed on, whatever the smaller areas hold`() {
-        val holdsBoth = Ground.region(id = 3, centre = at(15_000.0, 0.0), radiusKm = 20, createdAt = 500L, routeData = RegionRouteData.Stored("run-3", "t", 10L, File("/routes/3")))
+        val holdsBoth = Ground.region(id = 3, centre = at(15_000.0, 0.0), radiusKm = 20, createdAt = 500L, routeData = RegionRouteData.Stored("run-3", "t", 10L, File("/routes/3").path))
 
         val result = find(aroundWalker(RegionRouteData.NotFetched), aroundWaypoint(RegionRouteData.Damaged("gone")), holdsBoth)
 

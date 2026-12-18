@@ -69,7 +69,7 @@ class RouteTurnsOnBRouterTest {
     private fun settle() = runBlocking { job.children.forEach { it.join() } }
 
     private fun wayTo(from: LatLng, waypoint: LatLng): WayToWaypointResult = runBlocking {
-        val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         FindWayToWaypointUseCase(FakeRegions(region), engines, errorLog, AcceptEnds, trailRouteFound = { way, folder ->
             found += way to folder
             turnsLog.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, way, folder)
@@ -123,7 +123,7 @@ class RouteTurnsOnBRouterTest {
         val perDegree = GeoDistance.metersPerDegree(turn.lat)
         val west = (2..8).map { LatLng(turn.lat, turn.lng - it * 25.0 / perDegree.lng) }
         val track = Track("t", null, 0L, null, (outOnTrails + west).mapIndexed { i, p -> TrackPoint(p.lat, p.lng, null, 5f, i * 1_000L) })
-        val region = Ground.region(id = 7, centre = turn, radiusKm = 5, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = turn, radiusKm = 5, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         val routing = WayHomeRouting(engines, FakeRegions(region), errorLog, trailRouteFound = { wayHome, folder ->
             found += wayHome to folder
             turnsLog.trailRouteFound(RouteKind.WAY_HOME, wayHome, folder)

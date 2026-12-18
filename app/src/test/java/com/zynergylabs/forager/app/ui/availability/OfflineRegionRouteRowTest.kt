@@ -94,7 +94,7 @@ class OfflineRegionRouteRowTest {
 
     @Test
     fun `stored routes add no line to the row`() {
-        show(listOf(region(2, RegionRouteData.Stored("run", "t", 10L, File("/r"), missingSquares = listOf("W130_N45")))))
+        show(listOf(region(2, RegionRouteData.Stored("run", "t", 10L, File("/r").path, missingSquares = listOf("W130_N45")))))
 
         composeRule.onNodeWithText("Region 2").assertIsDisplayed()
         composeRule.onNodeWithTag(offlineRouteLineTag(2)).assertDoesNotExist()

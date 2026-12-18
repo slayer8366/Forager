@@ -145,7 +145,7 @@ private fun summary(id: Long, routeData: RegionRouteData) = OfflineRegionSummary
 private class RoutesRepository(regions: List<OfflineRegionSummary>) : OfflineMapRepository {
     var regions = regions
     val fetched = mutableListOf<Long>()
-    var answer: (Long) -> Result<RegionRouteData> = { Result.success(RegionRouteData.Stored("run", "t", 10L, File("/r/$it"))) }
+    var answer: (Long) -> Result<RegionRouteData> = { Result.success(RegionRouteData.Stored("run", "t", 10L, File("/r/$it").path)) }
     var gate: CompletableDeferred<Unit>? = null
     var downloadResult: Result<OfflineRegionSummary> = Result.failure(IllegalStateException("not configured"))
     var listCalls = 0
@@ -234,7 +234,7 @@ class AvailabilityViewModelOfflineRoutesTest {
             listOf(
                 summary(1, RegionRouteData.NotFetched),
                 summary(2, missingNetwork),
-                summary(3, RegionRouteData.Stored("run", "t", 10L, File("/r/3"))),
+                summary(3, RegionRouteData.Stored("run", "t", 10L, File("/r/3").path)),
                 summary(4, RegionRouteData.NoneHere),
                 summary(5, RegionRouteData.Missing(RouteDataMissingReason.FORBIDDEN)),
                 summary(6, RegionRouteData.Damaged("gone")),
@@ -346,7 +346,7 @@ class AvailabilityViewModelOfflineRoutesTest {
         advanceUntilIdle()
         assertEquals(setOf(1L), vm.uiState.value.offlineRouteFailedIds)
 
-        repository.answer = { Result.success(RegionRouteData.Stored("run", "t", 10L, File("/r/1"))) }
+        repository.answer = { Result.success(RegionRouteData.Stored("run", "t", 10L, File("/r/1").path)) }
         vm.onTryAgainRoutes(1L)
         advanceUntilIdle()
 
@@ -395,7 +395,7 @@ class AvailabilityViewModelOfflineRoutesTest {
     @Test
     fun `while a download fetches its routes, its progress says Getting trail routes`() = runTest(dispatcher) {
         val repository = RoutesRepository(emptyList())
-        repository.downloadResult = Result.success(summary(9, RegionRouteData.Stored("run", "t", 10L, File("/r/9"))))
+        repository.downloadResult = Result.success(summary(9, RegionRouteData.Stored("run", "t", 10L, File("/r/9").path)))
         val vm = viewModel(repository)
         advanceUntilIdle()
         var seen: OfflineMapStatus? = null
@@ -414,7 +414,7 @@ class AvailabilityViewModelOfflineRoutesTest {
     @Test
     fun `a download whose routes arrived offers nothing`() = runTest(dispatcher) {
         val repository = RoutesRepository(emptyList())
-        repository.downloadResult = Result.success(summary(9, RegionRouteData.Stored("run", "t", 10L, File("/r/9"))))
+        repository.downloadResult = Result.success(summary(9, RegionRouteData.Stored("run", "t", 10L, File("/r/9").path)))
         val vm = viewModel(repository)
         advanceUntilIdle()
 

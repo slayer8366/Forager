@@ -1,0 +1,89 @@
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+
+/**
+ * Today's offline-region metadata encoder (app/.../map/MapLibreOfflineRegionMetadata.kt, toBytes, at ac0f1843c),
+ * transcribed call for call: java.util.Properties, the same seven setProperty calls in the same order, Double/Int/Long
+ * text as Kotlin's toString gives it, store(out, null). Prints "id<TAB>inputs<TAB>hex of the bytes" for each input.
+ * Positions only within 0.01 of 0,0 (the owner's test-point convention).
+ */
+public class MetaGolden {
+    static final class In {
+        final String name; final double lat, lng; final int radius; final double minZ, maxZ; final long at;
+        In(String name, double lat, double lng, int radius, double minZ, double maxZ, long at) {
+            this.name = name; this.lat = lat; this.lng = lng; this.radius = radius; this.minZ = minZ; this.maxZ = maxZ; this.at = at;
+        }
+    }
+
+    static List<In> inputs() {
+        List<In> l = new ArrayList<In>();
+        String[] names = {
+            "Region 1", "", " ", "  leading", "trailing  ", "a=b:c#d!e", "#starts with a hash", "!starts with a bang",
+            "back\\slash", "tab\there", "line\nbreak", "carriage\rreturn", "form\ffeed", "null\u0000char", "del\u007fchar",
+            "latin éÿ ", "snow ☃", "cjk 森林", "mushroom 🍄", "lone \ud83c surrogate",
+            "=", ":", "\\", "\\u0041 not an escape", "key=value\nregion.lat=0.009",
+        };
+        for (String n : names) l.add(new In(n, 0.0, 0.0, 8, 10.0, 15.0, 1_755_000_000_000L));
+        StringBuilder longName = new StringBuilder();
+        for (int i = 0; i < 300; i++) longName.append("abé☃ ");
+        l.add(new In(longName.toString(), 0.0, 0.0, 8, 10.0, 15.0, 1_755_000_000_000L));
+        double[] positions = {
+            0.0, -0.0, 0.001, -0.001, 0.005, -0.005, 0.00999, -0.00999, 0.01, -0.01, 1.0E-4, -1.0E-4, 1.0E-7, 1.234567890123E-3,
+            0.009999999999999998, 4.9E-324, -4.9E-324, 2.2250738585072014E-308, 0.0012345678901234567, 3.3333333333333335E-3,
+        };
+        for (double p : positions) {
+            l.add(new In("lat " + p, p, 0.0, 8, 10.0, 15.0, 0L));
+            l.add(new In("lng " + p, 0.0, p, 8, 10.0, 15.0, 0L));
+            l.add(new In("both " + p, p, -p, 8, 10.0, 15.0, 0L));
+        }
+        int[] radii = {Integer.MIN_VALUE, -1, 0, 1, 8, 10, 15, 24, 25, 50, 51, Integer.MAX_VALUE};
+        for (int r : radii) l.add(new In("radius " + r, 0.0, 0.0, r, 10.0, 15.0, 1L));
+        double[] zooms = {0.0, -0.0, 1.0E-4, 9.5, 10.0, 10.25, 14.999999999999998, 15.0, 16.0, 22.0, 1.0E7, 1.0E-3, 123456.789, Double.MAX_VALUE};
+        for (double z : zooms) {
+            l.add(new In("minZoom " + z, 0.0, 0.0, 8, z, 15.0, 2L));
+            l.add(new In("maxZoom " + z, 0.0, 0.0, 8, 10.0, z, 2L));
+        }
+        long[] times = {0L, 1L, -1L, 999L, 1_000L, 1_755_000_000_000L, 1_799_999_999_999L, 253_402_300_799_999L, Long.MAX_VALUE, Long.MIN_VALUE};
+        for (long t : times) l.add(new In("at " + t, 0.0, 0.0, 8, 10.0, 15.0, t));
+        return l;
+    }
+
+    static byte[] toBytes(In m) throws Exception {
+        Properties properties = new Properties();
+        properties.setProperty("region.name", m.name);
+        properties.setProperty("region.lat", String.valueOf(m.lat));
+        properties.setProperty("region.lng", String.valueOf(m.lng));
+        properties.setProperty("region.radiusKm", String.valueOf(m.radius));
+        properties.setProperty("region.minZoom", String.valueOf(m.minZ));
+        properties.setProperty("region.maxZoom", String.valueOf(m.maxZ));
+        properties.setProperty("downloadedAtEpochMillis", String.valueOf(m.at));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        properties.store(out, null);
+        return out.toByteArray();
+    }
+
+    static String hex(byte[] b) {
+        StringBuilder s = new StringBuilder(b.length * 2);
+        for (byte x : b) { s.append(Character.forDigit((x >> 4) & 0xF, 16)); s.append(Character.forDigit(x & 0xF, 16)); }
+        return s.toString();
+    }
+
+    static String utf16Hex(String s) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) out.append(String.format("%04x", (int) s.charAt(i)));
+        return out.toString();
+    }
+
+    public static void main(String[] args) throws Exception {
+        List<In> l = inputs();
+        for (int i = 0; i < l.size(); i++) {
+            In m = l.get(i);
+            String inputs = utf16Hex(m.name) + "," + Long.toHexString(Double.doubleToRawLongBits(m.lat)) + ","
+                + Long.toHexString(Double.doubleToRawLongBits(m.lng)) + "," + m.radius + ","
+                + Long.toHexString(Double.doubleToRawLongBits(m.minZ)) + "," + Long.toHexString(Double.doubleToRawLongBits(m.maxZ)) + "," + m.at;
+            System.out.println(i + "\t" + inputs + "\t" + hex(toBytes(m)));
+        }
+    }
+}

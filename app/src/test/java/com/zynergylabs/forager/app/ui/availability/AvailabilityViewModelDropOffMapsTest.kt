@@ -146,7 +146,7 @@ private fun summary(id: Long, routeData: RegionRouteData = stored(id), dropOffMa
         createdAtEpochMillis = 1_000L, isDownloaded = isDownloaded, routeData = routeData, dropOffMap = dropOffMap,
     )
 
-private fun stored(id: Long) = RegionRouteData.Stored("run", "t", 10L, File("/r/$id"))
+private fun stored(id: Long) = RegionRouteData.Stored("run", "t", 10L, File("/r/$id").path)
 
 private val WHOLE = RegionDropOffMap(tiles = 6, emptyTiles = 0, sizeBytes = 60_000L, whole = true)
 
