@@ -392,3 +392,51 @@ app-debug.apk"; `:shared:compileCommonMainKotlinMetadata` and `:app:assembleDebu
   bytes, every phone blob) and `OfflineRegionReconciliationCommonTest` one (the completion-time case).
 - **Total in CI:** exactly these 24 red in `testDebugUnitTest` and the same 24 in Street; none in
   `testDebugUnitTestOlderSdks`; no `e:` line.
+
+## 14. Evidence, against section 13
+
+**Runs.**
+- Baseline: run 48672013490, the `push` run on `pre-main` at ac0f1843c, success.
+- Head: run 50241552693, `workflow_dispatch` on `shared-offline-maps` at `5260cbdfb`, **success on attempt 2**. Attempt 1: every
+  job green but "Release compiles and packages (unsigned)" (job 154955113288), which failed at configuration with
+  `UnknownPluginException: Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21']  was not found`, before any
+  compile: an outside failure, the one the MGRS piece recorded. Only that job was rerun (`gh run rerun --failed`); attempt 2
+  green (job 154968241480).
+- Planted: run 50241556253, `shared-offline-maps-revert` at `97c62407f`. Build (job 154955122808) and Street (154955122816)
+  red as planted; release, lint, Worker, cutter and style checkers green.
+
+**E1: held.** Head `testDebugUnitTest` 7,852 rows (7,828 pass, 24 skipped), `testDebugUnitTestOlderSdks` 24: every one of the
+base's 7,863 rows present with the same outcome, 13 added, all pass, exactly the 13 of section 13. Street: 7,833 tests in the
+base, 7,846 at the head (+13), 0 failures. No `e:` line.
+
+**E2: held, with one miscount in the prediction.** 25 red in `testDebugUnitTest`, and the same 25 in Street ("7822 tests
+completed, 25 failed, 24 skipped"); none in `testDebugUnitTestOlderSdks`; no `e:` line in the build job's log. Every red is
+a test section 13 names, with the predicted figure in its message (224 was 222; 1 was 0; 5246/5718/6075 were
+5237/5709/6066; 1795 was 1791; 6915 was 6905; 3590 was 3582; `[10]` and `[4]` deleted; the 5120 message; Tiles 1766; the
+metadata cases). **The miscount:** I predicted 24 because I counted "the budget line and the picker's warning count a v3
+area by its estimate" once; `OfflineMapsPanelTextTest.kt` runs it in two classes, `OfflineMapsPanelTextLandscapeTest`
+and `OfflineMapsPanelTextPortraitTest`, and both went red. No red outside the prediction. `TrailMapDetailCapGuardTest` and
+the routes and drop-off reconciliation cases stayed green, as predicted. Locally (`:shared:jvmTest` on the revert
+worktree, no `e:` line): exactly the 12 common reds predicted (6 + 1 + 4 + 1), messages 144/140, 1/0, 480/476, 4550/4402,
+960/956, 3259/3251, `[10]`, `[4]`. The plants live only in the separate `shared-offline-maps-revert` worktree; the head's
+worktree was never edited by them (`git status` clean).
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). 27 dex files in both. In the base the moved classes are in `:app`'s
+dex files (`classes10.dex`, `classes12.dex`, `classes20.dex`, `classes23.dex`); at the head every one checked
+(`OfflineMapRepository`, `OfflineRegionSummary`, `SlippyMapTile`, `DownloadPause`, `RegionRouteDataKt`, `RegionDropOffMap`,
+`RegionRouteFolders`, `NoRegionDropOffMaps`, `OfflineRegionReconciliationKt`, `LiveRegion`, `RegionMetadata`) is in
+`classes2.dex`, beside `GeoDistance`, with the new `PropertiesText`, `RegionMetadataKeys`, `OfflineRegionMetadataKt`,
+`OfflineRegionMetadata_jvmKt`, `SlippyMapTile_jvmKt`. `RegionListReadKt` and the writer `MapLibreOfflineRegionMetadataKt`
+are in `classes10.dex`; `DropOffTileCopy` and `LocalRegionRouteFolders` stay in `classes12.dex`.
+
+**Verifiers, metadata, androidTest:** green in the head's build job and locally (section 13).
+
+**For Forager-iOS to pin:** commit **`5260cbdfb6f993789488566a4e2dd1a75f02e655`** (run 50241552693, green), with
+`git rev-parse 5260cbdfb:shared` = **`6d0a1db94a1408362d68aa5512f3f663d7ce55e3`**. The report commit after it changes only
+`docs/`. No `://` in `shared/src` at that commit apart from `GpxEncoder.kt`'s three, which were there before.
+
+**Not done here, owed elsewhere:** the common tests run nowhere in this repository's CI; Forager-iOS's next pin must add
+Forager's `shared/src/jvmMain` and `shared/src/iosMain` to its build for the `expect` declarations (section 12); the iOS
+results of `SlippyMapTileRadiansTest` and of the common copies are unknown until then. A phone check is not part of this
+piece (no behaviour or bytes changed); the stability change in seven Compose classes is the same at run time by inference,
+not measured on a device.
