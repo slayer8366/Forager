@@ -392,3 +392,92 @@ app-debug.apk"; `:shared:compileCommonMainKotlinMetadata` and `:app:assembleDebu
   bytes, every phone blob) and `OfflineRegionReconciliationCommonTest` one (the completion-time case).
 - **Total in CI:** exactly these 24 red in `testDebugUnitTest` and the same 24 in Street; none in
   `testDebugUnitTestOlderSdks`; no `e:` line.
+
+## 14. Evidence, against section 13
+
+**Runs.**
+- Baseline: run 48672013490, the `push` run on `pre-main` at ac0f1843c, success.
+- Head: run 50241552693, `workflow_dispatch` on `shared-offline-maps` at `5260cbdfb`, **success on attempt 2**. Attempt 1: every
+  job green but "Release compiles and packages (unsigned)" (job 154955113288), which failed at configuration with
+  `UnknownPluginException: Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21']  was not found`, before any
+  compile: an outside failure, the one the MGRS piece recorded. Only that job was rerun (`gh run rerun --failed`); attempt 2
+  green (job 154968241480).
+- Planted: run 50241556253, `shared-offline-maps-revert` at `97c62407f`. Build (job 154955122808) and Street (154955122816)
+  red as planted; release, lint, Worker, cutter and style checkers green.
+
+**E1: held.** Head `testDebugUnitTest` 7,852 rows (7,828 pass, 24 skipped), `testDebugUnitTestOlderSdks` 24: every one of the
+base's 7,863 rows present with the same outcome, 13 added, all pass, exactly the 13 of section 13. Street: 7,833 tests in the
+base, 7,846 at the head (+13), 0 failures. No `e:` line.
+
+**E2: held, with one miscount in the prediction.** 25 red in `testDebugUnitTest`, and the same 25 in Street ("7822 tests
+completed, 25 failed, 24 skipped"); none in `testDebugUnitTestOlderSdks`; no `e:` line in the build job's log. Every red is
+a test section 13 names, with the predicted figure in its message (224 was 222; 1 was 0; 5246/5718/6075 were
+5237/5709/6066; 1795 was 1791; 6915 was 6905; 3590 was 3582; `[10]` and `[4]` deleted; the 5120 message; Tiles 1766; the
+metadata cases). **The miscount:** I predicted 24 because I counted "the budget line and the picker's warning count a v3
+area by its estimate" once; `OfflineMapsPanelTextTest.kt` runs it in two classes, `OfflineMapsPanelTextLandscapeTest`
+and `OfflineMapsPanelTextPortraitTest`, and both went red. No red outside the prediction. `TrailMapDetailCapGuardTest` and
+the routes and drop-off reconciliation cases stayed green, as predicted. Locally (`:shared:jvmTest` on the revert
+worktree, no `e:` line): exactly the 12 common reds predicted (6 + 1 + 4 + 1), messages 144/140, 1/0, 480/476, 4550/4402,
+960/956, 3259/3251, `[10]`, `[4]`. The plants live only in the separate `shared-offline-maps-revert` worktree; the head's
+worktree was never edited by them (`git status` clean).
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). 27 dex files in both. In the base the moved classes are in `:app`'s
+dex files (`classes10.dex`, `classes12.dex`, `classes20.dex`, `classes23.dex`); at the head every one checked
+(`OfflineMapRepository`, `OfflineRegionSummary`, `SlippyMapTile`, `DownloadPause`, `RegionRouteDataKt`, `RegionDropOffMap`,
+`RegionRouteFolders`, `NoRegionDropOffMaps`, `OfflineRegionReconciliationKt`, `LiveRegion`, `RegionMetadata`) is in
+`classes2.dex`, beside `GeoDistance`, with the new `PropertiesText`, `RegionMetadataKeys`, `OfflineRegionMetadataKt`,
+`OfflineRegionMetadata_jvmKt`, `SlippyMapTile_jvmKt`. `RegionListReadKt` and the writer `MapLibreOfflineRegionMetadataKt`
+are in `classes10.dex`; `DropOffTileCopy` and `LocalRegionRouteFolders` stay in `classes12.dex`.
+
+**Verifiers, metadata, androidTest:** green in the head's build job and locally (section 13).
+
+**For Forager-iOS to pin:** commit **`5260cbdfb6f993789488566a4e2dd1a75f02e655`** (run 50241552693, green), with
+`git rev-parse 5260cbdfb:shared` = **`6d0a1db94a1408362d68aa5512f3f663d7ce55e3`**. The report commit after it changes only
+`docs/`. No `://` in `shared/src` at that commit apart from `GpxEncoder.kt`'s three, which were there before.
+
+**Not done here, owed elsewhere:** the common tests run nowhere in this repository's CI; Forager-iOS's next pin must add
+Forager's `shared/src/jvmMain` and `shared/src/iosMain` to its build for the `expect` declarations (section 12); the iOS
+results of `SlippyMapTileRadiansTest` and of the common copies are unknown until then. A phone check is not part of this
+piece (no behaviour or bytes changed); the stability change in seven Compose classes is the same at run time by inference,
+not measured on a device.
+
+## 15. After the independent review: F2 and F4 (the planner, 2026-12-18)
+
+The review (`notes/ios-reviews/2026-12-18-fg-shared-offline-maps.md` on the rig, not in a repository) found nothing
+blocking. The planner asked for F2 and F4 on this branch, iOS side only, Android unchanged; F1 and F7 stay as they are
+(the planner's calls).
+
+**F2, what Android absorbs** (read, `shared/.../map/OfflineRegionReconciliation.kt:137`, `:150`, and
+`MapLibreOfflineMapRepository.kt:248`): the two delete helpers catch `java.io.IOException` and its subclasses (what
+`RegionRouteStore.delete` throws when a rename fails, `RegionRouteStore.kt:167`), log `${e.message}` and carry on.
+Anything else leaves `reconcileOfflineRegions`, and `listRegions`' `runCatchingCancellable` turns it into a failed
+listing. **The iPhone's rule (for P3), now on `IOException` and on both stores' `delete`:** every storage failure is thrown
+as the shared `IOException`, with a message and the platform's error as its cause; nothing else is wrapped; so the
+iPhone carries on and fails in the same places as Android.
+- `d6bd1415f`, test-first: `ReconciliationStoreFailureCommonTest` (fake stores: a route store's and a drop-off store's
+  `IOException` are logged by message and the listing carries on; an `IllegalStateException` leaves the reconciliation;
+  the class keeps message and cause). Red on iOS by compile, **observed on this Linux host**: Kotlin/Native cross-compiles
+  iOS klibs here (`:shared:compileTestKotlinIosSimulatorArm64`, 6 `e:` lines, "Too many arguments for 'constructor():
+  IOException'"). Green on the JVM, where the actual is `java.io.IOException`.
+- `a0289e69a`, the fix: `expect` constructors `(message)` and `(message, cause)`; iOS actual
+  `Exception(message, cause)`; the rule in the docs. `:shared:compileCommonMainKotlinMetadata`,
+  `compileTestKotlinIosSimulatorArm64` and `compileTestKotlinIosArm64` compile (so `iosMain`, review F3, now compiles
+  here at least; it cannot be linked or run on Linux); `:shared:jvmTest` 93 of 93. No `:app` source changed.
+
+**F4.** `RegionMetadataNumberParseCommonTest`: every number text Android's writer can produce (doubles from `0.0` to
+`Double.MAX_VALUE`, subnormal, exponent forms; the `Int` and `Long` extremes) is asserted to read the same; the foreign
+text ` 1.0`, `1d`, `+5`, `NaN`, `1e3` in a zoom, the radius and the time is only recorded against Java's outcome on
+`NUMBER-PARSE` lines. Java's outcomes are pinned on Android's own reader by `RegionMetadataNumberTextTest` in `:app`: a zoom
+reads ` 1.0` and `1d` as 1.0, `+5` as 5.0, `NaN` as NaN, `1e3` as 1000.0; the radius and the time take only `+5` (as 5) and
+refuse the other four as "not a number". On the JVM: "NUMBER-PARSE 0 of 15 foreign inputs read differently from Java".
+**On iOS: unknown** until Forager-iOS runs it; if it differs on a writer-produced text the assertion fails there, and that
+goes back to the planner.
+
+**Prediction for the F2 plant (written before it runs).** On `shared-offline-maps-revert`, after merging this branch in:
+the iOS actual passes `Exception(null, cause)`, dropping the message. Red, **on iOS only**:
+`ReconciliationStoreFailureCommonTest.theSharedIOExceptionCarriesItsMessageAndItsCause`,
+`aRouteStoresStorageFailureIsLoggedWithItsMessageAndTheListingCarriesOn` and
+`aDropOffStoresStorageFailureIsLoggedWithItsMessageAndTheListingCarriesOn` (the warning reads "(null)").
+`anythingElseAStoreThrowsLeavesTheReconciliationAsOnAndroid` stays green. **Not observable in this repository:** the plant
+changes only `iosMain`, which this CI does not build and this host can compile but not run; on the JVM and in CI the reds
+are P1 to P3's 25 of section 14, unchanged. What can be shown here: the planted iOS klib and its tests still compile.
