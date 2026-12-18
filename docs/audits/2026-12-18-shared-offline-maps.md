@@ -440,3 +440,44 @@ Forager's `shared/src/jvmMain` and `shared/src/iosMain` to its build for the `ex
 results of `SlippyMapTileRadiansTest` and of the common copies are unknown until then. A phone check is not part of this
 piece (no behaviour or bytes changed); the stability change in seven Compose classes is the same at run time by inference,
 not measured on a device.
+
+## 15. After the independent review: F2 and F4 (the planner, 2026-12-18)
+
+The review (`notes/ios-reviews/2026-12-18-fg-shared-offline-maps.md` on the rig, not in a repository) found nothing
+blocking. The planner asked for F2 and F4 on this branch, iOS side only, Android unchanged; F1 and F7 stay as they are
+(the planner's calls).
+
+**F2, what Android absorbs** (read, `shared/.../map/OfflineRegionReconciliation.kt:137`, `:150`, and
+`MapLibreOfflineMapRepository.kt:248`): the two delete helpers catch `java.io.IOException` and its subclasses (what
+`RegionRouteStore.delete` throws when a rename fails, `RegionRouteStore.kt:167`), log `${e.message}` and carry on.
+Anything else leaves `reconcileOfflineRegions`, and `listRegions`' `runCatchingCancellable` turns it into a failed
+listing. **The iPhone's rule (for P3), now on `IOException` and on both stores' `delete`:** every storage failure is thrown
+as the shared `IOException`, with a message and the platform's error as its cause; nothing else is wrapped; so the
+iPhone carries on and fails in the same places as Android.
+- `d6bd1415f`, test-first: `ReconciliationStoreFailureCommonTest` (fake stores: a route store's and a drop-off store's
+  `IOException` are logged by message and the listing carries on; an `IllegalStateException` leaves the reconciliation;
+  the class keeps message and cause). Red on iOS by compile, **observed on this Linux host**: Kotlin/Native cross-compiles
+  iOS klibs here (`:shared:compileTestKotlinIosSimulatorArm64`, 6 `e:` lines, "Too many arguments for 'constructor():
+  IOException'"). Green on the JVM, where the actual is `java.io.IOException`.
+- `a0289e69a`, the fix: `expect` constructors `(message)` and `(message, cause)`; iOS actual
+  `Exception(message, cause)`; the rule in the docs. `:shared:compileCommonMainKotlinMetadata`,
+  `compileTestKotlinIosSimulatorArm64` and `compileTestKotlinIosArm64` compile (so `iosMain`, review F3, now compiles
+  here at least; it cannot be linked or run on Linux); `:shared:jvmTest` 93 of 93. No `:app` source changed.
+
+**F4.** `RegionMetadataNumberParseCommonTest`: every number text Android's writer can produce (doubles from `0.0` to
+`Double.MAX_VALUE`, subnormal, exponent forms; the `Int` and `Long` extremes) is asserted to read the same; the foreign
+text ` 1.0`, `1d`, `+5`, `NaN`, `1e3` in a zoom, the radius and the time is only recorded against Java's outcome on
+`NUMBER-PARSE` lines. Java's outcomes are pinned on Android's own reader by `RegionMetadataNumberTextTest` in `:app`: a zoom
+reads ` 1.0` and `1d` as 1.0, `+5` as 5.0, `NaN` as NaN, `1e3` as 1000.0; the radius and the time take only `+5` (as 5) and
+refuse the other four as "not a number". On the JVM: "NUMBER-PARSE 0 of 15 foreign inputs read differently from Java".
+**On iOS: unknown** until Forager-iOS runs it; if it differs on a writer-produced text the assertion fails there, and that
+goes back to the planner.
+
+**Prediction for the F2 plant (written before it runs).** On `shared-offline-maps-revert`, after merging this branch in:
+the iOS actual passes `Exception(null, cause)`, dropping the message. Red, **on iOS only**:
+`ReconciliationStoreFailureCommonTest.theSharedIOExceptionCarriesItsMessageAndItsCause`,
+`aRouteStoresStorageFailureIsLoggedWithItsMessageAndTheListingCarriesOn` and
+`aDropOffStoresStorageFailureIsLoggedWithItsMessageAndTheListingCarriesOn` (the warning reads "(null)").
+`anythingElseAStoreThrowsLeavesTheReconciliationAsOnAndroid` stays green. **Not observable in this repository:** the plant
+changes only `iosMain`, which this CI does not build and this host can compile but not run; on the JVM and in CI the reds
+are P1 to P3's 25 of section 14, unchanged. What can be shown here: the planted iOS klib and its tests still compile.
