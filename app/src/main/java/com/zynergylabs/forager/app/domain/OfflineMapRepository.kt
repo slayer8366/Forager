@@ -173,7 +173,7 @@ interface OfflineMapRepository {
         /**
          * **A client-side constant encoding a server-side fact — it goes stale silently.** The
          * highest zoom the *deployed* tile worker actually advertises in its tileset JSON
-         * (`https://forager-pmtiles.brandonlee1-894.workers.dev/us.json`, field `maxzoom`), which is
+         * (its TileJSON `us.json`, field `maxzoom`; the deployed address is noted in `map/OfflineStyle.kt`), which is
          * what MapLibre's `OfflineTilePyramidRegionDefinition` clamps an offline download to
          * regardless of the [MAX_ZOOM] the definition asks for.
          *
