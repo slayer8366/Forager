@@ -280,3 +280,115 @@ The planner's words, as sent:
   where they run (and whether the shared module's own Linux job runs them)."
 
 Section 5's golden inputs are replaced by Q3's: positions only within 0.01 of 0,0.
+
+## 12. As built (after the rulings)
+
+Commits on `shared-offline-maps`, each pushed when made:
+- `beee3ccb6`: the worker's TileJSON address moved out of `SERVED_MAX_ZOOM`'s comment into `map/OfflineStyle.kt` (`:app`
+  only, comment only), before any rename, so no commit puts it under `shared/`.
+- `8c6594b02`: **the renames alone** (`git diff --stat -M`: 10 files, 0 insertions, 0 deletions): `OfflineMapRepository.kt`,
+  `EstimateOfflineTileCount.kt`, `SlippyMapTile.kt`, `OfflineTileBudget.kt`, `OfflineRegionStaleness.kt`, `DownloadPause.kt`,
+  `routedata/RegionRouteData.kt`, `mapdata/DropOffMap.kt`, `map/OfflineRegionReconciliation.kt`, and
+  `map/MapLibreOfflineRegionMetadata.kt` as `map/OfflineRegionMetadata.kt`. Packages kept.
+- `18866df70`: **the edits** (50 files). In `:shared`: `RegionRouteData.Stored.folder: String`; `routeSquareName` on
+  `kotlin.math.floor` and `Int.floorDiv`; `SlippyMapTile` public, with `internal expect fun slippyMapToRadians` (JVM actual
+  `Math.toRadians`, iOS actual `degrees * 0.017453292519943295`); staleness as `days * 86_400_000L`; `RegionMetadata`,
+  `RegionMetadataRead`, `readRegionMetadata`, `toRegionMetadata` public, `RegionMetadataKeys`, `PropertiesLoad`,
+  `expect fun loadRegionMetadataProperties` (JVM actual: `java.util.Properties.load`, the same call and the same
+  `IllegalArgumentException` catch as before; iOS actual: `PropertiesText.parse`), `PropertiesText` (parser and writer,
+  written from Java 21's specification), `encodeRegionMetadata` (the iPhone's writer); the reconciliation public, its two
+  delete helpers catching `expect open class IOException` (JVM: `actual typealias IOException = java.io.IOException`);
+  the interfaces `RegionRouteFolders`, `RegionDropOffMaps` and the object `NoRegionDropOffMaps` cut out of their `:app`
+  files into `shared/.../data/routedata/` and `.../data/dropoffmap/`. In `:app`: Android's writer `toBytes()` kept on
+  `java.util.Properties` in `map/MapLibreOfflineRegionMetadata.kt` (same body, keys from `RegionMetadataKeys`);
+  `regionListOrFailure` kept in `map/RegionListRead.kt`; `DropOffTileCopy` kept in `domain/mapdata/DropOffTileCopy.kt`;
+  `LocalRegionRouteFolders`/`LocalRegionDropOffMaps` stay where they were; the two conversions below; 42 test lines that
+  build a `Stored` now pass `File(...).path`; `app/compose-stability-shared.conf` +21 lines.
+- `5c9a367c6`: the golden file and new tests (12 files).
+
+**Where Android converts the folder (Q1), each place:** `data/routedata/RegionRouteStore.kt`, `status`: `folder.path` into
+`RegionRouteData.Stored`; `domain/routedata/FindRouteDataForPointUseCase.kt`, `routeDataForPoint`:
+`File(usable.second.folder)` into `RouteDataForPoint.Found`; `domain/routedata/FindRouteDataForPoints.kt`,
+`routeDataForPoints`: `File(routes.folder)` into `RouteDataForPoints.Found`. Nothing else reads `Stored.folder` (the compiler
+named no other site). Round trip: `RegionRouteFolderPathTest` (13 kinds of `File`, and `RegionRouteStore.folderFor` for four
+ids: `File(f.path) == f`, same `path`, same `absolutePath`), and the existing tests that compare a `Found`'s `File` with the
+`Stored` they built (`FindRouteDataForPointUseCaseTest`, the `routing/*OnBRouterTest` classes, which route on the folder).
+
+**The golden metadata (measured).** Today's encoder, transcribed call for call into a Java class
+(`fixtures/offline-metadata-golden/MetaGolden.java.txt`), run with `dalvikvm` on five emulator images on the rig (API 26,
+30, 33, 35 AOSP; API 37.2 Play image, ART module 372899999), and on Temurin 21.0.13; all in UTC; 136 inputs; 816 rows in
+`golden.tsv`. **Finding:** on every image the lines after the date comment are the JDK's lines **in another order**: API
+26, 30 and 33 write `region.lat, region.maxZoom, region.name, downloadedAtEpochMillis, region.lng, region.radiusKm,
+region.minZoom`; API 35 and 37.2 write `region.lng, region.minZoom, region.maxZoom, downloadedAtEpochMillis, region.name,
+region.radiusKm, region.lat`; the JDK sorts. Escapes and number texts are the same on all six for all 136 inputs.
+
+**Where the common tests run.** CI here runs no `:shared` test task (read, `.github/workflows/ci.yml`). Locally,
+`:shared:jvmTest`: 87 tests, 0 failed, of them 45 new (`OfflineTileEstimateCommonTest` 10, `OfflineRegionStalenessCommonTest`
+6, `DownloadPauseCommonTest` 4, `OfflineRegionMetadataCommonTest` 8, `OfflineRegionReconciliationCommonTest` 16,
+`SlippyMapTileRadiansTest` 1). Forager-iOS (read, `origin/app` b5e201b, `shared/build.gradle.kts:254`, `:291`) compiles
+Forager's fetched `shared/src/commonMain` and `shared/src/commonTest` at its pin and runs them as `jvmTest` and
+`iosSimulatorArm64Test` (its `shared.yml`). **It does not compile Forager's `src/jvmMain` or `src/iosMain`**; this piece's
+three `expect` declarations (and the earlier `localOneDecimal`, already on `pre-main`) need their `actual`s from there, so
+Forager-iOS's next pin must add those two source folders. Not this repository's change.
+
+## 13. Predictions for the checks (written before the head's CI run and before any plant ran)
+
+**E1 (head).** `testDebugUnitTest`: the base's 7,839 rows each present with the same outcome (7,815 pass, 24 skipped),
+plus 13 new, all pass: `OfflineRegionMetadataGoldenTest` 6, `PropertiesTextFuzzTest` 3, `RegionRouteFolderPathTest` 2,
+`OfflineRegionStalenessMillisTest` 2: 7,852. `testDebugUnitTestOlderSdks`: the same 24. No test renamed or removed.
+Measured locally: 1,979 tests of the affected packages, 0 failed.
+
+**`:app` bytecode (measured locally, debug classes, base ac0f1843c against `5c9a367c6`, clean compile).** 52 classes leave
+`:app` (the moved ones); 1 new (`map/RegionListReadKt`). 30 differ: the three conversion sites and the call of
+`regionListOrFailure` in its new facade (`MapLibreOfflineMapRepositoryKt$listOfflineRegionsSuspend$2$1`); the version string
+(`AppUserAgent`, `AvailabilitySettingsUiKt`); line tables only (`LocalRegionRouteFolders*`, `LocalRegionDropOffMaps*`,
+`RegionRouteStore$*`) and the source-file name (`DropOffTileCopy`); `MapLibreOfflineRegionMetadataKt`: `toBytes`'s code
+identical, the seven private key fields gone (now inlined constants); and seven Compose classes holding or taking an
+`OfflineRegionSummary` (`TimedRecord$OfflineRegionRecord`, `AvailabilityOfflineRegionDeletes`, `OfflineRegionsListKt`,
+`OfflineRegionDeleteButtonKt`, `RecordDetailsContentKt`, `RecordDetailsSheetKt`, `RecordsLogbookListKt`), where its
+stability, read at run time in the base (`OfflineRegionSummary.$stable` = `RegionDropOffMap.$stable`, no initialiser, so 0),
+is now known stable at compile time from the configuration file. The same values at run time, as the leaves piece
+recorded for `Region` and `LatLng` (inferred from the base's run-time value; no composable checked one by one). One
+**stale incremental compile** was caught on the way: the first comparison showed these classes reading `$stable = 8`; a
+clean `compileDebugKotlin` gave the result above.
+
+**E3.** In the debug APK the 52 classes are found only in the dex holding `:shared`'s classes, beside `GeoDistance`; new
+there: `PropertiesText`, `PropertiesLoad$*`, `RegionMetadataKeys`, `OfflineRegionMetadataKt`,
+`OfflineRegionMetadata_jvmKt`, `SlippyMapTile_jvmKt`; `RegionListReadKt` in an `:app` dex. Verifiers (measured locally):
+"Verified: credits/software.json covers all 194 modules ...", "Verified: no test-only class or manifest entry in
+app-debug.apk"; `:shared:compileCommonMainKotlinMetadata` and `:app:assembleDebugAndroidTest` green.
+
+**E2, plants, on `shared-offline-maps-revert` (one commit on the head, never to merge):**
+- **P1, the estimate off by one zoom:** `estimateOfflineTileCount`'s loop starts at `ceil(minZoom).toInt() + 1`. Figures
+  predicted with an independent Python estimator (same box, same grid; it reproduces every base literal below), planted:
+  - `EstimateOfflineTileCountTest`: "the served-ceiling estimate matches ..." (224 becomes 222), "a single zoom level covering
+    the whole world is exactly one tile" (1 becomes 0). The 71-tile ballpark (74 becomes 73), the two monotone cases and the
+    antimeridian and pole cases stay green.
+  - `OfflineMapRadiusBudgetGuardTest`: the three counting cases (5246 becomes 5237, 5718 becomes 5709, 6075 becomes 6066); the
+    search-radius case stays green.
+  - `OfflineTileBudgetTest`: "a downloaded area counts by its estimate ..." (1795 becomes 1791), "the used side is the sum ..."
+    (6915 becomes 6905); the not-downloaded case stays green.
+  - `OfflineTileBudgetDropOffMapTest`: both (1795 becomes 1791; 3590 becomes 3582).
+  - `AvailabilityViewModelOfflineMapsTest`: "after one 24 km v3 area the next download is gated on its estimate ..." (the
+    message reads 5114 and 886 for 5120 and 880).
+  - `OfflineMapsPanelTextTest`: "the budget line and the picker's warning count a v3 area by its estimate" (5114).
+  - `JournalPendingDeleteTest`: "swiping a region row hides it, warns of its references, and runs no tile delete yet" (476).
+  - `RecordDetailsSheetTest`: the four that call `assertRegionContent` ("an offline region row in All opens its details
+    sheet ...", "an offline region row in the Offline maps chip opens ...", "short window - each row type in All ...",
+    "short window - each row type in its own chip ...") (1766 becomes 1762).
+  - `TrailMapDetailCapGuardTest` stays green (the highest latitude stays 53.40; worst covers 36 and 30 as in the base).
+  - Locally in `:shared:jvmTest`, `OfflineTileEstimateCommonTest`: six (served 144 becomes 140, whole world, antimeridian 480
+    becomes 476, pole 4550 becomes 4402, the two budget cases 960 becomes 956 and 3259 becomes 3251).
+- **P2, reconciliation deleting a download in progress:** the `inFlightIds` line removed from `incompleteRegionDecision`.
+  Red: `OfflineRegionReconciliationTest` "a download still running in this process is not deleted" (`[10]` deleted). The
+  routes and drop-off orphan cases stay green (the clean-up still keeps `inFlightIds`). Locally:
+  `OfflineRegionReconciliationCommonTest.aDownloadStillRunningInThisProcessIsNotDeleted`.
+- **P3, the metadata reader dropping a key:** `readRegionMetadata` no longer reads `downloadedAtEpochMillis` (it reads 0).
+  Red: `MapLibreOfflineRegionMetadataTest` "round-trips every field through bytes", "bytes missing one field read as no
+  region, not a crash", "a missing field is named in the reason", "good bytes read as the metadata";
+  `OfflineRegionMetadataGoldenTest` "every blob a phone or this JDK wrote reads back as its inputs", "the iPhone's writer is
+  what this JDK stores ..."; `OfflineRegionReconciliationTest` "an incomplete region whose metadata records a completion time
+  is not deleted" (`[4]` deleted). Locally: `OfflineRegionMetadataCommonTest` four (round trip, missing field named, good
+  bytes, every phone blob) and `OfflineRegionReconciliationCommonTest` one (the completion-time case).
+- **Total in CI:** exactly these 24 red in `testDebugUnitTest` and the same 24 in Street; none in
+  `testDebugUnitTestOlderSdks`; no `e:` line.
