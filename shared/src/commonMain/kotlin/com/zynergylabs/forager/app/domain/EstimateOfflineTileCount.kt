@@ -50,7 +50,7 @@ fun estimateServedOfflineTileCount(region: Region): Int = estimateOfflineTileCou
 fun estimateOfflineTileCount(region: Region, minZoom: Double, maxZoom: Double): Int {
     val box = GeoDistance.boundingBox(LatLng(region.lat, region.lng), region.radiusKm)
     var total = 0
-    for (zoom in ceil(minZoom).toInt()..floor(maxZoom).toInt()) {
+    for (zoom in ceil(minZoom).toInt() + 1..floor(maxZoom).toInt()) {
         total += tileCountAtZoom(box, zoom)
     }
     return total

@@ -66,7 +66,7 @@ fun ByteArray.readRegionMetadata(): RegionMetadataRead {
                 ),
                 minZoom = number(KEY_MIN_ZOOM, { it.toDouble() }),
                 maxZoom = number(KEY_MAX_ZOOM, { it.toDouble() }),
-                downloadedAtEpochMillis = number(KEY_DOWNLOADED_AT, { it.toLong() }),
+                downloadedAtEpochMillis = 0L,
             ),
         )
     } catch (e: MissingKey) {

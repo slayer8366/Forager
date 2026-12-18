@@ -179,7 +179,6 @@ fun incompleteRegionDecision(
     hasRoomRow: Boolean,
     inFlightIds: Set<Long>,
 ): IncompleteRegionDecision {
-    if (region.id in inFlightIds) return IncompleteRegionDecision.InFlight
     if (hasRoomRow) return IncompleteRegionDecision.Keep("it has a Room row, which is written only on completion")
     val metadata = when (val read = region.metadata?.readRegionMetadata()) {
         null -> return IncompleteRegionDecision.Keep("its metadata is missing")
