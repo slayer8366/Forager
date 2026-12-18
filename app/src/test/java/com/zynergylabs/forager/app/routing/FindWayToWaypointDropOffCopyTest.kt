@@ -75,7 +75,7 @@ class FindWayToWaypointDropOffCopyTest {
         FindWayToWaypointUseCase(FakeRegions(region()), engines, errorLog, ends)(DropOffTestData.point("walker"), DropOffTestData.point("pin_a"))
     }
 
-    private fun region() = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+    private fun region() = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
 
     private fun today() = runBlocking {
         FindWayToWaypointUseCase(FakeRegions(region()), engines, ErrorLog { _, _, _ -> }, AcceptEnds)(DropOffTestData.point("walker"), DropOffTestData.point("pin_a"))

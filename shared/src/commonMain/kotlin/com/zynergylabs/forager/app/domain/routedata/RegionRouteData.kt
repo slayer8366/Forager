@@ -4,7 +4,7 @@ import com.zynergylabs.forager.app.domain.GeoDistance
 import com.zynergylabs.forager.app.domain.model.GeoBoundingBox
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Region
-import java.io.File
+import kotlin.math.floor
 
 /**
  * What an offline region holds of its trail route data (dispatch 2026-10-23-03, trail navigation step 3): the
@@ -43,8 +43,14 @@ sealed interface RegionRouteData {
         /** The OpenStreetMap data's own timestamp, as the Worker gave it. */
         val osmTimestamp: String,
         override val sizeBytes: Long,
-        /** A folder of BRouter `.rd5` files under BRouter's own names, what [com.zynergylabs.forager.app.domain.routing.TrailRouter.route] takes. */
-        val folder: File,
+        /**
+         * The path (`File.path`) of a folder of BRouter `.rd5` files under BRouter's own names, what
+         * `com.zynergylabs.forager.app.domain.routing.TrailRouter.route` takes. A path string, not a `java.io.File`, since
+         * this type moved to `:shared` (dispatch 2026-12-18-01; the planner's ruling on Q1): Android converts at its edges,
+         * `folder.path` where `RegionRouteStore` builds it and `File(folder)` where a route is asked for, and `File(f.path)`
+         * is `f` (`RegionRouteFolderPathTest`).
+         */
+        val folder: String,
         /** BRouter square names without `.rd5` (`W130_N45`), as the Worker's `missing` list gives them; empty when whole. */
         val missingSquares: List<String> = emptyList(),
     ) : RegionRouteData
@@ -181,8 +187,10 @@ fun routeAreaFor(region: Region): GeoBoundingBox = GeoDistance.boundingBox(LatLn
  * square's south-west corner, floored to a multiple of five (the Worker's `squareName`, PR #381 `routing/area.ts`).
  */
 fun routeSquareName(point: LatLng): String {
-    val lon = Math.floorDiv(Math.floor(point.lng).toInt(), 5) * 5
-    val lat = Math.floorDiv(Math.floor(point.lat).toInt(), 5) * 5
+    // `Math.floorDiv(Math.floor(x).toInt(), 5)` before this moved to `:shared`: `kotlin.math.floor` is `Math.floor` on the
+    // JVM, and `Int.floorDiv` is the same exact integer floor division.
+    val lon = floor(point.lng).toInt().floorDiv(5) * 5
+    val lat = floor(point.lat).toInt().floorDiv(5) * 5
     return "${if (lon < 0) "W${-lon}" else "E$lon"}_${if (lat < 0) "S${-lat}" else "N$lat"}"
 }
 

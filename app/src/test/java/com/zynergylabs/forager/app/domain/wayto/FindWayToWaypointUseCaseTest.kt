@@ -100,7 +100,7 @@ class FindWayToWaypointUseCaseTest {
     @Test
     fun `ends in different regions get the straight line, and no engine is built or run`() {
         val here = Ground.region(id = 1, radiusKm = 1)
-        val there = Ground.region(id = 2, centre = at(30_000.0, 0.0), radiusKm = 1, routeData = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2")))
+        val there = Ground.region(id = 2, centre = at(30_000.0, 0.0), radiusKm = 1, routeData = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2").path))
 
         assertEquals(straight(WayToWaypointNote.WAYPOINT_IN_ANOTHER_AREA), find(at(0.0, 40.0), at(30_000.0, 40.0), here, there))
         assertEquals(0, engines.asked)
@@ -136,14 +136,14 @@ class FindWayToWaypointUseCaseTest {
     @Test
     fun `the newest region holding both ends is routed on, never a newer one holding only one`() {
         val holdsBoth = Ground.region(id = 1, createdAt = 1_000L)
-        val holdsWalkerOnly = Ground.region(id = 2, centre = at(-1_000.0, 0.0), radiusKm = 1, createdAt = 5_000L, routeData = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2")))
+        val holdsWalkerOnly = Ground.region(id = 2, centre = at(-1_000.0, 0.0), radiusKm = 1, createdAt = 5_000L, routeData = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2").path))
         val walker = at(-500.0, 40.0)
         val waypoint = at(1_500.0, -60.0)
 
         assertEquals(1L, way(find(walker, waypoint, holdsBoth, holdsWalkerOnly)).regionId)
         assertEquals(Ground.FOLDER, router.asked.single().third)
 
-        val newerHoldsBoth = Ground.region(id = 3, createdAt = 9_000L, routeData = RegionRouteData.Stored("run-3", "t", 10L, File("/routes/3")))
+        val newerHoldsBoth = Ground.region(id = 3, createdAt = 9_000L, routeData = RegionRouteData.Stored("run-3", "t", 10L, File("/routes/3").path))
         assertEquals(3L, way(find(walker, waypoint, holdsBoth, holdsWalkerOnly, newerHoldsBoth)).regionId)
         assertEquals(File("/routes/3"), router.asked.last().third)
     }
@@ -161,7 +161,7 @@ class FindWayToWaypointUseCaseTest {
         assertEquals(straight(WayToWaypointNote.ROUTES_UNREADABLE), with(RegionRouteData.Damaged("gone")))
         assertEquals(straight(WayToWaypointNote.NO_TRAIL_ROUTES), with(RegionRouteData.NoneHere))
         // Ground's base lies in W125_N45.
-        assertEquals(straight(WayToWaypointNote.NO_TRAIL_ROUTES), with(RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER, missingSquares = listOf("W125_N45"))))
+        assertEquals(straight(WayToWaypointNote.NO_TRAIL_ROUTES), with(RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER.path, missingSquares = listOf("W125_N45"))))
         assertEquals(straight(WayToWaypointNote.NO_TRAIL_ROUTES), find(walker, waypoint))
         assertEquals(0, engines.asked)
         assertEquals("each fallback logged once: $logs", 8, logs.size)

@@ -26,7 +26,7 @@ class OfflineRegionReconciliationRoutesTest {
         override suspend fun deleteById(id: Long) { rows.remove(id) }
     }
 
-    private val stored = RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 2_500L, File("/routes/1"))
+    private val stored = RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 2_500L, File("/routes/1").path)
 
     @Test
     fun `a region's shown size is its tiles plus its stored routes, and it carries their state`() {

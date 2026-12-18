@@ -50,7 +50,7 @@ class FindWayToWaypointOnBRouterTest {
 
     // 20 km round the trail start: the fixture's ways and NO_TRAIL_NEAR, about 14 km north, all inside its rectangle.
     private fun find(from: LatLng, waypoint: LatLng, radiusKm: Int = 20) = runBlocking {
-        val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = radiusKm, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+        val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = radiusKm, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         FindWayToWaypointUseCase(FakeRegions(region), engines, errorLog, AcceptEnds)(from, waypoint)
     }
 

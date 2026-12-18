@@ -1,8 +1,7 @@
 package com.zynergylabs.forager.app.map
 
+import com.zynergylabs.forager.app.domain.JavaNumberText
 import com.zynergylabs.forager.app.domain.model.Region
-import java.io.ByteArrayOutputStream
-import java.util.Properties
 
 /**
  * What [MapLibreOfflineMapRepository] stashes in an `OfflineRegion`'s opaque metadata bytes.
@@ -18,7 +17,7 @@ import java.util.Properties
  * still has the region — see [com.zynergylabs.forager.app.data.local.OfflineRegionEntity]'s doc comment for why
  * the blob and the Room table both carry this, not just one.
  */
-internal data class RegionMetadata(
+data class RegionMetadata(
     val name: String,
     val region: Region,
     val minZoom: Double,
@@ -26,26 +25,11 @@ internal data class RegionMetadata(
     val downloadedAtEpochMillis: Long,
 )
 
-internal fun RegionMetadata.toBytes(): ByteArray {
-    val properties = Properties().apply {
-        setProperty(KEY_NAME, name)
-        setProperty(KEY_LAT, region.lat.toString())
-        setProperty(KEY_LNG, region.lng.toString())
-        setProperty(KEY_RADIUS_KM, region.radiusKm.toString())
-        setProperty(KEY_MIN_ZOOM, minZoom.toString())
-        setProperty(KEY_MAX_ZOOM, maxZoom.toString())
-        setProperty(KEY_DOWNLOADED_AT, downloadedAtEpochMillis.toString())
-    }
-    val out = ByteArrayOutputStream()
-    properties.store(out, null)
-    return out.toByteArray()
-}
-
 /** `null` for anything unparseable — a foreign or corrupt metadata blob reads as "no region", never a crash or a guessed value. [readRegionMetadata] says why. */
-internal fun ByteArray.toRegionMetadata(): RegionMetadata? = (readRegionMetadata() as? RegionMetadataRead.Parsed)?.metadata
+fun ByteArray.toRegionMetadata(): RegionMetadata? = (readRegionMetadata() as? RegionMetadataRead.Parsed)?.metadata
 
 /** What reading a region's metadata blob found: the metadata, or why it could not be read (dispatch 2026-09-28-658, M1). */
-internal sealed interface RegionMetadataRead {
+sealed interface RegionMetadataRead {
     data class Parsed(val metadata: RegionMetadata) : RegionMetadataRead
 
     /** [reason] is for the log: which key was missing or which value would not parse. */
@@ -57,13 +41,12 @@ internal sealed interface RegionMetadataRead {
  * number, or bytes that are not a properties file come back as [RegionMetadataRead.Unreadable]
  * naming what was wrong, so a caller that logs can say why a region was not rebuilt.
  */
-internal fun ByteArray.readRegionMetadata(): RegionMetadataRead {
-    val properties = try {
-        Properties().apply { load(inputStream()) }
-    } catch (e: IllegalArgumentException) {
-        return RegionMetadataRead.Unreadable("not a properties file (${e.message})")
+fun ByteArray.readRegionMetadata(): RegionMetadataRead {
+    val properties = when (val load = loadRegionMetadataProperties(this)) {
+        is PropertiesLoad.Loaded -> load.entries
+        is PropertiesLoad.Malformed -> return RegionMetadataRead.Unreadable("not a properties file (${load.message})")
     }
-    fun text(key: String): String = properties.getProperty(key) ?: throw MissingKey(key)
+    fun text(key: String): String = properties[key] ?: throw MissingKey(key)
     fun <T> number(key: String, parse: (String) -> T): T {
         val raw = text(key)
         return try {
@@ -99,10 +82,62 @@ private class MissingKey(val key: String) : Exception()
 
 private class BadValue(val key: String, val raw: String) : Exception()
 
-private const val KEY_NAME = "region.name"
-private const val KEY_LAT = "region.lat"
-private const val KEY_LNG = "region.lng"
-private const val KEY_RADIUS_KM = "region.radiusKm"
-private const val KEY_MIN_ZOOM = "region.minZoom"
-private const val KEY_MAX_ZOOM = "region.maxZoom"
-private const val KEY_DOWNLOADED_AT = "downloadedAtEpochMillis"
+/**
+ * The seven keys, shared by the reader here, Android's writer (`toBytes`, `:app`'s `map/MapLibreOfflineRegionMetadata.kt`)
+ * and the iPhone's ([encodeRegionMetadata]). Unchanged from the private constants they were in `:app`.
+ */
+object RegionMetadataKeys {
+    const val NAME = "region.name"
+    const val LAT = "region.lat"
+    const val LNG = "region.lng"
+    const val RADIUS_KM = "region.radiusKm"
+    const val MIN_ZOOM = "region.minZoom"
+    const val MAX_ZOOM = "region.maxZoom"
+    const val DOWNLOADED_AT = "downloadedAtEpochMillis"
+}
+
+private const val KEY_NAME = RegionMetadataKeys.NAME
+private const val KEY_LAT = RegionMetadataKeys.LAT
+private const val KEY_LNG = RegionMetadataKeys.LNG
+private const val KEY_RADIUS_KM = RegionMetadataKeys.RADIUS_KM
+private const val KEY_MIN_ZOOM = RegionMetadataKeys.MIN_ZOOM
+private const val KEY_MAX_ZOOM = RegionMetadataKeys.MAX_ZOOM
+private const val KEY_DOWNLOADED_AT = RegionMetadataKeys.DOWNLOADED_AT
+
+/**
+ * What loading a metadata blob as a properties file gave: its entries, or the loader's refusal (only a malformed `\uXXXX`
+ * escape is refused; anything else loads, and a missing key is the reader's to name).
+ */
+sealed interface PropertiesLoad {
+    data class Loaded(val entries: Map<String, String>) : PropertiesLoad
+
+    data class Malformed(val message: String?) : PropertiesLoad
+}
+
+/**
+ * Loads [bytes] as `java.util.Properties.load(InputStream)` does. On the JVM (Android) it **is** that call, exactly as the
+ * reader made it in `:app` before it moved here (dispatch 2026-12-18-01), so what Android reads cannot change by
+ * construction; on iOS it is [PropertiesText.parse], written from the same specification and checked against
+ * `java.util.Properties` on every byte string in the golden files (phones' and the JVM's) and a fuzz set
+ * (`OfflineRegionMetadataGoldenTest`, `PropertiesTextFuzzTest` in `:app`).
+ */
+expect fun loadRegionMetadataProperties(bytes: ByteArray): PropertiesLoad
+
+/**
+ * The iPhone's writer: the same seven keys and the same text `java.util.Properties.store` gives on Java 18 and later (keys
+ * sorted, `\uXXXX` for anything outside printable ASCII, `\n` line ends), without `store`'s first line, a date comment the
+ * reader skips. Numbers as Java prints them ([JavaNumberText]). Android does not use it: it writes with
+ * `java.util.Properties`, unchanged (`toBytes` in `:app`). An iPhone pack never reaches an Android phone (MapLibre's store is
+ * excluded from every backup), so this is for one format on both phones, not a contract.
+ */
+fun RegionMetadata.encodeRegionMetadata(): ByteArray = PropertiesText.store(
+    mapOf(
+        KEY_NAME to name,
+        KEY_LAT to JavaNumberText.ofDouble(region.lat),
+        KEY_LNG to JavaNumberText.ofDouble(region.lng),
+        KEY_RADIUS_KM to region.radiusKm.toString(),
+        KEY_MIN_ZOOM to JavaNumberText.ofDouble(minZoom),
+        KEY_MAX_ZOOM to JavaNumberText.ofDouble(maxZoom),
+        KEY_DOWNLOADED_AT to downloadedAtEpochMillis.toString(),
+    ),
+)

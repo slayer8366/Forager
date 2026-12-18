@@ -27,7 +27,7 @@ class OfflineRegionReconciliationDropOffMapTest {
         override suspend fun deleteById(id: Long) { rows.remove(id) }
     }
 
-    private val routesOf1 = RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 2_500L, File("/routes/1"))
+    private val routesOf1 = RegionRouteData.Stored("usca-20261021T111429Z", "2026-10-21T00:00:00Z", 2_500L, File("/routes/1").path)
     private val copyOf1 = RegionDropOffMap(tiles = 598, emptyTiles = 2, sizeBytes = 40_000L, whole = true)
 
     @Test

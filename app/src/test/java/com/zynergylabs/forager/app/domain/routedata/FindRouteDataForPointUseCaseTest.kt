@@ -24,7 +24,7 @@ class FindRouteDataForPointUseCaseTest {
     private fun region(id: Long, routeData: RegionRouteData, createdAt: Long = 1_000L, centre: LatLng = CENTRE, radiusKm: Int = 10) =
         OfflineRegionSummary(id, "R$id", Region(centre.lat, centre.lng, radiusKm), 10.0, 15.0, 100, 1_000L, createdAt, routeData = routeData)
 
-    private fun stored(id: Long) = RegionRouteData.Stored("run-$id", "t", 10L, File("/routes/$id"))
+    private fun stored(id: Long) = RegionRouteData.Stored("run-$id", "t", 10L, File("/routes/$id").path)
 
     @Test
     fun `a point inside a region with stored routes finds that region's folder`() {
@@ -41,7 +41,7 @@ class FindRouteDataForPointUseCaseTest {
 
     @Test
     fun `a point whose square the build lacked is not found there, and says which square`() {
-        val partial = RegionRouteData.Stored("run-1", "t", 10L, File("/routes/1"), missingSquares = listOf("W120_N45"))
+        val partial = RegionRouteData.Stored("run-1", "t", 10L, File("/routes/1").path, missingSquares = listOf("W120_N45"))
 
         // CENTRE (45.0, -120.0) lies in W120_N45, the square from 120 W to 115 W.
         assertEquals(RouteDataForPoint.SquareMissing(1, "W120_N45"), find(CENTRE, region(1, partial)))

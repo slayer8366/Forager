@@ -66,7 +66,7 @@ class FindWayToWaypointDropOffTest {
         FindWayToWaypointUseCase(FakeRegions(region()), engines, errorLog, ends)(DropOffTestData.point("walker"), DropOffTestData.point(pin))
     }
 
-    private fun region() = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data))
+    private fun region() = Ground.region(id = 7, centre = DropOffTestData.point("pin_a"), radiusKm = 2, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
 
     /** Today's way, with no ends step at all: the engine's own ends and ungated legs. A1's "exactly as it does today". */
     private fun today(pin: String) = runBlocking {

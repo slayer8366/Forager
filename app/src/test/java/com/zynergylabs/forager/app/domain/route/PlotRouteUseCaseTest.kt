@@ -164,7 +164,7 @@ class PlotRouteUseCaseTest {
         assertStraight(StraightReason.ROUTES_UNREADABLE, with(RegionRouteData.Damaged("gone")))
         assertStraight(StraightReason.NO_TRAIL_ROUTES, with(RegionRouteData.NoneHere))
         // Ground's base lies in W125_N45.
-        assertStraight(StraightReason.NO_TRAIL_ROUTES, with(RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER, missingSquares = listOf("W125_N45"))))
+        assertStraight(StraightReason.NO_TRAIL_ROUTES, with(RegionRouteData.Stored("run-1", "t", 10L, Ground.FOLDER.path, missingSquares = listOf("W125_N45"))))
         assertEquals(0, engines.asked)
     }
 
@@ -233,7 +233,7 @@ class PlotRouteUseCaseTest {
     @Test
     fun `the routes of a newer region holding only one stop are never used`() {
         val holdsBoth = Ground.region(id = 1, createdAt = 1_000L)
-        val holdsOne = Ground.region(id = 2, centre = at(-1_000.0, 0.0), radiusKm = 1, createdAt = 5_000L, routeData = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2")))
+        val holdsOne = Ground.region(id = 2, centre = at(-1_000.0, 0.0), radiusKm = 1, createdAt = 5_000L, routeData = RegionRouteData.Stored("run-2", "t", 10L, File("/routes/2").path))
 
         leg(at(-500.0, 40.0), at(1_500.0, -60.0), CountingRegions(holdsBoth, holdsOne))
 
