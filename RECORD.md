@@ -38648,3 +38648,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **CI:** 50248471709 green at 4eed6e4a4; PR #541's eight checks pass. Plants on `shared-offline-maps-revert`: 27 reds where 26 were predicted (one test counted once, its cause predicted), nothing else red; the F2 plant's red shows only on iOS.
 **Merged:** 970abaac5; `shared` tree 68101ee7e30e2d08888cb0b14f0fd27d07d89244. **For Forager-iOS:** pin at 970abaac5; the iPhone build must also compile `shared/src/iosMain` (and the JVM tests `jvmMain`), which hold the new expect/actual.
 **Notes:** Written by the port's planner by hand. Next free ID -2329.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2329
+**Timestamp:** 2026-12-21T10:01:13Z
+**Continues:** 2026-09-28-2328
+**Title:** The tile budget is never passed: a download is refused when the regions list can't be read, when one is running, and with every stored region counted
+**Source:** found on the iPhone (Forager-iOS RECORD -403 and after: a picker whose list read never finished showed no spent budget). The owner, 2026-12-21, verbatim: **"Option 1. Apply the same to Android. It should never be passed by any means."** (Option 1: "Refuse the download (Recommended)": "Log and show Android's message, and refuse Download whenever the list can't be read at that moment. Stricter than Android; the budget can never be passed on a failed read."; rejected: "Exactly as Android", "Refuse only if never read".) On what the budget counts: **"Keep the estimate (Recommended)"** (rejected: "Count what's really stored", "Show me numbers first"); -1703 and -1678 stand. On the drop-off copy: **"There is no more drop off copy. That was removed"**; the planner found `data/dropoffmap/` still in `pre-main` (970abaac5), not yet read for whether it runs; the coder's pre-build report says, and it goes back to the owner.
+**What will change:** both download entries go through one gate: refused while a download runs (no new words, the planner's call); the list read at that moment, and the download refused with the existing read-failure words if it can't be read; regions kept on disk but not listed are counted (over-counting accepted, the planner's call). The rule as a common function in `:shared` if it can be, for the iPhone to pin.
+**Where it stops:** what the budget counts; the words shown today; the drop-off copy; any retry loop.
+**Finished when:** merged into `pre-main` on the owner's word with CI green and the planted controls red as predicted. **Abandoned if:** the gate cannot be built without changing Android's stored bytes; that goes to the owner.
+**Dispatch:** prompts/preserved/2026-12-21-01-tile-budget-never-passed.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2330.
