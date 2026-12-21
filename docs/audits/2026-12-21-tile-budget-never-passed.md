@@ -245,3 +245,50 @@ existing test breaks (from reading the 20 files' download calls, not run); that 
 **Could not determine:** what the owner's "We stopped the zoom 15 capturing" refers to. **Premises that were wrong:** "There
 is no more drop off copy. That was removed": at pre-main it is wired and live (section 3). **Decided beyond scope:** none
 built; proposed beyond the dispatch's list: the labels (4.5) and the log line for a refused second download.
+
+## Parked 2026-12-21
+
+The owner, 2026-12-21, verbatim: **"Well port everything as it is, and the fixes will have to go in later during a proper
+investigation. I may have reversed my decision, the repo is full of them. So move on"**. The gate is parked here as the
+starting point for that investigation. Nothing is pushed; no PR. The search for where zoom 15 was stopped was cancelled by
+the planner (its result so far: no decision found in the records, docs, branches, PRs or notes this session could read).
+
+**What is built** on `tile-budget-never-passed`, local only, and compiling (measured: `:shared:compileCommonMainKotlinMetadata`,
+`:shared:jvmTest` 101 of 101, and `:app` tests `AvailabilityViewModelOfflineMapsTest`, `OfflineMapsPanelText*` and
+`OfflineRegionReconciliation*`, 75 tests, all green, no `e:` line, at `7babeeab4`):
+- `1bdb25d08`, `80d736eec`: stubs. `:shared`: `OfflineBudgetRead`, `remainingOfflineTileBudget`, `OfflineDownloadDecision`,
+  `decideOfflineDownload`, `reconcileOfflineRegionsForBudget`, `OfflineMapRepository.readForBudget` (abstract);
+  `MapLibreOfflineMapRepository.readStore()`; 47 test fakes answer `readForBudget` through `listedOnlyBudgetRead()`;
+  `AvailabilityUiState.offlineKeptUnlistedTiles`.
+- `a71167ea5`: tests first, red locally on their own assertions (11 in `:app`, 6 common), named in section 5.
+- `7babeeab4`: the change. `ui/availability/AvailabilityOfflineDownloadGate.kt` in front of Download Maps and Download again;
+  `AvailabilityOfflineMaps.readAndStore()` (every read keeps the kept tiles); both budget labels subtract them.
+
+**What is not done:** the full `:app` suite (E1), E2 plants on a `-revert` branch (gate reads the held list; running check
+removed; unreadable read allowed through; kept regions uncounted; labels not subtracting them), E3, verifiers, `$stable`,
+the androidTest compile, the iOS klib compile, CI, push, a new `HEAD:shared` for the iPhone, and this report's as-built and
+evidence sections.
+
+**Findings for the investigation** (read at 970abaac5; section 3):
+- **F-A, zoom 15 is still captured.** Every offline download asks for zooms 10 to 15
+  (`app/.../map/MapLibreOfflineMapRepository.kt:147-154`; `MAX_ZOOM = 15.0`, `SERVED_MAX_ZOOM = 15.0` in
+  `shared/.../domain/OfflineMapRepository.kt`), and the Worker serves and advertises zoom 15 for the Trail Map archive
+  (`server/pmtiles-worker/src/index.ts:151-156`, `:596-601`).
+- **F-B, the drop-off copy is live.** Built and wired with no flag (`app/.../AppContainer.kt:352-360`); passes at every
+  download and Download again (`AvailabilityOfflineRoutes.kt:106-112`, via `AvailabilityViewModel.kt:286`), at opening
+  Offline maps with signal (`AvailabilityViewModelOfflineMaps.kt:62-72`), on signal return (`:80-85`) and Try again
+  (`:107-110`), up to 4,000 zoom-15 tiles an area (`data/dropoffmap/DropOffMapLimits.kt:29`); served to the way-to
+  (`domain/mapdata/LayeredOfflineBasemap.kt:28-40`, `AppContainer.kt:540`); counted in each area's size
+  (`shared/.../map/OfflineRegionReconciliation.kt:114`), not in the budget.
+
+**Ways past the budget at 970abaac5** (section 2; what the parked gate closes):
+- (a) a failed or stale list read: the check uses the list last held (`AvailabilityViewModelOfflineMaps.kt:40-50`,
+  `:130-162`);
+- (b) a second download while one runs: "Download again" has no running check (`OfflineRegionsList.kt:249-250`), and the
+  window between a download's success and its reload (`AvailabilityOfflineMaps.kt:243-253`);
+- (c) a committed delete that then fails (`AvailabilityOfflineRegionDeletes.kt:94-124`);
+- (d) regions kept on disk but not listed (`shared/.../map/OfflineRegionReconciliation.kt:71`, `:82`, `:86`).
+
+**The planner's three calls** (2026-12-21), built as given: `readForBudget` is abstract (47 fakes edited, through one test
+helper); a failed read at Download shows "Couldn't read offline regions." on the red status line as well as the list's
+message; both budget labels subtract the kept regions, with the same words.
