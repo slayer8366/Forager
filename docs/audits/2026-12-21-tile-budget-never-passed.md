@@ -248,6 +248,8 @@ built; proposed beyond the dispatch's list: the labels (4.5) and the log line fo
 
 ## Parked 2026-12-21
 
+Resumed 2026-12-21 on the owner's 'Fix the gate and nothing else.'
+
 The owner, 2026-12-21, verbatim: **"Well port everything as it is, and the fixes will have to go in later during a proper
 investigation. I may have reversed my decision, the repo is full of them. So move on"**. The gate is parked here as the
 starting point for that investigation. Nothing is pushed; no PR. The search for where zoom 15 was stopped was cancelled by
