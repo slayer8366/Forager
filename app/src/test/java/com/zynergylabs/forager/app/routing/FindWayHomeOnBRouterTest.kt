@@ -4,6 +4,7 @@ import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.GeoDistance
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Region
 import com.zynergylabs.forager.app.domain.model.Track
@@ -54,6 +55,7 @@ class FindWayHomeOnBRouterTest {
     private fun track(points: List<LatLng>) = Track("t", null, 0L, null, points.mapIndexed { i, p -> TrackPoint(p.lat, p.lng, null, 5f, i * 1_000L) })
 
     private val regions = object : OfflineMapRepository {
+        override suspend fun readForBudget() = listedOnlyBudgetRead()
         override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> = error("not used")
         override suspend fun deleteRegion(id: Long): Result<Unit> = error("not used")
         override suspend fun listRegions(): Result<List<OfflineRegionSummary>> = Result.success(

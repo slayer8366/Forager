@@ -33,6 +33,7 @@ import com.zynergylabs.forager.app.domain.SearchTaxaUseCase
 import com.zynergylabs.forager.app.domain.TaxonSearchRepository
 import com.zynergylabs.forager.app.domain.TripPlanningWeatherProvider
 import com.zynergylabs.forager.app.domain.WeatherProvider
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.AppThemeMode
 import com.zynergylabs.forager.app.domain.model.ConditionsSummary
 import com.zynergylabs.forager.app.domain.model.DailyWeather
@@ -155,6 +156,7 @@ private val WHOLE = RegionDropOffMap(tiles = 6, emptyTiles = 0, sizeBytes = 60_0
  * as the real copy's folder does once nothing is wanted.
  */
 private class DropOffRepository(regions: List<OfflineRegionSummary>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     var regions = regions
     val passes = mutableListOf<Long>()
     val routeFetches = mutableListOf<Long>()

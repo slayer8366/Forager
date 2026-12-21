@@ -242,6 +242,12 @@ data class AvailabilityUiState(
      */
     val offlineRegionsErrorMessage: String? = null,
     /**
+     * The tiles of the regions the offline store keeps on disk without listing them, from the last good read (dispatch
+     * 2026-12-21-01, way (d)). The picker's two budget figures subtract them as the download's gate does
+     * (`remainingOfflineTileBudget`), so the picker never says an area fits that the gate refuses.
+     */
+    val offlineKeptUnlistedTiles: Long = 0L,
+    /**
      * The staleness badge threshold, in days, restored from
      * [com.zynergylabs.forager.app.domain.MapPreferencesRepository.getStaleThresholdDays] — see
      * [DEFAULT_STALE_THRESHOLD_DAYS] until that load completes.

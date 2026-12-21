@@ -287,6 +287,9 @@ class AvailabilityViewModel(
         trailMapDetail = trailMapDetail,
     )
 
+    /** The tile budget's gate in front of both downloads (dispatch 2026-12-21-01): see the class. */
+    internal val downloadGate = AvailabilityOfflineDownloadGate({ _uiState.value }, { transform -> _uiState.update(transform) }, { viewModelScope }, { offlineMaps.readAndStore() }, errorLog)
+
     internal val offlineRoutes: AvailabilityOfflineRoutes = AvailabilityOfflineRoutes(
         updateState = { transform -> _uiState.update(transform) },
         currentState = { _uiState.value },

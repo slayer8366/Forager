@@ -33,6 +33,7 @@ import com.zynergylabs.forager.app.domain.SearchTaxaUseCase
 import com.zynergylabs.forager.app.domain.TaxonSearchRepository
 import com.zynergylabs.forager.app.domain.TripPlanningWeatherProvider
 import com.zynergylabs.forager.app.domain.WeatherProvider
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.AppThemeMode
 import com.zynergylabs.forager.app.domain.model.ConditionsSummary
 import com.zynergylabs.forager.app.domain.model.DailyWeather
@@ -143,6 +144,7 @@ private fun summary(id: Long, routeData: RegionRouteData) = OfflineRegionSummary
 
 /** Regions as listed, and what each route fetch answers; every fetch is recorded. A fetch updates the listing, as the real one's storage does. */
 private class RoutesRepository(regions: List<OfflineRegionSummary>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     var regions = regions
     val fetched = mutableListOf<Long>()
     var answer: (Long) -> Result<RegionRouteData> = { Result.success(RegionRouteData.Stored("run", "t", 10L, File("/r/$it").path)) }

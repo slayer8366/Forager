@@ -169,6 +169,29 @@ abstract class OfflineMapsPanelTextTests(private val landscape: Boolean) {
         assertTrue("and MapLibre's count shows nowhere", absent("10240"))
     }
 
+    /**
+     * Dispatch 2026-12-21-01 (the planner's call 3): the tiles of regions the store keeps on disk without listing them count
+     * in both of the picker's figures, as the download's gate counts them, with the same words. One 24 km area within 0.01
+     * of 0,0 (estimate 2156) and 3,500 kept tiles: the budget line reads 5656, and what is left is 344.
+     */
+    @Test
+    fun `the budget line and the picker's warning count the regions kept on disk but not listed`() {
+        uiState.value = uiState.value.copy(
+            offlineMapRadiusKm = 24,
+            offlineRegions = listOf(
+                OfflineRegionSummary(
+                    id = 21L, name = "Area 21", region = Region(lat = 0.003, lng = -0.002, radiusKm = 24),
+                    minZoom = OfflineMapRepository.MIN_ZOOM, maxZoom = OfflineMapRepository.MAX_ZOOM,
+                    tileCount = 2_156, sizeBytes = 30_000_000L, createdAtEpochMillis = 1_755_000_000_000L,
+                ),
+            ),
+            offlineKeptUnlistedTiles = 3_500L,
+        )
+        setScreen()
+        assertTrue("the budget line counts the kept tiles", !absent("Tile budget: 5656 / 6000", substring = false))
+        assertTrue("the picker's warning counts what is left after them", !absent("exceeds your remaining budget of 344"))
+    }
+
     @Test
     fun `the continental-US note is the last line, under the downloaded-maps section`() {
         setScreen()

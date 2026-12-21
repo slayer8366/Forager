@@ -1,9 +1,7 @@
 package com.zynergylabs.forager.app.ui.availability
 
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
-import com.zynergylabs.forager.app.domain.budgetTilesUsed
 import com.zynergylabs.forager.app.domain.estimateOfflineTileCount
-import com.zynergylabs.forager.app.domain.estimateServedOfflineTileCount
 import com.zynergylabs.forager.app.domain.model.Region
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.update
@@ -39,14 +37,8 @@ fun AvailabilityViewModel.onOfflineMapNameChanged(text: String) = offlineMaps.on
  */
 fun AvailabilityViewModel.onDownloadAgain(id: Long) {
     val row = _uiState.value.offlineRegions.firstOrNull { it.id == id && !it.isDownloaded } ?: return
-    val estimatedTiles = estimateServedOfflineTileCount(row.region)
-    val remainingBudget = OfflineMapRepository.TILE_COUNT_LIMIT - _uiState.value.offlineRegions.budgetTilesUsed()
-    if (estimatedTiles > remainingBudget) {
-        _uiState.update { it.withTileBudgetExceeded(estimatedTiles, remainingBudget) }
-        return
-    }
-    _uiState.update { it.copy(offlineDownloadStatus = OfflineMapStatus.Downloading(downloaded = 0, total = 0)) }
-    offlineMaps.beginDownloadAgain(row)
+    // The tile budget, read at this moment (dispatch 2026-12-21-01): AvailabilityOfflineDownloadGate.
+    downloadGate.request(row.region) { offlineMaps.beginDownloadAgain(row) }
 }
 
 /**
@@ -144,21 +136,10 @@ fun AvailabilityViewModel.onDownloadOfflineMaps() {
     val region = Region(lat, lng, state.offlineMapRadiusKm)
     val name = state.offlineMapNameText.trim().ifBlank { "Region ${state.offlineRegions.size + 1}" }
 
-    // Each area counts by its own estimate, not MapLibre's count of every source's tiles (budgetTileCount; T1, RECORD -1703).
-    val tilesAlreadyUsed = state.offlineRegions.budgetTilesUsed()
-    // Against the zoom the deployed source actually serves (SERVED_MAX_ZOOM, now equal to MAX_ZOOM;
-    // the min inside is kept as the seam for their next divergence) — the same function the
-    // panel's "~N tiles" label uses, so the gate and the label agree; see
-    // OfflineMapRepository.SERVED_MAX_ZOOM (tile-estimate dispatch; two-data-corrections dispatch).
-    val estimatedTiles = estimateServedOfflineTileCount(region)
-    val remainingBudget = OfflineMapRepository.TILE_COUNT_LIMIT - tilesAlreadyUsed
-    if (estimatedTiles > remainingBudget) {
-        _uiState.update { it.withTileBudgetExceeded(estimatedTiles, remainingBudget) }
-        return
-    }
-
-    _uiState.update { it.copy(offlineDownloadStatus = OfflineMapStatus.Downloading(downloaded = 0, total = 0)) }
-    offlineMaps.beginDownload(name, region)
+    // The tile budget (dispatch 2026-12-21-01): AvailabilityOfflineDownloadGate reads the store at this moment and applies
+    // :shared's decideOfflineDownload. Each area still counts by its own estimate (budgetTileCount; T1, RECORD -1703), against
+    // the zoom the deployed source serves (SERVED_MAX_ZOOM), with the function the panel's "~N tiles" label uses.
+    downloadGate.request(region) { offlineMaps.beginDownload(name, region) }
 }
 
 /** A swipe on an offline region's Records row: see [AvailabilityOfflineRegionDeletes.requestDeleteOfflineRegion]. */

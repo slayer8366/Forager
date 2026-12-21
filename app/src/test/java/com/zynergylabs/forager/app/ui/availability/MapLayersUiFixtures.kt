@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.availability
 
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.ui.route.RoutePlottingControls
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.wayto.WayToWaypointResult
@@ -473,6 +474,7 @@ private class MapLayersUiPlannedTripRepository(initial: List<PlannedTrip> = empt
 }
 
 private class MapLayersUiOfflineMapRepository(private val regions: List<OfflineRegionSummary>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     override suspend fun download(name: String, region: Region, onProgress: (Int, Int) -> Unit): Result<OfflineRegionSummary> =
         Result.failure(UnsupportedOperationException("offline downloads are not exercised by these tests"))
     override suspend fun deleteRegion(id: Long): Result<Unit> =

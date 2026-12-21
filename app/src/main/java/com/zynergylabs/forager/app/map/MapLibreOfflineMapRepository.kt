@@ -16,6 +16,7 @@ import com.zynergylabs.forager.app.domain.DOWNLOAD_PAUSE_LIMIT_MS
 import com.zynergylabs.forager.app.domain.DownloadErrorKind
 import com.zynergylabs.forager.app.domain.DownloadPause
 import com.zynergylabs.forager.app.domain.DownloadPauseDecision
+import com.zynergylabs.forager.app.domain.OfflineBudgetRead
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
 import com.zynergylabs.forager.app.domain.mapdata.DropOffMapPass
@@ -245,7 +246,12 @@ class MapLibreOfflineMapRepository(
         deleteDropOffMapOrLeaveForCleanup(dropOffMaps, id) { message -> Log.w(TAG, message) }
     }
 
-    override suspend fun listRegions(): Result<List<OfflineRegionSummary>> = runCatchingCancellable {
+    override suspend fun listRegions(): Result<List<OfflineRegionSummary>> = runCatchingCancellable { readStore().regions }
+
+    /** [listRegions]'s read, with the tiles of the regions the reconciliation keeps on disk unlisted (dispatch 2026-12-21-01). */
+    override suspend fun readForBudget(): Result<OfflineBudgetRead> = runCatchingCancellable { readStore() }
+
+    private suspend fun readStore(): OfflineBudgetRead {
         val offlineRegions = offlineManager().listOfflineRegionsSuspend()
 
         // isEntryCapture filtering (Workstream A's column) belongs here eventually — once
@@ -265,7 +271,7 @@ class MapLibreOfflineMapRepository(
             )
         }
         val byId = offlineRegions.associateBy { it.id }
-        reconcileOfflineRegions(
+        return reconcileOfflineRegionsForBudget(
             live = live,
             dao = offlineRegionDao,
             inFlightIds = inFlightRegionIds.toSet(),

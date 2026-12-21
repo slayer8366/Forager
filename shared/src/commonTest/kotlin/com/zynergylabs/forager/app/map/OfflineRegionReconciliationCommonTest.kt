@@ -183,6 +183,30 @@ class OfflineRegionReconciliationCommonTest {
         assertEquals(setOf(1L, 2L), dao.rows.keys)
     }
 
+    @Test
+    fun theRegionsKeptOnDiskButNotListedAreCountedByTheirStoredTilesAndNothingElseIs() = runTest {
+        val read = reconcileOfflineRegionsForBudget(
+            live = listOf(
+                LiveRegion(1, true, finishedMetadata(), 50, 100),
+                LiveRegion(3, false, neverFinishedMetadata(), 100, 10),
+                LiveRegion(4, false, finishedMetadata(), 200, 10),
+                LiveRegion(6, false, "junk".encodeToByteArray(), 300, 10),
+                LiveRegion(8, false, null, 400, 10),
+                LiveRegion(12, true, "junk".encodeToByteArray(), 500, 10),
+                LiveRegion(13, true, null, 600, 10),
+                LiveRegion(10, false, neverFinishedMetadata(), 700, 10),
+                LiveRegion(5, false, neverFinishedMetadata(), 800, 10),
+            ),
+            dao = FakeDao(listOf(row(1), row(3), row(7))),
+            inFlightIds = setOf(10L),
+            deleteRegion = {},
+            warn = {},
+            routes = NoRoutes(),
+        )
+        assertEquals(listOf(1L), read.regions.map { it.id })
+        assertEquals(2_100L, read.keptUnlistedTiles, "100 + 200 + 300 + 400 + 500 + 600")
+    }
+
     private fun row(id: Long) = OfflineRegionEntity(id, "Row $id", 0.001, 0.002, 5, 6.0, 12.0, 1_000L)
 
     private fun complete(id: Long, metadata: ByteArray? = finishedMetadata()) = LiveRegion(id, true, metadata, 10, 100)

@@ -25,8 +25,10 @@ import com.zynergylabs.forager.app.domain.LocationResult
 import com.zynergylabs.forager.app.domain.LocationTracker
 import com.zynergylabs.forager.app.domain.MapPreferencesRepository
 import com.zynergylabs.forager.app.domain.MushroomRepository
+import com.zynergylabs.forager.app.domain.OfflineBudgetRead
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.PlannedTripRepository
 import com.zynergylabs.forager.app.domain.PredictAvailabilityUseCase
 import com.zynergylabs.forager.app.domain.SavePlannedTripUseCase
@@ -53,6 +55,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -172,6 +175,18 @@ private object OfflineMapsStubAppThemePreferenceRepository : AppThemePreferenceR
 private class RecordingOfflineMapRepository(
     var listRegionsResult: Result<List<OfflineRegionSummary>> = Result.success(emptyList()),
 ) : OfflineMapRepository {
+    /** The tiles of regions the store keeps unlisted, for [readForBudget] (dispatch 2026-12-21-01). */
+    var keptUnlistedTiles = 0L
+    override suspend fun readForBudget() = listRegions().map { OfflineBudgetRead(it, keptUnlistedTiles) }
+
+    /** When set, [download] waits for it, so a test can act while a download runs. */
+    var downloadGate: CompletableDeferred<Unit>? = null
+
+    /** When set, [deleteRegion] waits for it before the store forgets the region, as MapLibre's delete takes its time. */
+    var deleteGate: CompletableDeferred<Unit>? = null
+
+    /** How many downloads were started. */
+    var downloadCount = 0
     var downloadResult: Result<OfflineRegionSummary> = Result.failure(IllegalStateException("downloadResult not configured"))
     var progressSteps: List<Pair<Int, Int>> = emptyList()
     var deleteRegionResult: Result<Unit> = Result.success(Unit)
@@ -192,6 +207,8 @@ private class RecordingOfflineMapRepository(
         onProgress: (downloaded: Int, total: Int) -> Unit,
     ): Result<OfflineRegionSummary> {
         downloadCalled = true
+        downloadCount++
+        downloadGate?.await()
         lastName = name
         lastRegion = region
         progressSteps.forEach { (downloaded, total) -> onProgress(downloaded, total) }
@@ -202,6 +219,7 @@ private class RecordingOfflineMapRepository(
     override suspend fun deleteRegion(id: Long): Result<Unit> {
         lastDeletedId = id
         deletedIds += id
+        deleteGate?.await()
         deleteRegionResult.onSuccess {
             listRegionsResult = Result.success(listRegionsResult.getOrNull().orEmpty().filterNot { it.id == id })
         }
@@ -389,6 +407,7 @@ class AvailabilityViewModelOfflineMapsTest {
     @Test
     fun `an in-flight download reports Downloading with the latest progress reported so far`() = runTest(dispatcher) {
         val repository = object : OfflineMapRepository {
+            override suspend fun readForBudget() = listedOnlyBudgetRead()
             override suspend fun download(
                 name: String,
                 region: Region,
@@ -779,5 +798,157 @@ class AvailabilityViewModelOfflineMapsTest {
         advanceUntilIdle()
 
         assertEquals("the 8 km area (577 tiles) fits in the 880 left", restoredRegion.region, repository.lastRegion)
+    }
+
+    // ---- dispatch 2026-12-21-01: the tile budget is never passed (the owner: "It should never be passed by any means.") ----
+    // Areas within 0.01 of 0,0 (the owner's convention for test points). Their estimates at zooms 10 to 15: A and C 2156
+    // each, B 2299 (an independent slippy-map count, the method of the earlier tile-cost reports).
+
+    private fun area(id: Long, lat: Double, lng: Double) = REFERENCE_REGION_SUMMARY.copy(id = id, name = "Area $id", region = Region(lat, lng, 24))
+    private val areaA = area(21L, 0.003, -0.002)
+    private val areaB = area(22L, -0.006, 0.007)
+    private val areaC = Region(0.001, 0.002, 24)
+
+    private fun AvailabilityViewModel.pick(region: Region) {
+        onOfflineMapLatChanged(region.lat.toString())
+        onOfflineMapLngChanged(region.lng.toString())
+        onOfflineMapRadiusChanged(region.radiusKm)
+    }
+
+    private fun overBudget(needs: Int, remain: Long) = OfflineMapStatus.Failed(
+        "This region needs about $needs tiles, but only $remain remain in your 6000-tile budget. Delete a region or pick a smaller radius.",
+    )
+
+    @Test
+    fun `a download is refused while one runs, and nothing more is downloaded`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository()
+        repository.notDownloaded = listOf(restoredRegion)
+        repository.downloadResult = Result.success(REFERENCE_REGION_SUMMARY.copy(id = 30L, region = areaC))
+        repository.downloadGate = CompletableDeferred()
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        vm.pick(areaC)
+        vm.onDownloadOfflineMaps()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.offlineDownloadStatus is OfflineMapStatus.Downloading)
+
+        vm.onDownloadAgain(5L)
+        advanceUntilIdle()
+
+        assertEquals("only the first download started", 1, repository.downloadCount)
+        assertTrue("the running download is still shown", vm.uiState.value.offlineDownloadStatus is OfflineMapStatus.Downloading)
+        repository.downloadGate!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `a download is refused when the list can't be read at that moment, and nothing is downloaded`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository(listRegionsResult = Result.failure(java.io.IOException("store not ready")))
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        vm.pick(areaC)
+
+        vm.onDownloadOfflineMaps()
+        advanceUntilIdle()
+
+        assertFalse("nothing was downloaded", repository.downloadCalled)
+        assertEquals(OfflineMapStatus.Failed("Couldn't read offline regions."), vm.uiState.value.offlineDownloadStatus)
+        assertEquals("Couldn't read offline regions.", vm.uiState.value.offlineRegionsErrorMessage)
+    }
+
+    @Test
+    fun `Download again is refused when the list can't be read at that moment`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository()
+        repository.notDownloaded = listOf(restoredRegion)
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        repository.listRegionsResult = Result.failure(java.io.IOException("store not ready"))
+
+        vm.onDownloadAgain(5L)
+        advanceUntilIdle()
+
+        assertFalse("nothing was downloaded", repository.downloadCalled)
+        assertEquals(OfflineMapStatus.Failed("Couldn't read offline regions."), vm.uiState.value.offlineDownloadStatus)
+    }
+
+    @Test
+    fun `the gate uses the list read at that moment, not the one held`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository(listRegionsResult = Result.failure(java.io.IOException("store not ready")))
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        assertTrue("the held list is empty", vm.uiState.value.offlineRegions.isEmpty())
+        repository.listRegionsResult = Result.success(listOf(areaA, areaB))
+        vm.pick(areaC)
+
+        vm.onDownloadOfflineMaps()
+        advanceUntilIdle()
+
+        assertFalse(repository.downloadCalled)
+        assertEquals(overBudget(2156, 1545), vm.uiState.value.offlineDownloadStatus)
+    }
+
+    @Test
+    fun `a region whose committed delete has not finished still counts`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository(listRegionsResult = Result.success(listOf(areaA, areaB)))
+        repository.deleteGate = CompletableDeferred()
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        vm.requestDeleteOfflineRegion(areaA.id)
+        vm.commitDeleteOfflineRegion(areaA.id)
+        advanceUntilIdle()
+        assertEquals("the delete has been asked for", listOf(areaA.id), repository.deletedIds)
+        vm.pick(areaC)
+
+        vm.onDownloadOfflineMaps()
+        advanceUntilIdle()
+
+        assertFalse("its tiles are still on disk, so the area does not fit", repository.downloadCalled)
+        assertEquals(overBudget(2156, 1545), vm.uiState.value.offlineDownloadStatus)
+        repository.deleteGate!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun `regions kept on disk but not listed count against the budget`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository(listRegionsResult = Result.success(listOf(areaA)))
+        repository.keptUnlistedTiles = 2_000L
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        vm.pick(areaC)
+
+        vm.onDownloadOfflineMaps()
+        advanceUntilIdle()
+
+        assertFalse(repository.downloadCalled)
+        assertEquals(overBudget(2156, 1844), vm.uiState.value.offlineDownloadStatus)
+    }
+
+    @Test
+    fun `every good read keeps the kept regions' tiles in the state`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository(listRegionsResult = Result.success(listOf(areaA)))
+        repository.keptUnlistedTiles = 1_234L
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+
+        assertEquals(1_234L, vm.uiState.value.offlineKeptUnlistedTiles)
+    }
+
+    @Test
+    fun `a good read at Download replaces the held list`() = runTest(dispatcher) {
+        val repository = RecordingOfflineMapRepository(listRegionsResult = Result.failure(java.io.IOException("store not ready")))
+        repository.downloadResult = Result.success(REFERENCE_REGION_SUMMARY.copy(id = 31L, region = Region(0.002, 0.001, 1)))
+        repository.downloadGate = CompletableDeferred()
+        val vm = viewModel(repository)
+        advanceUntilIdle()
+        repository.listRegionsResult = Result.success(listOf(areaA))
+        vm.pick(Region(0.002, 0.001, 1))
+
+        vm.onDownloadOfflineMaps()
+        advanceUntilIdle()
+
+        assertTrue(repository.downloadCalled)
+        assertEquals("the list read at Download is the one shown", listOf(areaA.id), vm.uiState.value.offlineRegions.map { it.id })
+        repository.downloadGate!!.complete(Unit)
+        advanceUntilIdle()
     }
 }

@@ -32,6 +32,7 @@ import com.zynergylabs.forager.app.domain.TaxonSearchRepository
 import com.zynergylabs.forager.app.domain.TripPlanningWeatherProvider
 import com.zynergylabs.forager.app.domain.UnitSystemPreferenceRepository
 import com.zynergylabs.forager.app.domain.WeatherProvider
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.AppThemeMode
 import com.zynergylabs.forager.app.domain.model.ConditionsSummary
 import com.zynergylabs.forager.app.domain.model.DailyWeather
@@ -61,6 +62,7 @@ internal val OMD_REGIONS = listOf(
 
 /** Regions kept in memory; every [deleteRegion] call (MapLibre's tile delete and the row, in the real one) is recorded. */
 internal class OmdOfflineMapRepository(initial: List<OfflineRegionSummary>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     private val regions = initial.toMutableList()
     val deletedIds = mutableListOf<Long>()
 

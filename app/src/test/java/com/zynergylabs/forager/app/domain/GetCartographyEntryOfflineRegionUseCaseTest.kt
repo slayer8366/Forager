@@ -140,6 +140,7 @@ class GetCartographyEntryOfflineRegionUseCaseTest {
     )
 
     private class FakeOfflineMapRepository(private val regions: List<OfflineRegionSummary>) : OfflineMapRepository {
+        override suspend fun readForBudget() = listedOnlyBudgetRead()
         override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> =
             error("not used by this test")
 

@@ -199,6 +199,38 @@ class OfflineRegionReconciliationTest {
         assertEquals(mapOf(1L to OFFLINE_STYLE_URL, 2L to TRAIL_STYLE_URL, 3L to null), shown.associate { it.id to it.styleUrl })
     }
 
+    /**
+     * Dispatch 2026-12-21-01, way (d): the regions kept on disk but not listed count against the tile budget, each by the
+     * store's own count of its tiles. Not counted: a listed region (its estimate counts), the download running in this
+     * process, a region deleted here as never finished, and a Room row with no store region.
+     */
+    @Test
+    fun `the regions kept on disk but not listed are counted by their stored tiles, and nothing else is`() {
+        val dao = FakeDao(listOf(row(1), row(3), row(7)))
+        val read = runBlocking {
+            reconcileOfflineRegionsForBudget(
+                live = listOf(
+                    LiveRegion(1, true, finishedMetadata(), 50, 100),
+                    LiveRegion(3, false, neverFinishedMetadata(), 100, 10),
+                    LiveRegion(4, false, finishedMetadata(), 200, 10),
+                    LiveRegion(6, false, "junk".toByteArray(), 300, 10),
+                    LiveRegion(8, false, null, 400, 10),
+                    LiveRegion(12, true, "junk".toByteArray(), 500, 10),
+                    LiveRegion(13, true, null, 600, 10),
+                    LiveRegion(10, false, neverFinishedMetadata(), 700, 10),
+                    LiveRegion(5, false, neverFinishedMetadata(), 800, 10),
+                ),
+                dao = dao,
+                inFlightIds = setOf(10L),
+                deleteRegion = {},
+                warn = {},
+                routes = FakeRegionRouteFolders(),
+            )
+        }
+        assertEquals(listOf(1L), read.regions.map { it.id })
+        assertEquals("100 + 200 + 300 + 400 + 500 + 600", 2_100L, read.keptUnlistedTiles)
+    }
+
     private fun row(id: Long) = OfflineRegionEntity(id, "Row $id", 1.0, 2.0, 5, 6.0, 12.0, 1_000L)
 
     private fun complete(id: Long, metadata: ByteArray? = finishedMetadata()) = LiveRegion(id, true, metadata, 10, 100)
