@@ -5,6 +5,7 @@ import com.zynergylabs.forager.app.data.local.OfflineRegionEntity
 import com.zynergylabs.forager.app.data.dropoffmap.NoRegionDropOffMaps
 import com.zynergylabs.forager.app.data.dropoffmap.RegionDropOffMaps
 import com.zynergylabs.forager.app.data.routedata.RegionRouteFolders
+import com.zynergylabs.forager.app.domain.OfflineBudgetRead
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
 import com.zynergylabs.forager.app.domain.model.Region
 
@@ -38,12 +39,29 @@ suspend fun reconcileOfflineRegions(
     deleteRegion: suspend (Long) -> Unit,
     warn: (String) -> Unit,
     routes: RegionRouteFolders,
+    dropOffMaps: RegionDropOffMaps = NoRegionDropOffMaps,
+): List<OfflineRegionSummary> = reconcileOfflineRegionsForBudget(live, dao, inFlightIds, deleteRegion, warn, routes, dropOffMaps).regions
+
+/**
+ * [reconcileOfflineRegions], also saying how many tiles the regions it keeps on disk but does not show hold (dispatch
+ * 2026-12-21-01, way (d)): an incomplete region it cannot show never finished, and a complete one with no Room row and no
+ * readable metadata. Each counts by the store's own count of its stored tiles ([LiveRegion.tileCount], every source), more
+ * than its estimate would be: over-counting errs toward refusing a download (the planner's call). A download running in this
+ * process is not counted (the gate refuses while one runs), and a Room row with no store region holds no tiles.
+ */
+suspend fun reconcileOfflineRegionsForBudget(
+    live: List<LiveRegion>,
+    dao: OfflineRegionDao,
+    inFlightIds: Set<Long>,
+    deleteRegion: suspend (Long) -> Unit,
+    warn: (String) -> Unit,
+    routes: RegionRouteFolders,
     /**
      * Each region's drop-off map copy (dispatch 2026-11-04-09), one unit with it as its routes are: counted into its size
      * (A5), deleted with it, and cleared with the same set kept. None by default, for callers that keep no copy.
      */
     dropOffMaps: RegionDropOffMaps = NoRegionDropOffMaps,
-): List<OfflineRegionSummary> {
+): OfflineBudgetRead {
     // A Room row with no MapLibre region is kept, not shown, and logged every time it is seen.
     // MapLibre's read is not authoritative: an empty or partial read (a store that was not the one
     // the rows were written against, a read that raced initialisation) says nothing about whether
@@ -55,6 +73,7 @@ suspend fun reconcileOfflineRegions(
     }
 
     val deletedIds = mutableSetOf<Long>()
+    val keptUnlistedTiles = 0L // placeholder: counted in the change that follows the tests
     val shown = live.mapNotNull { region ->
         if (!region.isComplete) {
             when (val decision = incompleteRegionDecision(region, hasRoomRow = dao.getById(region.id) != null, inFlightIds)) {
@@ -67,8 +86,9 @@ suspend fun reconcileOfflineRegions(
                     deleteRoutesOrLeaveForCleanup(routes, region.id, warn)
                     deleteDropOffMapOrLeaveForCleanup(dropOffMaps, region.id, warn)
                 }
-                is IncompleteRegionDecision.Keep ->
+                is IncompleteRegionDecision.Keep -> {
                     warn("Region ${region.id} is incomplete; kept, not shown: ${decision.reason}.")
+                }
             }
             return@mapNotNull null
         }
@@ -124,7 +144,7 @@ suspend fun reconcileOfflineRegions(
     val keepIds = dao.getAll().map { it.id }.toSet() + (liveIds - deletedIds) + inFlightIds
     routes.cleanOrphans(keepIds)
     dropOffMaps.cleanOrphans(keepIds)
-    return shown
+    return OfflineBudgetRead(shown, keptUnlistedTiles)
 }
 
 /**

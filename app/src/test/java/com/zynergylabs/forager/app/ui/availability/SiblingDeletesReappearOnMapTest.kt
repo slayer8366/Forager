@@ -49,6 +49,7 @@ import com.zynergylabs.forager.app.domain.TripPlanningWeatherProvider
 import com.zynergylabs.forager.app.domain.UnitSystemPreferenceRepository
 import com.zynergylabs.forager.app.domain.UpdatePhotoLocationUseCase
 import com.zynergylabs.forager.app.domain.WeatherProvider
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.AppThemeMode
 import com.zynergylabs.forager.app.domain.model.ConditionsSummary
 import com.zynergylabs.forager.app.domain.model.DailyWeather
@@ -391,6 +392,7 @@ private object SucceedingPhotoStore : PhotoStore {
 
 /** Offline regions kept in memory; [circles] is what the map's read makes of them, and every [deleteRegion] call is recorded. */
 private class RegionStore(initial: List<Long>, private val deleteShouldFail: Boolean) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     private val regions = initial.map {
         OfflineRegionSummary(
             id = it, name = "region $it", region = Region(44.8, -121.19375, 10), minZoom = 8.0, maxZoom = 12.0,

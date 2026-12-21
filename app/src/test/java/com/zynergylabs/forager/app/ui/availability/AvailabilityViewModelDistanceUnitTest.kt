@@ -32,6 +32,7 @@ import com.zynergylabs.forager.app.domain.SearchTaxaUseCase
 import com.zynergylabs.forager.app.domain.TaxonSearchRepository
 import com.zynergylabs.forager.app.domain.TripPlanningWeatherProvider
 import com.zynergylabs.forager.app.domain.WeatherProvider
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.AppThemeMode
 import com.zynergylabs.forager.app.domain.model.ConditionsSummary
 import com.zynergylabs.forager.app.domain.model.DailyWeather
@@ -263,6 +264,7 @@ private class DistanceUnitInMemoryPlannedTripRepository : PlannedTripRepository 
 }
 
 private object DistanceUnitStubOfflineMapRepository : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     override suspend fun download(name: String, region: Region, onProgress: (Int, Int) -> Unit): Result<OfflineRegionSummary> =
         Result.failure(UnsupportedOperationException("offline maps not exercised by this test"))
     override suspend fun deleteRegion(id: Long): Result<Unit> =

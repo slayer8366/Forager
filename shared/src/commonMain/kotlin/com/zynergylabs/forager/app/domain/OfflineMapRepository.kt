@@ -83,6 +83,14 @@ interface OfflineMapRepository {
     suspend fun listRegions(): Result<List<OfflineRegionSummary>>
 
     /**
+     * The store read for the tile budget, at the moment it is asked (dispatch 2026-12-21-01): what [listRegions] lists, and
+     * the tiles of every region the store keeps on disk without listing it. **No default, on purpose** (the planner's
+     * call): an implementation whose store can keep regions it does not list must count them here, and one that cannot
+     * says so by returning 0 itself. A failed read is a failure, never an empty list.
+     */
+    suspend fun readForBudget(): Result<OfflineBudgetRead>
+
+    /**
      * Regions whose Room row exists and whose MapLibre region does not (a restored backup's, on a phone that never
      * downloaded them), as summaries with [OfflineRegionSummary.isDownloaded] `false`. **Separate from [listRegions]
      * on purpose**: the map's circles, the entry report's covering-region lookup and the trip report read

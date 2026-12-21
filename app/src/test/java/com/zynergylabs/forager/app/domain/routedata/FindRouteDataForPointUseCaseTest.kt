@@ -2,6 +2,7 @@ package com.zynergylabs.forager.app.domain.routedata
 
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Region
 import java.io.File
@@ -14,6 +15,7 @@ import org.junit.Test
 class FindRouteDataForPointUseCaseTest {
 
     private class Regions(private val regions: List<OfflineRegionSummary>) : OfflineMapRepository {
+        override suspend fun readForBudget() = listedOnlyBudgetRead()
         override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> = error("not used")
         override suspend fun deleteRegion(id: Long): Result<Unit> = error("not used")
         override suspend fun listRegions(): Result<List<OfflineRegionSummary>> = Result.success(regions)
@@ -78,6 +80,7 @@ class FindRouteDataForPointUseCaseTest {
     @Test
     fun `a failed listing is a failure, never no region`() {
         val failing = object : OfflineMapRepository {
+            override suspend fun readForBudget() = listedOnlyBudgetRead()
             override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> = error("not used")
             override suspend fun deleteRegion(id: Long): Result<Unit> = error("not used")
             override suspend fun listRegions(): Result<List<OfflineRegionSummary>> = Result.failure(java.io.IOException("read failed"))

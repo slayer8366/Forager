@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.log
 
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import androidx.lifecycle.ViewModelProvider
@@ -261,6 +262,7 @@ private class RecordingCartographyEntryRepository(private val inner: Cartography
 }
 
 private object NoRegionsOfflineMapRepository : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> =
         error("not used by this test")
     override suspend fun deleteRegion(id: Long): Result<Unit> = error("not used by this test")

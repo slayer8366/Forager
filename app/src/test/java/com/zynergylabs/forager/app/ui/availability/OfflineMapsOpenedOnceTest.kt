@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.printToString
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.Region
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
@@ -85,6 +86,7 @@ class OfflineMapsOpenedOnceTest {
 
 /** No regions, and every read of the list counted: the count of openings ([OfflineMapsOpenedOnceTest]). */
 private class CountingRegionLists : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     val lists = AtomicInteger()
 
     override suspend fun download(name: String, region: Region, onProgress: (Int, Int) -> Unit): Result<OfflineRegionSummary> =

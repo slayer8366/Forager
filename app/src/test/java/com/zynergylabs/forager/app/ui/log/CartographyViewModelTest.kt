@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.log
 
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import androidx.room3.Room
@@ -1051,6 +1052,7 @@ class CartographyViewModelTest {
 
 /** Reports no regions on disk — this test file never exercises offline-region trip-report coverage, only tracks/waypoints/finds. */
 private object StubOfflineMapRepository : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> =
         error("not used by this test")
 

@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.data.repository
 
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import androidx.room3.Room
@@ -279,6 +280,7 @@ class NetworkFixExclusionPerConsumerTest {
 
         // A region whose footprint holds only the two excluded points: coverage must not count them.
         val aroundTheNetworkFixes = object : OfflineMapRepository {
+            override suspend fun readForBudget() = listedOnlyBudgetRead()
             override suspend fun download(name: String, region: Region, onProgress: (Int, Int) -> Unit): Result<OfflineRegionSummary> = Result.failure(UnsupportedOperationException())
             override suspend fun deleteRegion(id: Long): Result<Unit> = Result.failure(UnsupportedOperationException())
             override suspend fun listRegions(): Result<List<OfflineRegionSummary>> = Result.success(

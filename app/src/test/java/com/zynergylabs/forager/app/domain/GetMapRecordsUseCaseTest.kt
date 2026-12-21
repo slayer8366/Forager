@@ -232,6 +232,7 @@ class GetMapRecordsUseCaseTest {
     }
 
     private class FakeOfflineMapRepository(private val regions: Result<List<OfflineRegionSummary>>) : OfflineMapRepository {
+        override suspend fun readForBudget() = listedOnlyBudgetRead()
         override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> = error("not used")
         override suspend fun deleteRegion(id: Long): Result<Unit> = error("not used")
         override suspend fun listRegions() = regions

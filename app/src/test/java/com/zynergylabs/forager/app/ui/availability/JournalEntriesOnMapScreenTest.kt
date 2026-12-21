@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.availability
 
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import android.content.ComponentName
@@ -150,6 +151,7 @@ private fun hostActivityRule() = object : ExternalResource() {
 }
 
 private object EntriesOnMapNoOfflineMaps : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     override suspend fun download(name: String, region: Region, onProgress: (Int, Int) -> Unit): Result<OfflineRegionSummary> =
         Result.failure(UnsupportedOperationException("offline downloads are not exercised by these tests"))
     override suspend fun deleteRegion(id: Long): Result<Unit> =

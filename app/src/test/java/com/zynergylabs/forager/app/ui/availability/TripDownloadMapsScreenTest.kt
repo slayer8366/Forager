@@ -38,6 +38,7 @@ import com.zynergylabs.forager.app.domain.AbsentForecastCellStore
 import com.zynergylabs.forager.app.domain.GeoDistance
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.PlannedTrip
 import com.zynergylabs.forager.app.domain.model.Region
@@ -388,6 +389,7 @@ class TripDownloadMapsScreenTest {
     }
 
     private class RecordingOfflineMaps : OfflineMapRepository {
+        override suspend fun readForBudget() = listedOnlyBudgetRead()
         val calls = mutableListOf<Pair<String, Region>>()
         private val regions = mutableListOf<OfflineRegionSummary>()
 

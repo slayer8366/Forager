@@ -1,5 +1,6 @@
 package com.zynergylabs.forager.app.ui.log
 
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.compose.runtime.CompositionLocalProvider
 import com.zynergylabs.forager.app.ui.availability.FixedOffsetSeaLevelConverter
@@ -502,6 +503,7 @@ class EntryDataScreensTest {
 
 /** No offline regions: this test's day has none. */
 private object PanelNoRegionsRepository : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> =
         error("not used by this test")
 

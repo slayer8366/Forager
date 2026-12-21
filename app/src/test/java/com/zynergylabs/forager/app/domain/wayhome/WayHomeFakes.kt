@@ -3,6 +3,7 @@ package com.zynergylabs.forager.app.domain.wayhome
 import com.zynergylabs.forager.app.domain.GeoDistance
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Region
 import com.zynergylabs.forager.app.domain.model.Track
@@ -48,6 +49,7 @@ internal object Ground {
 }
 
 internal class FakeRegions(private val regions: Result<List<OfflineRegionSummary>>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     constructor(vararg regions: OfflineRegionSummary) : this(Result.success(regions.toList()))
 
     override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> = error("not used")

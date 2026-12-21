@@ -1,6 +1,7 @@
 package com.zynergylabs.forager.app.ui.log
 
 import com.zynergylabs.forager.app.domain.FakeEntryReferenceCountSource
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.ui.availability.commitDeleteOfflineRegion
 import com.zynergylabs.forager.app.ui.availability.requestDeleteOfflineRegion
 import com.zynergylabs.forager.app.ui.availability.undoDeleteOfflineRegion
@@ -1506,6 +1507,7 @@ private val PD_REGIONS = listOf(
 
 /** Regions kept in memory; every [deleteRegion] call (MapLibre's tile delete and the row, in the real one) is recorded. */
 private class PendingDeleteOfflineMapRepository(initial: List<OfflineRegionSummary>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     private val regions = initial.toMutableList()
     val deletedIds = mutableListOf<Long>()
 

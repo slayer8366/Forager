@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.Region
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -139,6 +140,7 @@ class DownloadPausedShownTest {
 
 /** A download the test drives: it keeps the callbacks the ViewModel handed it and waits for [result]. */
 private class PausingDownload : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     var progress: ((Int, Int) -> Unit)? = null
     var pauseChanged: ((Boolean) -> Unit)? = null
     val result = CompletableDeferred<Result<OfflineRegionSummary>>()

@@ -34,6 +34,7 @@ import com.zynergylabs.forager.app.domain.SearchTaxaUseCase
 import com.zynergylabs.forager.app.domain.TaxonSearchRepository
 import com.zynergylabs.forager.app.domain.TripPlanningWeatherProvider
 import com.zynergylabs.forager.app.domain.WeatherProvider
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.AppThemeMode
 import com.zynergylabs.forager.app.domain.model.ConditionsSummary
 import com.zynergylabs.forager.app.domain.model.DailyWeather
@@ -172,6 +173,7 @@ private object OfflineMapsStubAppThemePreferenceRepository : AppThemePreferenceR
 private class RecordingOfflineMapRepository(
     var listRegionsResult: Result<List<OfflineRegionSummary>> = Result.success(emptyList()),
 ) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     var downloadResult: Result<OfflineRegionSummary> = Result.failure(IllegalStateException("downloadResult not configured"))
     var progressSteps: List<Pair<Int, Int>> = emptyList()
     var deleteRegionResult: Result<Unit> = Result.success(Unit)
@@ -389,6 +391,7 @@ class AvailabilityViewModelOfflineMapsTest {
     @Test
     fun `an in-flight download reports Downloading with the latest progress reported so far`() = runTest(dispatcher) {
         val repository = object : OfflineMapRepository {
+            override suspend fun readForBudget() = listedOnlyBudgetRead()
             override suspend fun download(
                 name: String,
                 region: Region,

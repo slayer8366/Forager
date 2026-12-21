@@ -4,6 +4,7 @@ import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.GeoDistance
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.Region
 import com.zynergylabs.forager.app.domain.routedata.RegionRouteData
@@ -36,6 +37,7 @@ class PlotRouteUseCaseTest {
 
     /** [com.zynergylabs.forager.app.domain.wayhome.FakeRegions] with a count of the listings. */
     private class CountingRegions(private val regions: Result<List<OfflineRegionSummary>>) : OfflineMapRepository {
+        override suspend fun readForBudget() = listedOnlyBudgetRead()
         constructor(vararg regions: OfflineRegionSummary) : this(Result.success(regions.toList()))
         var listed = 0
         override suspend fun download(name: String, region: Region, onProgress: (downloaded: Int, total: Int) -> Unit): Result<OfflineRegionSummary> = error("not used")

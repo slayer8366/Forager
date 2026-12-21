@@ -27,6 +27,7 @@ import com.zynergylabs.forager.app.domain.RemovePhotoFromLogEntryUseCase
 import com.zynergylabs.forager.app.domain.SaveMushroomLogEntryUseCase
 import com.zynergylabs.forager.app.domain.StartEditingLogEntryUseCase
 import com.zynergylabs.forager.app.domain.UpdatePhotoLocationUseCase
+import com.zynergylabs.forager.app.domain.listedOnlyBudgetRead
 import com.zynergylabs.forager.app.domain.model.GalleryPhoto
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.LogPhoto
@@ -405,6 +406,7 @@ private fun heldPhoto(id: String) = GalleryPhoto(
 
 /** Offline regions kept in memory, with the same held delete. */
 private class HeldRegions(ids: List<Long>) : OfflineMapRepository {
+    override suspend fun readForBudget() = listedOnlyBudgetRead()
     private val regions = ids.map {
         OfflineRegionSummary(
             id = it, name = "region $it", region = Region(44.8, -121.19375, 10), minZoom = 8.0, maxZoom = 12.0,
