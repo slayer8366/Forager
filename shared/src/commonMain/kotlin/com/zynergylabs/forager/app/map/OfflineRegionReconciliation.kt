@@ -73,7 +73,7 @@ suspend fun reconcileOfflineRegionsForBudget(
     }
 
     val deletedIds = mutableSetOf<Long>()
-    val keptUnlistedTiles = 0L // placeholder: counted in the change that follows the tests
+    var keptUnlistedTiles = 0L
     val shown = live.mapNotNull { region ->
         if (!region.isComplete) {
             when (val decision = incompleteRegionDecision(region, hasRoomRow = dao.getById(region.id) != null, inFlightIds)) {
@@ -88,6 +88,7 @@ suspend fun reconcileOfflineRegionsForBudget(
                 }
                 is IncompleteRegionDecision.Keep -> {
                     warn("Region ${region.id} is incomplete; kept, not shown: ${decision.reason}.")
+                    keptUnlistedTiles += region.tileCount
                 }
             }
             return@mapNotNull null
@@ -100,10 +101,12 @@ suspend fun reconcileOfflineRegionsForBudget(
             ?: when (val read = region.metadata?.readRegionMetadata()) {
                 null -> {
                     warn("Region ${region.id} is complete but has no Room row and no metadata to rebuild one from; kept, not shown.")
+                    keptUnlistedTiles += region.tileCount
                     return@mapNotNull null
                 }
                 is RegionMetadataRead.Unreadable -> {
                     warn("Region ${region.id} is complete but has no Room row, and its metadata can't be read (${read.reason}); kept, not shown.")
+                    keptUnlistedTiles += region.tileCount
                     return@mapNotNull null
                 }
                 is RegionMetadataRead.Parsed -> read.metadata.let { metadata ->

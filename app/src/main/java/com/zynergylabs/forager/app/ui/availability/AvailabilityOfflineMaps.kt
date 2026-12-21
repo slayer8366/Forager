@@ -5,6 +5,7 @@ import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.LocationProvider
 import com.zynergylabs.forager.app.domain.LocationResult
 import com.zynergylabs.forager.app.domain.MapPreferencesRepository
+import com.zynergylabs.forager.app.domain.OfflineBudgetRead
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
 import com.zynergylabs.forager.app.domain.mapdata.NoTrailMapDetail
@@ -128,30 +129,44 @@ internal class AvailabilityOfflineMaps(
         }
     }
 
-    fun loadOfflineRegions(): Job {
-        return scope().launch {
-            offlineMapRepository.listRegions().fold(
-                onSuccess = { downloaded ->
-                    // Regions restored from a backup with no tiles here are listed after the downloaded ones (owner, "1 B").
-                    // Dispatch 2026-09-28-658 (M2): a failed read of them is a partial list, and the
-                    // screen says so, rather than showing the downloaded ones as if they were all.
-                    var partialMessage: String? = null
-                    val restored = offlineMapRepository.listNotDownloadedRegions().getOrElse { error ->
-                        errorLog.w(TAG, "Couldn't read restored offline regions; showing the downloaded ones only, and saying so.", error)
-                        partialMessage = RESTORED_REGIONS_UNREADABLE_MESSAGE
-                        emptyList()
-                    }
-                    val regions = downloaded + restored
-                    // The counts are not read here: [watchReferenceCounts] keeps them live (dispatch 2026-10-28-08).
-                    updateState { it.copy(offlineRegions = regions, offlineRegionsErrorMessage = partialMessage) }
-                },
-                onFailure = { error ->
-                    errorLog.w(TAG, "Couldn't read offline regions.", error)
-                    updateState { it.copy(offlineRegionsErrorMessage = "Couldn't read offline regions.") }
-                },
-            )
-        }
-    }
+    fun loadOfflineRegions(): Job = scope().launch { readAndStore() }
+
+    /**
+     * One read of the store, at this moment, stored as [loadOfflineRegions] always stored it, and with the tiles of the
+     * regions the store keeps on disk without listing them ([AvailabilityUiState.offlineKeptUnlistedTiles], dispatch
+     * 2026-12-21-01). Returns the read for the download's gate ([AvailabilityOfflineDownloadGate]), or `null` when it
+     * failed, which is logged and shown as before. Read through [OfflineMapRepository.readForBudget], which lists what
+     * [OfflineMapRepository.listRegions] lists.
+     */
+    suspend fun readAndStore(): OfflineBudgetRead? =
+        offlineMapRepository.readForBudget().fold(
+            onSuccess = { read ->
+                // Regions restored from a backup with no tiles here are listed after the downloaded ones (owner, "1 B").
+                // Dispatch 2026-09-28-658 (M2): a failed read of them is a partial list, and the
+                // screen says so, rather than showing the downloaded ones as if they were all.
+                var partialMessage: String? = null
+                val restored = offlineMapRepository.listNotDownloadedRegions().getOrElse { error ->
+                    errorLog.w(TAG, "Couldn't read restored offline regions; showing the downloaded ones only, and saying so.", error)
+                    partialMessage = RESTORED_REGIONS_UNREADABLE_MESSAGE
+                    emptyList()
+                }
+                val regions = read.regions + restored
+                // The counts are not read here: [watchReferenceCounts] keeps them live (dispatch 2026-10-28-08).
+                updateState {
+                    it.copy(
+                        offlineRegions = regions,
+                        offlineRegionsErrorMessage = partialMessage,
+                        offlineKeptUnlistedTiles = read.keptUnlistedTiles,
+                    )
+                }
+                read
+            },
+            onFailure = { error ->
+                errorLog.w(TAG, OFFLINE_REGIONS_UNREADABLE_MESSAGE, error)
+                updateState { it.copy(offlineRegionsErrorMessage = OFFLINE_REGIONS_UNREADABLE_MESSAGE) }
+                null
+            },
+        )
 
     /**
      * Restores the picker's remembered radius and the staleness badge threshold from
@@ -315,3 +330,6 @@ internal class AvailabilityOfflineMaps(
         }
     }
 }
+
+/** The words a failed read of the offline store shows, in the region list and, when it refuses a download, on its status. */
+internal const val OFFLINE_REGIONS_UNREADABLE_MESSAGE = "Couldn't read offline regions."

@@ -39,5 +39,14 @@ sealed interface OfflineDownloadDecision {
  * fit in [remainingOfflineTileBudget] of that read. The caller reads the store at the moment of the download, never a list
  * it held from before.
  */
-fun decideOfflineDownload(downloadRunning: Boolean, read: OfflineBudgetRead?, candidate: Region): OfflineDownloadDecision =
-    OfflineDownloadDecision.Allowed // placeholder: the tests are written against this stub first (dispatch 2026-12-21-01)
+fun decideOfflineDownload(downloadRunning: Boolean, read: OfflineBudgetRead?, candidate: Region): OfflineDownloadDecision {
+    if (downloadRunning) return OfflineDownloadDecision.DownloadRunning
+    if (read == null) return OfflineDownloadDecision.ListUnreadable
+    val estimatedTiles = estimateServedOfflineTileCount(candidate)
+    val remainingBudget = remainingOfflineTileBudget(read.regions, read.keptUnlistedTiles)
+    return if (estimatedTiles > remainingBudget) {
+        OfflineDownloadDecision.OverBudget(estimatedTiles, remainingBudget)
+    } else {
+        OfflineDownloadDecision.Allowed
+    }
+}
