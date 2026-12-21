@@ -294,3 +294,34 @@ evidence sections.
 **The planner's three calls** (2026-12-21), built as given: `readForBudget` is abstract (47 fakes edited, through one test
 helper); a failed read at Download shows "Couldn't read offline regions." on the red status line as well as the list's
 message; both budget labels subtract the kept regions, with the same words.
+
+## 10. Planted controls: predictions (written before any plant runs)
+
+On `tile-budget-never-passed-revert`, one commit on this branch's head, never to merge:
+- **P1, the gate reads the held list:** `AvailabilityOfflineDownloadGate` builds its read from `currentState()`'s
+  `offlineRegions` and `offlineKeptUnlistedTiles` instead of calling `readAndStore()`.
+- **P2, the running check removed:** the `is Downloading` refusal at the top of `request` deleted.
+- **P3, an unreadable read allowed through:** `:shared`'s `decideOfflineDownload` treats a `null` read as an empty one.
+- **P4, the kept regions uncounted:** `:shared`'s `remainingOfflineTileBudget` no longer subtracts `keptUnlistedTiles`.
+- **P5, the labels not subtracting them:** `AvailabilityOfflineMapsUi.kt`'s two budget figures back to the held list alone.
+
+The new `:app` tests, numbered: (1) "a download is refused while one runs, and nothing more is downloaded"; (2) "a download is
+refused when the list can't be read at that moment, and nothing is downloaded"; (3) "Download again is refused when the list
+can't be read at that moment"; (4) "the gate uses the list read at that moment, not the one held"; (5) "a region whose
+committed delete has not finished still counts"; (6) "a good read at Download replaces the held list"; (7) "regions kept on
+disk but not listed count against the budget" (all in `AvailabilityViewModelOfflineMapsTest`); (8), (9) "the budget line and
+the picker's warning count the regions kept on disk but not listed" in `OfflineMapsPanelTextLandscapeTest` and
+`...PortraitTest`.
+
+**Each plant alone, locally** (those classes, `OfflineRegionReconciliation*` and `:shared:jvmTest`), red:
+- P1: (2), (3), (4), (5), (6). Green: (7), because the held state keeps the kept tiles from the startup read.
+- P2: (1).
+- P3: (2), (3); and `OfflineDownloadGateCommonTest.aListThatCannotBeReadRefuses`.
+- P4: (7), (8), (9); and `OfflineDownloadGateCommonTest.theKeptRegionsTilesCountToo` and
+  `anAreaExactlyFillingWhatIsLeftIsAllowedAndOneTileMoreIsNot`.
+- P5: (8), (9).
+- Every other test green, and no `e:` line.
+
+**All five together, in CI** (P1 hides P3 in `:app`, since the gate then never passes a `null` read): exactly (1) to (9),
+nine red in `testDebugUnitTest` and the same nine in Street; none in `testDebugUnitTestOlderSdks`; no `e:` line. Locally in
+`:shared:jvmTest`: the three common tests above.
