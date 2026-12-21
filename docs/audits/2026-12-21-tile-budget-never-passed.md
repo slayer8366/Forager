@@ -325,3 +325,56 @@ the picker's warning count the regions kept on disk but not listed" in `OfflineM
 **All five together, in CI** (P1 hides P3 in `:app`, since the gate then never passes a `null` read): exactly (1) to (9),
 nine red in `testDebugUnitTest` and the same nine in Street; none in `testDebugUnitTestOlderSdks`; no `e:` line. Locally in
 `:shared:jvmTest`: the three common tests above.
+
+## 11. Evidence (resumed on the owner's "Fix the gate and nothing else.")
+
+**Local, at `28da50b96`** (the code as at `7babeeab4`): `assembleDebug`, `:shared:compileCommonMainKotlinMetadata`,
+`:app:assembleDebugAndroidTest`, `:shared:compileTestKotlinIosSimulatorArm64` and `IosArm64` compile, no `e:` line;
+"Verified: credits/software.json covers all 194 modules ..." and "Verified: no test-only class or manifest entry in
+app-debug.apk"; `:shared:jvmTest` 101 of 101. `testDebugUnitTest`: every base row as before but five, which fail locally
+**at the base 970abaac5 too** (run alone there: 5 of 5 fail), all "precondition: the sundown line ..." in the font-2.0
+evening route-card classes (`RouteCardOnNavigationCardFont20EveningTest`, `NextTurnRightPartSettlesTest`,
+`RouteCardOnNavigationCardShortFont20AfterSunsetTest`, `RouteCardOnNavigationCardShortFont20EveningTest`,
+`RouteCardSundownStepsAsideFont20Test`). They depend on this machine's clock and pass in CI. Outside the gate: reported, not
+touched.
+
+**CI, the head:** run 50780501326 on `tile-budget-never-passed` at `fb493c2a4`, **success on attempt 2**. Attempt 1: every
+job green except Street (job 156705394809), which failed at configuration ("Plugin [id: 'org.jetbrains.kotlin.android',
+version: '2.4.21'] ... was not found"), an outside failure; only the failed jobs were rerun.
+- **E1, held:** `testDebugUnitTest` 7,865 rows (7,841 pass, 24 skipped), older-SDK 24: the base's 7,878 rows (run
+  50306605311 at 970abaac5) each present with the same outcome, plus the 11 new `:app` tests, all pass. Street 7,848 to 7,859.
+- **E3, held:** in the debug APK `OfflineBudgetRead`, `OfflineDownloadDecision`, `OfflineDownloadGateKt` and
+  `OfflineRegionReconciliationKt` are in `classes2.dex` beside `GeoDistance`; `AvailabilityOfflineDownloadGate` in an `:app`
+  dex (`classes12.dex`). 27 dex files, as before.
+- **`:app` bytecode** (clean compiles, base and head): 1 class gone (`MapLibreOfflineMapRepository$listRegions$2$1`), 9
+  added (the gate, `readStore`, `readForBudget`, `readAndStore`, `DownloadRefused`, the constant's file), 111 differing:
+  every caller of `AvailabilityUiState.copy(...)` (its new field changes `copy$default`'s signature), line tables in
+  `MapLibreOfflineMapRepository*`, the version string, and the gate's own files.
+- **`$stable`:** `AvailabilityUiState`'s reads 8 at the base and at the head (unchanged); the new classes are held by the
+  ViewModel only, so `compose-stability-shared.conf` is unchanged.
+- **Stored bytes and words:** unchanged (no write path touched; the refusal and read-failure texts are today's).
+
+**E2, the plants: held exactly.** Each plant alone, locally (section 10's classes and `:shared:jvmTest`, no `e:` line, each
+restored from a saved copy and checked by `sha256sum`): P1 (2)(3)(4)(5)(6); P2 (1); P3 (2)(3) and
+`aListThatCannotBeReadRefuses`; P4 (7)(8)(9), `theKeptRegionsTilesCountToo` and
+`anAreaExactlyFillingWhatIsLeftIsAllowedAndOneTileMoreIsNot`; P5 (8)(9). All five together on
+`tile-budget-never-passed-revert` at `25710db63`, run 50781242224: exactly (1) to (9) red in `testDebugUnitTest` ("7865 tests
+completed, 9 failed") and in Street ("7835 tests completed, 9 failed"), none in the older-SDK task, no `e:` line; locally
+the three common reds. No red outside the prediction.
+
+**For Forager-iOS to pin:** commit **`fb493c2a4`** (run 50780501326), `git rev-parse fb493c2a4:shared` =
+**`874394cdd0a6ff950e1afc91c058041f81044f5b`**. Later commits change only `docs/`.
+
+**What the iPhone must change to use the gate after a re-pin** (read at Forager-iOS `origin/app`; no iOS change made):
+- `OfflineMapRepository.readForBudget(): Result<OfflineBudgetRead>` is abstract: `IosOfflineMapRepository.kt` (`:63`), and
+  the fakes `TestOfflineMaps` (`journal/JournalTestMode.kt:133`), `BudgetSpent` (`offline/OfflinePickerTestRun.kt:117`) and
+  `Repo` (`iosTest/.../journal/OfflineMapsStateTest.kt:47`) must implement it; `IosOfflineMapRepository` should read it with
+  `reconcileOfflineRegionsForBudget(...)` (same parameters as `reconcileOfflineRegions`, `:242`), returning
+  `OfflineBudgetRead(regions, keptUnlistedTiles)`.
+- The download entries (`offline/OfflineDownloads.kt:101`, `offline/OfflinePicker.kt:154`) call
+  `decideOfflineDownload(downloadRunning: Boolean, read: OfflineBudgetRead?, candidate: Region): OfflineDownloadDecision`
+  with a read made at that moment (`null` if it failed) and map `Allowed`, `DownloadRunning`, `ListUnreadable` and
+  `OverBudget(estimatedTiles: Int, remainingBudget: Long)` to their behaviour and words.
+- The budget figures (`journal/OfflineMapsState.kt:65`, `offline/OfflinePicker.kt:154`) use
+  `remainingOfflineTileBudget(regions: Collection<OfflineRegionSummary>, keptUnlistedTiles: Long): Long`, and the used line
+  adds `keptUnlistedTiles`.
