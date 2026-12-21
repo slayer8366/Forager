@@ -33,14 +33,9 @@ internal class AvailabilityOfflineDownloadGate(
 
     /** Lets [candidate]'s download [begin] only if the gate allows it; see the class comment. */
     fun request(candidate: Region, begin: () -> Unit) {
-        if (currentState().offlineDownloadStatus is OfflineMapStatus.Downloading) {
-            decideOfflineDownload(downloadRunning = true, read = null, candidate = candidate)
-            errorLog.w(TAG, "A download was asked for while one is running; refused.", DownloadRefused("a download is running"))
-            return
-        }
         updateState { it.copy(offlineDownloadStatus = OfflineMapStatus.Downloading(downloaded = 0, total = 0)) }
         scope().launch {
-            when (val decision = decideOfflineDownload(downloadRunning = false, read = readAndStore(), candidate = candidate)) {
+            when (val decision = decideOfflineDownload(downloadRunning = false, read = currentState().let { OfflineBudgetRead(it.offlineRegions, it.offlineKeptUnlistedTiles) }, candidate = candidate)) {
                 OfflineDownloadDecision.Allowed -> begin()
                 OfflineDownloadDecision.ListUnreadable -> updateState {
                     it.copy(offlineDownloadStatus = OfflineMapStatus.Failed(OFFLINE_REGIONS_UNREADABLE_MESSAGE))

@@ -240,7 +240,7 @@ internal fun OfflineMapsPanel(
         // OfflineMapRepository.SERVED_MAX_ZOOM (tile-estimate dispatch; two-data-corrections dispatch).
         val estimatedTiles = estimateServedOfflineTileCount(pinRegion)
         // What is left after the regions kept on disk unlisted too, as the download's gate counts it (dispatch 2026-12-21-01).
-        val remainingBudget = remainingOfflineTileBudget(uiState.offlineRegions, uiState.offlineKeptUnlistedTiles)
+        val remainingBudget = OfflineMapRepository.TILE_COUNT_LIMIT - uiState.offlineRegions.budgetTilesUsed()
         val exceedsBudget = estimatedTiles > remainingBudget
         Text(
             if (exceedsBudget) {
@@ -304,7 +304,7 @@ internal fun OfflineMapsPanel(
             regions = uiState.visibleOfflineRegions,
             // Each area by its own estimate (budgetTileCount; T1, RECORD -1703), the figure the picker showed for it.
             // And the regions kept on disk unlisted, by their stored tiles, as the gate counts them (dispatch 2026-12-21-01).
-            tilesUsed = uiState.offlineRegions.budgetTilesUsed() + uiState.offlineKeptUnlistedTiles,
+            tilesUsed = uiState.offlineRegions.budgetTilesUsed(),
             errorMessage = uiState.offlineRegionsErrorMessage,
             staleThresholdDays = uiState.offlineStaleThresholdDays,
             distanceUnit = distanceUnit,

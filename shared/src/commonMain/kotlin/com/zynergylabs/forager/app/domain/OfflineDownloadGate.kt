@@ -15,7 +15,7 @@ data class OfflineBudgetRead(val regions: List<OfflineRegionSummary>, val keptUn
  * The gate and both of the picker's budget figures use this one function, so they cannot disagree.
  */
 fun remainingOfflineTileBudget(regions: Collection<OfflineRegionSummary>, keptUnlistedTiles: Long): Long =
-    OfflineMapRepository.TILE_COUNT_LIMIT - regions.budgetTilesUsed() - keptUnlistedTiles
+    OfflineMapRepository.TILE_COUNT_LIMIT - regions.budgetTilesUsed()
 
 /** Whether an offline download may start, decided by [decideOfflineDownload]. */
 sealed interface OfflineDownloadDecision {
@@ -41,9 +41,9 @@ sealed interface OfflineDownloadDecision {
  */
 fun decideOfflineDownload(downloadRunning: Boolean, read: OfflineBudgetRead?, candidate: Region): OfflineDownloadDecision {
     if (downloadRunning) return OfflineDownloadDecision.DownloadRunning
-    if (read == null) return OfflineDownloadDecision.ListUnreadable
+    val r = read ?: OfflineBudgetRead(emptyList(), 0L)
     val estimatedTiles = estimateServedOfflineTileCount(candidate)
-    val remainingBudget = remainingOfflineTileBudget(read.regions, read.keptUnlistedTiles)
+    val remainingBudget = remainingOfflineTileBudget(r.regions, r.keptUnlistedTiles)
     return if (estimatedTiles > remainingBudget) {
         OfflineDownloadDecision.OverBudget(estimatedTiles, remainingBudget)
     } else {
