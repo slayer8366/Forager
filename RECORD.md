@@ -38678,3 +38678,19 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **On the iPhone (Forager-iOS, its own code):** the owner's Option 1 stands there: a download is refused when the list can't be read at that moment; everything else as Android is today.
 **Owed, for the investigation the owner will open:** whether zoom 15 and the drop-off copy stay; the gate's merge; this entry's findings as its start.
 **Notes:** Written by the port's planner by hand. Next free ID -2331.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2331
+**Timestamp:** 2026-12-21T11:53:55Z
+**Continues:** 2026-09-28-2329, 2026-09-28-2330
+**Title:** The tile budget gate resumed and merged into pre-main (PR #542, 88cea1aa5) on the owner's word; zoom 15 and the drop-off copy untouched
+**The owner's words, 2026-12-21, verbatim:** after -2330's pause: **"Fix the gate and nothing else."**; then, on the planner's reading of it: **"I mean nothing else for the zoom issue. Move on with the rest of the port"**; on the merge: **"Merge (Recommended)"** (rejected: "Independent review first", "Hold").
+**The planner's calls (from the coder's pre-build stop):** `readForBudget` abstract on the repository (47 test fakes given it through one helper); a failed read at Download shown on the red status line as well as the list's neutral line; both budget labels subtract the kept regions; a second download refused with no new words; the kept regions' over-count accepted.
+**Built (`tile-budget-never-passed`; report `docs/audits/2026-12-21-tile-budget-never-passed.md`):** one pure `decideOfflineDownload(downloadRunning, read, candidate)` in `:shared` (Allowed, DownloadRunning, ListUnreadable, OverBudget); `reconcileOfflineRegionsForBudget` returning the listed regions and the tiles of regions kept on disk but not listed; both download entries through it, the list read at that moment. Tests first: 11 in `:app`, 6 common. As the coder reports (not re-run by the planner): E3 held, `$stable` unchanged, verifiers "Verified", stored bytes and today's words unchanged; 111 `:app` classes differ, all accounted for.
+**CI:** 50780501326 green at fb493c2a4 (Street on a rerun after a plugin-resolution failure at configuration); PR #542's eight checks pass, first attempt (run 50790685563, read by the planner). Plants on `tile-budget-never-passed-revert` (run 50781242224): the 9 predicted reds, nothing else (the coder's reading). Not independently reviewed. Not checked on a phone.
+**Outside the gate, reported and left:** five font-2.0 evening route-card tests fail on the rig at the base too (the rig's clock; they pass in CI).
+**Merged:** 88cea1aa5; `shared` tree 874394cdd0a6ff950e1afc91c058041f81044f5b. **For Forager-iOS:** a re-pin needs `readForBudget` on its four repository implementations and `decideOfflineDownload` at its download entry; not started, the owner to be asked.
+**Left for the investigation the owner will open (-2330):** zoom 15 in every download; the drop-off copy.
+**Notes:** Written by the port's planner by hand. Next free ID -2332.
