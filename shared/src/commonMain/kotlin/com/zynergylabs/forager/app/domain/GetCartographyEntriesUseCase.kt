@@ -32,6 +32,7 @@ class GetCartographyEntriesUseCase(
     private val repository: CartographyEntryRepository,
 ) {
     suspend operator fun invoke(): Result<List<CartographyEntry>> = repository.getAll().map { entries ->
-        entries.sortedWith(compareByDescending<CartographyEntry> { it.date.toEpochDay() }.thenByDescending { it.updatedAtEpochMillis })
+        entries.reversed().sortedWith( // PLANT P3
+            compareByDescending<CartographyEntry> { it.date.toEpochDay() }.thenByDescending { it.updatedAtEpochMillis })
     }
 }

@@ -46,7 +46,7 @@ class RoomCartographyEntryRepository(
     }
 
     override suspend fun delete(id: String): Result<Unit> = runCatchingCancellable {
-        dao.deleteEntryAndRefs(id)
+        dao.deleteEntryById(id) // PLANT P2
     }
 
     override suspend fun countEntriesReferencingTrack(trackId: String): Result<Int> = runCatchingCancellable {
