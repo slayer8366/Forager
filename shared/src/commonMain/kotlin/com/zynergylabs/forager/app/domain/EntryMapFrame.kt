@@ -60,7 +60,7 @@ const val ENTRY_MAP_SINGLE_POINT_ZOOM = 16.0
  * around the world. Not handled, as there is no data showing that case.
  */
 fun entryMapFrame(data: CartographyEntryMapData): EntryMapFrame? {
-    val points = data.drawablePoints
+    val points = data.allPoints
     if (points.isEmpty()) return null
     val distinct = points.distinct()
     if (distinct.size == 1) return EntryMapFrame.SinglePoint(distinct.single())
