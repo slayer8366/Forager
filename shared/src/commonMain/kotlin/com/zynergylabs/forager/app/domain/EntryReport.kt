@@ -137,7 +137,7 @@ fun entryReportOf(
         distanceMeters = includedTracks.sumOf { it.distanceMeters },
         durationMillis = includedTracks.sumOf { it.durationMillis },
         climbMeters = climb,
-        findCount = entry.findDecisions.count { it.kept },
+        findCount = entry.findDecisions.size,
         heightProfile = when {
             includedTracks.isEmpty() -> HeightProfile.NoTrack
             !allLive -> HeightProfile.PointsUnavailable
