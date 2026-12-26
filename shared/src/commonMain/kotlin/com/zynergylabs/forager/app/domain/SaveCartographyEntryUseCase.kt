@@ -1,6 +1,7 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.CartographyEntry
+import com.zynergylabs.forager.app.domain.time.systemCurrentTimeMillis
 
 /**
  * Per-edit autosave write for an open Cartography entry (writing text, tags, or the kept-item
@@ -26,7 +27,7 @@ import com.zynergylabs.forager.app.domain.model.CartographyEntry
  */
 class SaveCartographyEntryUseCase(
     private val repository: CartographyEntryRepository,
-    private val now: () -> Long = System::currentTimeMillis,
+    private val now: () -> Long = ::systemCurrentTimeMillis,
 ) {
     suspend operator fun invoke(entry: CartographyEntry): Result<CartographyEntry> {
         val stamped = entry.copy(updatedAtEpochMillis = now())

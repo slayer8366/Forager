@@ -15,7 +15,7 @@ import com.zynergylabs.forager.app.domain.model.OfflineRegionDecision
 import com.zynergylabs.forager.app.domain.model.PhotoAttachment
 import com.zynergylabs.forager.app.domain.model.TrackDecision
 import com.zynergylabs.forager.app.domain.model.WaypointDecision
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.parseLocalDate
 
 /** Room-backed [CartographyEntryRepository]; the only place the entity family and [CartographyEntry] meet. */
 class RoomCartographyEntryRepository(
@@ -71,7 +71,7 @@ class RoomCartographyEntryRepository(
 
     private suspend fun CartographyEntryEntity.toDomain(): CartographyEntry = CartographyEntry(
         id = id,
-        date = LocalDate.parse(date),
+        date = parseLocalDate(date),
         text = text,
         tags = if (tags.isEmpty()) emptyList() else tags.split(TAG_DELIMITER),
         isDraft = isDraft,
@@ -161,7 +161,7 @@ private fun FindDecision.toEntity(entryId: String) = CartographyEntryFindRefEnti
 
 private fun CartographyEntryFindRefEntity.toDomain() = FindDecision(
     findId = findId,
-    foundOn = LocalDate.parse(foundOn),
+    foundOn = parseLocalDate(foundOn),
     ownIdentification = ownIdentification,
     hasPhotos = hasPhotos,
     kept = kept,
