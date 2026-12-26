@@ -26,6 +26,6 @@ class GetMushroomLogEntriesUseCase(
     private val repository: MushroomLogRepository,
 ) {
     suspend operator fun invoke(): Result<List<MushroomLogEntry>> = repository.getAll().map { entries ->
-        entries.filterNot { it.isDraft }.sortedByDescending { it.foundOn.toEpochDay() }
+        entries.filterNot { it.isDraft }.asReversed().sortedByDescending { it.foundOn.toEpochDay() }
     }
 }
