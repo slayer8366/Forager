@@ -162,7 +162,7 @@ class NextTurnSpaceShownTest {
             TurnGround.way(0.0 to 200.0, 300.0 to 200.0),
         )
         val line = TurnGround.lineOf(way)
-        val turns = runBlocking { routeTurnsFor(way, line, FakeRouteWays(ways), TurnGround.FOLDER) }
+        val turns = runBlocking { routeTurnsFor(way, line, FakeRouteWays(ways), TurnGround.FOLDER.path) }
         var last: WayHomePlace? = null
         var progress: WayHomeProgress? = null
         for (north in listOf(-55.0, 0.0, 50.0, 100.0)) {

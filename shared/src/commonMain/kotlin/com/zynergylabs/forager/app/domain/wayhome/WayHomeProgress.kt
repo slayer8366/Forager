@@ -184,7 +184,7 @@ fun placeOnWayHome(line: WayHomeLine, current: LatLng, previous: WayHomePlace?, 
  * as before. The first stretch is taken to the first node apart from node 0, so a repeated first point cannot make the
  * stretch a zero vector, which would read every walker as past.
  */
-internal fun metersPastLineStart(line: WayHomeLine, current: LatLng): Double {
+fun metersPastLineStart(line: WayHomeLine, current: LatLng): Double {
     val nodes = line.nodes
     val start = nodes.firstOrNull() ?: return 0.0
     val next = nodes.firstOrNull { GeoDistance.metersBetween(start, it) > WAY_HOME_LINE_START_EPSILON_METERS } ?: return 0.0
@@ -201,7 +201,7 @@ internal fun metersPastLineStart(line: WayHomeLine, current: LatLng): Double {
  * Amendment 2): the fix's distance from that point, projected on the stretch, so 0 at the point and below 0 past it. The
  * first stretch is taken as [metersPastLineStart] takes it, to the first node apart from node 0; 0 when there is none.
  */
-internal fun metersAheadOfLineStart(line: WayHomeLine, current: LatLng): Double {
+fun metersAheadOfLineStart(line: WayHomeLine, current: LatLng): Double {
     val nodes = line.nodes
     val start = nodes.firstOrNull() ?: return 0.0
     val next = nodes.firstOrNull { GeoDistance.metersBetween(start, it) > WAY_HOME_LINE_START_EPSILON_METERS } ?: return 0.0

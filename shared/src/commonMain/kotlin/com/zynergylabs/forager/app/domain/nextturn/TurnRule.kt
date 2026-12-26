@@ -64,7 +64,7 @@ data class JunctionJudgement(
  * its bearing from the node to [TURN_MEASURE_METERS] along it, or to its end if it is shorter, and whether it is a path).
  * Bearings in degrees clockwise from north. Every way counts for the turn (B1); only paths count as passed (B5).
  */
-internal fun judgeJunction(inBearing: Double, outBearing: Double, others: List<OtherWay>): JunctionJudgement {
+fun judgeJunction(inBearing: Double, outBearing: Double, others: List<OtherWay>): JunctionJudgement {
     val otherBearings = others.map { it.bearing }
     val turn = normDegrees(outBearing - inBearing)
     val bend = abs(turn)
@@ -93,7 +93,7 @@ internal fun judgeJunction(inBearing: Double, outBearing: Double, others: List<O
 }
 
 /** The band of a turn of [turnDegrees] (C1), either side. */
-internal fun bandOf(turnDegrees: Double): TurnBand {
+fun bandOf(turnDegrees: Double): TurnBand {
     val bend = abs(turnDegrees)
     return when {
         bend < SLIGHT_BELOW_DEGREES -> TurnBand.SLIGHT
@@ -103,7 +103,7 @@ internal fun bandOf(turnDegrees: Double): TurnBand {
 }
 
 /** [degrees] as an angle in (-180, 180]. */
-internal fun normDegrees(degrees: Double): Double {
+fun normDegrees(degrees: Double): Double {
     var x = degrees % 360.0
     if (x <= -180.0) x += 360.0
     if (x > 180.0) x -= 360.0

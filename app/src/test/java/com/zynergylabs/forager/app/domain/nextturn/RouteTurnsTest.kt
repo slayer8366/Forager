@@ -23,7 +23,7 @@ import org.junit.Test
 class RouteTurnsTest {
 
     private fun turnsOf(way: WayHome, ways: List<RouteWay>): RouteTurns.Read {
-        val turns = runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays(ways), FOLDER) }
+        val turns = runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays(ways), FOLDER.path) }
         assertTrue("read, not $turns", turns is RouteTurns.Read)
         return turns as RouteTurns.Read
     }
@@ -226,7 +226,7 @@ class RouteTurnsTest {
     @Test
     fun `ways that cannot be read are unread, saying which failure and never its message`() {
         val way = wayTo(listOf(-50.0 to 0.0, 0.0 to 0.0), listOf(0.0 to 0.0, 0.0 to 300.0), listOf(0.0 to 300.0, 0.0 to 350.0))
-        val turns = runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays.failing(), FOLDER) }
+        val turns = runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays.failing(), FOLDER.path) }
 
         assertTrue("unread, not $turns", turns is RouteTurns.Unread)
         assertEquals("IOException", (turns as RouteTurns.Unread).why)
@@ -244,7 +244,7 @@ class RouteTurnsTest {
         val way = wayTo(listOf(0.0 to -250.0, 0.0 to -200.0), listOf(0.0 to -200.0, 0.0 to 1_000.0, 0.0 to 2_000.0, 0.0 to 3_000.0, -200.0 to 3_000.0), listOf(-200.0 to 3_000.0, -250.0 to 3_000.0))
         val clock = sequenceOf(5_000_000L, 17_000_000L).iterator()
         val ways = FakeRouteWays(listOf(long, side, onward, away))
-        val turns = runBlocking { routeTurnsFor(way, lineOf(way), ways, FOLDER, nanoTime = { clock.next() }) } as RouteTurns.Read
+        val turns = runBlocking { routeTurnsFor(way, lineOf(way), ways, FOLDER.path, nanoTime = { clock.next() }) } as RouteTurns.Read
 
         assertEquals("the junction 3 km on is found", JunctionClass.TURN, turns.junctions.single().judgement.junctionClass)
         assertTrue("more than one read: ${ways.reads}", ways.reads >= 2)

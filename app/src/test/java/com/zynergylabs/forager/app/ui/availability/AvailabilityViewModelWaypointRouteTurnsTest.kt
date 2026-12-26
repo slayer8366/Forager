@@ -73,7 +73,7 @@ class AvailabilityViewModelWaypointRouteTurnsTest {
 
     private val reads = mutableListOf<Read>()
     private val reader = RouteTurnsReader { wayHome, line, routeData ->
-        val read = Read(wayHome, line, routeData).also { reads += it }
+        val read = Read(wayHome, line, routeData?.let(::File)).also { reads += it }
         try {
             read.answer.await()
         } catch (e: CancellationException) {

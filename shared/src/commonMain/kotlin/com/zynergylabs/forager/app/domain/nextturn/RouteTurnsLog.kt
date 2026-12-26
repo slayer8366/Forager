@@ -1,5 +1,7 @@
 package com.zynergylabs.forager.app.domain.nextturn
 
+import com.zynergylabs.forager.app.domain.time.monotonicNanos
+import com.zynergylabs.forager.app.domain.simpleClassName
 import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.routing.RouteWays
 import com.zynergylabs.forager.app.domain.wayhome.WayHome
@@ -7,7 +9,6 @@ import com.zynergylabs.forager.app.domain.wayhome.WayHomeLine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.io.File
 
 /** Which way a route is, for the M1 line. */
 enum class RouteKind(val words: String) {
@@ -29,14 +30,14 @@ class RouteTurnsLog(
     private val routeWays: RouteWays,
     private val info: (tag: String, message: String) -> Unit,
     private val errorLog: ErrorLog,
-    private val nanoTime: () -> Long = System::nanoTime,
+    private val nanoTime: () -> Long = ::monotonicNanos,
 ) {
     /**
      * A trail route of [kind] was found: [wayHome], on the route data in [routeData]. Returns at once; the ways are read and
      * the line written on [scope]. A read that fails is logged as unread and warned of; a reader that throws is warned of,
      * and nothing is logged at info level for that route.
      */
-    fun trailRouteFound(kind: RouteKind, wayHome: WayHome, routeData: File) {
+    fun trailRouteFound(kind: RouteKind, wayHome: WayHome, routeData: String) {
         scope.launch {
             try {
                 // The walker's line, as the way home and the way to a waypoint build it: its metres along are the same
@@ -50,7 +51,7 @@ class RouteTurnsLog(
                 throw e
             } catch (e: Throwable) {
                 // Throwable, as the way home's own job (Sorrel's M-395-2): a reader's error must not end the app.
-                errorLog.w(TAG, "The ${kind.words}'s next-turn line was not written: ${e.javaClass.simpleName}.", RouteTurnsNotRead(e.javaClass.simpleName, e))
+                errorLog.w(TAG, "The ${kind.words}'s next-turn line was not written: ${e.simpleClassName()}.", RouteTurnsNotRead(e.simpleClassName(), e))
             }
         }
     }

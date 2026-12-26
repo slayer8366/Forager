@@ -29,7 +29,7 @@ class NextTurnAheadTest {
     /** A walk along [way]: each fix placed after the last, and the next turn read at each. */
     private class Walk(way: WayHome, ways: List<RouteWay>) {
         val line: WayHomeLine = lineOf(way)
-        val turns: RouteTurns = runBlocking { routeTurnsFor(way, line, FakeRouteWays(ways), FOLDER) }
+        val turns: RouteTurns = runBlocking { routeTurnsFor(way, line, FakeRouteWays(ways), FOLDER.path) }
         private var last: WayHomePlace? = null
         var progress: WayHomeProgress? = null
             private set
@@ -224,7 +224,7 @@ class NextTurnAheadTest {
     @Test
     fun `while the way, its junctions or the walker's place are not yet known, the space is blank`() {
         val line = lineOf(leftAt200)
-        val turns = runBlocking { routeTurnsFor(leftAt200, line, FakeRouteWays(crossroads200), FOLDER) }
+        val turns = runBlocking { routeTurnsFor(leftAt200, line, FakeRouteWays(crossroads200), FOLDER.path) }
         val fix = at(0.0, 170.0)
         val placed = placeOnWayHome(line, fix, null)
         val notYet = NextTurn.Blank(NextTurnBlank.NOT_YET_KNOWN)
@@ -311,7 +311,7 @@ class NextTurnAheadTest {
     @Test
     fun `ways that could not be read blank the space, never no turn left`() {
         val line = lineOf(leftAt200)
-        val unread = runBlocking { routeTurnsFor(leftAt200, line, FakeRouteWays.failing(), FOLDER) }
+        val unread = runBlocking { routeTurnsFor(leftAt200, line, FakeRouteWays.failing(), FOLDER.path) }
         val fix = at(0.0, 170.0)
 
         assertEquals(NextTurn.Blank(NextTurnBlank.WAYS_UNREAD), nextTurn(NextTurnWay.AlongTrails(line, unread), placeOnWayHome(line, fix, null), fix))

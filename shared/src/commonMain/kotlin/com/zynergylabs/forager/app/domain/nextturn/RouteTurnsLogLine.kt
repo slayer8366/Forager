@@ -1,12 +1,13 @@
 package com.zynergylabs.forager.app.domain.nextturn
 
+import com.zynergylabs.forager.app.domain.javaMathRound
 /**
  * The M1 line's text for one route (Amendment 1, B1; Phase 1's M1 and M2): how the ways were read, then each judged
  * point's index, distance along, the route's turn, the margin, the class and the band, with the paths passed on the turn's
  * side since the last turn or fork and, beside them, the ways there that are not paths (B5). Every figure is a whole number of metres or degrees, a count or an index: no
  * position of any kind, and no exception's message, which can name a route square.
  */
-internal fun routeTurnsLogLines(kind: RouteKind, turns: RouteTurns): List<String> {
+fun routeTurnsLogLines(kind: RouteKind, turns: RouteTurns): List<String> {
     val head = "M1 next turns, ${kind.words}"
     val reading = turns.reading
     val read = when (turns) {
@@ -76,7 +77,7 @@ internal fun routeTurnsLogLines(kind: RouteKind, turns: RouteTurns): List<String
 private fun count(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"
 
 /** A figure as a whole number: no decimal point anywhere in the line. */
-private fun whole(x: Double?): String = x?.let { Math.round(it).toString() } ?: "-"
+private fun whole(x: Double?): String = x?.let { javaMathRound(it).toString() } ?: "-"
 
 /** The longest one part of the line may be: under Android's own limit on one log message (about 4,000 bytes), with room for the tag. */
-internal const val ROUTE_TURNS_LOG_LINE_MAX_CHARS = 3_500
+const val ROUTE_TURNS_LOG_LINE_MAX_CHARS = 3_500
