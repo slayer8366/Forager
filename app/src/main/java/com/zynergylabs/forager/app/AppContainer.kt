@@ -520,7 +520,7 @@ class AppContainer(context: Context, processStartedAtEpochMillis: Long) {
         engines = trailRoutingEngine,
         offlineMapRepository = offlineMapRepository,
         errorLog = errorLog,
-        trailRouteFound = { wayHome, routeData -> routeTurnsLog.trailRouteFound(RouteKind.WAY_HOME, wayHome, routeData) },
+        trailRouteFound = { wayHome, routeData -> routeTurnsLog.trailRouteFound(RouteKind.WAY_HOME, wayHome, routeData.path) },
     )
 
     /**
@@ -544,7 +544,7 @@ class AppContainer(context: Context, processStartedAtEpochMillis: Long) {
         // Dispatch 2026-11-05-07: the line naming what each end of a search became, at info level (RECORD -2149, F1).
         info = { tag, message -> Log.i(tag, message) },
         // Dispatch 2026-11-06-01, Phase 2a: the next turn's M1 line, as for the way home above.
-        trailRouteFound = { way, routeData -> routeTurnsLog.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, way, routeData) },
+        trailRouteFound = { way, routeData -> routeTurnsLog.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, way, routeData.path) },
     )
 
     /** The profile folder the route-square reader takes lookups.dat from: installed once, on its first read, off the main thread. */

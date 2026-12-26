@@ -1,5 +1,7 @@
 package com.zynergylabs.forager.app.domain.nextturn
 
+import com.zynergylabs.forager.app.domain.time.monotonicNanos
+import com.zynergylabs.forager.app.domain.simpleClassName
 import com.zynergylabs.forager.app.domain.GeoDistance
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.routing.RouteWay
@@ -7,7 +9,6 @@ import com.zynergylabs.forager.app.domain.routing.RouteWays
 import com.zynergylabs.forager.app.domain.wayhome.WayHome
 import com.zynergylabs.forager.app.domain.wayhome.WayHomeLine
 import com.zynergylabs.forager.app.domain.wayhome.WayHomePartKind
-import java.io.File
 import kotlin.math.abs
 
 /** Where along a route a judged point is: a junction on the trail part, or one of its two joins (B2). */
@@ -73,18 +74,18 @@ suspend fun routeTurnsFor(
     wayHome: WayHome,
     line: WayHomeLine,
     routeWays: RouteWays,
-    routeData: File,
-    nanoTime: () -> Long = System::nanoTime,
+    routeData: String,
+    nanoTime: () -> Long = ::monotonicNanos,
 ): RouteTurns {
     val started = nanoTime()
     val read = readWaysAlong(wayHome.trailRoute, routeWays, routeData)
     val reading = WaysReading((nanoTime() - started) / 1_000_000L, read.reads, read.ways.getOrNull()?.size ?: 0)
-    val ways = read.ways.getOrElse { return RouteTurns.Unread(it.javaClass.simpleName, reading, it) }
+    val ways = read.ways.getOrElse { return RouteTurns.Unread(it.simpleClassName(), reading, it) }
     return judgeRouteTurns(wayHome, line, ways, reading)
 }
 
 /** The judging alone, on [ways] already read: see [routeTurnsFor]. */
-internal fun judgeRouteTurns(wayHome: WayHome, line: WayHomeLine, ways: List<RouteWay>, reading: WaysReading): RouteTurns {
+fun judgeRouteTurns(wayHome: WayHome, line: WayHomeLine, ways: List<RouteWay>, reading: WaysReading): RouteTurns {
     val points = wayHome.line
     if (wayHome.trackBack.points.isEmpty()) return RouteTurns.Unread("the line has no first part", reading)
     val nodes = nodesOf(points, line) ?: return RouteTurns.Unread("the line's points are not among its nodes", reading)
@@ -183,4 +184,4 @@ private fun nodesOf(points: List<LatLng>, line: WayHomeLine): IntArray? {
 private const val SAME_NODE_DEGREES = 1e-9
 
 /** Less than this of line before or after a point gives no direction to judge it by ([JunctionClass.NO_LEG]). */
-internal const val NO_LEG_METERS = 0.5
+const val NO_LEG_METERS = 0.5

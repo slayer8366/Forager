@@ -23,7 +23,7 @@ import org.junit.Test
 class ShortLegJoinTest {
 
     private fun turnsOf(way: WayHome, ways: List<RouteWay>): RouteTurns.Read {
-        val turns = runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays(ways), FOLDER) }
+        val turns = runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays(ways), FOLDER.path) }
         assertTrue("read, not $turns", turns is RouteTurns.Read)
         return turns as RouteTurns.Read
     }

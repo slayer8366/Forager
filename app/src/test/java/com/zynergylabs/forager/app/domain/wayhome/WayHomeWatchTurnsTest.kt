@@ -45,7 +45,7 @@ class WayHomeWatchTurnsTest {
 
     private val reads = mutableListOf<Read>()
     private val reader = RouteTurnsReader { wayHome, line, routeData ->
-        val read = Read(wayHome, line, routeData).also { reads += it }
+        val read = Read(wayHome, line, routeData?.let(::File)).also { reads += it }
         try {
             read.answer.await()
         } catch (e: CancellationException) {
@@ -64,7 +64,7 @@ class WayHomeWatchTurnsTest {
     )
 
     private val folder = File("/made-up/routes/region-1")
-    private val alongTrails = WayHomeResult.AlongTrails(hairpin, routeData = folder)
+    private val alongTrails = WayHomeResult.AlongTrails(hairpin, routeData = folder.path)
     private fun turns(ways: Int) = RouteTurns.Read(emptyList(), trackAheadAfterNode = null, reading = WaysReading(0L, 1, ways))
 
     private fun gps(east: Double, north: Double) = at(east, north).let { TrackPoint(it.lat, it.lng, null, 5f, 0L) }

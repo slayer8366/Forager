@@ -240,7 +240,7 @@ internal class AvailabilityWaypointRoute(
         /** Reads [found]'s junctions (H4, 2b-1) and shows them, only while [found] is still the line followed. */
         private fun readTurnsOf(found: WayHomeLine, routeData: File?) {
             val held = heldTurns ?: return
-            held.read(scope, found.wayHome, found, routeData) { read ->
+            held.read(scope, found.wayHome, found, routeData?.path) { read ->
                 if (line !== found) return@read
                 turns = read
                 placed = placed?.let { p -> p.copy(turns = read, hud = p.hud.withNextTurnOn(found, read)) }

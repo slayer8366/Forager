@@ -46,7 +46,7 @@ private fun turnWords(turn: NextTurn.Turn): String {
 private fun sideWord(side: TurnSide): String = if (side == TurnSide.LEFT) "left" else "right"
 
 /** "second" to "tenth" in words; past that, the figure with its suffix ("11th", "21st"), which TalkBack reads as an ordinal. */
-internal fun ordinalWord(n: Int): String {
+fun ordinalWord(n: Int): String {
     ORDINAL_WORDS.getOrNull(n - 1)?.let { return it }
     val suffix = when {
         n % 100 in 11..13 -> "th"

@@ -63,7 +63,7 @@ data class PartHeight(val alongMeters: Double, val height: Double?)
  * The heights of the stored points [indices] names, in that (walking) order, each at its distance along them; or
  * [PartHeights.NoBarometer] when [heights], the whole track's barometric heights, is `null`.
  */
-internal fun trackPartHeights(stored: List<TrackPoint>, indices: List<Int>, heights: List<Double?>?): PartHeights {
+fun trackPartHeights(stored: List<TrackPoint>, indices: List<Int>, heights: List<Double?>?): PartHeights {
     if (heights == null) return PartHeights.NoBarometer
     var along = 0.0
     return PartHeights.Barometric(
@@ -78,7 +78,7 @@ internal fun trackPartHeights(stored: List<TrackPoint>, indices: List<Int>, heig
  * The trail part's heights: [track]'s, the walker's own track between the same two trail points ([trackMeters] long),
  * laid along the trail part's [trailMeters] in proportion. See the file header.
  */
-internal fun standInHeights(track: PartHeights?, trackMeters: Double, trailMeters: Double): PartHeights? = when (track) {
+fun standInHeights(track: PartHeights?, trackMeters: Double, trailMeters: Double): PartHeights? = when (track) {
     null -> null
     PartHeights.NoBarometer -> PartHeights.NoBarometer
     // A track part's heights are the barometer's ([trackPartHeights]); only the trail part's are ever the trail data's.
@@ -107,7 +107,7 @@ internal fun standInHeights(track: PartHeights?, trackMeters: Double, trailMeter
  * corner and the joint's top lands a few metres past the joint's end, beyond the step (the first build of this counted
  * 9.2 of a 10 m joint climb for that reason, CI run 41090019070).
  */
-internal fun trailDataHeights(trailPoints: List<LatLng>, route: TrailRoute, trailMeters: Double, walked: PartHeights.Barometric): PartHeights.TrailData? {
+fun trailDataHeights(trailPoints: List<LatLng>, route: TrailRoute, trailMeters: Double, walked: PartHeights.Barometric): PartHeights.TrailData? {
     if (route.points.isEmpty() || route.heightsMetres.any { it == null }) return null
     val leaveJoint = GeoDistance.metersBetween(trailPoints.first(), route.points.first())
     val along = DoubleArray(route.points.size)
@@ -155,7 +155,7 @@ sealed interface LineHeights {
  * The line's heights from its [parts], each with the line metres it starts at. [LineHeights.NoBarometer] when any part
  * says so; `null` when any part carries none (the way to a waypoint's straight legs: nothing reads its time).
  */
-internal fun lineHeightsOf(parts: List<Pair<WayHomePart, Double>>): LineHeights? {
+fun lineHeightsOf(parts: List<Pair<WayHomePart, Double>>): LineHeights? {
     if (parts.any { it.first.heights == PartHeights.NoBarometer }) return LineHeights.NoBarometer
     val samples = ArrayList<PartHeight>()
     for ((part, start) in parts) {
@@ -173,7 +173,7 @@ internal fun lineHeightsOf(parts: List<Pair<WayHomePart, Double>>): LineHeights?
  * The climb and descent from [alongMeters] on the line to its end: banked from the last height at or before
  * [alongMeters] (the first, when none is), so the climb starts no later than the distance does.
  */
-internal fun climbFrom(heights: LineHeights?, alongMeters: Double): WayBackClimb? = when (heights) {
+fun climbFrom(heights: LineHeights?, alongMeters: Double): WayBackClimb? = when (heights) {
     null -> null
     LineHeights.NoBarometer -> WayBackClimb.NoBarometer
     is LineHeights.Barometric -> {

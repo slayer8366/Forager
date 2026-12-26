@@ -5,7 +5,6 @@ import com.zynergylabs.forager.app.domain.wayhome.WayHomeLine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.io.File
 
 /**
  * The one read of a line's junctions in flight for a holder of that line (Amendment 1, H4, 2b-1): `WayHomeWatch` and
@@ -20,7 +19,7 @@ class HeldRouteTurns(private val reader: RouteTurnsReader) {
     private var job: Job? = null
 
     /** Reads [wayHome]'s junctions on [scope], cancelling any read in flight, and hands the answer to [deliver]. */
-    fun read(scope: CoroutineScope, wayHome: WayHome, line: WayHomeLine, routeData: File?, deliver: (RouteTurns) -> Unit) {
+    fun read(scope: CoroutineScope, wayHome: WayHome, line: WayHomeLine, routeData: String?, deliver: (RouteTurns) -> Unit) {
         job?.cancel()
         job = scope.launch { deliver(reader.turnsFor(wayHome, line, routeData)) }
     }

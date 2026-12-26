@@ -54,7 +54,7 @@ fun wayHomeAhead(line: WayHomeLine, progress: WayHomeProgress, current: LatLng, 
  * The node the needle aims from: of the nodes from [placeIndex] to [WAY_HOME_AIM_WINDOW_METERS] further along, the one
  * nearest [current]. For aiming only; the distance home is the place's.
  */
-internal fun aimFrom(line: WayHomeLine, placeIndex: Int, current: LatLng): Int {
+fun aimFrom(line: WayHomeLine, placeIndex: Int, current: LatLng): Int {
     val limit = line.alongMeters[placeIndex] + WAY_HOME_AIM_WINDOW_METERS
     var best = placeIndex
     var bestMeters = Double.POSITIVE_INFINITY
@@ -71,10 +71,10 @@ internal fun aimFrom(line: WayHomeLine, placeIndex: Int, current: LatLng): Int {
 }
 
 /** How far along the line from the place the needle may aim from: twice the 25 m the place can lie behind the walker. */
-internal const val WAY_HOME_AIM_WINDOW_METERS = 2 * WAY_HOME_TRAIL_JOIN_METERS
+const val WAY_HOME_AIM_WINDOW_METERS = 2 * WAY_HOME_TRAIL_JOIN_METERS
 
 /** The line from node [from] to its end, as runs of one kind each; neighbouring runs share their joining node. */
-internal fun partsFrom(line: WayHomeLine, from: Int): List<RouteLinePart> {
+fun partsFrom(line: WayHomeLine, from: Int): List<RouteLinePart> {
     val runs = ArrayList<RouteLinePart>()
     var start = from
     for (i in from + 1..line.nodes.lastIndex) {

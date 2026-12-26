@@ -60,8 +60,8 @@ class RouteTurnsHeldOnBRouterTest {
 
         val line = WayHomeLine(result.way, trailAllowanceMeters = 0.0)
         val clock = { 0L }
-        val held = runBlocking { RouteWaysTurnsReader(routeWays, errorLog, clock).turnsFor(result.way, line, result.routeData) }
-        val logged = runBlocking { routeTurnsFor(result.way, line, routeWays, data, clock) }
+        val held = runBlocking { RouteWaysTurnsReader(routeWays, errorLog, clock).turnsFor(result.way, line, result.routeData?.path) }
+        val logged = runBlocking { routeTurnsFor(result.way, line, routeWays, data.path, clock) }
         assertTrue("read, not $held", held is RouteTurns.Read)
         assertEquals("the same junctions the M1 line judges", logged, held)
     }
