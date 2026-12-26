@@ -56,7 +56,7 @@ object IsoDate {
             year >= 0 -> out.append(year.toString().padStart(4, '0'))
             else -> out.append('-').append((-year.toLong()).toString().padStart(4, '0'))
         }
-        out.append('-').append(twoDigits(month)).append('-').append(twoDigits(day))
+        out.append('-').append(month).append('-').append(twoDigits(day))
         return out.toString()
     }
 
