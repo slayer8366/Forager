@@ -68,7 +68,7 @@ fun buildRecordsLogbook(
     LogbookSection(
         type = RecordType.FINDS,
         finds = finds.sortedWith(
-            compareBy<MushroomLogEntry> { it.foundOn.toEpochDay() } /* PLANT P2, never to merge */.thenByDescending { it.foundAtEpochMillis ?: Long.MIN_VALUE },
+            compareByDescending<MushroomLogEntry> { it.foundOn.toEpochDay() }.thenByDescending { it.foundAtEpochMillis ?: Long.MIN_VALUE },
         ),
     ),
     LogbookSection(type = RecordType.TRACKS, timed = tracks.map { TimedRecord.TrackRecord(it) }.sortedByDescending { it.epochMillis }),
