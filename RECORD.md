@@ -38755,3 +38755,17 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Merged:** `pre-main` cfd768478; `shared` tree 484a61c03803ecef1235b5d36d3557ab8f4fbafb.
 **Next:** routing's move 2's recheck and merge, then move 3 with the test; the journal's pieces D, E and F; Forager-iOS's re-pin.
 **Notes:** Written by the port's planner by hand. Next free ID -2336.
+
+---
+
+**Kind:** decision
+**ID:** 2026-09-28-2336
+**Timestamp:** 2026-12-26T09:48:23Z
+**Continues:** 2026-09-28-2335
+**Title:** Routing's move 2 (next turn and the way home's line) merged into pre-main on the owner's word (PR #547, 8dd595bac); move 3 and the journal's pieces D, E and F started
+**The owner's word:** as recorded in -2335, **"Merge after its recheck (Recommended)"**.
+**The recheck:** the coder merged `pre-main` (cfd768478) into `shared-routing-2` (8ff147a57): one conflict, `app/compose-stability-shared.conf`, both sides kept (171 lines, no duplicates). On that head, its run 51923013038 green on the first attempt (the coder's reading: 7,884 passing and 24 skipped, every row of move 2's head run present, plus 9 from the journal's moves); locally `:shared:jvmTest` 307 of 307. PR #547's own run 51926360134: the planner read its eight jobs, all success, the PR's head unchanged and not behind; merged 8dd595bac.
+**A lapse (the planner's):** the first script waiting on #547's checks called an option this `gh` does not have and would have waited without end; it merged nothing. Found when its output stayed empty; stopped, and the checks were read through the API by the PR's run.
+**Merged:** `pre-main` 8dd595bac; `shared` tree afe658295f38be1fef7ebbbad94b58b2e128296f.
+**Started, nothing merged:** routing's move 3 on `shared-routing-3` (`WayHomeWatch`, `FindWayHomeUseCase`, `TrailJoins`, `WayHomeKeptPoints`, and the test for a walker exactly on a turn's node, committed first and shown against plant 1b); the journal's piece D on `shared-journal-day`, E on `shared-journal-report`, F on `shared-journal-shell`, by three coders at once (the pre-build report's section 6: they share no file but the stability config).
+**Notes:** Written by the port's planner by hand. Next free ID -2337.
