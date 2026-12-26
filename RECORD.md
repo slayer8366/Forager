@@ -38694,3 +38694,31 @@ Another planner session is writing to this record at the same time (-2203, -2204
 **Merged:** 88cea1aa5; `shared` tree 874394cdd0a6ff950e1afc91c058041f81044f5b. **For Forager-iOS:** a re-pin needs `readForBudget` on its four repository implementations and `decideOfflineDownload` at its download entry; not started, the owner to be asked.
 **Left for the investigation the owner will open (-2330):** zoom 15 in every download; the drop-off copy.
 **Notes:** Written by the port's planner by hand. Next free ID -2332.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2332
+**Timestamp:** 2026-12-26T02:44:01Z
+**Continues:** 2026-09-28-2331
+**Title:** Routing's logic into `:shared`, for the iPhone's way back along trails and trip routes
+**Source:** Forager-iOS RECORD -408 (the owner, 2026-12-26: "First release will be a finished port, so let's keep on with the features"; "Everything except the camera") and -410 (the gap survey; the owner on the Android-side moves: **"Yes, start them (Recommended)"**, "Forager coders begin with routing and the journal's storage, pre-build report first. Nothing merges into pre-main without your word.").
+**What will change:** the platform-free logic of `domain/wayhome`, `domain/routing`, `domain/routedata` and the route-area client's rules moves from `:app` to `:shared`, the engine and the HTTP call behind interfaces. Android's behaviour, words and stored bytes do not change.
+**Where it stops:** no change to the Java BRouter or how Android calls it beyond the seam; no UI; nothing about zoom 15 or the drop-off copy (-2330).
+**Finished when:** merged into `pre-main` on the owner's word with CI green and the planted controls red as predicted. **Abandoned if:** a piece cannot move without changing Android's behaviour or stored bytes; that goes to the owner.
+**Dispatch:** prompts/preserved/2026-12-26-01-routing-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2333.
+
+---
+
+**Kind:** intent
+**ID:** 2026-09-28-2333
+**Timestamp:** 2026-12-26T02:44:01Z
+**Continues:** 2026-09-28-2331
+**Title:** The journal's storage into `:shared`, for the iPhone's Journal
+**Source:** as -2332 (Forager-iOS RECORD -408, -410; the owner's "Yes, start them (Recommended)").
+**What will change:** the repositories and rules for journal entries, finds, cartography entries and photos' records, their use cases, and the Journal shell's list and filter rules move from `:app` to `:shared`; image files, the gallery and the camera stay on Android behind interfaces. Android's behaviour, words and stored bytes do not change.
+**Where it stops:** no UI; no change to any table or migration; nothing of the camera.
+**Finished when:** merged into `pre-main` on the owner's word with CI green and the planted controls red as predicted. **Abandoned if:** a piece cannot move without changing Android's behaviour or stored bytes; that goes to the owner.
+**Dispatch:** prompts/preserved/2026-12-26-02-journal-storage-shared.md.
+**Notes:** Written by the port's planner by hand. Next free ID -2334.
