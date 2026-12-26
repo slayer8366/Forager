@@ -350,3 +350,66 @@ a JVM `actual` making exactly today's call (`827913708`):
    than passes it. D1 rules that out ("it never passes early"). **Predicted: no test fails.** The place is the earliest node
    within 25 m. The tests' fixes are on 10 m steps, so the place lands on a turn's node only for a fix about 25 m past the node,
    and `D1 - a turn is passed only when...` steps from 20 m past to 30 m past.
+
+### Move 2: evidence
+
+**One fix after the predictions:** the full local suite found `RouteTurnsHeldOnBRouterTest` "H4 - the way home's result carries
+its route data" failing: `assertEquals(File, String)` compiled, but could never pass once the result carried a path string.
+`5e06a6c5b` compares `data.path` (same folder, same check). The other `assertEquals` on `routeData` in `:app`'s tests were read:
+each compares a fake's recorded `File`, or a type that did not move. Main code cannot have this slip: Kotlin refuses `==` between
+`File` and `String`. The plants' branch merged this fix before any plant ran in CI.
+
+**Local, at `5e06a6c5b`:** `assembleDebug`, `:shared:compileCommonMainKotlinMetadata`, `:app:assembleDebugAndroidTest`, and the iOS
+klib compiles (`:shared:compileTestKotlinIosSimulatorArm64`, `IosArm64`): no `e:` line. "Verified: credits/software.json covers
+all 194 modules ..." and "Verified: no test-only class or manifest entry in app-debug.apk". `:shared:jvmTest` 253 of 253 (the
+eleven next-turn and way-home copies and the three seam tests among them). `testDebugUnitTest` 7,875: every row passes except the
+same five font-2.0 evening route-card tests that fail on this machine at the base too (clock-dependent; they pass in CI; outside
+this move, not touched). `testDebugUnitTestOlderSdks` 24 of 24.
+
+**CI, the head:** run 51905871829 on `shared-routing-2` at `5e06a6c5b`, **success on attempt 1**, every job.
+- **E1, held:** 7,899 rows against 7,894 in the base run 51903048218 (pre-main's push run at 98b0ffb3b). No row is lost or
+  changes outcome. The five added are the `:app` seam tests (`JavaMathRoundRuleTest` 4, `ThrowableClassNameJvmTest` 1), all
+  passing. CI does not run `:shared:jvmTest`, which is why the rounding comparison is in `:app`.
+- **E3, held:** `NextTurnAheadKt`, `RouteTurns`, `WayHomeLine` and `WayHomeHeightsKt` are now in `classes2.dex` beside
+  `GeoDistance` (at the base they were in `:app`'s `classes14.dex` and `classes10.dex`), with `MonotonicClock_jvmKt`,
+  `JavaMathRound_jvmKt` and `ThrowableClassName_jvmKt`. `WayHomeWatch` and `FindWayHomeUseCase` stay in `classes10.dex`. 27 dex
+  files, as before.
+- **`:app` bytecode** (clean compiles, 98b0ffb3b against the head): 88 classes gone (the moved ones), none added, and 7 differing.
+  Those are the four edges' `File.getPath()` calls (`AppContainer` twice, `FindWayHomeUseCase`,
+  `AvailabilityWaypointRoute$Following`), and `WayHomeWatch` (`getRouteData` now returns `String`). Also `ShownTrail`, whose
+  `$stable` was `WayHomePlace.$stable | WayHomeLine.$stable` (8 | 8) at run time and is now the constant 8: the same value. And
+  the version string (`AppUserAgent`, `AvailabilitySettingsUiKt`).
+- **Stored bytes and words:** unchanged (no write path or text touched; the log line's rounding is `Math.round` on Android).
+
+**The plants against their predictions:**
+1. **Off by one segment (distance): held exactly.** Locally (at `95d7b10a0`): `NextTurnAheadCommonTest`, the four predicted, and
+   only those (253 run, 4 failed). In `:app`, the four predicted in `NextTurnAheadTest` and the one in `NextTurnSpaceShownTest`,
+   plus only the five known local ones. CI: run 51914548189 at `1f6ead143` (the same plant, committed again after 1b), attempt 1: `testDebugUnitTest` "7875 tests
+   completed, 5 failed" and Street "7845 tests completed, 5 failed". In both jobs those are exactly the five predicted `:app` tests.
+   No `e:` line.
+2. **Way home from the wrong end: the classes held, but one predicted class did not fail.** CI run 51905893911 at `11042cfc2`,
+   attempt 1: `testDebugUnitTest` "7875 tests completed, 24 failed" and Street "7845 tests completed, 24 failed", the same 24 in
+   both jobs. They are `WayHomeProgressTest` 16, `WayHomeWatchTest` 2, `WayHomeAheadTest` 1, and three that my "probably others"
+   covered without naming them: `AvailabilityViewModelWaypointRouteTest` 3, `AvailabilityScreenWaypointRouteTest` 1,
+   `TrackRecordingWayHomeTest` 1. Locally, the same 24, plus `WayHomeProgressCommonTest` 16 and `WayHomeAheadCommonTest` 1 in
+   `:shared:jvmTest`. **Missed:** `ReturnWatchWayHomeTest` stayed green. It builds a `WayHomePlace` directly and never calls
+   `placeOnWayHome`. I named it from a search for `remainingMeters` without reading it: a wrong prediction, not a gap in its
+   tests. (The first local try ran out of memory in the Kotlin compiler while another session's build ran beside it; the second
+   ran clean.)
+3. **1b, a turn dropped once the place reaches its node: survived, as predicted, and that is a gap.** Locally (at `70656d822`):
+   `:shared:jvmTest` 253 of 253, `testDebugUnitTest` only the five known local ones. CI run 51910856110: the Street job ran every
+   unit test and passed. The build job's unit tests failed twice before running any test, both times with "Could not download
+   nativeruntime-dist-compat-1.0.18.jar" from Maven Central (lint failed the same way on attempt 1 and passed on attempt 2). It
+   was not run a third time (the two-attempts rule). No test places the walker exactly on a turn's node, so a rule that drops the
+   turn there one segment early, against D1's "it never passes early", is not caught. This is reported, not repaired here.
+
+**For Forager-iOS to pin:** commit **`5e06a6c5b`** (run 51905871829), `git rev-parse 5e06a6c5b:shared` =
+**`a2f7bcdfee5cc52f03ef5e721c20d289edc18688`**. Later commits change only `docs/`.
+
+**What the iPhone gains from move 2:** the next-turn rules whole: the turn and fork judgement, the paths counted before a turn,
+the arrow, the words and the spoken text, and the junctions read along a found route (`routeTurnsFor`, `RouteWaysTurnsReader`,
+`HeldRouteTurns`, and the next-turn log with its line), over its own `RouteWays`. And the way home's line and place: `WayHome`,
+`WayHomeLine`, `placeOnWayHome`, with the never-short figure, the start and hairpin rules, the ahead runs, off-trail, and the
+climbing allowance's heights. Each is as Android computes it, with the clock, the class name and the rounding as seams. Still in
+`:app`: the watch that runs it (`WayHomeWatch`), finding the way home (`FindWayHomeUseCase`, `TrailJoins`) and the kept points
+(move 3), and the engine adapter (move 4).
