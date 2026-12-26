@@ -283,3 +283,23 @@ So moves 2 and 3 of section 6 cannot merge one at a time as written. Two ways, f
 touch is `app/compose-stability-shared.conf`, where this move appends its own lines only.
 
 Nothing else is built on this branch yet.
+
+### Move 2, cut (b): stopped again after the renames, for a ruling
+
+Built so far on `shared-routing-2`, each commit pushed: `4f8c00939` eleven common test copies first (red: 677 `e:` lines, all
+names still in `:app`); `3e23c19d4` `WayHomeShown` cut out of `WayHomeWatch.kt` into its own file in `:app` (`:app` compiles);
+`5f5fe4a8a` the renames alone (19 files, 0 insertions, 0 deletions). The renamed tree does not compile, as planned; the first
+compile of the common code (`:shared:compileCommonMainKotlinMetadata`) shows what the edits must do, and three things that the
+pre-build check did not list:
+1. **`WayHomeHeights.kt` must move with this cut, not with move 3:** `WayHome.kt:64` needs `PartHeights`, and
+   `WayHomeProgress.kt:39`, `:80`, `:170` need `LineHeights`, `lineHeightsOf` and `climbFrom`, all declared in
+   `WayHomeHeights.kt` (185 lines). It needs only shared types (`GeoDistance`, `WayBackClimb`, `bankedClimb`, `TrackPoint`,
+   `TrailRoute`) and has no platform call (read). Move 2 would then be about 1,925 lines and move 3 about 715.
+2. **A monotonic clock:** `RouteTurns.kt:77`, `RouteTurnsLog.kt:32` and `RouteTurnsReader.kt:30` default a `nanoTime` parameter to
+   `System::nanoTime`. Proposed: an `expect fun` whose JVM `actual` is `System.nanoTime()`, so Android calls the same thing.
+3. **Two JVM-only calls in log and state text:** `Throwable.javaClass.simpleName` (`RouteTurns.kt:82`, `RouteTurnsLog.kt:53`,
+   `RouteTurnsReader.kt:49`) and `Math.round(Double)` (`RouteTurnsLogLine.kt:79`). Kotlin's common forms are not the same in every
+   case (`KClass.simpleName` is `null` for an anonymous class where `javaClass.simpleName` is `""`; `roundToLong()` throws on NaN
+   where `Math.round` gives 0), so proposed: `expect`/`actual` with the JVM `actual`s calling exactly these, as move 1's Q2 ruling
+   did for `Math.toRadians`. `LinkedHashMap.putIfAbsent` (`RouteWaysAlong.kt:42`) becomes `if (key !in map) map[key] = way`, the
+   same for a map with no null values (its values are `RouteWay`, never null).
