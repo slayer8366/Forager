@@ -354,3 +354,43 @@ planner to confirm; two common cases beyond the `:app` copies in `EntryContentsC
 **For the owner, before merge** (the planner's to carry; the owner's words on the earlier case, RECORD -2248, are "Accept
 all four (Recommended)", and whether they reach this one is not mine to say): section 3's last paragraph. No class turned
 unstable and no lambda lost its skip path; one comparison changed kind, and by reading the bytecode it changes no outcome.
+
+## 8. Brought up to date with `pre-main` (after the planner accepted the piece as built)
+
+The planner's ruling on section 3's choice (the planner's words): "leave `EntryWaypointItem` and `EntryOfflineMapItem`
+unlisted, as you built it. The aim is `:app` bytecode as at the base; a header rule that changes three lambdas loses to that."
+
+- `afddf6cb9`: a plain merge of `origin/pre-main` at `8dd595bac` (routing's move 2, PR #547). **No conflict**:
+  `app/compose-stability-shared.conf` merged by itself, and no line of either side is missing or doubled (measured, `sort`
+  and `comm` against both parents).
+- `0f2654a7a`: a comment after this piece's four lines in that file, saying the two classes are left out on purpose and why
+  (two `//` lines, to keep the file's line width; the planner asked for one). **This is the commit CI ran and the one to
+  pin now:** `git rev-parse 0f2654a7a:shared` = **`5dde725f7e45a61f7f57d3eb0d1376579a37b6b1`**.
+
+**`:app`'s bytecode, new base `8dd595bac` against `0f2654a7a`** (clean `compileDebugKotlin` of each): 3,281 and 3,251 class
+files; the same 30 left and none was added; the same six differ (the two with the version string, and
+`CartographyEntryEditScreenKt`, `CartographyEntryReportScreenKt`, `CartographyScreenKt`, `EntryContentsPanelKt`), and the
+difference in each of the four is line for line the one section 3 reports (the normalised `javap` differences compared
+with those of the first measurement). `skipToGroupEnd` 14/14, 15/15, 14/14, 4/4. `ItemRow`'s five calls pass no `$stable`,
+as reported. Nothing else moved.
+
+**Local, at `0f2654a7a`:** `assembleDebug` with both "Verified" lines; `:shared:compileCommonMainKotlinMetadata`;
+`:app:assembleDebugAndroidTest` (its Kotlin compiled); `:shared:jvmTest` 338 of 338; both iOS test klibs compile;
+`:app:testDebugUnitTest` 7,896 tests, 5 failed, 24 skipped, the 5 being the same font-2.0 evening tests with the same
+sundown-line messages as in section 6, and no other; older SDKs 24 of 24.
+
+**CI.** Baseline: run 51930320661, `push` on `pre-main` at `8dd595bac`, success. Head: run 51931644535, `workflow_dispatch`
+on `shared-journal-day` at `0f2654a7a`, **success on attempt 2**.
+- Attempt 1: every job green but Street (job 160561812230). There `testDebugUnitTest` passed whole; in the older-SDK task
+  two classes failed in their class set-up, before any of their tests ran: `PhotoViewerSaveRawToFolderTest > classMethod` and
+  `PhotoViewerSaveToFolderTest > classMethod`, each "java.lang.AssertionError at MavenArtifactFetcher.java:129 ... Caused by:
+  java.io.IOException at HttpURLConnection.java:2034": Robolectric could not download an Android SDK jar. An outside
+  failure, not a test result ("21 tests completed, 2 failed"; "1204 suites: {'tests': 7887, 'failures': 2, ...}"). No `e:`
+  line. Rerun once (`gh run rerun --failed`).
+- Attempt 2: Street, job 160579871521, green: "1204 suites: {'tests': 7890, 'failures': 0, 'errors': 0, 'skipped': 24}",
+  against the baseline's "1202 suites: {'tests': 7878, ...}": +12.
+- Build job 160561812239 (attempt 1, green): `testDebugUnitTest` 7,896 rows (7,872 pass, 24 skipped) against the baseline's
+  7,884 (7,860 pass, 24 skipped); every baseline row present with the same outcome, exactly this piece's 12 added, all
+  pass; older SDKs 24 and 24. The three "Verified" lines printed; no `e:` line.
+
+Not repeated on the merged head: the plants (their run stands on `41199a801`) and the dex comparison.
