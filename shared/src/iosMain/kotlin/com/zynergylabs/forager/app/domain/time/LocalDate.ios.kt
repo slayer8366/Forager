@@ -105,3 +105,5 @@ actual fun localDateAt(epochMillis: Long, zone: ZoneId): LocalDate =
 actual fun newRecordId(): String = NSUUID().UUIDString.lowercase()
 
 private fun nowEpochMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
+
+internal actual fun zoneOffsetMillisAt(zone: ZoneId, epochMillis: Long): Long = zone.offsetMillisAt(epochMillis)

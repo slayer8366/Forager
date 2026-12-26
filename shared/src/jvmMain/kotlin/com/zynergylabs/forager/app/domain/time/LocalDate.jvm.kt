@@ -29,3 +29,6 @@ actual fun LocalDate.startOfDayEpochMillis(zone: ZoneId): Long = atStartOfDay(zo
 actual fun localDateAt(epochMillis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
 
 actual fun newRecordId(): String = UUID.randomUUID().toString()
+
+internal actual fun zoneOffsetMillisAt(zone: ZoneId, epochMillis: Long): Long =
+    zone.rules.getOffset(Instant.ofEpochMilli(epochMillis)).totalSeconds * 1000L

@@ -117,8 +117,11 @@ object IsoDate {
     /**
      * The first instant of [epochDay] in a zone whose offset at each instant [offsetMillisAt] gives, as
      * `LocalDate.atStartOfDay(zone)`: local midnight at the offset in effect then; if midnight comes twice (an overlap),
-     * the earlier; if it never comes (a gap), the instant the gap ends. Assumes at most one offset change within a day
-     * either side of midnight, which holds for every zone in the tz database (inferred; Apia's skipped day included).
+     * the earlier; if it never comes (a gap), the instant the gap begins, which the JDK reads as the first moment after
+     * it (`ZoneOffsetTransition.getDateTimeAfter()`). A gap need not begin at midnight (Montreal's of 1919 began at 23:30),
+     * so its instant is searched for, to the millisecond, between the two candidate midnights. Assumes at most one offset
+     * change within a day either side of midnight (inferred for the tz database; `IsoDateJdkTest` checks every zone the
+     * JDK knows around every change from 1900 to 2040).
      */
     fun startOfDayEpochMillis(epochDay: Long, offsetMillisAt: (Long) -> Long): Long {
         val localMidnight = epochDay * MILLIS_PER_DAY
@@ -127,6 +130,17 @@ object IsoDate {
         val valid = listOf(before, after).distinct()
             .map { offset -> localMidnight - offset }
             .filter { instant -> offsetMillisAt(instant) == localMidnight - instant }
-        return valid.minOrNull() ?: (localMidnight - before)
+        valid.minOrNull()?.let { return it }
+        // A gap: the offset is still `before` at midnight-at-`after` and already `after` at midnight-at-`before`.
+        var lo = localMidnight - after
+        var hi = localMidnight - before
+        check(lo < hi && offsetMillisAt(lo) == before && offsetMillisAt(hi) == after) {
+            "No start of day $epochDay: offsets $before then $after do not bracket one gap"
+        }
+        while (hi - lo > 1) {
+            val mid = lo + (hi - lo) / 2
+            if (offsetMillisAt(mid) == before) lo = mid else hi = mid
+        }
+        return hi
     }
 }

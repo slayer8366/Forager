@@ -57,3 +57,9 @@ expect fun localDateAt(epochMillis: Long, zone: ZoneId): LocalDate
 
 /** A new record id: `UUID.randomUUID().toString()` on Android (36 characters, lower-case hex). */
 expect fun newRecordId(): String
+
+/**
+ * The zone's offset from UTC at [epochMillis], in milliseconds: on Android `zone.rules.getOffset(instant)`. What the iPhone's
+ * day rules read, and what the common tests compare with the goldens' tzdata, so a difference of zone data reads as that.
+ */
+internal expect fun zoneOffsetMillisAt(zone: ZoneId, epochMillis: Long): Long
