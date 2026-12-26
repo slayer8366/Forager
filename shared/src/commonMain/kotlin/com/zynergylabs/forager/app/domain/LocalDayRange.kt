@@ -65,7 +65,7 @@ data class LocalDayRange(
         /** [zone] defaults to the device's current zone — pass an explicit one only in a test that needs a specific, fixed zone rather than wherever the test happens to run. */
         fun of(date: LocalDate, zone: ZoneId = systemDefaultZone()): LocalDayRange {
             val startOfDay = date.startOfDayEpochMillis(zone)
-            val startOfNextDay = date.plusDays(1).startOfDayEpochMillis(zone)
+            val startOfNextDay = startOfDay + 86_400_000L
             return LocalDayRange(
                 date = date,
                 foundOnKey = date.toString(),
