@@ -98,7 +98,7 @@ class RoomMushroomLogRepository(
     }
 
     override suspend fun delete(id: String): Result<Unit> = runCatchingCancellable {
-        dao.deleteEntryAndCrossRefs(id)
+        dao.deleteEntryById(id)
     }
 
     override suspend fun addPhotoToGallery(photo: LogPhoto): Result<Unit> = runCatchingCancellable {
