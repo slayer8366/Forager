@@ -1,0 +1,183 @@
+# The journal's Entries into `:shared` (piece C of dispatch 2026-12-26-02): pre-build report
+
+Dispatch: `prompts/preserved/2026-12-26-02-journal-storage-shared.md` on `records-after-173`, read whole; its rules are those
+of dispatch 2026-12-03-01, "## Rules", read whole. Intent RECORD -2333, and the merge of piece A, RECORD -2334 (same branch).
+The plan for the six pieces is `docs/audits/2026-12-26-shared-journal-storage.md`, sections 1 to 11, and piece A is
+sections 12 to 15; I read all of it. Also read: `CLAUDE.md` (I skipped the section its own text marks as restricted),
+`.claude/skills/modular-code/SKILL.md`, and the reports used as models of form, `docs/audits/2026-12-18-shared-offline-maps.md`
+and `docs/audits/2026-12-26-shared-routing.md`. On the iPhone side I only read: Forager-iOS `origin/app` at 9873677, in
+`Forager/work/ios-merge-retap`.
+
+The planner's rulings for this piece, as relayed (the planner's words, not the owner's): dates through `domain/time`, and
+common code sorts by `toEpochDay()`. The sort at `GetCartographyEntriesUseCase.kt:31` changes in this piece, with today's
+tie order stated and pinned by a test that is green before and after. "Entries" are `CartographyEntry`. Real-database tests
+are common tests that take a database from a factory, with no new test dependency in Forager's `:shared`. Planned trips
+are not moved. Android's behaviour, words and stored bytes do not change. The owner's words behind the move, as the
+dispatch quotes them: "First release will be a finished port, so let's keep on with the features"; "Everything except the
+camera"; **"Yes, start them (Recommended)"**.
+
+Marks used below: (read) means I opened it at the commit named; (measured) means I counted it with `wc -l`, `grep -c` or
+`git grep`; (inferred) means it is my reasoning and I have not checked it.
+
+## 1. Base and branch
+
+`origin/pre-main` is `98b0ffb3b` (read, `git rev-parse` after `git fetch origin pre-main records-after-173`). That commit is
+the merge of PR #544. Before I cut the branch, neither branch `shared-journal-entries` (local or remote) nor folder
+`Forager/work/fg-journal-entries` existed (checked). Both were made with `git worktree add -b shared-journal-entries ...
+origin/pre-main`. Paths below are under `app/src/main/java/com/zynergylabs/forager/app/` unless they start with `shared/`,
+which means `shared/src/<set>/kotlin/com/zynergylabs/forager/app/`.
+
+## 2. Each file that moves, and its size (measured at 98b0ffb3b)
+
+| File | Lines | Platform dependencies (read) | How it is left behind |
+|---|---|---|---|
+| `domain/model/CartographyEntry.kt` (`CartographyEntry`, `FindDecision`, `TrackDecision`, `WaypointDecision`, `OfflineRegionDecision`, `PhotoAttachment`) | 155 | `java.time.LocalDate` (`:3`) | the import becomes `domain.time.LocalDate`, which is a typealias of the same class on Android |
+| `domain/CartographyEntryRepository.kt` | 45 | none | moves as is |
+| `domain/SaveCartographyEntryUseCase.kt` | 35 | `System::currentTimeMillis` (`:29`) | the planner's ruling: B's `systemCurrentTimeMillis` (section 3) |
+| `domain/CommitCartographyEntryUseCase.kt` | 19 | `System::currentTimeMillis` (`:13`) | as above |
+| `domain/CreateCartographyEntryUseCase.kt` | 25 | `LocalDate`, `UUID` (`:4-5`, `:19`), `System::currentTimeMillis` (`:18`) | `domain.time.LocalDate`, `newRecordId()` (JVM actual `UUID.randomUUID().toString()`), the clock as above |
+| `domain/DeleteCartographyEntryUseCase.kt` | 8 | none | moves as is |
+| `domain/GetCartographyEntryUseCase.kt` | 10 | none | moves as is |
+| `domain/GetCartographyEntriesUseCase.kt` | 33 | the sort compares `LocalDate` (`:31`, needs `Comparable`) | sort by `date.toEpochDay()` (section 6) |
+| `domain/GetCartographyDraftEntriesUseCase.kt` | 12 | none | moves as is |
+| `domain/SetCartographyEntryShownOnMapUseCase.kt` | 13 | none | moves as is |
+| `domain/GetCartographyEntryOfflineRegionUseCase.kt` | 44 | none, but it calls `isCoordinateWithinRegionTiles` (`:42`), which is in `:app` | moves as is, with the next row |
+| `domain/OfflineTileMembership.kt` (`isCoordinateWithinRegionTiles`) | 43 | none: `GeoDistance.boundingBox`, `SlippyMapTile.x/y`, `LatLng`, `Region`, all already public in `:shared` (read) | **not in the plan**; moves unchanged (the planner's ruling, section 3) |
+| `domain/EntryReferenceCountSource.kt` (the "Used in" counts: the interface, `NoEntryReferenceCounts`, `watchEntryReferenceCounts`, the retry delay) | 94 | none (coroutines `Flow`, `kotlin.time`, shared `ErrorLog`) | moves as is |
+| `data/repository/RoomCartographyEntryRepository.kt` | 179 | `LocalDate.parse` (`:74`, `:164`), `toString()` (`:90`, `:156`) | `parseLocalDate` (JVM actual `java.time.LocalDate.parse`); `toString()` is unchanged, the same JDK call |
+| `data/repository/RoomEntryReferenceCountSource.kt` | 21 | none | moves as is |
+
+**Total:** 15 files and 736 lines. The plan counted 14 files and 693 lines, and I measured its 14 at the same 693; the
+extra file is `OfflineTileMembership.kt` (43). No file holds `://` (measured, `grep -c`). No file goes past 800 lines,
+and none is edited beyond the few lines named above. No `:app` main file changes except by losing these files.
+`AppContainer.kt` does not change, because every constructor keeps its parameters, names and types (read, `:416`,
+`:428`). No composition, Back or effect order is touched (modular-code's four questions: the files and sizes are in
+the table above; nothing crosses 800; no new main file in `:app`; no order-bound code).
+
+All 15 keep their packages, so no caller's import changes. Every declaration in them is already public.
+
+## 3. Platform dependencies the plan did not list, and the planner's rulings on them
+
+1. **The clock.** Save, Commit and Create default `now` to `System::currentTimeMillis`; the first report listed "none"
+   for the first two. Piece B has the same need. **The planner's ruling** (relayed during this build): piece B alone adds
+   `expect fun systemCurrentTimeMillis()` in new files under `shared/src/{commonMain,jvmMain,iosMain}/.../domain/time/`,
+   with JVM actual `System.currentTimeMillis()`, as the first commit on `shared-journal-finds`. C does not declare its own.
+   C cherry-picks that commit with its trailer unchanged, and C merges after B. **C depends on B's clock commit.** Each
+   default becomes `now: () -> Long = ::systemCurrentTimeMillis`. On Android that is the same call as today, through one
+   more frame.
+2. **`isCoordinateWithinRegionTiles`**, at `domain/OfflineTileMembership.kt` in `:app`. **The planner's ruling:** move it
+   unchanged in C as a plain rename, with a common copy of its 7 tests. **For piece D's coder:** after C,
+   `isCoordinateWithinRegionTiles` is already in `:shared`. D's `GetTripReportOfflineRegionsUseCase.kt:28` calls it and
+   compiles unchanged, because the package is kept.
+
+Nothing else is needed (read): `runCatchingCancellable`, `ErrorLog`, `OfflineMapRepository`, `OfflineRegionSummary`,
+`MAX_ZOOM`, `LatLng`, `Region`, `GeoDistance`, `SlippyMapTile`, the entities, `TAG_DELIMITER` and the DAO are all in
+`:shared`. `NoSuchElementException` and `error(...)` are in Kotlin's common library. Unresolved names in KDoc
+(`MushroomLogEntry`, `DerivedTrip`, `GalleryPhoto`, and others) are text only and do not affect the compile.
+
+## 4. What `:shared` already has for these tables, and what the iPhone already reads from them
+
+**`:shared` today (read):** `data/local/CartographyEntryEntity.kt`, which holds the entry, its five ref tables and
+`cartography_entry_track_paths`; and `CartographyEntryDao.kt`, which has the reads (`:19-26`), `setShownOnMap` (`:104`),
+the transactions `upsertEntryWithRefs` (`:113`) and `deleteEntryAndRefs` (`:136`, which also deletes the entry's track
+paths), the one-shot counts (`:164-200`) and the live count flows (`:215-245`). Also there: `KeptTrackPathRepository`,
+`RoomKeptTrackPathRepository`, `DeleteTrackUseCase`, and piece A's `domain/time`. No domain model, repository or use case
+of entries is there yet.
+
+**The iPhone at ios: 9873677 (read):** it reads `cartographyEntryDao()` in one place only,
+`app/src/iosMain/.../journal/IosTrackActions.kt:46-53`, where `RoomKeptTrackPathRepository` sits inside the shared
+`DeleteTrackUseCase`. That copies a deleted track's path into `cartography_entry_track_paths` for each entry that kept it.
+`git grep -i -E 'cartography|countEntriesReferencing|EntryReferenceCount|isCoordinateWithinRegionTiles'` over its
+`app/src` finds nothing else. So nothing here is moved twice, and nothing the iPhone calls changes. Forager-iOS builds
+Forager's fetched `src/commonMain`, `src/jvmMain`, `src/iosMain` and `src/commonTest` (read, its
+`shared/build.gradle.kts:254-281` and `forager.pin`'s notes). It supplies a real database to its own tests through
+`roomBuilder(path)` (its `ForagerDatabaseTest.kt`; JVM bundled driver, iOS's libsqlite3).
+
+## 5. Tests: which get common copies, and which stay
+
+CI runs no `:shared` test task, so **no Android test leaves `:app`**: each stays by name, and E1 compares the same rows. The
+common copies are for Forager-iOS (`jvmTest`, `iosSimulatorArm64Test`) and for local runs of `:shared:jvmTest`. JUnit's
+`assert*` becomes `kotlin.test`, and backtick names become camel case. **Positions are within 0.01 of 0,0**, or on the
+antimeridian and equator lines as earlier common tests did (`OfflineTileEstimateCommonTest.kt:56`). The test files I
+counted were read at 98b0ffb3b.
+
+| `:app` test (`@Test` count) | Common copy |
+|---|---|
+| `domain/GetCartographyEntriesUseCaseTest` 3, plus the new tie-order case (section 6) | yes: `GetCartographyEntriesUseCaseCommonTest` |
+| `domain/SaveCartographyEntryUseCaseTest` 3 | yes |
+| `domain/GetCartographyEntryOfflineRegionUseCaseTest` 7 | yes, with the region and points moved near 0,0 (values checked on the JVM against the `:app` function before the copy is committed) |
+| `domain/OfflineTileMembershipTest` 7 | yes, with places moved as above (the "just outside" case at zoom 18, where a 1 km box is narrower than 0.01°) |
+| `domain/EntryReferenceCountWatchTest` 4 | yes (`java.io.IOException` becomes the shared `map.IOException`) |
+| `data/repository/EntryDeleteRefRowsTest` 2, `TrackDeleteEntryRefsTest` 12, `LiveWaypointTrackCountsTest` 4, `LiveRegionPhotoCountsTest` 4, the migration tests, every ViewModel and screen test | stay only (Robolectric, real Room) |
+
+New in common, needing a real database (Q4's ruling): **`EntriesRoomRepositoryContract`**, an `abstract` class in
+`shared/src/commonTest/.../data/repository/` with `abstract fun openDatabase(): ForagerDatabase`. In Forager it compiles
+and never runs, because an abstract class is not a test class and Forager's `:shared` gets no driver. Forager-iOS runs it
+by subclassing it in its own `jvmAndIosTest` with its `roomBuilder`. Its cases: a delete leaves no row in any of the five
+ref tables or in `cartography_entry_track_paths`; a save replaces the ref rows wholesale and leaves no orphan; every field
+reads back as written; `setShownOnMap` on a missing id fails; the live counts count committed entries and kept references
+only. Common test fakes get the "Entries" prefix (`EntriesRecordingRepository`, `EntriesFakeOfflineMapRepository`).
+
+New in `:app`: the tie-order test (section 6), one case added to `GetCartographyEntriesUseCaseTest`. It is green at the
+base before any move, and green after.
+
+## 6. The sort's tie order
+
+Today (`GetCartographyEntriesUseCase.kt:31`, read): `sortedWith(compareByDescending { it.date }.thenByDescending {
+it.updatedAtEpochMillis })`. Kotlin's `sortedWith` is stable (documented for every platform), so **two entries with the
+same day and the same `updatedAtEpochMillis` keep the order `repository.getAll()` returned them in**. With Room, that order
+is SQLite's for `SELECT * FROM cartography_entries WHERE isDraft = 0` (`CartographyEntryDao.kt:19`), which has no `ORDER
+BY`. That makes it whatever order SQLite scans in, and it is not part of this rule (inferred). The new sort is
+`compareByDescending<CartographyEntry> { it.date.toEpochDay() }.thenByDescending { it.updatedAtEpochMillis }`.
+`toEpochDay()` is ISO calendar order, so this is `LocalDate.compareTo`'s order (inferred from the JDK's documented
+`compareTo`, which compares year, month and day). The pin: two fully tied entries come back in the order the repository
+gave them, checked both ways round (x, y gives x, y; y, x gives y, x), with the fake keeping insertion order. That case
+goes in at the base first, then in the common copy.
+
+## 7. Planted controls (one commit on `shared-journal-entries-revert`, never merged; predictions committed before they run)
+
+- **P1, "Used in" off by one:** `RoomEntryReferenceCountSource.waypointCounts()` maps each row to `it.count + 1`.
+- **P2, an entry delete that leaves a reference row:** `RoomCartographyEntryRepository.delete` deletes only the entry's
+  own row (the DAO's single-row delete), not `deleteEntryAndRefs`.
+- **P3, the sort's tie order reversed:** `GetCartographyEntriesUseCase` sorts `entries.reversed()`. That changes only
+  fully tied entries.
+
+Each prediction will name every red test and its message. I write them after reading each candidate test, before the
+plant runs. I read each plant's reds from the JUnit XML only after the build log shows no `e:` line, and I restore the
+forward change from a saved copy and check it with `sha256sum` (CLAUDE.md, Testing).
+
+## 8. Order of commits
+
+1. This report (pushed).
+2. Tests first: the tie-order case in `:app` (green at the base); the common copies and the contract, red at
+   `:shared:compileTestKotlinJvm` until the move (unresolved names).
+3. B's clock commit, cherry-picked when it appears on `origin/shared-journal-finds`.
+4. The renames alone (`git mv`, 15 files, packages kept, 0 insertions and 0 deletions).
+5. The edits (the imports, `parseLocalDate`, `newRecordId`, the clock defaults, the sort).
+6. The `$stable` lines appended to `app/compose-stability-shared.conf`: each moved class whose `$stable` reads 0 in
+   `:app`'s debug classes at the base, measured with `javap`.
+7. The plant on its own branch.
+8. The completed report.
+
+## 9. Collisions
+
+- **With B (`shared-journal-finds`):** the clock, settled by the planner (section 3). No other shared source file. B's
+  files (the first report's section 4.B) and these 15 do not overlap (measured: no B file is in the table above, and
+  `OfflineTileMembership.kt` is named by no B file). B and C both append to `app/compose-stability-shared.conf`.
+- **With routing's move 2 (`shared-routing-2`):** no file in `domain/nextturn` names any of these (inferred from the routing
+  report's section 8; checked by `git grep` before the renames).
+
+## 10. Disclosures (pre-build)
+
+**Confirmed:** the base; that the branch and folder did not exist; every line count, import and caller cited; what the
+iPhone reads at 9873677.
+
+**Inferred:** that SQLite's order is the only source of the tie order; that `toEpochDay` order equals `compareTo` order.
+
+**Could not determine yet:** the `$stable` of each moved class; the exact list of reds for each plant.
+
+**Premises that were wrong or incomplete:** the plan's piece C listed 14 files, but it needs a 15th
+(`OfflineTileMembership.kt`). It also gave Save and Commit "none" for platform dependencies, but both use
+`System::currentTimeMillis`.
+
+**Decided beyond scope:** none. Both additions above were ruled by the planner.
