@@ -24,9 +24,10 @@ class BRouterTrailSnapper(
     private val method: TrailSnapMethod,
 ) : TrailSnapper {
 
-    override suspend fun nearestTrail(point: LatLng, toward: LatLng, routeData: File): TrailSnapResult =
+    override suspend fun nearestTrail(point: LatLng, toward: LatLng, routeData: String): TrailSnapResult =
+        // The folder's path from :shared's interface; File(path) is the folder (dispatch 2026-12-26-01, move 1).
         when (method) {
-            TrailSnapMethod.SNAP -> router.firstRoutePoint(point, point, routeData)
-            TrailSnapMethod.FULL_ROUTE -> router.firstRoutePoint(point, toward, routeData)
+            TrailSnapMethod.SNAP -> router.firstRoutePoint(point, point, File(routeData))
+            TrailSnapMethod.FULL_ROUTE -> router.firstRoutePoint(point, toward, File(routeData))
         }
 }

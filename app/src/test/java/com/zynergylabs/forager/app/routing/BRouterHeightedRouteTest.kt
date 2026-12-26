@@ -38,7 +38,7 @@ class BRouterHeightedRouteTest {
     private val data by lazy { RoutingTestData.heightedSegments(tmp) }
 
     private fun route(r: Route): TrailRoute {
-        val result = runBlocking { router.route(r.from, r.to, data) }
+        val result = runBlocking { router.route(r.from, r.to, data.path) }
         assertTrue("${r.name}: found, not $result", result is TrailRouteResult.Found)
         return (result as TrailRouteResult.Found).route
     }

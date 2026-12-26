@@ -1,7 +1,6 @@
 package com.zynergylabs.forager.app.domain.routing
 
 import com.zynergylabs.forager.app.domain.model.LatLng
-import java.io.File
 
 /**
  * The ways in the stored route data near a point, every way the data holds, whether the walking profile may use it or
@@ -17,7 +16,7 @@ interface RouteWays {
      * nodes (junctions and ends), with the shape points between them. A square with no file, or a file that cannot be
      * read, is a failure.
      */
-    suspend fun near(center: LatLng, radiusMeters: Double, routeData: File): Result<List<RouteWay>>
+    suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>>
 }
 
 /** One way between two graph nodes: its points from one end to the other, and its tags as the route data keeps them. */

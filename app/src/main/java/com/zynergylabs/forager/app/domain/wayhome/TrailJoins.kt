@@ -82,7 +82,7 @@ internal suspend fun findTrailJoin(
     for (i in indices) {
         val point = points[i]
         if (!area.contains(point)) continue
-        when (val result = snapper.nearestTrail(point, toward, routeData)) {
+        when (val result = snapper.nearestTrail(point, toward, routeData.path)) {
             is TrailSnapResult.OnNetwork ->
                 if (GeoDistance.metersBetween(point, result.trailPoint) <= WAY_HOME_TRAIL_JOIN_METERS) {
                     return JoinScan.Found(TrailJoin(i, point, result.trailPoint))

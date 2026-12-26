@@ -55,7 +55,7 @@ class FindWayToWaypointOnBRouterTest {
     }
 
     private fun snap(point: LatLng): LatLng {
-        val result = runBlocking { BRouterTrailSnapper(router, TrailSnapMethod.SNAP).nearestTrail(point, point, data) }
+        val result = runBlocking { BRouterTrailSnapper(router, TrailSnapMethod.SNAP).nearestTrail(point, point, data.path) }
         assertTrue("a point on the network, not $result", result is TrailSnapResult.OnNetwork)
         return (result as TrailSnapResult.OnNetwork).trailPoint
     }

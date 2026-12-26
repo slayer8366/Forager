@@ -130,7 +130,7 @@ class RouteTurnsLogTest {
     @Test
     fun `M1 - a reader that throws is warned of and ends nothing else`() {
         val throwing = object : RouteWays {
-            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: File): Result<List<RouteWay>> = throw IllegalStateException("made-up")
+            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>> = throw IllegalStateException("made-up")
         }
         log(throwing).trailRouteFound(RouteKind.WAY_HOME, leftAt200, FOLDER)
         settle()

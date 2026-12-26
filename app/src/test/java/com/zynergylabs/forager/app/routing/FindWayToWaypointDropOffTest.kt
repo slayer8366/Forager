@@ -163,7 +163,7 @@ class FindWayToWaypointDropOffTest {
         // A5 (the owner, 2026-11-04): an end whose route ways (.rd5) cannot be read goes by trail, logged, like a
         // store-read failure. The tile here is the marked one, so only the ways stand between the end and its drop-off.
         val unreadable = object : RouteWays {
-            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: File) =
+            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String) =
                 Result.failure<List<RouteWay>>(IOException("E5_N45.rd5 cannot be read"))
         }
         val result = findOn("pin_a", basemap(tileJson("tilejson-with-0003.json"), tile), unreadable)

@@ -13,7 +13,7 @@ import com.zynergylabs.forager.app.domain.routing.TrailRouteFailure
  * Anything not recognised is [TrailRouteFailure.EngineFailed] with the message kept: never guessed into one of
  * the named kinds (CLAUDE.md: an unsupported case is reported as such, not given a plausible value).
  */
-internal object BRouterFailures {
+object BRouterFailures {
 
     fun classify(message: String): TrailRouteFailure = when {
         // RoutingEngine.matchWaypointsToNodes: no way within the catching range of an end, and with dynamic range

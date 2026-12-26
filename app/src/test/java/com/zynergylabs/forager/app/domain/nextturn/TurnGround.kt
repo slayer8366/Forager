@@ -65,7 +65,7 @@ internal class FakeRouteWays(private val ways: List<RouteWay>, private val failu
     var reads = 0
         private set
 
-    override suspend fun near(center: LatLng, radiusMeters: Double, routeData: File): Result<List<RouteWay>> {
+    override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>> {
         reads++
         failure?.let { return Result.failure(it) }
         return Result.success(ways.filter { way -> way.points.any { GeoDistance.metersBetween(center, it) <= radiusMeters + 100.0 } })

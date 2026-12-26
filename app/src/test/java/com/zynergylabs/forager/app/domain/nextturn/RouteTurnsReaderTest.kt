@@ -31,8 +31,8 @@ class RouteTurnsReaderTest {
     fun `it reads the junctions routeTurnsFor reads, from the folder it is given`() {
         val folders = mutableListOf<File>()
         val ways = object : RouteWays {
-            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: File): Result<List<RouteWay>> {
-                folders += routeData
+            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>> {
+                folders += File(routeData)
                 return FakeRouteWays(listOf(trail)).near(center, radiusMeters, routeData)
             }
         }
@@ -59,7 +59,7 @@ class RouteTurnsReaderTest {
     @Test
     fun `a reader that throws gives unread, naming the failure's class and never its message, warned of`() {
         val throwing = object : RouteWays {
-            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: File): Result<List<RouteWay>> =
+            override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>> =
                 throw IllegalStateException("made-up square name")
         }
 

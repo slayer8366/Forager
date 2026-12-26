@@ -1,7 +1,6 @@
 package com.zynergylabs.forager.app.domain.routing
 
 import com.zynergylabs.forager.app.domain.model.LatLng
-import java.io.File
 
 /**
  * Where the nearest trail is to a point, on the routing data stored on the phone (dispatch 2026-10-23-09 Amendment 1,
@@ -23,7 +22,7 @@ interface TrailSnapper {
      * off) fails as [TrailRouteFailure.EndOutsideData] for [RouteEnd.START]. How far is "near a trail" is the caller's
      * figure, never this one's: this says only where the nearest way is.
      */
-    suspend fun nearestTrail(point: LatLng, toward: LatLng, routeData: File): TrailSnapResult
+    suspend fun nearestTrail(point: LatLng, toward: LatLng, routeData: String): TrailSnapResult
 }
 
 /**
