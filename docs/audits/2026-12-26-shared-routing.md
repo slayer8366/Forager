@@ -303,3 +303,50 @@ pre-build check did not list:
    where `Math.round` gives 0), so proposed: `expect`/`actual` with the JVM `actual`s calling exactly these, as move 1's Q2 ruling
    did for `Math.toRadians`. `LinkedHashMap.putIfAbsent` (`RouteWaysAlong.kt:42`) becomes `if (key !in map) map[key] = way`, the
    same for a map with no null values (its values are `RouteWay`, never null).
+
+### Move 2 as built, and the plants' predictions (written before they run)
+
+The planner's ruling ("Yes to both"): `WayHomeHeights.kt` moves here (`5d554db72`, renamed alone), and the three seams, each with
+a JVM `actual` making exactly today's call (`827913708`):
+- **Clock:** `domain/time/MonotonicClock.kt`, `expect fun monotonicNanos(): Long`; JVM `System.nanoTime()`, iOS a
+  `TimeSource.Monotonic` mark taken once. Nothing of the journal move's wall clock is touched or repeated.
+- **Class name:** `domain/ThrowableClassName.kt`, `expect fun Throwable.simpleClassName(): String`; JVM `javaClass.simpleName`,
+  iOS `this::class.simpleName ?: ""`, whose comment says where it can differ (an anonymous class; a local or nested class's name).
+- **Rounding:** `domain/JavaMathRound.kt`, `expect fun javaMathRound(x: Double): Long`; JVM `Math.round(x)`, iOS
+  `javaMathRoundRule(x)`, Java's rule written out. **One difference from the ruling's wording:** the ruling said
+  "floor(x + 0.5)". That is the JDK 6 rule, and it rounds 0.49999999999999994 up to 1, where today's JDK gives 0 (JDK-6430675).
+  The rule as built takes the fraction exactly (`x - floor(x)`, which is exact below 2^52) and compares it with 0.5. NaN gives 0,
+  and values past the `Long` range saturate. It matches every golden pair taken from the JDK (43, in
+  `JavaMathRoundCommonTest`, printed by `JavaMathRoundGoldenGenerator.java.txt`), and `:app`'s `JavaMathRoundRuleTest` compares it
+  with `Math.round` on about 8 million values: every tie to a million and both neighbours of each, the 2^52 to 2^64 edges, and
+  two million random values.
+- **Seam tests:** each seam has a common test (the golden pairs; a named throwable's name; the clock never going back), plus
+  `:app` JUnit tests (`JavaMathRoundRuleTest`; `ThrowableClassNameJvmTest`, against `javaClass.simpleName` for named, nested and
+  anonymous throwables).
+- `putIfAbsent` is written out, with its comment. The moved code takes the route data folder as a path string, and `:app`
+  converts it at four edges (`AppContainer` twice, `FindWayHomeUseCase`, `AvailabilityWaypointRoute`). The moved top-level
+  declarations lose `internal`, because `:app` code (`WayHomeWatch`, `FindWayHomeUseCase`, `WayHomeOnCourse`) uses them.
+- **`$stable`** (`66ac51fac`): 37 moved classes carry the field at 98b0ffb3b (javap on `:app`'s debug classes). 19 read 0, and
+  `RouteJunction` read `JunctionJudgement`'s 0 at run time: those 20 are appended to `compose-stability-shared.conf`. Fifteen read
+  8, and `NextTurnWay$AlongTrails` and `WayHomeShown` read `WayHomeLine`'s 8 at run time: those 17 are not listed. (The commit
+  message says "the 18 that read 8": that is a slip for 15. The lines appended are right.)
+
+**Plants, on `shared-routing-2-revert`, one commit each, each run alone against the whole local suite.**
+1. **The next turn off by one segment:** in `nextTurn`, the distance is counted to the node one segment before the turn
+   (`line.alongMeters[junction.node - 1]`), so every turn reads one node step (about 10 m) short. **Predicted to fail:** in
+   `NextTurnAheadTest`, the four tests that check the distance exactly: `D1 - the distance counts from the needle's place...`,
+   `D1 - the next of two turns...`, `E2 - on the way home's track back...`, `a fork ahead is the next turn, with its distance`.
+   The same four in `NextTurnAheadCommonTest` (`:shared:jvmTest`). And `NextTurnSpaceShownTest`'s `a walk up the trail to a left
+   at a crossroads...` (its figure is from the expected metres). **Predicted to pass:** `D1 - just past the turn's node...` (the
+   distance there is clamped at 0 either way); the counting tests; `TrackRecordingNextTurnTest` (its bound is 80 m wide); and
+   `AvailabilityViewModelWaypointNextTurnTest` (it compares two readings, and both move by the same amount). So 9 failures in all.
+2. **The way home measured from the wrong end:** in `placeOnWayHome`, `remaining` uses `line.alongMeters[figureIndex]` in place of
+   `line.totalMeters - line.alongMeters[figureIndex]`. The distance home is then the distance walked so far. **Predicted to fail:**
+   tests in `WayHomeProgressTest` and `WayHomeProgressCommonTest`, `WayHomeAheadTest` and `WayHomeAheadCommonTest`,
+   `WayHomeWatchTest` and `ReturnWatchWayHomeTest` (each asserts `remainingMeters`), and probably others in `:app` that read the
+   distance home (the return readout, the walking time). I give no count; the classes above are the prediction.
+1b. **(Added: a gap the plant above made me suspect.)** In `nextTurn`, a turn is skipped when its node is at or before the
+   walker's place (`junction.node <= place.index` in place of `<`), so a turn vanishes when the place reaches its node rather
+   than passes it. D1 rules that out ("it never passes early"). **Predicted: no test fails.** The place is the earliest node
+   within 25 m. The tests' fixes are on 10 m steps, so the place lands on a turn's node only for a fix about 25 m past the node,
+   and `D1 - a turn is passed only when...` steps from 20 m past to 30 m past.
