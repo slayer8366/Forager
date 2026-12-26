@@ -181,3 +181,104 @@ iPhone reads at 9873677.
 `System::currentTimeMillis`.
 
 **Decided beyond scope:** none. Both additions above were ruled by the planner.
+
+## 11. As built (the commits on `shared-journal-entries`, each pushed)
+
+- `ef90ebf75`: this report's pre-build sections 1 to 10.
+- `3724aedf5`: piece B's clock, cherry-picked from `shared-journal-finds` `cf7ece94d` with its trailer unchanged. It adds the
+  three `domain/time/SystemClock*.kt` files only. **C depends on it, and C merges after B.**
+- `5c6e0b1ff`: the tie-order case in `:app`'s `GetCartographyEntriesUseCaseTest`, green at the base (4 of 4, run locally
+  before any move).
+- `f3d2d4d6a`: the common tests first. `:shared:compileTestKotlinJvm` gave 294 `e:` lines, each an unresolved name still in
+  `:app`, or an inference failure that follows from one.
+- `a3c8321d0`: the renames alone (15 files, 0 insertions, 0 deletions).
+- `d8b3c69e2`: the edits (6 files: 14 insertions, 11 deletions, plus 4 KDoc lines on the tie order).
+- `ca0782506`: 5 lines appended to `app/compose-stability-shared.conf`: `NoEntryReferenceCounts`, `OfflineRegionDecision`,
+  `PhotoAttachment`, `TrackDecision`, `WaypointDecision`. Measured with `javap` at the base: these five read `$stable = 0`
+  (a `<clinit>` that stores nothing). `CartographyEntry`, `FindDecision`, the eight use cases and the two Room classes read
+  `bipush 8` and are not listed.
+
+**Local checks at `ca0782506`** (measured, `--no-daemon --max-workers=8`):
+- `:shared:compileCommonMainKotlinMetadata`, `:shared:compileTestKotlinIosSimulatorArm64` and `IosArm64` compile.
+- `:shared:jvmTest` passes 158 of 158. The 29 new common cases are among them: `GetCartographyEntriesUseCaseCommonTest` 5,
+  `SaveCartographyEntryUseCaseCommonTest` 6, `GetCartographyEntryOfflineRegionUseCaseCommonTest` 7,
+  `OfflineTileMembershipCommonTest` 7, `EntryReferenceCountWatchCommonTest` 4.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and the unit-test compile pass, with "Verified: no test-only class
+  or manifest entry in app-debug.apk." and "Verified: credits/software.json covers all 194 modules ...".
+- `:app:testDebugUnitTest` ran 7,871 tests: 5 failed and 24 were skipped. The 5 are the font-2.0 evening route-card and
+  next-turn tests that RECORD -2334 names as failing on the rig's clock. I ran them at the base `98b0ffb3b` on the rig:
+  all 5 fail there too, so they are outside this move and I did not touch them.
+
+**The contract against a real database, once, locally, not committed:** a scratch `:app` Robolectric subclass ran
+`EntriesRoomRepositoryContract`'s 9 cases over `Room.inMemoryDatabaseBuilder` (Android's SQLite under Robolectric). Its
+JUnit annotations and asserts were mapped to JUnit 4. All 9 passed. The file was removed before any commit (`git status`
+clean). So the contract's cases hold on one real SQLite. Forager-iOS's bundled and iOS drivers are not run here.
+
+**`:app` bytecode** (clean `compileDebugKotlin` at the base `98b0ffb3b` and at `ca0782506`, compared class by class):
+- 70 classes are gone (the moved ones and their inner classes). None was added.
+- 19 classes differ. 2 are the version string (`AppUserAgent`, `AvailabilitySettingsUiKt`).
+- 8 differ only in `$stable`, which the base computed at run time from moved classes that read 8 there, and now is the
+  constant 8. That is the same value: `CartographyUiState`, `CartographyEntryEdits`, `CartographyEntryExits`,
+  `CartographyEntryOpening`, `CartographyPendingDeletes`, `CartographyShownOnMap`, `EntriesPage$Entry`,
+  `EntriesPage$PullPhoto`.
+- The other 9 are composables and lambdas whose `CartographyEntry` parameter moves from "decided at run time" to
+  unstable (`CartographyEntryCardKt`, `CartographyEntryEditScreenKt`, `CartographyEntryListScreenKt` and three of its
+  lambdas, `CartographyEntryReportScreenKt`, `CartographyScreenKt`, `SidewaysEntryCardKt`). For the parameter, the
+  comparison `CartographyEntry`'s 8 already chose at run time (`changedInstance`) is now fixed at compile time.
+  **Two lambdas lose their skip path**, one `skipToGroupEnd` fewer each:
+  `CartographyEntryListScreenKt$CartographyEntryListScreen$3$2$1$1$1$3$1` (the list's card slot) and one in
+  `CartographyScreenKt`. That is the same kind of change the leaves move recorded for `Track` (`TrackExportList`'s
+  lambda, `docs/audits/2026-12-03-shared-leaves.md` section 5), under the owner's "Accept all four (Recommended)",
+  "accepting that 10 classes stay unstable (extra recomposition only, to be measured again)", RECORD -2248. The effect
+  is recomposition work, not output (inferred, not checked on a phone). `CartographyEntry` cannot be listed in the
+  stability file, because it was unstable (8) in `:app`.
+- Stored bytes and words: unchanged by construction. The same `toString()`, `split`, `joinToString` and error texts are
+  compiled from the same lines, and `parseLocalDate` is `java.time.LocalDate.parse` on Android.
+
+## 12. Predictions (written before the head's CI run was read and before any plant ran)
+
+**E1, head** (`workflow_dispatch` on `shared-journal-entries` at `ca0782506`). The baseline is the base's `push` run on
+`pre-main` at `98b0ffb3b`. Every base row is present with the same outcome, plus exactly 1 added that passes,
+`GetCartographyEntriesUseCaseTest` "two entries tied on day and modification time keep the repository's order, either way
+round". The older-SDK task is unchanged. In Street, the base count plus 1. No `e:` line. Every other job is green.
+
+**E3, head.** In the debug APK the 15 files' classes (`CartographyEntry`, `TrackDecision`, `RoomCartographyEntryRepository`,
+`OfflineTileMembershipKt`, `EntryReferenceCountSourceKt` and the rest) are in the dex that holds `:shared`'s classes, beside
+`GeoDistance`, with `SystemClock_jvmKt`. None stays in an `:app` dex.
+
+**E2, the plants** (one commit on `shared-journal-entries-revert`, on top of `ca0782506`, never to merge). The reach of P3
+was checked first with a probe, not a plant. A temporary `println` in `GetCartographyEntriesUseCase` reported any two
+entries tied on both keys. Over the whole local `:app:testDebugUnitTest` run (7,871 tests) it fired only in
+`GetCartographyEntriesUseCaseTest`'s new tie case. The probe was then removed from a saved copy, checked by `sha256sum`,
+and never committed.
+
+- **P1, "Used in" off by one:** `RoomEntryReferenceCountSource.waypointCounts()` maps each row to `it.count + 1`. In
+  production only `TrackRecordingLists` reads waypoint counts, and in the tests only `LiveWaypointTrackCountsTest` and
+  `EntryDeleteRefRowsTest` read them through the real source (every other test passes a fake or `NoEntryReferenceCounts`).
+  Predicted red:
+  - `EntryDeleteRefRowsTest` "the live counts count committed entries and kept references only, one count per id"
+    ("waypoints: ... expected:<{wp-1=2}> but was:<{wp-1=3}>");
+  - `LiveWaypointTrackCountsTest` "deleting the one entry that keeps a waypoint takes its count to 0, in its details and
+    its delete message" ("timed out waiting for: positive control: the waypoint is listed and counted in 1 entry");
+  - `LiveWaypointTrackCountsTest` "finishing an entry that keeps an already-listed waypoint takes its count to 1, in its
+    details and its delete message" ("the waypoint's Used in does not count the entry just finished expected:<1> but
+    was:<2>").
+  The two track cases there, and every photo and region count, stay green.
+- **P2, an entry delete that leaves a reference row:** `RoomCartographyEntryRepository.delete` calls
+  `dao.deleteEntryById(id)` in place of `deleteEntryAndRefs`. Predicted red:
+  - `EntryDeleteRefRowsTest` "deleting an entry deletes its waypoint ref rows, read from the ref table" ("the deleted
+    entry's waypoint ref row outlived it expected:<[]> but was:<[wp-1]>");
+  - `TrackDeleteEntryRefsTest` "deleting an entry deletes its saved paths and no other entry's" ("expected:<[entry-2]> but
+    was:<[entry-1, entry-2]>").
+  Every count joins `cartography_entries`, so no count test sees the orphan rows. That is why the counts' tests stay green.
+- **P3, the tie order reversed:** `entries.reversed().sortedWith(...)`. Predicted red:
+  - `GetCartographyEntriesUseCaseTest` "two entries tied on day and modification time keep the repository's order, either
+    way round" ("x then y from the repository stays x then y expected:<[x, y]> but was:<[y, x]>").
+- **Total in CI:** exactly these 6 red in `testDebugUnitTest`, and the same 6 in Street. None in the older-SDK task, and no
+  `e:` line.
+- **Locally, `:shared:jvmTest`:** red `GetCartographyEntriesUseCaseCommonTest.twoEntriesTiedOnDayAndModificationTimeKeep...`
+  (P3) only. The other common copies use fakes, and the contract does not run here. With the scratch Robolectric subclass
+  run again on the plant (local, not committed), predicted red: `aDeleteLeavesNoRowOfTheEntryInAnyTable` and
+  `aSaveReplacesTheRefRowsWholesaleAndLeavesNoOrphan`... **no, the second stays green** (a save does not go through
+  `delete`). Red then, and only: `aDeleteLeavesNoRowOfTheEntryInAnyTable` (P2) and
+  `theUsedInCountsCountCommittedEntriesAndKeptReferencesOnlyOneCountPerId` (P1, "{wp-1=3}").
