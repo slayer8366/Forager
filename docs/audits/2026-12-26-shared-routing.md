@@ -427,3 +427,56 @@ asserts that first. It passes on today's code (20 of 20 in each class), so today
 **Plant 1b again**, on `shared-routing-3-revert`: `junction.node <= place.index` in place of `<` in `nextTurn`. **Predicted to
 fail:** exactly the new test, in `NextTurnAheadTest` and in `NextTurnAheadCommonTest`; nothing else (in move 2 this plant failed
 no test).
+
+**Plant 1b against the new test: held exactly.** Plant at `579fbfb8f` on `shared-routing-3-revert`.
+- **Locally:** `:shared:jvmTest` "308 tests completed, 1 failed", the new common test. `testDebugUnitTest` "7885 tests completed,
+  6 failed": the new `NextTurnAheadTest` test and the five known clock-dependent local ones.
+- **The failing assert:** in both copies, "a turn, not NoTurnLeft". The assert before it, that the place is exactly on the turn's
+  node, passed.
+- **CI run 51930866629:** the Street job "7855 tests completed, 1 failed", the new test (on attempt 1, and again on attempt 2, as
+  `--failed` reran it). The build job ran no test on attempt 1: Maven Central refused `nativeruntime-dist-compat-1.0.18.jar`, as in
+  move 2. On attempt 2 it gave "7885 tests completed, 1 failed", the new test. No other row failed.
+
+### Move 3: pre-build read (at 8dd595bac), stopped for one ruling
+
+**What would move:** `FindWayHomeUseCase.kt` (240 lines), `WayHomeWatch.kt` (303), `TrailJoins.kt` (99) and `WayHomeKeptPoints.kt`
+(75), from `app/.../domain/wayhome` to `shared/src/commonMain/.../domain/wayhome`: 717 lines. Every name they import is already
+in `:shared`, except `java.io.File`. That covers `ErrorLog`, `FixProvider`, the hop and fix-gate constants, `OfflineMapRepository`,
+`barometricTrackHeightsOrNull`, `joinedTrackRoute`, `excludeNetworkProviderFixes`, the routing interfaces, and `routedata`'s
+`routeDataForPoint`, `routeAreaFor`, `contains` and `needsAppUpdate`. No Android type. Nothing of the journal's pieces: no
+entry, find or photo type, and no `data/` file. Nothing of move 4: no `data/routedata` (the route-area rules) and no engine call.
+`routing/WayHomeRouting.kt`, the BRouter side, stays in `:app` and keeps calling `FindWayHomeUseCase`, which is allowed in that
+direction. `TrailJoins` and `WayHomeKeptPoints` are `internal` and used only by the two moving with them, so they can stay
+`internal`.
+
+**Platform calls, with file and line:**
+1. **`java.io.File`:** `TrailJoins.kt:11`, `:79` (and `:85`'s `routeData.path`); `FindWayHomeUseCase.kt:25`, `:64` (the
+   `trailRouteFound` callback), `:146` (`File(data.folder)`), `:176` (`Routes.On.folder`). By the standing ruling these become path
+   strings. The one edge is `WayHomeRouting.kt:54`, which hands its `(WayHome, File)` callback in: it wraps it,
+   `{ w, d -> trailRouteFound(w, File(d)) }`. Nothing new to rule.
+2. **`synchronized(lock)`** with `private val lock = Any()`: `WayHomeWatch.kt:86`, and `:109`, `:118`, `:124`, `:131`, `:140`,
+   `:145`, `:213`, `:244`, `:263`. Proposed: atomicfu's `SynchronizedObject` and `kotlinx.atomicfu.locks.synchronized`, as
+   `ReturnWatch` already does by the owner's ruling (RECORD -2267: "atomicfu lock (Recommended)"). Read on the JVM:
+   `ReturnWatch.class` has 8 `monitorenter` and no atomicfu call left, so Android keeps the same monitors. I take this as already
+   ruled unless you say otherwise.
+3. **`failure.javaClass.simpleName`**, `FindWayHomeUseCase.kt:225`, the log reason "<step> failed: DataMissing" and so on.
+   `failure` is a `TrailRouteFailure`: a sealed interface of five named data classes, **not a `Throwable`**. So move 2's seam
+   `Throwable.simpleClassName()` does not take it. **This needs your ruling.** Options:
+   - (a) Widen move 2's seam to `expect fun Any.simpleClassName(): String`. The JVM actual stays `javaClass.simpleName` and the iOS
+     actual `this::class.simpleName ?: ""`. Its callers do not change, and Android's text is the same by construction.
+     *Recommended.*
+   - (b) A second seam for this one type.
+   - (c) Common `failure::class.simpleName`. On the JVM it gives the same five names, but not by construction.
+
+**Collisions:** none with the journal pieces D (`shared-journal-day`), E (`shared-journal-report`) or F. The only file shared
+with them is `app/compose-stability-shared.conf`, append only.
+
+**Tests:** 13 test classes and `WayHomeFakes.kt` stay in `:app`. The common copies would be of the pure ones:
+- `FindWayHomeUseCaseTest`, `FindWayHomeCapTest`, `FindWayHomeShortWalkTest`, `WayHomeClimbTest`, `WayHomeJointClimbTest` and
+  `WayHomeTrailHeightsTest` import nothing JVM-only.
+- The four `WayHomeWatch*Test` classes use `kotlinx.coroutines.test`, which `:shared`'s `commonTest` already has
+  (`shared/build.gradle.kts:64`), so they get common copies too. `WayHomeWatchTurnsTest`'s `File` becomes a path string in the
+  copy.
+- Positions within 0.01 of 0,0, as before.
+
+Nothing of move 3's cut is built yet. The on-node test and the plant above are built.
