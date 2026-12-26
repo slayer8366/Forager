@@ -43,7 +43,7 @@ class GetDerivedTripUseCase(
         val tracks = trackRepository.getForDay(range.epochMillisStartInclusive, range.epochMillisEndExclusive)
             .getOrElse { return Result.failure(it) }
         val waypoints = waypointRepository.getForDay(range.epochMillisStartInclusive, range.epochMillisEndExclusive)
-            .getOrElse { return Result.failure(it) }
+            .getOrElse { emptyList() }
         val offlineRegions = offlineRegionDayIndex.getRegionsCreatedOn(range.epochMillisStartInclusive, range.epochMillisEndExclusive)
             .getOrElse { return Result.failure(it) }
 
