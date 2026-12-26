@@ -215,3 +215,40 @@ classes whose `$stable` read 0 at 88cea1aa5, measured with `javap`; the seven th
   here". Two. Not affected: the two-point lookup (`routeDataForPoints`, its own check), so the route-plotting and way-to tests
   stay green.
 - Locally, `:shared:jvmTest`: `FindRouteDataForPointCommonTest.aPointWhoseSquareTheBuildLackedIsNotFoundThereAndSaysWhichSquare`.
+
+### Move 1: evidence
+
+**Local, at `69bf6c475`:** `assembleDebug`, `:shared:compileCommonMainKotlinMetadata`, `:app:assembleDebugAndroidTest`, and the iOS
+klib compiles (`:shared:compileTestKotlinIosSimulatorArm64`, `IosArm64`), no `e:` line; "Verified: credits/software.json covers all
+194 modules ..." and "Verified: no test-only class or manifest entry in app-debug.apk"; `:shared:jvmTest` 114 of 114 (the 13 new
+common cases among them). `testDebugUnitTest`: every base row as before except the same five font-2.0 evening route-card tests that
+fail on this machine at 970abaac5 too (clock-dependent; they pass in CI; outside this move, not touched).
+
+**CI, the head:** run 51887896692 on `shared-routing` at `69bf6c475`, **success on attempt 2**. On attempt 1 the build job
+(160422235966) failed at configuration ("Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.21'] ... was not found"), before
+any compile or test: it had not run, so the failed jobs were rerun; every other job was green on attempt 1.
+- **E1, held:** 7,889 rows, the same rows with the same outcomes as the base run 50794809064 at 88cea1aa5 (7,841 pass, 24 skipped,
+  older-SDK 24); no row added or lost (this move adds only common tests). Street 7,859, as at the base, 0 failures.
+- **E3, held:** `TrailRouter`, `TrailRoute`, `BRouterFailures`, `FindRouteDataForPointUseCase` and `FindRouteDataForPointsKt` are in
+  `classes2.dex` beside `GeoDistance`; `BRouterTrailRouter` stays in an `:app` dex (`classes15.dex`); 27 dex files, as before.
+- **`:app` bytecode** (clean compiles, 88cea1aa5 against the head): 38 classes gone (the moved ones), none added, 26 differing: the
+  edited edges (`RouteWaysAlong`, `FindWayHomeUseCase`, `TrailJoins`, `FindWayToWaypointUseCase`, `WayToEnds`'s `StreetDropOffEnds`,
+  the three BRouter classes and their inner classes), `PlotRouteUseCase` (the same calls with `String` in their descriptors), the
+  version string (`AppUserAgent`, `AvailabilitySettingsUiKt`), and `WayToEnds$Settled$Route`, whose `$stable` was read from
+  `TrailRoute.$stable` at run time (0) and is now known stable from the configuration: the same value.
+- **Stored bytes and words:** unchanged (no write path, no text touched).
+
+**E2, the plant: held exactly.** Run 51887899115 on `shared-routing-revert` at `64a845a7c`; attempt 1's build job failed at the same
+configuration step and was rerun. Attempt 2: `testDebugUnitTest` "7865 tests completed, 2 failed" and Street "7835 tests completed, 2
+failed", both exactly `FindRouteDataForPointUseCaseTest` "a point whose square the build lacked is not found there, and says which
+square" and `FindWayHomeUseCaseTest` "routes whose build lacks the start's square mean no trail routes here"; no `e:` line. Locally the
+predicted common red, `FindRouteDataForPointCommonTest.aPointWhoseSquareTheBuildLackedIsNotFoundThereAndSaysWhichSquare`, and only it.
+
+**For Forager-iOS to pin:** commit **`69bf6c475`** (run 51887896692), `git rev-parse 69bf6c475:shared` =
+**`3a9477816707b5be395f8ce67d41df2e55dd2486`**. Later commits change only `docs/`.
+
+**What the iPhone gains from move 1 alone:** the routing interfaces its adapter will implement (`TrailRouter`, `TrailSnapper`,
+`RouteWays`, `TrailEngine`, `TrailEngineSource`, with the folder as a path string), the result and failure types both apps report,
+`BRouterFailures.classify` to name its `:brouter` engine's messages the way Android names the Java engine's, and the route-data lookup
+for a point and for two points (`routeDataForPoint`, `routeDataForPoints`, `FindRouteDataForPointUseCase`) over its own offline areas'
+`RegionRouteData`. Nothing it can run end to end yet: the way home and the next turn come in moves 2 and 3, the engine adapter in move 4.
