@@ -220,3 +220,137 @@ a miss to be named.
   `EntryContentsCommonTest`'s three (`theIncludedCounts...`, `leftOutItems...`, `newItems...`).
 - **Not observable here:** `DayRecordsRoomContract` on P3 in Forager-iOS (its first and third cases); shown here only
   through its `:app` twin.
+
+## 6. Evidence, against section 5
+
+**Runs.**
+- Baseline: run 51922414254, `push` on `pre-main` at `cfd768478`, success, every job green.
+- Head: run 51925369011, `workflow_dispatch` on `shared-journal-day` at `41199a801`. **Success on attempt 1**: build job
+  160542021672 and Street 160542021687, and the release, lint, Worker, cutter and style jobs, all green (the debug-only job
+  is skipped on every branch but `pre-main` and `main`). No `e:` line and no "Too Many Requests" in the build or Street log.
+- Plants: run 51925751776, `shared-journal-day-revert` at `2a620747d` (P1 `9569d85f8`, P2 `777603abc`, P3 `c5156a0e2`, P4
+  `645e97840`, P5 `2a620747d`, on `41199a801`).
+  - Attempt 1: build job 160543231317 red as planted ("7891 tests completed, 14 failed, 24 skipped"; no `e:` line, no
+    "Too Many Requests"). Street, job 160543231542, **failed before any test ran**: "Could not resolve all files for
+    configuration ':app:debugUnitTestRuntimeClasspath'", with "Too Many Requests" from the artifact server, for both test
+    tasks. Not run, so not a result; the failed jobs were rerun (`gh run rerun --failed`, the first of at most two).
+  - Attempt 2 (GitHub reran the build job as well): Street, job 160553510968, ran: "7861 tests completed, 14 failed, 24
+    skipped", and its totals step "1202 suites: {'tests': 7885, 'failures': 14, 'errors': 0, 'skipped': 24}". Build, job
+    160553510688: "7891 tests completed, 14 failed, 24 skipped". Both list the same 14 tests as attempt 1's build job; no
+    `e:` line and no "Too Many Requests" in either log; every other job green. One rerun was enough.
+
+**E1: held.** Head `testDebugUnitTest` has 7,891 rows (7,867 pass, 24 skipped) and `testDebugUnitTestOlderSdks` 24. Every
+one of the base's 7,879 rows (7,855 pass, 24 skipped) and 24 older-SDK rows is present with the same outcome; exactly 12
+rows were added, all pass: `DayRecordsDatabaseTest`'s 4 and `GetDerivedTripUseCaseReadsTest`'s 8. Read from both runs'
+`unit-test-report` artifacts and compared by task, class and name. Street: base 1,200 suites and 7,873 tests (0 failures, 24
+skipped), head 1,202 suites and 7,885 tests (0 failures, 24 skipped): +12. In the head's build job: "Verified: no test-only
+class or manifest entry in app-debug.apk.", "Verified: credits/software.json covers all 194 modules on
+releaseRuntimeClasspath, and reproduces all 2 NOTICE files they carry.", "Verified: app/schemas/ is exactly what the build
+exported."; `:shared:compileCommonMainKotlinMetadata` and `:app:assembleDebugAndroidTest` ran and the job is green.
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). 27 dex files and 46,850 classes in both; none added, none removed.
+Exactly 30 classes changed dex file, all to `classes2.dex`, where `GeoDistance` is: 26 from `classes12.dex` (the use cases,
+`EntryContents` and its items, `LocalDayRange`, `OfflineRegionDayIndex`, `OfflineRegionMetadata`), 3 from `classes13.dex`
+(`RoomOfflineRegionDayIndex` and its two), 1 from `classes21.dex` (`DerivedTrip`). They are the 30 class files that left
+`:app`'s compile output (section 3). No other class changed dex file.
+
+**E2: held in CI's build job, exactly as predicted.** Compared row by row with the head's run: 14 rows went from pass to
+fail, the 14 named in section 5, each with the predicted message, and no other row changed; the older-SDK task is unchanged.
+- P1: `LocalDayRangeTest` ("expected:<PT23H> but was:<PT24H>"; "expected:<PT25H> but was:<PT24H>"); `GetDerivedTripUseCaseReadsTest`
+  "all four reads ..." and "a failed tracks read ..." (each `1772956800000..1773043200000` for `...1773039600000`). "with no
+  zone given ..." stayed green in CI, as predicted for a UTC runner.
+- P2: `GetTripReportOfflineRegionsUseCaseTest` "each region is tested at its own maxZoom ..." (expected the region with
+  `maxZoom=2.0`, was `[]`).
+- P3: `DayRecordsDatabaseTest` ("expected:<[2, 3]> but was:<[1, 2, 3, 4]>"; "expected:<[2]> but was:<[1, 2, 4]>").
+- P4: `GetDerivedTripUseCaseReadsTest` "a failed waypoints read fails the day" ("expected same:<java.lang.IllegalStateException:
+  waypoints> was not:<null>").
+- P5: `EntryContentsTest`'s three (`waypoints=4` for 2; `waypoints=2` for 0; "expected:<2> but was:<4>"); `EntryDataScreensTest`'s
+  three (the summary line read "1 track, 4 waypoints, 1 find", "1 track, 3 waypoints, 1 find", "1 track, 4 waypoints, 1 find").
+- Street (attempt 2): the same 14 and no other, against the head's 0 of 7,885.
+- **So three of the five plants were caught only by this piece's two new classes** (P3 and P4 wholly, P1 in part): at the
+  base, a day index returning every region and a swallowed failed read would each have turned no test red.
+
+**The plants locally, on the revert worktree** (no `e:` line in the build log; the head's worktree was never edited by a
+plant, `git status` clean there):
+- `:shared:jvmTest`: "214 tests completed, 10 failed", exactly the 10 predicted, each with its own message
+  (`LocalDayRangeCommonTest` "the end is 9 March's own midnight, not 8 March's plus 24 hours expected:<1773039600000> but
+  was:<1773043200000>", and the fall-back day; `GetDerivedTripUseCaseCommonTest`'s three; `GetTripReportOfflineRegionsUseCaseCommonTest`'s
+  two; `EntryContentsCommonTest`'s three).
+- `:app:testDebugUnitTest`: "7891 tests completed, 21 failed, 24 skipped". 14 are CI's 14. 1 is the one predicted for the
+  rig only: `GetDerivedTripUseCaseReadsTest` "with no zone given the day is the phone's own" (the rig is in
+  America/Los_Angeles). 5 are the font-2.0 evening tests that fail on this rig at the base (below). **1 was not predicted:
+  `TrackRecordingServiceSwipeAwayTest` "Record, Return, the ViewModel cleared, then a walk away from the start - the
+  off-track notification is posted"** ("expected the off-track notification: the return was started on the screen, the
+  screen is gone, and the walker moved away"; that case took 10.477 s where its eight neighbours took under 0.6 s each). It
+  is not a red a plant produces, as far as I can establish: the test and the service it drives name none of the moved or
+  planted code (`git grep`); the same class run alone on the same planted tree was green 3 times of 3 (0.48 s for that
+  case each time); it was green in the head's full local run and in CI's plant run. The rig's load average was above 20
+  during the full run. Its cause is not established beyond that (inferred: a wait that ran out under load). Named, not
+  touched.
+
+**Local checks at the head `41199a801`** (measured, `--no-daemon --max-workers=6`, one Gradle build of mine at a time):
+- `:shared:compileKotlinJvm`, `compileCommonMainKotlinMetadata`, `compileKotlinIosSimulatorArm64`, `compileKotlinIosArm64`,
+  and the two iOS test klibs (`compileTestKotlinIosSimulatorArm64`, `compileTestKotlinIosArm64`): compile.
+- `:shared:jvmTest`: 214 of 214, the 31 new among them (7, 7, 9, 8).
+- `assembleDebug`: "Verified: no test-only class or manifest entry in app-debug.apk." and "Verified: credits/software.json
+  covers all 194 modules ...". `:app:assembleDebugAndroidTest`: green.
+- `:app:testDebugUnitTest`: 7,891 tests, 5 failed, 24 skipped; `testDebugUnitTestOlderSdks`: 24 of 24. The 5, each read:
+  `RouteCardOnNavigationCardFont20EveningTest`, `RouteCardOnNavigationCardShortFont20EveningTest` and
+  `RouteCardOnNavigationCardShortFont20AfterSunsetTest` ("precondition: the navigation card's sundown line at this clock
+  expected:<0> but was:<1>"), `RouteCardSundownStepsAsideFont20Test` ("precondition: the sundown line with no card
+  expected:<0> but was:<1>") and `NextTurnRightPartSettlesTest` J7 ("precondition: the sundown line has left the card for
+  room ... expected:<0> but was:<1>"). They are the five the planner's brief names as failing on this rig at the base
+  (the rig's clock) and green in CI; all five are green in the head's CI run. I did not run the full suite at the base
+  myself.
+- One local failure of the build itself, outside this move: the first run of the unit-test compile in the base worktree
+  ended "e: java.lang.OutOfMemoryError: Java heap space" in `:app:compileDebugUnitTestKotlin`, with other coders' builds
+  sharing the 2 GB Kotlin compile daemon. Rerun with a daemon of its own (`-Pkotlin.daemon.jvmargs=-Xmx3000m` on the command
+  line only, nothing committed), it compiled, and every later run used the same flag.
+
+**For Forager-iOS to pin:** commit **`41199a80157e1dc59918f0220ef82db7fa132f59`** (run 51925369011, green), with
+`git rev-parse 41199a801:shared` = **`1dfc111822ad545dd5d0417af2b9d8d03aca561e`**. Later commits on the branch change only
+`docs/`, so the branch's head has the same `shared` tree. No `://` in `shared/src` apart from `GpxEncoder.kt`'s, which were
+there before (measured with `grep`).
+
+**What the iPhone gains from this piece:**
+- `LocalDayRange`: a local day as the finds' day key and the half-open millisecond range, by the phone's own zone rules.
+- `GetDerivedTripUseCase` and `DerivedTrip`: the day's finds (drafts too), tracks, waypoints and downloaded offline maps,
+  for a new entry; and `OfflineRegionDayIndex` with its Room implementation over the shared DAO.
+- `GetTripReportOfflineRegionsUseCase`: the offline maps whose tiles hold something the day produced, each at its own top
+  zoom. This is the list Android's editor shows; the day index's list is shown nowhere on Android (section 1).
+- `entryContentsOf` and `EntryContents`: the "In this entry" panel's arrangement, its groups' states, which switch settles
+  which item, and the summary's counts (a walk's Start and End not counted as waypoints).
+- 31 common tests to run, and `DayRecordsRoomContract` (4 cases) to subclass with its own database.
+- Not in this piece: the entry's report and its map data (piece E), and the shell's lists (piece F).
+
+## 7. Disclosures
+
+**Confirmed (read or measured):** the base; every count, run, job, row, message and dex placement in sections 3 to 6; the
+base's `$stable` values; that the two new `:app` classes are green at the base; that this branch shares only
+`app/compose-stability-shared.conf` with `shared-journal-report` (252166d11) and `shared-routing-2` (8ff147a57) (`git diff
+--name-only` against each from `cfd768478`); that no file of piece E or F was touched.
+
+**Inferred, not checked:**
+- That the remaining Compose difference (a track's or a find's row item compared with `equals`) changes no decision to
+  redraw: read from the bytecode, not run.
+- That CI's default zone is UTC (the prediction that depended on it held).
+- That the unpredicted local red is a wait under load.
+- That the iPhone's `LocalDate.toString()` gives the same day key as Android's for these reads: piece A's goldens cover the
+  text, not this use.
+
+**Could not determine:** the results of the common tests and of `DayRecordsRoomContract` on Forager-iOS's bundled and iOS
+SQLite drivers, and whether iOS's zone data gives `LocalDayRangeCommonTest`'s milliseconds (piece A's
+`theZoneDataIsTheGoldensTzdata` says which, if not); they run only after its re-pin. `DayRecordsRoomContract` itself has run
+nowhere: its `:app` twin, `DayRecordsDatabaseTest`, has (the same cases, written twice).
+
+**Premises that were wrong or incomplete:** none in the plan's section 4.D. One thing it does not say: the day index's
+result has no reader on Android (section 1).
+
+**Decided beyond scope, each named above:** two new `:app` test classes (as pieces B and C added theirs when a plant would
+otherwise have bitten nothing); two of the six classes that read `$stable` 0 left out of the stability file, for the
+planner to confirm; two common cases beyond the `:app` copies in `EntryContentsCommonTest` and two in
+`GetTripReportOfflineRegionsUseCaseCommonTest`. `docs/audits/README.md` is not edited (a serialization point; the planner's).
+
+**For the owner, before merge** (the planner's to carry; the owner's words on the earlier case, RECORD -2248, are "Accept
+all four (Recommended)", and whether they reach this one is not mine to say): section 3's last paragraph. No class turned
+unstable and no lambda lost its skip path; one comparison changed kind, and by reading the bytecode it changes no outcome.
