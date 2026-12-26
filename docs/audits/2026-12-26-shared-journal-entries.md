@@ -285,3 +285,114 @@ and never committed.
   *(Corrected in the next commit, before any plant ran. Two commit hashes in section 11 were wrong when first written and
   are now `e456b7793` and `93b2aefdf`, read from `git log`. A thinking-aloud sentence in this bullet was rewritten; the
   predicted set is unchanged.)*
+
+## 13. Evidence, against section 12
+
+**Runs.**
+- Baseline: run 51903048218, `push` on `pre-main` at `98b0ffb3b`, success. Every job is green.
+- Head: run 51905233796, `workflow_dispatch` on `shared-journal-entries` at `ca0782506`. **Success on attempt 1:** build
+  job 160477707287 and Street 160477707336, and the release, lint, Worker, cutter and style jobs are all green. The
+  debug-only job was skipped, as it is on every branch but `pre-main` and `main`.
+- Plant: run 51906061445, `shared-journal-entries-revert` at `60adb67db` (the plant commit on top of `ca0782506`).
+  - Attempt 1: build job 160480335131 red as planted. Street, job 160480335127, failed **before any test ran**: Gradle
+    could not download `nativeruntime-dist-compat-1.0.18.jar` ("Received status code 429 from server: Too Many
+    Requests"). It had not run, so I reran the failed jobs (`gh run rerun --failed`).
+  - Attempt 2: GitHub reran the build job as well. Street (job 160497776126) gave "7841 tests completed, 6 failed, 24
+    skipped", and build (job 160497776346) gave "7871 tests completed, 6 failed, 24 skipped". Both list the same six
+    tests, there is no `e:` line and no 429 in either log, and every other job is green.
+
+**E1: held.** Head `testDebugUnitTest` has 7,871 rows (7,847 pass, 24 skipped), and `testDebugUnitTestOlderSdks` has 24.
+Every one of the base's 7,894 rows is present with the same outcome. Exactly 1 row was added, and it passes:
+`GetCartographyEntriesUseCaseTest` "two entries tied on day and modification time keep the repository's order, either way
+round". I read the rows from both runs' `unit-test-report` artifacts and compared them by task, class and name. Street:
+the base had 1,197 suites and 7,864 tests (0 failures, 24 skipped); the head has 1,197 suites and 7,865 tests (0
+failures, 24 skipped), so +1. There is no `e:` line in the head's build or Street log. In the build job, "Verified: no
+test-only class or manifest entry in app-debug.apk.", "Verified: credits/software.json covers all 194 modules ...", and
+"Verified: app/schemas/ is exactly what the build exported." were printed; `:shared:compileCommonMainKotlinMetadata` and
+`:app:assembleDebugAndroidTest` were green.
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). There are 27 dex files in both, with 46,848 classes at the base and
+46,849 at the head. In the base the moved classes were in `:app`'s dex files: `CartographyEntry` and the decisions in
+`classes21.dex`, the Room classes in `classes13.dex`, and the use cases, `OfflineTileMembershipKt` and
+`EntryReferenceCountSourceKt` in `classes12.dex`. At the head all 71 of them are in `classes2.dex`, beside
+`GeoDistance`. Added: `domain/time/SystemClock_jvmKt` (B's clock) and `CreateCartographyEntryUseCase$2` (the
+`::newRecordId` reference). Removed: `CreateCartographyEntryUseCase$$ExternalSyntheticLambda0` (D8's class for the old
+`{ UUID... }` lambda). `GetCartographyEntryMapDataUseCase` and `CartographyEntryMapData` stay in `classes12.dex`; they are
+piece E's.
+
+**E2: held, exactly as predicted.**
+- In CI, in the plant's build job: "7871 tests completed, 6 failed, 24 skipped", with no `e:` line and no 429. Compared row
+  by row with the head's run, exactly the 6 named in section 12 changed from pass to fail, each with the predicted
+  message:
+  - P1: `EntryDeleteRefRowsTest` live counts ("expected:<{wp-1=2}> but was:<{wp-1=3}>"), and the two
+    `LiveWaypointTrackCountsTest` waypoint cases ("timed out waiting for: positive control: the waypoint is listed and
+    counted in 1 entry"; "... expected:<1> but was:<2>").
+  - P2: `EntryDeleteRefRowsTest` "deleting an entry deletes its waypoint ref rows ..." ("... expected:<[]> but
+    was:<[wp-1]>"), and `TrackDeleteEntryRefsTest` "deleting an entry deletes its saved paths and no other entry's"
+    ("expected:<[entry-2]> but was:<[entry-1, entry-2]>").
+  - P3: `GetCartographyEntriesUseCaseTest`'s tie case ("x then y ... expected:<[x, y]> but was:<[y, x]>").
+  - No other row changed, and the older-SDK task is unchanged.
+- Locally, on the revert worktree, with no `e:` line in the build log:
+  - `:shared:jvmTest`: 1 of 158 red, `GetCartographyEntriesUseCaseCommonTest.twoEntriesTiedOnDayAndModificationTime...`.
+  - The scratch contract subclass, copied in for the run and then removed: exactly `aDeleteLeavesNoRowOfTheEntryInAnyTable`
+    ("a child row outlived its entry") and `theUsedInCountsCountCommittedEntriesAndKeptReferencesOnlyOneCountPerId`
+    ("{wp-1=3}").
+  - `:app:testDebugUnitTest`: the same 6, plus the 5 rig-clock tests that also fail at the base (section 11).
+- The plant lives only on `shared-journal-entries-revert`. The head's worktree was never edited by it (`git status`
+  clean). `GetCartographyEntriesUseCase.kt` on the head was restored from the probe's saved copy and checked by
+  `sha256sum`.
+
+**`$stable` and Compose:** section 11.
+
+**For Forager-iOS to pin:** commit **`ca078250661a1a554c1a1acacf3d4b7f9e882769`** (run 51905233796, green), with
+`git rev-parse ca0782506:shared` = **`f599a3a7a2fe491e4c8cee007df2dd4077c13cda`**. Later commits change only `docs/`, so
+the report's head has the same `shared` tree. Apart from `GpxEncoder.kt`'s, which were there before, there is no `://` in
+`shared/src` at that commit (measured with `grep`).
+
+**What the iPhone gains from this piece alone:**
+- The Entries' model (`CartographyEntry` and its five decision types).
+- The repository interface and its Room implementation over the shared DAO: list, drafts, get, save with refs replaced
+  wholesale, delete with every child row, show on map, and the four one-shot "Used in" counts.
+- The use cases: create a draft for a day (with `newRecordId` and the phone's clock), save with the stamp, commit, delete,
+  reload, the Entries feed's order and the Drafts feed's order, and show or hide on map.
+- The entry's offline region (`GetCartographyEntryOfflineRegionUseCase`, and `isCoordinateWithinRegionTiles`).
+- The live "Used in" counts (`EntryReferenceCountSource`, `RoomEntryReferenceCountSource`, and `watchEntryReferenceCounts`
+  with its retry rule).
+- 29 common tests to run, and `EntriesRoomRepositoryContract` (9 cases) to subclass with its own database.
+- It cannot yet show an entry's report, map or day's records. Those are pieces D and E, and the finds behind
+  `FindDecision`'s ids are piece B.
+
+**For piece D's coder:** `isCoordinateWithinRegionTiles` is already in `:shared` after C (`domain/OfflineTileMembership.kt`).
+`GetTripReportOfflineRegionsUseCase` compiles unchanged against it.
+
+## 14. Disclosures
+
+**Confirmed (read or measured):**
+- Every count, run, job, row and dex placement in sections 11 to 13.
+- The base's `$stable` values.
+- The contract's 9 cases on one real SQLite (Robolectric).
+- That B's clock commit is identical to `cf7ece94d`.
+- That the only files C shares with `shared-journal-finds` and `shared-routing-2` are `app/compose-stability-shared.conf`
+  and B's three `SystemClock*.kt` (measured with `git diff --name-only` against each branch).
+
+**Inferred, not checked:**
+- That the two lost skip paths and the compile-time-unstable `CartographyEntry` parameters change recomposition work only,
+  not output.
+- That `toEpochDay` order is `compareTo` order for every date Android stores.
+- That the iPhone's `LocalDate.toString()` writes what Android writes for these columns. Piece A's goldens cover the text,
+  not these rows.
+
+**Could not determine:** the contract's and the common tests' results on Forager-iOS's bundled and iOS drivers. They run
+only after its re-pin.
+
+**Premises that were wrong or incomplete:** the plan's piece C omitted `OfflineTileMembership.kt` and the clock (section 3;
+both ruled).
+
+**Decided beyond scope:**
+- The tie-reachability probe and the scratch contract subclass: both local, both removed before any commit, both named
+  above.
+- Two common cases beyond the `:app` copies: `daysAcrossAMonthAndAYearBoundaryAreInCalendarOrder`, and the create and
+  commit cases in `SaveCartographyEntryUseCaseCommonTest`.
+- Outside this move, left as found: the 5 rig-clock tests, which fail at the base too, and one Kotlin compiler internal
+  error ("Race condition detected", `JvmInlineClassLowering`, on `RouteCardTotalLineTest.kt`). It was printed during the
+  first local test-compile at the base, and the build still succeeded and compiled that class.
