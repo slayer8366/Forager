@@ -6,7 +6,7 @@ import com.zynergylabs.forager.app.domain.model.RecordPoint
 import com.zynergylabs.forager.app.domain.model.RecordPolyline
 import com.zynergylabs.forager.app.domain.model.RecordRegion
 import com.zynergylabs.forager.app.domain.model.Waypoint
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.LocalDate
 
 /** One saved entry shown on the map, as the chip's list and a bubble's entry lines name it: by its [date]. */
 data class JournalEntryOnMap(val entryId: String, val date: LocalDate)
