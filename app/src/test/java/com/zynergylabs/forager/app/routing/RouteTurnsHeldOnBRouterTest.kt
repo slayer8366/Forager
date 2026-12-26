@@ -78,6 +78,6 @@ class RouteTurnsHeldOnBRouterTest {
         val result = runBlocking { WayHomeRouting(engines, FakeRegions(region), errorLog).find(track, null) }
 
         assertTrue("along trails, not $result (log: $warned)", result is WayHomeResult.AlongTrails)
-        assertEquals("the folder it was found on", data, (result as WayHomeResult.AlongTrails).routeData)
+        assertEquals("the folder it was found on", data.path, (result as WayHomeResult.AlongTrails).routeData)
     }
 }
