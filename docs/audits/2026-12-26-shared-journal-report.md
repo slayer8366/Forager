@@ -147,3 +147,112 @@ change to today's `:app` classes.
 "Couldn't read the finds for an entry's map; its photos linked to a find are left out." (tag `EntryMapData`), moved
 unchanged and pinned by a common test. The one text they make from a date, `FindDecision.foundOn.toString()` for
 `MushroomLogRepository.getForDay`, is the JDK's `LocalDate.toString()` on Android, the same call as before.
+
+**One `:app` test added after the common tests, `91789438e`:** `GetCartographyEntryMapDataUseCaseTest` "a withheld waypoint
+or offline region is never drawn, beside a kept one of each". Why is in section 3 (the probe). This is the code head:
+**`91789438e`**, `git rev-parse 91789438e:shared` = **`d4179867756edc3936d96617ccc57987496e680e`**.
+
+**Local checks at the head** (measured on the rig, `--no-daemon --max-workers=6`, one build at a time):
+- `assembleDebug`: "Verified: no test-only class or manifest entry in app-debug.apk." and "Verified: credits/software.json
+  covers all 194 modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files they carry."
+- `:shared:compileCommonMainKotlinMetadata`, `:app:assembleDebugAndroidTest`, `:shared:compileTestKotlinIosSimulatorArm64`
+  and `:shared:compileTestKotlinIosArm64`: BUILD SUCCESSFUL, no `e:` line (run at `ff81367a4`, the same main and common
+  test code as the head).
+- `:shared:jvmTest`: 231 of 231 (from the JUnit XML), the 48 new cases among them.
+- `:app:testDebugUnitTest` at `ff81367a4`: 7,879 tests, 24 skipped, **5 failed**, each read: the five font-2.0 evening
+  route-card and next-turn tests the brief names as the rig's clock. Each fails on its own precondition about the sundown
+  line ("precondition: the navigation card's sundown line at this clock expected:<0> but was:<1>" in
+  `RouteCardOnNavigationCardFont20EveningTest`, `RouteCardOnNavigationCardShortFont20EveningTest` and
+  `RouteCardOnNavigationCardShortFont20AfterSunsetTest`; "the sundown line has left the card for room ..." in
+  `NextTurnRightPartSettlesTest`; "the sundown line with no card" in `RouteCardSundownStepsAsideFont20Test`). No other
+  failure. `testDebugUnitTestOlderSdks`: 24 of 24. The new `:app` case then ran in its class: 20 of 20.
+
+## 3. Predictions (written before the head's CI run was read and before any plant ran)
+
+**The reach of each candidate plant was measured first, with a probe, not a plant.** In the `-revert` worktree, uncommitted:
+at each place a plant would go, one line that compared the real rule's input with the planted rule's and, where they would
+differ, wrote the test on the stack to a file. Run over `:shared:jvmTest` and the whole `:app:testDebugUnitTest` at
+`ff81367a4` (7,879 tests, the same 5 rig-clock failures and no other). The probe was then removed from saved copies,
+checked with `sha256sum`, and `git status` was clean. What it found, by plant:
+
+| Candidate | `:app` tests whose data reaches it |
+|---|---|
+| a left-out find counted | `EntryReportTest` (1 case), `CartographyEntryReportScreenTest` (1), `JournalEntryCardsTest` (1) |
+| a kept offline region in the opening frame | `EntryMapFrameTest` (2), `CartographyEntryReportScreenMapTest` (4) |
+| a withheld waypoint drawn | **none** |
+| a withheld offline region drawn | **none** |
+| a draft entry highlighted | `GetJournalEntryHighlightsUseCaseTest` (1) |
+| the track being recorded drawn | `GetMapRecordsUseCaseTest` (1) |
+| a withheld track drawn | `GetCartographyEntryMapDataUseCaseTest` (2), `TrackDeleteEntryRefsTest` (1) |
+
+**A gap that was there before this move:** no `:app` test gave `GetCartographyEntryMapDataUseCase` a withheld waypoint or a
+withheld offline region, so a use case that drew one turned nothing red in CI. The `:app` case added in `91789438e`
+closes it for both (and the common test holds it for the iPhone).
+
+**E1, head** (`workflow_dispatch` on `shared-journal-report`). Baseline: the `push` run on `pre-main` at `cfd768478`, run
+51922414254. Every base row present with the same outcome, plus exactly 1 added, passing:
+`GetCartographyEntryMapDataUseCaseTest` "a withheld waypoint or offline region is never drawn, beside a kept one of each".
+Older-SDK task unchanged. Street: its base count plus 1. No `e:` line. Every other job green.
+
+**E3, head.** In the debug APK every class the eight files declare (the 46 of section 2, and any class D8 makes for
+them) is in the dex that holds `:shared`'s classes, beside `GeoDistance`, and in no other. No class is added and none
+removed.
+
+**E2, the plants:** six commits on `shared-journal-report-revert`, on top of the head, never to merge, run together in
+one CI run. For each: the edit, every test predicted red with its message, and the tests the probe reached that stay
+green and why.
+
+- **P1, a left-out find counted** (`EntryReport.kt:140`: `findCount = entry.findDecisions.size`). Red:
+  - `EntryReportTest` "the tiles add up the included tracks' snapshots and count the included finds, never a left-out one"
+    ("expected:<2> but was:<3>").
+  - `CartographyEntryReportScreenTest` "the page lists no finds, tracks, waypoints or offline maps, only the tiles" (the
+    Finds tile reads "2": Compose's "Failed to assert the following", naming the text '1').
+  - Green though reached: `JournalEntryCardsTest` "touching a card at several points opens that entry" (it opens an entry
+    with a left-out find, and asserts only which entry opened).
+- **P2, a kept offline region in the opening frame** (`EntryMapFrame.kt:63`: `val points = data.allPoints`). Red:
+  - `EntryMapFrameTest` "regions only frame nothing, and the same regions with a waypoint frame the waypoint" ("expected
+    null, but was:<SinglePoint(at=LatLng(lat=47.0, lng=-120.0), zoom=16.0)>").
+  - `EntryMapFrameTest` "regions plus a find frame the find alone, the region ignored" (expected the `SinglePoint` at the
+    find, was a `Fit` with north 47.0 and east -120.0).
+  - `CartographyEntryReportScreenMapTest` "the entry map asks to open framed on its kept track and find, never its kept
+    region" (expected the `Fit` with north 45.25 and east -122.47, was a `Fit` with north 47.0 and east -120.0).
+  - Green though reached, in `CartographyEntryReportScreenMapTest`: "offline regions reach the map's overlay content when
+    something else resolved alongside them" (asserts the circles, not the frame), "a kept offline region alone renders no
+    map section" (the map is gated by `isEmpty`, `CartographyEntryReportScreen.kt:400`, not by the frame) and "the offline
+    coverage check is asked about the day's own points, never a region's own centre" (the check is handed
+    `drawablePoints`).
+- **P3, a withheld waypoint drawn** (`GetCartographyEntryMapDataUseCase.kt:105`: the waypoint markers without
+  `.filter { it.kept }`). Red:
+  - `GetCartographyEntryMapDataUseCaseTest` "a withheld waypoint or offline region is never drawn, beside a kept one of
+    each" ("only the kept waypoint expected:<[RecordPoint(recordId=w-kept, ...)]> but was:<[... w-kept ..., ...
+    w-withheld ...]>"). Nothing else: the probe reached no other `:app` test.
+- **P4, a draft entry highlighted** (`GetJournalEntryHighlightsUseCase.kt:63`: `entries.filter { it.shownOnMap }`). Red:
+  - `GetJournalEntryHighlightsUseCaseTest` "drafts are never highlighted, even with shownOnMap set, and hidden saved
+    entries are not either" (expected `JournalEntryHighlights.NONE`, was one with `shownEntries=[JournalEntryOnMap(entryId=
+    entry-draft, date=2026-09-12)]`). Nothing else: the Maps tab hands this use case `cartographyUiState.entries`
+    (`AvailabilityScreen.kt:359`), and no `:app` test's list held a shown draft.
+- **P5, the track being recorded drawn** (`GetMapRecordsUseCase.kt:112`, the line
+  `if (track.endedAtEpochMillis == null) return@mapNotNull null` removed). Red:
+  - `GetMapRecordsUseCaseTest` "the track being recorded is left out of Tracks until it has ended" ("expected:<[]> but
+    was:<[RecordPolyline(recordId=recording, points=[LatLng(lat=44.28, lng=-122.3), LatLng(lat=44.31, lng=-122.31)])]>").
+- **P6, a withheld track drawn** (`GetCartographyEntryMapDataUseCase.kt:83`: `for (decision in entry.trackDecisions)`).
+  Red:
+  - `GetCartographyEntryMapDataUseCaseTest` "a withheld track's saved path is not drawn" (an `assertTrue` with no message).
+  - `TrackDeleteEntryRefsTest` "a withheld entry has the saved path but does not draw it" ("but a withheld decision is
+    never drawn expected:<[]> but was:<[RecordPolyline(recordId=track-1, ...)]>").
+  - **Green though reached, and it should not be:** `GetCartographyEntryMapDataUseCaseTest` "a withheld (not kept) track is
+    never resolved, even if it still exists". Its track is stored with no points (`:251`), so a use case that does
+    resolve it still draws nothing and the `assertTrue(result.trackPolylines.isEmpty())` passes either way. The test
+    cannot fail on its own rule (CLAUDE.md, "a check that passes because it never saw the data that could fail it"). Not
+    touched here; reported. The common test's withheld track has two points, so it does tell.
+- **Totals in CI:** exactly these 10 red in `testDebugUnitTest` (2 + 3 + 1 + 1 + 1 + 2) and the same 10 in Street; none in
+  the older-SDK task; no `e:` line.
+- **Locally, `:shared:jvmTest` on the revert worktree:** 8 red of 231: `EntryReportCommonTest.theTilesAddUp...` (P1);
+  `EntryMapFrameCommonTest.regionsOnlyFrameNothing...` and `.regionsPlusAFindFrameTheFindAlone...` (P2);
+  `GetCartographyEntryMapDataUseCaseCommonTest.keptWaypointsAndOfflineRegionsComeFromTheEntrysOwnSnapshots...` (P3);
+  `GetJournalEntryHighlightsUseCaseCommonTest.draftsAreNeverHighlighted...` (P4);
+  `GetMapRecordsUseCaseCommonTest.theTrackBeingRecordedIsLeftOut...` (P5);
+  `GetCartographyEntryMapDataUseCaseCommonTest.aKeptTrackDrawsItsLivePointsWithItsIdAndAWithheldTrackIsNeverDrawn` and
+  `.aDeletedTrackDrawsThePathSavedForThisEntry...` (P6). `SeaLevelLabelsCommonTest` stays green: no plant is in
+  `SeaLevelLabels.kt`.
+- **Not planted:** `seaLevelLabels`, `GetTracksUseCase` (one line) and `RecordGeometry` (three data classes).
