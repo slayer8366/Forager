@@ -337,3 +337,30 @@ edit count under Q1 (b) or (c).
 `GetTracksUseCase.kt`, `RecordGeometry.kt`, `RoomOfflineRegionDayIndex.kt` and the date seam. Not done as dispatch 2026-12-03-01's
 rules say: this commit is not pushed (the planner's instruction for this step), and its trailer names the model, as the planner
 asked, where those rules say "no model name".
+
+## 12. The planner's rulings, and piece A stopped at its first compile
+
+The planner's rulings (relayed 2026-12-26, after f38ba9457), in short: Q1 (a), the `expect class LocalDate` with a JVM
+`actual typealias` to `java.time.LocalDate`, and `expect`s for zones, "today" and ids whose JVM versions make today's calls;
+"Piece A proves it by compiling FIRST. If Kotlin will not accept the match, stop and report with the compiler's message.
+Don't fall back to (b) or (c) yourself." Q2: the split and order of section 6. Q3: plants chosen per piece from rules that
+exist. Q4: real-database tests as common tests taking a database from a factory, run in Forager-iOS. Q5: entries are
+`CartographyEntry`, finds `MushroomLogEntry`, nothing else. Q6: planned trips are a later move of their own, after C. Commits
+follow dispatch 2026-12-03-01's rules from here (the planner corrected the earlier brief).
+
+**b2b4388be, as ruled: refused** (`:shared:compileKotlinJvm`, Kotlin 2.4.21, measured on the rig):
+- `LocalDate.jvm.kt:10:18 'actual typealias LocalDate = LocalDate' has no corresponding members for 'expect' class members:
+  expect fun compareTo(other: LocalDate): Int. The following declaration is incompatible because parameter types are
+  different: fun compareTo(p0: ChronoLocalDate!): Int`. The metadata compile had first demanded that `compareTo` be declared
+  on the expect side once it names `Comparable<LocalDate>` ("Class 'LocalDate' is not abstract and does not implement
+  abstract member: expect fun compareTo(other: T): Int").
+- `LocalDate.jvm.kt:13:18 The 'expect' and the 'actual' declarations are incompatible. expect: public abstract expect class
+  ZoneId : Any; actual: public final actual typealias ZoneId = ZoneId; reason: the modalities are different ('abstract' vs
+  'sealed')`.
+- No error for `getYear`, `getMonthValue`, `getDayOfMonth`, `toEpochDay`, `plusDays` (Java methods matched `expect fun`s).
+
+**db3d6da8f, a variant within (a), not ruled on:** the expect `LocalDate` declares no `Comparable` (common code would sort by
+`toEpochDay()`: three sorts in pieces B, C and F, `GetMushroomLogEntriesUseCase.kt:24`, `GetCartographyEntriesUseCase.kt:31`,
+`RecordsLogbook.kt:69`, each a one-expression edit in moved code; `:app` callers keep sorting `java.time.LocalDate` as before),
+and `ZoneId` is an `expect sealed class` (the iOS actual sealed, with one private subclass). JVM, metadata and both iOS klib
+compiles: BUILD SUCCESSFUL. No tests, plants, `:app` change or CI run yet: stopped for the planner's word on the variant.
