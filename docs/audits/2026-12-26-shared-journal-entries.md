@@ -187,9 +187,9 @@ iPhone reads at 9873677.
 - `ef90ebf75`: this report's pre-build sections 1 to 10.
 - `3724aedf5`: piece B's clock, cherry-picked from `shared-journal-finds` `cf7ece94d` with its trailer unchanged. It adds the
   three `domain/time/SystemClock*.kt` files only. **C depends on it, and C merges after B.**
-- `5c6e0b1ff`: the tie-order case in `:app`'s `GetCartographyEntriesUseCaseTest`, green at the base (4 of 4, run locally
+- `e456b7793`: the tie-order case in `:app`'s `GetCartographyEntriesUseCaseTest`, green at the base (4 of 4, run locally
   before any move).
-- `f3d2d4d6a`: the common tests first. `:shared:compileTestKotlinJvm` gave 294 `e:` lines, each an unresolved name still in
+- `93b2aefdf`: the common tests first. `:shared:compileTestKotlinJvm` gave 294 `e:` lines, each an unresolved name still in
   `:app`, or an inference failure that follows from one.
 - `a3c8321d0`: the renames alone (15 files, 0 insertions, 0 deletions).
 - `d8b3c69e2`: the edits (6 files: 14 insertions, 11 deletions, plus 4 KDoc lines on the tie order).
@@ -278,7 +278,10 @@ and never committed.
   `e:` line.
 - **Locally, `:shared:jvmTest`:** red `GetCartographyEntriesUseCaseCommonTest.twoEntriesTiedOnDayAndModificationTimeKeep...`
   (P3) only. The other common copies use fakes, and the contract does not run here. With the scratch Robolectric subclass
-  run again on the plant (local, not committed), predicted red: `aDeleteLeavesNoRowOfTheEntryInAnyTable` and
-  `aSaveReplacesTheRefRowsWholesaleAndLeavesNoOrphan`... **no, the second stays green** (a save does not go through
-  `delete`). Red then, and only: `aDeleteLeavesNoRowOfTheEntryInAnyTable` (P2) and
-  `theUsedInCountsCountCommittedEntriesAndKeptReferencesOnlyOneCountPerId` (P1, "{wp-1=3}").
+  run again on the plant (local, not committed), predicted red, and only: `aDeleteLeavesNoRowOfTheEntryInAnyTable` (P2)
+  and `theUsedInCountsCountCommittedEntriesAndKeptReferencesOnlyOneCountPerId` (P1, "{wp-1=3}").
+  `aSaveReplacesTheRefRowsWholesaleAndLeavesNoOrphan` stays green, because a save does not go through `delete`.
+
+  *(Corrected in the next commit, before any plant ran. Two commit hashes in section 11 were wrong when first written and
+  are now `e456b7793` and `93b2aefdf`, read from `git log`. A thinking-aloud sentence in this bullet was rewritten; the
+  predicted set is unchanged.)*
