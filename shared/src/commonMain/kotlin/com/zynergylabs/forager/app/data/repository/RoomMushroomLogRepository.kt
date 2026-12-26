@@ -39,8 +39,8 @@ import com.zynergylabs.forager.app.domain.model.StipePosition
 import com.zynergylabs.forager.app.domain.model.StipeSection
 import com.zynergylabs.forager.app.domain.model.VeilSection
 import com.zynergylabs.forager.app.domain.model.VolvaType
-import java.time.Instant
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.instantOfEpochMilli
+import com.zynergylabs.forager.app.domain.time.parseLocalDate
 
 /**
  * Room-backed [MushroomLogRepository]; the only place [MushroomLogEntryEntity]/[LogPhotoEntity]
@@ -328,7 +328,7 @@ private fun MushroomLogEntryEntity.toDomain(photos: List<LogPhotoEntity>): Mushr
         val lng = lng
         if (lat != null && lng != null) LatLng(lat = lat, lng = lng) else null
     },
-    foundOn = LocalDate.parse(foundOn),
+    foundOn = parseLocalDate(foundOn),
     cap = CapSection(
         shape = capShape.toObservedEnum<CapShape>(),
         surface = capSurface.toObservedEnum<CapSurface>(),
@@ -386,7 +386,7 @@ private fun MushroomLogEntryEntity.toDomain(photos: List<LogPhotoEntity>): Mushr
             else -> Observed.Recorded(
                 SporePrint(
                     color = sporePrintColorFrom(kind, sporePrintOtherText),
-                    readOn = LocalDate.parse(
+                    readOn = parseLocalDate(
                         sporePrintReadOn ?: error("Spore print recorded with no readOn date on entry '$id'"),
                     ),
                 ),
@@ -435,7 +435,7 @@ private fun MushroomLogEntryEntity.toDomain(photos: List<LogPhotoEntity>): Mushr
         "UPLOADING" -> LogSyncState.Uploading(syncProgress ?: error("Uploading state stored with no progress on entry '$id'"))
         "UPLOADED" -> LogSyncState.Uploaded(
             remoteObservationId = syncRemoteObservationId ?: error("Uploaded state stored with no remote id on entry '$id'"),
-            uploadedAt = Instant.ofEpochMilli(
+            uploadedAt = instantOfEpochMilli(
                 syncUploadedAtEpochMillis ?: error("Uploaded state stored with no timestamp on entry '$id'"),
             ),
         )
