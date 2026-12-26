@@ -192,3 +192,26 @@ the same data (its differential tests are the port's); whether the owner wants o
 incomplete:** the dispatch's list omits `domain/nextturn`, which its own plant names and the way home reads; its title's "trip routes"
 (`domain/route`) cannot move until planned trips are shared. **Decided beyond scope:** none; proposed beyond the list: `domain/nextturn`
 in, `domain/route`, `domain/wayto` and `domain/dropoff` out.
+
+## 10. Move 1 as built, and the plant's prediction (written before it runs)
+
+The planner's rulings (relayed): four merges in the order of section 6; `domain/nextturn` in; `domain/route`, `domain/wayto`
+and `domain/dropoff` out; path strings, no new path type; the engine seam built in move 4; decision 1 in move 4's own note;
+decision 2 to the owner; tests as proposed.
+
+Commits on `shared-routing`, each pushed: `7417dcb7a` common test copies first, red before the move
+(`:shared:compileTestKotlinJvm`, 97 `e:` lines, each an unresolved name still in `:app`); `c1c8c14b5` the renames alone (7
+files, 0 insertions, 0 deletions); `32cb83cc1` the edits (33 files: the three interfaces and the two `Found` folders as path
+strings, `BRouterFailures` public; `:app` converting at its edges in the three BRouter implementations, `RouteWaysAlong`,
+`FindWayHomeUseCase`, `TrailJoins`, `FindWayToWaypointUseCase`, `WayToEnds`; 19 test call sites `.path`, 10 test fakes
+overriding with the path and still recording `File`s); `7b65f1310` 15 lines in `app/compose-stability-shared.conf` (the moved
+classes whose `$stable` read 0 at 88cea1aa5, measured with `javap`; the seven that read 8 are not listed).
+
+**The plant, on `shared-routing-revert` (never to merge): a route check that accepts a bad answer.** `:shared`'s
+`routeDataForPoint` takes the newest area with stored routes even when the point's square is one the build lacked
+(`storedHere.firstOrNull()` in place of the missing-square check). Predicted red, and nothing else, no `e:` line:
+- `:app` (CI, `testDebugUnitTest` and Street): `FindRouteDataForPointUseCaseTest` "a point whose square the build lacked is not
+  found there, and says which square"; `FindWayHomeUseCaseTest` "routes whose build lacks the start's square mean no trail routes
+  here". Two. Not affected: the two-point lookup (`routeDataForPoints`, its own check), so the route-plotting and way-to tests
+  stay green.
+- Locally, `:shared:jvmTest`: `FindRouteDataForPointCommonTest.aPointWhoseSquareTheBuildLackedIsNotFoundThereAndSaysWhichSquare`.
