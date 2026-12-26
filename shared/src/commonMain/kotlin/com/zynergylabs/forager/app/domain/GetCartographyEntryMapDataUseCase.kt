@@ -102,7 +102,7 @@ class GetCartographyEntryMapDataUseCase(
                 ?.let { RecordPoint(decision.findId, LatLng(it.lat, it.lng)) }
         }
 
-        val waypointMarkers = entry.waypointDecisions.filter { it.kept }.map { RecordPoint(it.waypointId, LatLng(it.lat, it.lng)) }
+        val waypointMarkers = entry.waypointDecisions.map { RecordPoint(it.waypointId, LatLng(it.lat, it.lng)) }
 
         val photosById = galleryPhotos.associateBy { it.photo.id }
         val hidingFindIds = hidingFindIds(entry.photos.mapNotNull { photosById[it.photoId] })
