@@ -1,6 +1,7 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.CartographyEntry
+import com.zynergylabs.forager.app.domain.time.systemCurrentTimeMillis
 
 /**
  * Finishes [draft] — "a draft is an unfinished entry," so finishing one is simply flipping
@@ -10,7 +11,7 @@ import com.zynergylabs.forager.app.domain.model.CartographyEntry
  */
 class CommitCartographyEntryUseCase(
     private val repository: CartographyEntryRepository,
-    private val now: () -> Long = System::currentTimeMillis,
+    private val now: () -> Long = ::systemCurrentTimeMillis,
 ) {
     suspend operator fun invoke(draft: CartographyEntry): Result<CartographyEntry> {
         val committed = draft.copy(isDraft = false, updatedAtEpochMillis = now())

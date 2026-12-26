@@ -54,4 +54,22 @@ class GetCartographyEntriesUseCaseTest {
 
         assertEquals(listOf("c", "b", "a"), ordered)
     }
+
+    /**
+     * Today's tie order, pinned before the sort moved to `:shared` (piece C of dispatch 2026-12-26-02, where common code
+     * sorts by `toEpochDay()` because the common `LocalDate` is not `Comparable`): two entries with the same day and the
+     * same modification time keep the order the repository returned them in, either way round, since the sort is stable.
+     */
+    @Test
+    fun `two entries tied on day and modification time keep the repository's order, either way round`() = runTest {
+        val day = LocalDate.of(2026, 8, 10)
+        val x = entry("x", day, updatedAt = 3_000L)
+        val y = entry("y", day, updatedAt = 3_000L)
+
+        val asGiven = GetCartographyEntriesUseCase(RecordingCartographyEntryRepository(listOf(x, y)))().getOrThrow().map { it.id }
+        val reversed = GetCartographyEntriesUseCase(RecordingCartographyEntryRepository(listOf(y, x)))().getOrThrow().map { it.id }
+
+        assertEquals("x then y from the repository stays x then y", listOf("x", "y"), asGiven)
+        assertEquals("y then x from the repository stays y then x", listOf("y", "x"), reversed)
+    }
 }

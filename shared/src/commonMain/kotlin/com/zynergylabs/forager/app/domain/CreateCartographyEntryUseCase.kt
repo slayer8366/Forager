@@ -1,8 +1,9 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.CartographyEntry
-import java.time.LocalDate
-import java.util.UUID
+import com.zynergylabs.forager.app.domain.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.newRecordId
+import com.zynergylabs.forager.app.domain.time.systemCurrentTimeMillis
 
 /**
  * Starts a new, unwritten Cartography entry for [date] and persists it immediately as a draft — the
@@ -15,8 +16,8 @@ import java.util.UUID
  */
 class CreateCartographyEntryUseCase(
     private val repository: CartographyEntryRepository,
-    private val now: () -> Long = System::currentTimeMillis,
-    private val idGenerator: () -> String = { UUID.randomUUID().toString() },
+    private val now: () -> Long = ::systemCurrentTimeMillis,
+    private val idGenerator: () -> String = ::newRecordId,
 ) {
     suspend operator fun invoke(date: LocalDate): Result<CartographyEntry> {
         val entry = CartographyEntry.draft(id = idGenerator(), date = date, updatedAtEpochMillis = now())
