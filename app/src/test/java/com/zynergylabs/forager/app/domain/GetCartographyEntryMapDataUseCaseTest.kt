@@ -325,6 +325,30 @@ class GetCartographyEntryMapDataUseCaseTest {
         assertEquals(10, result.offlineRegionCircles.single().region.radiusKm)
     }
 
+    /**
+     * Dispatch 2026-12-26-02, piece E: "withheld items must be unreachable by construction" (this use case's own
+     * comment) had no test in `:app` for waypoints or offline regions; a use case that drew a withheld waypoint turned
+     * nothing red here. A kept and a withheld one of each, so the rule decides both ways. Positions within 0.01 of 0,0.
+     */
+    @Test
+    fun `a withheld waypoint or offline region is never drawn, beside a kept one of each`() = runTest {
+        val entry = baseEntry.copy(
+            waypointDecisions = listOf(
+                WaypointDecision(waypointId = "w-kept", name = "Kept", lat = 0.001, lng = 0.002, kept = true),
+                WaypointDecision(waypointId = "w-withheld", name = "Withheld", lat = 0.008, lng = 0.008, kept = false),
+            ),
+            offlineRegionDecisions = listOf(
+                OfflineRegionDecision(offlineRegionId = 12L, name = "Kept", lat = 0.003, lng = 0.004, radiusKm = 10, kept = true),
+                OfflineRegionDecision(offlineRegionId = 13L, name = "Withheld", lat = 0.009, lng = 0.009, radiusKm = 5, kept = false),
+            ),
+        )
+
+        val result = useCase(entry, galleryPhotos = emptyList())
+
+        assertEquals("only the kept waypoint", listOf(RecordPoint("w-kept", LatLng(0.001, 0.002))), result.waypointMarkers)
+        assertEquals("only the kept region", listOf("12"), result.offlineRegionCircles.map { it.recordId })
+    }
+
     @Test
     fun `a photo with a resolved coordinate becomes a photo marker`() = runTest {
         val entry = baseEntry.copy(photos = listOf(PhotoAttachment(photoId = "p1", attachedAtEpochMillis = 1_000L)))
