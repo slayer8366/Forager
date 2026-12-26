@@ -252,3 +252,34 @@ predicted common red, `FindRouteDataForPointCommonTest.aPointWhoseSquareTheBuild
 `BRouterFailures.classify` to name its `:brouter` engine's messages the way Android names the Java engine's, and the route-data lookup
 for a point and for two points (`routeDataForPoint`, `routeDataForPoints`, `FindRouteDataForPointUseCase`) over its own offline areas'
 `RegionRouteData`. Nothing it can run end to end yet: the way home and the next turn come in moves 2 and 3, the engine adapter in move 4.
+
+## 11. Move 2 (next turn): pre-build check, stopped for a ruling
+
+Branch `shared-routing-2` from `origin/pre-main` 98b0ffb3b (the merge of PR #544, move 1), in `Forager/work/fg-shared-routing-2`.
+
+**Platform dependencies (read):** `java.io.File` in `HeldRouteTurns`, `RouteTurns`, `RouteTurnsLog`, `RouteTurnsReader`,
+`RouteWaysAlong` (the route-data folder: the path-string seam of move 1); `Math.round` in `RouteTurnsLogLine` (to
+`roundToLong()`, which is `Math.round` on the JVM); `kotlinx.coroutines` (already in `:shared`). Nothing new beyond section 3.
+
+**What section 2 missed: `domain/nextturn` cannot move before `domain/wayhome`.** The dependency scan of section 2 resolved
+imports against the whole move set, so it could not see that the order of section 6 splits a cycle. Read, code lines only (KDoc
+references left out):
+- `domain/nextturn` needs `domain/wayhome`: `WayHome` (`HeldRouteTurns`, `RouteTurns`, `RouteTurnsLog`, `RouteTurnsReader`),
+  `WayHomeLine` and `WayHomeProgress` (`NextTurnAhead`, `RouteTurnsReader`; in `WayHomeProgress.kt`), `WayHomePartKind`
+  (`RouteTurns`; in `WayHome.kt`), `aimFrom` (`NextTurnAhead`; in `WayHomeAhead.kt`), `WayHomeShown` (`NextTurnWayOf`; declared at
+  `WayHomeWatch.kt:33`, and it holds `OffTrailState` from `WayHomeOffTrail.kt` and `RouteTurns`).
+- `domain/wayhome` needs `domain/nextturn`: `WayHomeWatch` calls `RouteTurnsReader` and holds `RouteTurns`/`HeldRouteTurns`.
+So moves 2 and 3 of section 6 cannot merge one at a time as written. Two ways, for the planner:
+- **(a) One move for both** `domain/nextturn` and `domain/wayhome`: 23 files, about 2,640 lines. One plant per rule (the next-turn
+  rule off by one segment; the way home's own).
+- **(b) A different cut:** move 2 = `domain/nextturn` with the way-home types it needs: `WayHome.kt` (186; its
+  `WayHomeResult.AlongTrails.routeData: File?` becomes the path), `WayHomeProgress.kt` (258), `WayHomeAhead.kt` (87),
+  `WayHomeOffTrail.kt` (108), and `WayHomeShown` cut out of `WayHomeWatch.kt` into a file of its own (an edit, not a rename): about
+  1,740 lines. Move 3 = the rest: `WayHomeWatch`, `FindWayHomeUseCase`, `TrailJoins`, `WayHomeHeights`, `WayHomeKeptPoints`, about
+  900 lines. Both halves stay under 2,000.
+
+**Collisions with the journal move's pieces B and C (finds and photos' records; entries):** none found. No file in
+`domain/nextturn` or `domain/wayhome` names a journal entry, a find or a photo (read, `git grep`); the only shared file both
+touch is `app/compose-stability-shared.conf`, where this move appends its own lines only.
+
+Nothing else is built on this branch yet.
