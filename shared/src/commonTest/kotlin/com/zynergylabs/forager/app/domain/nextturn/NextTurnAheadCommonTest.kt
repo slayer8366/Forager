@@ -110,6 +110,21 @@ class NextTurnAheadCommonTest {
         assertEquals("30 m past, the place has passed it", NextTurn.NoTurnLeft, walk.at(-30.0, 200.0))
     }
 
+    /** D1, "it never passes early" (the owner: "Add the test with move 3"): plant 1b of routing move 2 showed no test of this. */
+    @Test
+    fun d1WithTheWalkerSPlaceExactlyOnTheTurnSNodeTheTurnIsStillTheNextTurn() {
+        val walk = Walk(leftAt200, crossroads200)
+        walk.at(0.0, 170.0)
+        walk.at(-10.0, 200.0)
+        val next = walk.at(-24.0, 200.0)
+        val turnNode = nodeOf(walk, JunctionClass.TURN)
+
+        // 24 m past the turn's node, and 26 m from the node before it: the earliest node within 25 m is the turn's own.
+        assertEquals("the place is exactly on the turn's node", turnNode, (walk.progress as WayHomeProgress.Placed).place.index)
+        assertEquals("on its node the turn is not passed yet: still the next turn", TurnSide.LEFT, turn(next).side)
+        assertEquals(0.0, (next as NextTurn.Turn).metersAway, 0.0)
+    }
+
     @Test
     fun d1TheNextOfTwoTurnsShowsOnceTheFirstIsPassed() {
         val ways = listOf(
