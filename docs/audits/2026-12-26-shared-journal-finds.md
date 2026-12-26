@@ -82,3 +82,97 @@ alone; (5) the edits; (6) the common tests, including the database contract that
 the plants on `shared-journal-finds-revert`, and the evidence.
 
 Nothing here needs a ruling, so the build goes on.
+
+## 2. As built
+
+The planner agreed the clock as proposed ("piece B adds the common clock alone, in its own commit ... named
+`systemCurrentTimeMillis`"): `cf7ece94d`, three new files only, sent to the planner for piece C to cherry-pick.
+
+Commits on `shared-journal-finds`, each pushed when made:
+- `febbe00b3` section 1; `cf7ece94d` the clock; `185d7a656` the common `Instant` (`InstantCommonTest`, 2, rows printed by
+  `java.time.Instant`, generator beside it).
+- `2ee693818` **tests first, at today's code**: `FindsRowsGoldenTest` (102 corpus finds and 4 photos through today's
+  repository; the golden `app/src/test/resources/fixtures/finds-rows-golden/rows.txt`, 212 lines, every column of every row
+  written and every value read back) and `GetMushroomLogEntriesTieOrderTest` (2). Both green there.
+- `a86294e38` **the renames alone**: 32 files, `git diff --stat -M` 0 insertions, 0 deletions, all R100.
+- `cd245afc2` **the edits** (7 moved files and `app/compose-stability-shared.conf`, 38 lines appended). No `:app` main file
+  changed (`git diff --stat 2ee693818 cd245afc2 -- app/src/main`: only the renames out). The rows golden is unchanged by
+  the move (measured: `FindsRowsGoldenTest` green after the edits).
+- `c3c86ccc5` the common tests: `FindsPhotoUseCasesCommonTest` 14, `FindsListOrderCommonTest` 3, `FindsRepositoryCommonTest`
+  6 (over `FindsInMemoryMushroomLogDao`, which runs the shared DAO's own transactions), and **`FindsRoomDatabaseContract`
+  (5, abstract: the tests that need a real database; they run in Forager-iOS once it subclasses the contract with its
+  driver and re-pins)**. A local-only copy of the contract ran against Robolectric's in-memory Room: 5 of 5 (not
+  committed).
+- `51a1bb3dc` `FindsDatabaseRowsTest` (5): the contract's cases in `:app` on Robolectric's Room, so CI runs them. **Why:**
+  while predicting the first plant I found that no `:app` test reads the photo references a find's delete leaves
+  behind (`RoomMushroomLogRepositoryTest`'s delete case reads only `getAll()` and the gallery's rows, which orphaned
+  references do not change); without it, that plant would turn nothing red in CI.
+
+**`$stable` (measured).** Clean `:app:compileDebugKotlin` at the base (`2ee693818`) and at the edits, with Compose reports
+switched on by two local-only lines in `app/build.gradle.kts` (removed before every commit; `git diff` of that file empty):
+- The moved files declared 56 classes with a `$stable` field in `:app`: **38 read 0** (37 with no initialiser,
+  `GalleryPhoto` from `LogPhoto.$stable`), **18 read 8** (`MushroomLogEntry`, `HymenophoreSection`, `StipeSection`,
+  `SporePrintSection`, `SporePrint`, `LogSyncState.Uploaded`, 11 use cases and `RoomMushroomLogRepository`). The 38 are
+  the lines appended; `Feature.Present` and `Observed.Recorded` as `<_>` (stable when their type argument is).
+- `:app` classes: 123 left `:app` (all declared in the 32 files), none new, **34 differ in bytecode**. 2 by the version
+  string only (`AppUserAgent`, `AvailabilitySettingsUiKt`, as in every earlier move). 12 compute `$stable` at compile time
+  instead of reading a moved class's at run time, to the same value (evaluated: base expression against the moved
+  classes' measured values, head constant). **One `:app` class changes value: `ui/map/MapBubbles.kt`'s
+  `MapBubbleContent.Photo`, 0 to 8.** Its report reads `Runtime(LogPhoto)` at the base and `Uncertain(List)` at the head:
+  with `LogPhoto` now known stable, the compiler judges its other field, `keptIn: List<JournalEntryOnMap>`, which at the
+  base it had folded into `LogPhoto`'s run-time check. The remaining 19 are composables and their lambdas.
+- Compose's metrics: skippable composables 1,007 to **1,004**; known-stable arguments 19,090 to 19,100, known-unstable 135
+  to 147, run-time 1,079 to 1,057. The composables report: 12 parameters go from "decided at run time" to stable
+  (`LogPhoto`, `GalleryPhoto`, as at run time before) or to unstable (`MushroomLogEntry`, `$stable` 8 before, so unstable
+  then too). **The three that lose their skip path** (one `skipToGroupEnd` fewer each, read with `javap`): the row-content
+  lambdas `{ entry -> FindTileWithOptions(...) }` at `ui/log/FindsGalleryScreen.kt:210` and `:216` (Drafts and Log), and the
+  find row lambda at `ui/log/RecordsLogbookList.kt:158`. Their `entry: MushroomLogEntry` was compared by instance before
+  (`changedInstance`, since its run-time `$stable` was 8); now the lambda body runs whenever its parent recomposes (the
+  tile inside it still skips). Nothing they draw changes; how often their code runs does. **This needs the planner's,
+  or the owner's, word before merge** (section 4, Q1).
+
+**Local checks:** `:shared` JVM, metadata, both iOS klibs and test klibs compile; `:shared:jvmTest` green; the touched
+`:app` area (121 tests, then `FindsDatabaseRowsTest`) green; "Verified: no test-only class or manifest entry in
+app-debug.apk.", "Verified: credits/software.json covers all 194 modules ..."; `:app:assembleDebugAndroidTest` green.
+
+## 3. Predictions (written before the head's CI run and before any plant runs)
+
+**E1, head.** Baseline: the `push` run on `pre-main` at 98b0ffb3b (run 51903048218, to be read when done). Head: every base
+row present with the same outcome, plus exactly 8 added, all pass: `FindsRowsGoldenTest` 1,
+`GetMushroomLogEntriesTieOrderTest` 2, `FindsDatabaseRowsTest` 5. Older-SDK task unchanged. Street: its base plus 8. No
+`e:` line.
+
+**E3, head.** In the debug APK every class declared in the 32 files is in the dex holding `:shared`'s classes (beside
+`GeoDistance`) and in no `:app` dex; new there too: `Instant_jvmKt`, `SystemClock_jvmKt`; nothing else leaves `:app`.
+
+**E2, the plants,** each its own commit on `shared-journal-finds-revert`, run together in one CI run:
+- **P1, a find's delete that leaves its photo rows:** `RoomMushroomLogRepository.delete` calls `dao.deleteEntryById(id)` in
+  place of `dao.deleteEntryAndCrossRefs(id)`. Red: `FindsDatabaseRowsTest.aFindsDeleteLeavesNoneOfItsPhotoRows` (the
+  cross-references read `[(f1, p1), (f1, p2), (f2, p2)]` for `[(f2, p2)]`); locally also
+  `FindsRepositoryCommonTest.aFindsDeleteLeavesNoneOfItsPhotoRowsAndKeepsAnothersFindsRows`. Green:
+  `RoomMushroomLogRepositoryTest` (its delete case reads `getAll()` and the gallery rows, which the orphans do not change)
+  and `FindPhotosOffMapTest`'s "a deleted find's photos come back as standalone photos ..." (a photo is hidden only by a
+  committed find that exists, `FindLinkedPhotos.isHidden`).
+- **P2, finds of the wrong day:** `RoomMushroomLogRepository.getForDay` reads `dao.getAllEntries()` in place of
+  `dao.getEntriesForDay(foundOnKey)`. Red: `FindsDatabaseRowsTest.theFindsOfADayAreThatDaysOnly` (`[before, on-1, after]`
+  for `[on-1]`), `GetDerivedTripUseCaseTest` "a find at 11-59pm local belongs to that evening's trip, not the next day's"
+  (the next day claims `evening-find`); locally `FindsRepositoryCommonTest.theFindsOfADayAreThatDaysOnly`. Green:
+  `GetCartographyEntryMapDataUseCaseTest` (it keeps finds by the entry's kept ids, so extra finds draw nothing), and
+  `GetDerivedTripUseCaseTest`'s other cases (one find or none in the database).
+- **P3, the tie order reversed:** `GetMushroomLogEntriesUseCase` sorts `entries.filterNot { it.isDraft }.asReversed()`. Red:
+  `GetMushroomLogEntriesTieOrderTest`'s two cases; locally `FindsListOrderCommonTest`'s first two (its drafts case stays
+  green). I read the order assertions of the other ten `:app` classes that build this use case: each lists one find, or
+  finds of different days, or compares as a set; so no other red is predicted, and any is a miss to be named.
+- **Totals in CI:** 4 red in `testDebugUnitTest` and the same 4 in Street; none in the older-SDK task; no `e:` line.
+- **Not observable here:** `FindsRoomDatabaseContract` would go red on P1 and P2 in Forager-iOS (its `aFindsDelete...` and
+  `theFindsOfADay...`); shown here only through its `:app` copy.
+
+## 4. Questions
+
+- **Q1 (before merge):** the Compose differences of section 2: `MapBubbleContent.Photo` now unstable (0 to 8), and three
+  find-row lambdas without their skip path. Options: (a) accept, as the owner accepted the leaves piece's ten unstable
+  classes and its one lost skip path ("Accept all four (Recommended)", RECORD -2248; the planner's reading that it applies
+  here is not mine to make); (b) list `MapBubbleContent.Photo` in the configuration (an `:app` class, outside the file's
+  stated purpose); (c) leave `LogPhoto` out of the configuration (then `MapBubbleContent.Photo` stays 8 anyway and the
+  photo parameters become unstable too: worse). No option restores the three skip paths without listing
+  `MushroomLogEntry` as stable, which it was not in `:app` (its `$stable` read 8), so that is not proposed.
