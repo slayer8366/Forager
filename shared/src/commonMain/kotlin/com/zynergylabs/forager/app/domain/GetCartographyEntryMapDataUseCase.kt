@@ -80,7 +80,7 @@ class GetCartographyEntryMapDataUseCase(
         // when some kept decision's track is gone: an entry whose tracks all exist never touches the table.
         var savedPaths: Map<String, List<LatLng>>? = null
         val trackPolylines = mutableListOf<RecordPolyline>()
-        for (decision in entry.trackDecisions.filter { it.kept }) {
+        for (decision in entry.trackDecisions) {
             val live = trackRepository.getById(decision.trackId).getOrNull()
             val path = if (live != null) {
                 live.points.map { LatLng(it.lat, it.lng) }
