@@ -450,3 +450,51 @@ unchanged at 24. Street: its base count plus the same 5. No `e:` line. Every oth
   where `LocalDate` is the JDK's.
 - **Not observable here:** on iOS, `LocalDateGoldenCommonTest.everyGoldenDateIsBuiltPrintedAndCountedAsTheJdkDoes` and
   `everyGoldenInputParsesOrThrowsAsTheJdkDoes` would go red as well (the iPhone's `toString` is `IsoDate.text`).
+
+## 15. Evidence for piece A, against section 14
+
+**Runs.**
+- Baseline: run 50794809064, `push` on `pre-main` at 88cea1aa5, success.
+- Head: run 51888631682, `workflow_dispatch` on `shared-journal-storage` at `d92d97159`, **success on attempt 2**. Attempt 1:
+  every job green but "The app builds and its tests pass with the Street map deleted" (job 160424590009), which failed
+  before any test ran: Gradle could not download `nativeruntime-dist-compat-1.0.18.jar` ("Received status code 429 from server:
+  Too Many Requests", for both test tasks). An outside failure, not a test result. Only that job was rerun
+  (`gh run rerun --failed`; attempt 2's other jobs keep attempt 1's times): job 160433255464, green.
+- Plant: run 51888672868, `shared-journal-storage-revert` at `d8ede6612` (the plant on top of `d92d97159`). Build (job
+  160424725479) and Street (160424725506) red as planted; release, lint, Worker, cutter and style checkers green. Neither
+  red job's log has a 429 or an `e:` line.
+
+**E1: held.** Head `testDebugUnitTest` 7,870 rows (7,846 pass, 24 skipped): every one of the base's 7,865 rows present with
+the same outcome, exactly 5 added, all pass (`IsoDateJdkTest`'s five); `testDebugUnitTestOlderSdks` 24, unchanged (rows read
+from both runs' `unit-test-report` artifacts). Street: base 7,859 tests over both tasks (0 failures, 24 skipped), head
+attempt 2 7,864 (0 failures, 24 skipped): +5. No `e:` line in the head's build or Street log.
+
+**E2: held, exactly as predicted.** In `testDebugUnitTest` 2 red, the two named, with the predicted messages:
+`everyDayFromYearMinus2000To12000IsTheJdks` ("day -1450013: text "-2000-1-01", JDK "-2000-01-01"") and `theRangeEndsAreTheJdks`
+("day -365243219162: text "-999999999-1-01", JDK "-999999999-01-01""); every other row as at the head (compared row by row);
+none in the older-SDK task. Street: "7840 tests completed, 2 failed, 24 skipped", the same two. Locally (`:shared:jvmTest` and
+the `:app` class on the revert worktree, no `e:` line in the build log): the same two `:app` reds and exactly the two
+predicted common reds, `IsoDateGoldenCommonTest.everyGoldenDateHasTheJdksEpochDayAndText` ("text of day -365243219162
+expected:<-999999999-[0]1-01> but was:<-999999999-[]1-01>") and `everyGoldenInputParsesOrIsRefusedAsTheJdkDoes` ("parse of
+"2024-02-29" expected:<2024-[0]2-29> but was:<2024-[]2-29>"); `LocalDateGoldenCommonTest` 8 of 8 and `NewRecordIdCommonTest`
+green. The plant lives only on `shared-journal-storage-revert`; the head's worktree was never edited by it. The iOS reds
+predicted in section 14 are not observable here.
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). 27 dex files in both; 46,845 classes in the base, 46,848 at the
+head: added exactly `domain/time/IsoDate`, `IsoDate$Ymd` and `LocalDate_jvmKt`, all in `classes2.dex` beside `GeoDistance`;
+none removed; no class in a different dex file. The bytes of `:app`'s classes were not compared (no `:app` main source,
+build file or dependency changed, so inferred the same but for the version string).
+
+**Verifiers, metadata, androidTest:** in the head's build job: "Verified: no test-only class or manifest entry in
+app-debug.apk.", "Verified: credits/software.json covers all 194 modules on releaseRuntimeClasspath, and reproduces all 2
+NOTICE files they carry.", "Verified: app/schemas/ is exactly what the build exported."; the metadata and androidTest steps
+green. The same locally. `$stable`: no line added (section 13).
+
+**For Forager-iOS to pin:** commit **`d92d97159b81bb71ae8ecc34a33f63282ef34c75`** (run 51888631682, green), with
+`git rev-parse d92d97159:shared` = **`4cc4e928aab9bda917b503b341e22fc825380f04`**. Later commits change only `docs/`. No `://`
+in `shared/src` at that commit apart from `GpxEncoder.kt`'s, which were there before. Its new common tests (15) and the
+`iosMain` actuals run only where Forager-iOS runs them; none of them needs a database, so none belongs to the Q4 gate.
+
+**Not done here, owed elsewhere:** the iOS results of the common tests (in particular whether iOS's zone data matches tzdata
+2026f, which `theZoneDataIsTheGoldensTzdata` reports as zone data if not); nothing in this piece has a caller in `:app` yet
+(pieces B to F give it one).
