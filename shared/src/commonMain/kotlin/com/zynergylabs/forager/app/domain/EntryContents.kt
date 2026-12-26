@@ -4,7 +4,7 @@ import com.zynergylabs.forager.app.domain.model.CartographyEntry
 import com.zynergylabs.forager.app.domain.model.DerivedTrip
 import com.zynergylabs.forager.app.domain.model.Track
 import com.zynergylabs.forager.app.domain.model.WaypointDesignation
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.LocalDate
 
 /**
  * What a journal entry holds, arranged for the editor's "In this entry" panel (dispatch 2026-09-28-667,

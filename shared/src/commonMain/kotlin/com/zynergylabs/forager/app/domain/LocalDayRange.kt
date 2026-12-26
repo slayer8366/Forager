@@ -1,7 +1,9 @@
 package com.zynergylabs.forager.app.domain
 
-import java.time.LocalDate
-import java.time.ZoneId
+import com.zynergylabs.forager.app.domain.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.ZoneId
+import com.zynergylabs.forager.app.domain.time.startOfDayEpochMillis
+import com.zynergylabs.forager.app.domain.time.systemDefaultZone
 
 /**
  * The one place a device-local calendar day is translated into both storage shapes this database
@@ -44,6 +46,13 @@ import java.time.ZoneId
  * [epochMillisEndExclusive] is the *next* day's own start, not this day's last millisecond —
  * matching this codebase's existing half-open convention elsewhere and avoiding an off-by-one at the
  * boundary. A query comparing against these two fields uses `>= start AND < end`, never `<= end`.
+ *
+ * ## In common code (dispatch 2026-12-26-02, piece D)
+ *
+ * [LocalDate] and [ZoneId] are `domain.time`'s, which on Android are `java.time`'s own classes, and
+ * [startOfDayEpochMillis] is there `date.atStartOfDay(zone).toInstant().toEpochMilli()`, the call this
+ * file made itself before it moved: the same range, by the same JDK code. On the iPhone the day rule is
+ * `domain.time.IsoDate`'s, over iOS's zone data.
  */
 data class LocalDayRange(
     val date: LocalDate,
@@ -54,9 +63,9 @@ data class LocalDayRange(
 ) {
     companion object {
         /** [zone] defaults to the device's current zone — pass an explicit one only in a test that needs a specific, fixed zone rather than wherever the test happens to run. */
-        fun of(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): LocalDayRange {
-            val startOfDay = date.atStartOfDay(zone).toInstant().toEpochMilli()
-            val startOfNextDay = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        fun of(date: LocalDate, zone: ZoneId = systemDefaultZone()): LocalDayRange {
+            val startOfDay = date.startOfDayEpochMillis(zone)
+            val startOfNextDay = date.plusDays(1).startOfDayEpochMillis(zone)
             return LocalDayRange(
                 date = date,
                 foundOnKey = date.toString(),

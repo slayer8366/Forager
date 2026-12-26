@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.domain.model
 
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.LocalDate
 
 /**
  * One local day's worth of raw material for Cartography's trip report (Stage 2b, not built here) —

@@ -1,8 +1,9 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.DerivedTrip
-import java.time.LocalDate
-import java.time.ZoneId
+import com.zynergylabs.forager.app.domain.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.ZoneId
+import com.zynergylabs.forager.app.domain.time.systemDefaultZone
 
 /**
  * Assembles one local day's derived trip — Journal Stage 2a. Gathers [date]'s finds, tracks,
@@ -35,7 +36,7 @@ class GetDerivedTripUseCase(
     private val offlineRegionDayIndex: OfflineRegionDayIndex,
 ) {
     /** [zone] defaults to the device's current zone — see [LocalDayRange.of]'s own doc comment for why a test would override it. */
-    suspend operator fun invoke(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Result<DerivedTrip> {
+    suspend operator fun invoke(date: LocalDate, zone: ZoneId = systemDefaultZone()): Result<DerivedTrip> {
         val range = LocalDayRange.of(date, zone)
 
         val finds = mushroomLogRepository.getForDay(range.foundOnKey).getOrElse { return Result.failure(it) }
