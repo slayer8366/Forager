@@ -62,7 +62,7 @@ fun nextTurn(way: NextTurnWay, progress: WayHomeProgress?, current: LatLng?): Ne
     for (junction in turns.junctions) {
         if (junction.node < place.index) continue
         val judgement = junction.judgement
-        val metersAway = (line.alongMeters[junction.node] - line.alongMeters[needle]).coerceAtLeast(0.0)
+        val metersAway = (line.alongMeters[junction.node - 1] - line.alongMeters[needle]).coerceAtLeast(0.0)
         when (judgement.junctionClass) {
             JunctionClass.UNMATCHED -> return NextTurn.Blank(NextTurnBlank.JUNCTION_UNREAD)
             // judgeJunction gives every turn its band and side, and every fork its side; one without is unknown, said so.

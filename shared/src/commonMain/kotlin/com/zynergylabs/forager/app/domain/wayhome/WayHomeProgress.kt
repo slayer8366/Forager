@@ -164,7 +164,7 @@ fun placeOnWayHome(line: WayHomeLine, current: LatLng, previous: WayHomePlace?, 
     // The place is within the far band, so a node within the reach always exists here.
     val figureIndex = earliest(nodes.indices, WAY_HOME_FIGURE_REACH_METERS) ?: index
     val onTrail = line.kinds[figureIndex] == RouteLinePartKind.TRAIL
-    val remaining = line.alongMeters[figureIndex] +
+    val remaining = line.totalMeters - line.alongMeters[figureIndex] +
         (if (onTrail) line.trailAllowanceMeters else 0.0) +
         (if (figureIndex == 0) metersPastLineStart(line, current) else 0.0)
     return WayHomeProgress.Placed(WayHomePlace(index, hop, band, onTrail, remaining, climbFrom(line.heights, line.alongMeters[figureIndex])))
