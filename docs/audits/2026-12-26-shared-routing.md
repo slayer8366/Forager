@@ -252,3 +252,164 @@ predicted common red, `FindRouteDataForPointCommonTest.aPointWhoseSquareTheBuild
 `BRouterFailures.classify` to name its `:brouter` engine's messages the way Android names the Java engine's, and the route-data lookup
 for a point and for two points (`routeDataForPoint`, `routeDataForPoints`, `FindRouteDataForPointUseCase`) over its own offline areas'
 `RegionRouteData`. Nothing it can run end to end yet: the way home and the next turn come in moves 2 and 3, the engine adapter in move 4.
+
+## 11. Move 2 (next turn): pre-build check, stopped for a ruling
+
+Branch `shared-routing-2` from `origin/pre-main` 98b0ffb3b (the merge of PR #544, move 1), in `Forager/work/fg-shared-routing-2`.
+
+**Platform dependencies (read):** `java.io.File` in `HeldRouteTurns`, `RouteTurns`, `RouteTurnsLog`, `RouteTurnsReader`,
+`RouteWaysAlong` (the route-data folder: the path-string seam of move 1); `Math.round` in `RouteTurnsLogLine` (to
+`roundToLong()`, which is `Math.round` on the JVM); `kotlinx.coroutines` (already in `:shared`). Nothing new beyond section 3.
+
+**What section 2 missed: `domain/nextturn` cannot move before `domain/wayhome`.** The dependency scan of section 2 resolved
+imports against the whole move set, so it could not see that the order of section 6 splits a cycle. Read, code lines only (KDoc
+references left out):
+- `domain/nextturn` needs `domain/wayhome`: `WayHome` (`HeldRouteTurns`, `RouteTurns`, `RouteTurnsLog`, `RouteTurnsReader`),
+  `WayHomeLine` and `WayHomeProgress` (`NextTurnAhead`, `RouteTurnsReader`; in `WayHomeProgress.kt`), `WayHomePartKind`
+  (`RouteTurns`; in `WayHome.kt`), `aimFrom` (`NextTurnAhead`; in `WayHomeAhead.kt`), `WayHomeShown` (`NextTurnWayOf`; declared at
+  `WayHomeWatch.kt:33`, and it holds `OffTrailState` from `WayHomeOffTrail.kt` and `RouteTurns`).
+- `domain/wayhome` needs `domain/nextturn`: `WayHomeWatch` calls `RouteTurnsReader` and holds `RouteTurns`/`HeldRouteTurns`.
+So moves 2 and 3 of section 6 cannot merge one at a time as written. Two ways, for the planner:
+- **(a) One move for both** `domain/nextturn` and `domain/wayhome`: 23 files, about 2,640 lines. One plant per rule (the next-turn
+  rule off by one segment; the way home's own).
+- **(b) A different cut:** move 2 = `domain/nextturn` with the way-home types it needs: `WayHome.kt` (186; its
+  `WayHomeResult.AlongTrails.routeData: File?` becomes the path), `WayHomeProgress.kt` (258), `WayHomeAhead.kt` (87),
+  `WayHomeOffTrail.kt` (108), and `WayHomeShown` cut out of `WayHomeWatch.kt` into a file of its own (an edit, not a rename): about
+  1,740 lines. Move 3 = the rest: `WayHomeWatch`, `FindWayHomeUseCase`, `TrailJoins`, `WayHomeHeights`, `WayHomeKeptPoints`, about
+  900 lines. Both halves stay under 2,000.
+
+**Collisions with the journal move's pieces B and C (finds and photos' records; entries):** none found. No file in
+`domain/nextturn` or `domain/wayhome` names a journal entry, a find or a photo (read, `git grep`); the only shared file both
+touch is `app/compose-stability-shared.conf`, where this move appends its own lines only.
+
+Nothing else is built on this branch yet.
+
+### Move 2, cut (b): stopped again after the renames, for a ruling
+
+Built so far on `shared-routing-2`, each commit pushed: `4f8c00939` eleven common test copies first (red: 677 `e:` lines, all
+names still in `:app`); `3e23c19d4` `WayHomeShown` cut out of `WayHomeWatch.kt` into its own file in `:app` (`:app` compiles);
+`5f5fe4a8a` the renames alone (19 files, 0 insertions, 0 deletions). The renamed tree does not compile, as planned; the first
+compile of the common code (`:shared:compileCommonMainKotlinMetadata`) shows what the edits must do, and three things that the
+pre-build check did not list:
+1. **`WayHomeHeights.kt` must move with this cut, not with move 3:** `WayHome.kt:64` needs `PartHeights`, and
+   `WayHomeProgress.kt:39`, `:80`, `:170` need `LineHeights`, `lineHeightsOf` and `climbFrom`, all declared in
+   `WayHomeHeights.kt` (185 lines). It needs only shared types (`GeoDistance`, `WayBackClimb`, `bankedClimb`, `TrackPoint`,
+   `TrailRoute`) and has no platform call (read). Move 2 would then be about 1,925 lines and move 3 about 715.
+2. **A monotonic clock:** `RouteTurns.kt:77`, `RouteTurnsLog.kt:32` and `RouteTurnsReader.kt:30` default a `nanoTime` parameter to
+   `System::nanoTime`. Proposed: an `expect fun` whose JVM `actual` is `System.nanoTime()`, so Android calls the same thing.
+3. **Two JVM-only calls in log and state text:** `Throwable.javaClass.simpleName` (`RouteTurns.kt:82`, `RouteTurnsLog.kt:53`,
+   `RouteTurnsReader.kt:49`) and `Math.round(Double)` (`RouteTurnsLogLine.kt:79`). Kotlin's common forms are not the same in every
+   case (`KClass.simpleName` is `null` for an anonymous class where `javaClass.simpleName` is `""`; `roundToLong()` throws on NaN
+   where `Math.round` gives 0), so proposed: `expect`/`actual` with the JVM `actual`s calling exactly these, as move 1's Q2 ruling
+   did for `Math.toRadians`. `LinkedHashMap.putIfAbsent` (`RouteWaysAlong.kt:42`) becomes `if (key !in map) map[key] = way`, the
+   same for a map with no null values (its values are `RouteWay`, never null).
+
+### Move 2 as built, and the plants' predictions (written before they run)
+
+The planner's ruling ("Yes to both"): `WayHomeHeights.kt` moves here (`5d554db72`, renamed alone), and the three seams, each with
+a JVM `actual` making exactly today's call (`827913708`):
+- **Clock:** `domain/time/MonotonicClock.kt`, `expect fun monotonicNanos(): Long`; JVM `System.nanoTime()`, iOS a
+  `TimeSource.Monotonic` mark taken once. Nothing of the journal move's wall clock is touched or repeated.
+- **Class name:** `domain/ThrowableClassName.kt`, `expect fun Throwable.simpleClassName(): String`; JVM `javaClass.simpleName`,
+  iOS `this::class.simpleName ?: ""`, whose comment says where it can differ (an anonymous class; a local or nested class's name).
+- **Rounding:** `domain/JavaMathRound.kt`, `expect fun javaMathRound(x: Double): Long`; JVM `Math.round(x)`, iOS
+  `javaMathRoundRule(x)`, Java's rule written out. **One difference from the ruling's wording:** the ruling said
+  "floor(x + 0.5)". That is the JDK 6 rule, and it rounds 0.49999999999999994 up to 1, where today's JDK gives 0 (JDK-6430675).
+  The rule as built takes the fraction exactly (`x - floor(x)`, which is exact below 2^52) and compares it with 0.5. NaN gives 0,
+  and values past the `Long` range saturate. It matches every golden pair taken from the JDK (43, in
+  `JavaMathRoundCommonTest`, printed by `JavaMathRoundGoldenGenerator.java.txt`), and `:app`'s `JavaMathRoundRuleTest` compares it
+  with `Math.round` on about 8 million values: every tie to a million and both neighbours of each, the 2^52 to 2^64 edges, and
+  two million random values.
+- **Seam tests:** each seam has a common test (the golden pairs; a named throwable's name; the clock never going back), plus
+  `:app` JUnit tests (`JavaMathRoundRuleTest`; `ThrowableClassNameJvmTest`, against `javaClass.simpleName` for named, nested and
+  anonymous throwables).
+- `putIfAbsent` is written out, with its comment. The moved code takes the route data folder as a path string, and `:app`
+  converts it at four edges (`AppContainer` twice, `FindWayHomeUseCase`, `AvailabilityWaypointRoute`). The moved top-level
+  declarations lose `internal`, because `:app` code (`WayHomeWatch`, `FindWayHomeUseCase`, `WayHomeOnCourse`) uses them.
+- **`$stable`** (`66ac51fac`): 37 moved classes carry the field at 98b0ffb3b (javap on `:app`'s debug classes). 19 read 0, and
+  `RouteJunction` read `JunctionJudgement`'s 0 at run time: those 20 are appended to `compose-stability-shared.conf`. Fifteen read
+  8, and `NextTurnWay$AlongTrails` and `WayHomeShown` read `WayHomeLine`'s 8 at run time: those 17 are not listed. (The commit
+  message says "the 18 that read 8": that is a slip for 15. The lines appended are right.)
+
+**Plants, on `shared-routing-2-revert`, one commit each, each run alone against the whole local suite.**
+1. **The next turn off by one segment:** in `nextTurn`, the distance is counted to the node one segment before the turn
+   (`line.alongMeters[junction.node - 1]`), so every turn reads one node step (about 10 m) short. **Predicted to fail:** in
+   `NextTurnAheadTest`, the four tests that check the distance exactly: `D1 - the distance counts from the needle's place...`,
+   `D1 - the next of two turns...`, `E2 - on the way home's track back...`, `a fork ahead is the next turn, with its distance`.
+   The same four in `NextTurnAheadCommonTest` (`:shared:jvmTest`). And `NextTurnSpaceShownTest`'s `a walk up the trail to a left
+   at a crossroads...` (its figure is from the expected metres). **Predicted to pass:** `D1 - just past the turn's node...` (the
+   distance there is clamped at 0 either way); the counting tests; `TrackRecordingNextTurnTest` (its bound is 80 m wide); and
+   `AvailabilityViewModelWaypointNextTurnTest` (it compares two readings, and both move by the same amount). So 9 failures in all.
+2. **The way home measured from the wrong end:** in `placeOnWayHome`, `remaining` uses `line.alongMeters[figureIndex]` in place of
+   `line.totalMeters - line.alongMeters[figureIndex]`. The distance home is then the distance walked so far. **Predicted to fail:**
+   tests in `WayHomeProgressTest` and `WayHomeProgressCommonTest`, `WayHomeAheadTest` and `WayHomeAheadCommonTest`,
+   `WayHomeWatchTest` and `ReturnWatchWayHomeTest` (each asserts `remainingMeters`), and probably others in `:app` that read the
+   distance home (the return readout, the walking time). I give no count; the classes above are the prediction.
+1b. **(Added: a gap the plant above made me suspect.)** In `nextTurn`, a turn is skipped when its node is at or before the
+   walker's place (`junction.node <= place.index` in place of `<`), so a turn vanishes when the place reaches its node rather
+   than passes it. D1 rules that out ("it never passes early"). **Predicted: no test fails.** The place is the earliest node
+   within 25 m. The tests' fixes are on 10 m steps, so the place lands on a turn's node only for a fix about 25 m past the node,
+   and `D1 - a turn is passed only when...` steps from 20 m past to 30 m past.
+
+### Move 2: evidence
+
+**One fix after the predictions:** the full local suite found `RouteTurnsHeldOnBRouterTest` "H4 - the way home's result carries
+its route data" failing: `assertEquals(File, String)` compiled, but could never pass once the result carried a path string.
+`5e06a6c5b` compares `data.path` (same folder, same check). The other `assertEquals` on `routeData` in `:app`'s tests were read:
+each compares a fake's recorded `File`, or a type that did not move. Main code cannot have this slip: Kotlin refuses `==` between
+`File` and `String`. The plants' branch merged this fix before any plant ran in CI.
+
+**Local, at `5e06a6c5b`:** `assembleDebug`, `:shared:compileCommonMainKotlinMetadata`, `:app:assembleDebugAndroidTest`, and the iOS
+klib compiles (`:shared:compileTestKotlinIosSimulatorArm64`, `IosArm64`): no `e:` line. "Verified: credits/software.json covers
+all 194 modules ..." and "Verified: no test-only class or manifest entry in app-debug.apk". `:shared:jvmTest` 253 of 253 (the
+eleven next-turn and way-home copies and the three seam tests among them). `testDebugUnitTest` 7,875: every row passes except the
+same five font-2.0 evening route-card tests that fail on this machine at the base too (clock-dependent; they pass in CI; outside
+this move, not touched). `testDebugUnitTestOlderSdks` 24 of 24.
+
+**CI, the head:** run 51905871829 on `shared-routing-2` at `5e06a6c5b`, **success on attempt 1**, every job.
+- **E1, held:** 7,899 rows against 7,894 in the base run 51903048218 (pre-main's push run at 98b0ffb3b). No row is lost or
+  changes outcome. The five added are the `:app` seam tests (`JavaMathRoundRuleTest` 4, `ThrowableClassNameJvmTest` 1), all
+  passing. CI does not run `:shared:jvmTest`, which is why the rounding comparison is in `:app`.
+- **E3, held:** `NextTurnAheadKt`, `RouteTurns`, `WayHomeLine` and `WayHomeHeightsKt` are now in `classes2.dex` beside
+  `GeoDistance` (at the base they were in `:app`'s `classes14.dex` and `classes10.dex`), with `MonotonicClock_jvmKt`,
+  `JavaMathRound_jvmKt` and `ThrowableClassName_jvmKt`. `WayHomeWatch` and `FindWayHomeUseCase` stay in `classes10.dex`. 27 dex
+  files, as before.
+- **`:app` bytecode** (clean compiles, 98b0ffb3b against the head): 88 classes gone (the moved ones), none added, and 7 differing.
+  Those are the four edges' `File.getPath()` calls (`AppContainer` twice, `FindWayHomeUseCase`,
+  `AvailabilityWaypointRoute$Following`), and `WayHomeWatch` (`getRouteData` now returns `String`). Also `ShownTrail`, whose
+  `$stable` was `WayHomePlace.$stable | WayHomeLine.$stable` (8 | 8) at run time and is now the constant 8: the same value. And
+  the version string (`AppUserAgent`, `AvailabilitySettingsUiKt`).
+- **Stored bytes and words:** unchanged (no write path or text touched; the log line's rounding is `Math.round` on Android).
+
+**The plants against their predictions:**
+1. **Off by one segment (distance): held exactly.** Locally (at `95d7b10a0`): `NextTurnAheadCommonTest`, the four predicted, and
+   only those (253 run, 4 failed). In `:app`, the four predicted in `NextTurnAheadTest` and the one in `NextTurnSpaceShownTest`,
+   plus only the five known local ones. CI: run 51914548189 at `1f6ead143` (the same plant, committed again after 1b), attempt 1: `testDebugUnitTest` "7875 tests
+   completed, 5 failed" and Street "7845 tests completed, 5 failed". In both jobs those are exactly the five predicted `:app` tests.
+   No `e:` line.
+2. **Way home from the wrong end: the classes held, but one predicted class did not fail.** CI run 51905893911 at `11042cfc2`,
+   attempt 1: `testDebugUnitTest` "7875 tests completed, 24 failed" and Street "7845 tests completed, 24 failed", the same 24 in
+   both jobs. They are `WayHomeProgressTest` 16, `WayHomeWatchTest` 2, `WayHomeAheadTest` 1, and three that my "probably others"
+   covered without naming them: `AvailabilityViewModelWaypointRouteTest` 3, `AvailabilityScreenWaypointRouteTest` 1,
+   `TrackRecordingWayHomeTest` 1. Locally, the same 24, plus `WayHomeProgressCommonTest` 16 and `WayHomeAheadCommonTest` 1 in
+   `:shared:jvmTest`. **Missed:** `ReturnWatchWayHomeTest` stayed green. It builds a `WayHomePlace` directly and never calls
+   `placeOnWayHome`. I named it from a search for `remainingMeters` without reading it: a wrong prediction, not a gap in its
+   tests. (The first local try ran out of memory in the Kotlin compiler while another session's build ran beside it; the second
+   ran clean.)
+3. **1b, a turn dropped once the place reaches its node: survived, as predicted, and that is a gap.** Locally (at `70656d822`):
+   `:shared:jvmTest` 253 of 253, `testDebugUnitTest` only the five known local ones. CI run 51910856110: the Street job ran every
+   unit test and passed. The build job's unit tests failed twice before running any test, both times with "Could not download
+   nativeruntime-dist-compat-1.0.18.jar" from Maven Central (lint failed the same way on attempt 1 and passed on attempt 2). It
+   was not run a third time (the two-attempts rule). No test places the walker exactly on a turn's node, so a rule that drops the
+   turn there one segment early, against D1's "it never passes early", is not caught. This is reported, not repaired here.
+
+**For Forager-iOS to pin:** commit **`5e06a6c5b`** (run 51905871829), `git rev-parse 5e06a6c5b:shared` =
+**`a2f7bcdfee5cc52f03ef5e721c20d289edc18688`**. Later commits change only `docs/`.
+
+**What the iPhone gains from move 2:** the next-turn rules whole: the turn and fork judgement, the paths counted before a turn,
+the arrow, the words and the spoken text, and the junctions read along a found route (`routeTurnsFor`, `RouteWaysTurnsReader`,
+`HeldRouteTurns`, and the next-turn log with its line), over its own `RouteWays`. And the way home's line and place: `WayHome`,
+`WayHomeLine`, `placeOnWayHome`, with the never-short figure, the start and hairpin rules, the ahead runs, off-trail, and the
+climbing allowance's heights. Each is as Android computes it, with the clock, the class name and the rounding as seams. Still in
+`:app`: the watch that runs it (`WayHomeWatch`), finding the way home (`FindWayHomeUseCase`, `TrailJoins`) and the kept points
+(move 3), and the engine adapter (move 4).

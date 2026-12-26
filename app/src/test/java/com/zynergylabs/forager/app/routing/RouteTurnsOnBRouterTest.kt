@@ -72,7 +72,7 @@ class RouteTurnsOnBRouterTest {
         val region = Ground.region(id = 7, centre = ACROSS_FROM, radiusKm = 20, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         FindWayToWaypointUseCase(FakeRegions(region), engines, errorLog, AcceptEnds, trailRouteFound = { way, folder ->
             found += way to folder
-            turnsLog.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, way, folder)
+            turnsLog.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, way, folder.path)
         })(from, waypoint)
     }
 
@@ -126,7 +126,7 @@ class RouteTurnsOnBRouterTest {
         val region = Ground.region(id = 7, centre = turn, radiusKm = 5, routeData = RegionRouteData.Stored("run", "t", 10L, data.path))
         val routing = WayHomeRouting(engines, FakeRegions(region), errorLog, trailRouteFound = { wayHome, folder ->
             found += wayHome to folder
-            turnsLog.trailRouteFound(RouteKind.WAY_HOME, wayHome, folder)
+            turnsLog.trailRouteFound(RouteKind.WAY_HOME, wayHome, folder.path)
         })
 
         val result = runBlocking { routing.find(track, null) }
@@ -146,7 +146,7 @@ class RouteTurnsOnBRouterTest {
     @Test
     fun `F1 - every junction the trail route passes, as a read of the whole area counts them, is judged, in walking order`() {
         val way = alongTrails(wayTo(ACROSS_FROM, ACROSS_TO))
-        val turns = runBlocking { routeTurnsFor(way, WayHomeLine(way, trailAllowanceMeters = 0.0), routeWays, data) }
+        val turns = runBlocking { routeTurnsFor(way, WayHomeLine(way, trailAllowanceMeters = 0.0), routeWays, data.path) }
         assertTrue("read, not $turns", turns is RouteTurns.Read)
         turns as RouteTurns.Read
 

@@ -37,9 +37,9 @@ class RouteTurnsReaderTest {
             }
         }
 
-        val read = runBlocking { RouteWaysTurnsReader(ways, errorLog, clock).turnsFor(way, lineOf(way), FOLDER) }
+        val read = runBlocking { RouteWaysTurnsReader(ways, errorLog, clock).turnsFor(way, lineOf(way), FOLDER.path) }
 
-        assertEquals(runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays(listOf(trail)), FOLDER, clock) }, read)
+        assertEquals(runBlocking { routeTurnsFor(way, lineOf(way), FakeRouteWays(listOf(trail)), FOLDER.path, clock) }, read)
         assertTrue("a turn at the join: $read", (read as RouteTurns.Read).junctions.single().judgement.junctionClass == JunctionClass.TURN)
         assertEquals("from the route's own folder", listOf(FOLDER), folders.distinct())
         assertEquals(emptyList<String>(), warned)
@@ -63,7 +63,7 @@ class RouteTurnsReaderTest {
                 throw IllegalStateException("made-up square name")
         }
 
-        val read = runBlocking { RouteWaysTurnsReader(throwing, errorLog, clock).turnsFor(way, lineOf(way), FOLDER) }
+        val read = runBlocking { RouteWaysTurnsReader(throwing, errorLog, clock).turnsFor(way, lineOf(way), FOLDER.path) }
 
         assertTrue("unread, not $read", read is RouteTurns.Unread)
         assertEquals("IllegalStateException", (read as RouteTurns.Unread).why)
@@ -73,7 +73,7 @@ class RouteTurnsReaderTest {
 
     @Test
     fun `a read that fails is unread as routeTurnsFor says, and warned of`() {
-        val read = runBlocking { RouteWaysTurnsReader(FakeRouteWays.failing(), errorLog, clock).turnsFor(way, lineOf(way), FOLDER) }
+        val read = runBlocking { RouteWaysTurnsReader(FakeRouteWays.failing(), errorLog, clock).turnsFor(way, lineOf(way), FOLDER.path) }
 
         assertEquals("IOException", (read as RouteTurns.Unread).why)
         assertEquals(1, warned.count { "IOException" in it })

@@ -11,18 +11,18 @@ import kotlin.math.roundToLong
  * whole micro-degrees (`BRouterTrailRouter.latLngOf`, `BRouterRouteWays.positionOf`), so one point of the data has one
  * key, whichever reader handed it on. Matching is by key, never by comparing doubles.
  */
-internal data class PointKey(val lat: Long, val lng: Long)
+data class PointKey(val lat: Long, val lng: Long)
 
-internal fun keyOf(p: LatLng) = PointKey((p.lat * 1e6).roundToLong(), (p.lng * 1e6).roundToLong())
+fun keyOf(p: LatLng) = PointKey((p.lat * 1e6).roundToLong(), (p.lng * 1e6).roundToLong())
 
 /**
  * How near a point must be to a way of the data to be on it: the engine's matched route ends lie on a way, rounded to the
  * micro-degree (about 0.1 m), and so does a route point on a way's first stretch.
  */
-internal const val ON_WAY_METERS = 1.0
+const val ON_WAY_METERS = 1.0
 
 /** One direction leaving a point along one of the data's ways: the way's points from that point outward, and its tags. */
-internal class Branch(val points: List<LatLng>, val tags: Map<String, String>) {
+class Branch(val points: List<LatLng>, val tags: Map<String, String>) {
     private val along = metersAlong(points)
 
     /** The way's first point apart from the one it leaves from, or `null` for a way of no length. */
@@ -40,7 +40,7 @@ internal class Branch(val points: List<LatLng>, val tags: Map<String, String>) {
 }
 
 /** The data's ways round a route, indexed by their points, for the branches leaving a route point. */
-internal class WaysAt(private val ways: List<RouteWay>) {
+class WaysAt(private val ways: List<RouteWay>) {
     private val byPoint = HashMap<PointKey, MutableList<Pair<RouteWay, Int>>>()
 
     init {
@@ -78,7 +78,7 @@ internal class WaysAt(private val ways: List<RouteWay>) {
 }
 
 /** Metres from [p] to the stretch from [a] to [b], on the flat local projection round [p]. */
-internal fun metersFromSegment(p: LatLng, a: LatLng, b: LatLng): Double {
+fun metersFromSegment(p: LatLng, a: LatLng, b: LatLng): Double {
     val perDegree = GeoDistance.metersPerDegree(p.lat)
     val ax = (a.lng - p.lng) * perDegree.lng
     val ay = (a.lat - p.lat) * perDegree.lat
@@ -90,11 +90,11 @@ internal fun metersFromSegment(p: LatLng, a: LatLng, b: LatLng): Double {
 }
 
 /** Each point's metres along [points] from the first. */
-internal fun metersAlong(points: List<LatLng>): DoubleArray =
+fun metersAlong(points: List<LatLng>): DoubleArray =
     DoubleArray(points.size).also { a -> for (i in 1 until points.size) a[i] = a[i - 1] + GeoDistance.metersBetween(points[i - 1], points[i]) }
 
 /** The point [target] metres along [points] ([along] their metres), held to the first and last points. */
-internal fun pointAlong(points: List<LatLng>, along: DoubleArray, target: Double): LatLng {
+fun pointAlong(points: List<LatLng>, along: DoubleArray, target: Double): LatLng {
     if (target <= 0.0) return points.first()
     if (target >= along.last()) return points.last()
     var j = 0

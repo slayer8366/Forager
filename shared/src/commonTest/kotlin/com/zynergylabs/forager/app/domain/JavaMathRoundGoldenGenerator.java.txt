@@ -1,0 +1,26 @@
+public class Gold {
+  public static void main(String[] a) {
+    double[] xs = {0.0, -0.0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, 0.49999999999999994, -0.49999999999999994,
+      0.4999999999999999, 1.4999999999999998, -1.5000000000000002, 2.4, -2.4, 2.6, -2.6, 123.456, -123.456,
+      4503599627370495.5, -4503599627370495.5, 4503599627370496.0, 4503599627370497.0, -4503599627370497.0,
+      9007199254740993.0, 9.223372036854775E18, -9.223372036854775E18, 9.223372036854775807E18, -9.223372036854775808E18,
+      1e19, -1e19, Double.MAX_VALUE, -Double.MAX_VALUE, Double.MIN_VALUE, -Double.MIN_VALUE,
+      Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN, 0.1 + 0.2, 1e-300, 1234567.5, -1234567.5, 99.99999999999999};
+    for (double x : xs) System.out.println("        Golden(" + lit(x) + ", " + lng(Math.round(x)) + "),");
+  }
+  static String lit(double x) {
+    if (Double.isNaN(x)) return "Double.NaN";
+    if (x == Double.POSITIVE_INFINITY) return "Double.POSITIVE_INFINITY";
+    if (x == Double.NEGATIVE_INFINITY) return "Double.NEGATIVE_INFINITY";
+    if (x == Double.MAX_VALUE) return "Double.MAX_VALUE";
+    if (x == -Double.MAX_VALUE) return "-Double.MAX_VALUE";
+    if (x == Double.MIN_VALUE) return "Double.MIN_VALUE";
+    if (x == -Double.MIN_VALUE) return "-Double.MIN_VALUE";
+    return "Double.fromBits(0x" + String.format("%016X", Double.doubleToRawLongBits(x)) + "UL.toLong()) /* " + x + " */";
+  }
+  static String lng(long v) {
+    if (v == Long.MAX_VALUE) return "Long.MAX_VALUE";
+    if (v == Long.MIN_VALUE) return "Long.MIN_VALUE";
+    return v + "L";
+  }
+}

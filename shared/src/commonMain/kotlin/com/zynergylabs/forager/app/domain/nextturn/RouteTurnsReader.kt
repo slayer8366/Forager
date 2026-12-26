@@ -1,11 +1,12 @@
 package com.zynergylabs.forager.app.domain.nextturn
 
+import com.zynergylabs.forager.app.domain.time.monotonicNanos
+import com.zynergylabs.forager.app.domain.simpleClassName
 import com.zynergylabs.forager.app.domain.ErrorLog
 import com.zynergylabs.forager.app.domain.routing.RouteWays
 import com.zynergylabs.forager.app.domain.wayhome.WayHome
 import com.zynergylabs.forager.app.domain.wayhome.WayHomeLine
 import kotlinx.coroutines.CancellationException
-import java.io.File
 
 /**
  * Reads a route's junctions for the line it is held beside (dispatch 2026-11-06-01, Amendment 1, H4, 2b-1: "`routeTurnsFor`
@@ -17,7 +18,7 @@ import java.io.File
  */
 fun interface RouteTurnsReader {
     /** The junctions along [wayHome], whose walker is placed on [line], from the route data in [routeData] (`null`: none known). */
-    suspend fun turnsFor(wayHome: WayHome, line: WayHomeLine, routeData: File?): RouteTurns
+    suspend fun turnsFor(wayHome: WayHome, line: WayHomeLine, routeData: String?): RouteTurns
 }
 
 /**
@@ -27,9 +28,9 @@ fun interface RouteTurnsReader {
 class RouteWaysTurnsReader(
     private val routeWays: RouteWays,
     private val errorLog: ErrorLog,
-    private val nanoTime: () -> Long = System::nanoTime,
+    private val nanoTime: () -> Long = ::monotonicNanos,
 ) : RouteTurnsReader {
-    override suspend fun turnsFor(wayHome: WayHome, line: WayHomeLine, routeData: File?): RouteTurns {
+    override suspend fun turnsFor(wayHome: WayHome, line: WayHomeLine, routeData: String?): RouteTurns {
         if (routeData == null) {
             val why = "no route data folder"
             errorLog.w(TAG, "A route's junctions were not read for the next turn: $why.", RouteTurnsLog.RouteTurnsNotRead(why, null))
@@ -46,7 +47,7 @@ class RouteWaysTurnsReader(
         } catch (e: Throwable) {
             // Throwable, as the way home's own job (Sorrel's M-395-2): a reader's error must not end the app. The class only,
             // never the message, which can name a route square.
-            val why = e.javaClass.simpleName
+            val why = e.simpleClassName()
             errorLog.w(TAG, "A route's junctions could not be read for the next turn: $why.", RouteTurnsLog.RouteTurnsNotRead(why, e))
             RouteTurns.Unread(why, NOTHING_READ, e)
         }

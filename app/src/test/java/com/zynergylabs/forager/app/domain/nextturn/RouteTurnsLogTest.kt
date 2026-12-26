@@ -104,9 +104,9 @@ class RouteTurnsLogTest {
     @Test
     fun `M1 - a route found is logged once at info level, and a re-route again`() {
         val log = log(FakeRouteWays(crossroads))
-        log.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, leftAt200, FOLDER)
+        log.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, leftAt200, FOLDER.path)
         settle()
-        log.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, leftAt200, FOLDER)
+        log.trailRouteFound(RouteKind.WAY_TO_WAYPOINT, leftAt200, FOLDER.path)
         settle()
 
         assertEquals(2, infos.size)
@@ -120,7 +120,7 @@ class RouteTurnsLogTest {
 
     @Test
     fun `M1 - ways that cannot be read are logged as unread, and the failure is warned of`() {
-        log(FakeRouteWays.failing()).trailRouteFound(RouteKind.WAY_HOME, leftAt200, FOLDER)
+        log(FakeRouteWays.failing()).trailRouteFound(RouteKind.WAY_HOME, leftAt200, FOLDER.path)
         settle()
 
         assertTrue(infos.single().second, infos.single().second.startsWith("M1 next turns, way home: ways unread (IOException) after "))
@@ -132,7 +132,7 @@ class RouteTurnsLogTest {
         val throwing = object : RouteWays {
             override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>> = throw IllegalStateException("made-up")
         }
-        log(throwing).trailRouteFound(RouteKind.WAY_HOME, leftAt200, FOLDER)
+        log(throwing).trailRouteFound(RouteKind.WAY_HOME, leftAt200, FOLDER.path)
         settle()
 
         assertTrue("${warnings.single()}", warnings.single().cause is IllegalStateException)
@@ -142,7 +142,7 @@ class RouteTurnsLogTest {
 
     @Test
     fun `M1 - the line carries no position, only whole numbers`() {
-        log(FakeRouteWays(crossroads)).trailRouteFound(RouteKind.WAY_TO_WAYPOINT, leftAt200, FOLDER)
+        log(FakeRouteWays(crossroads)).trailRouteFound(RouteKind.WAY_TO_WAYPOINT, leftAt200, FOLDER.path)
         settle()
         val message = infos.single().second
 
