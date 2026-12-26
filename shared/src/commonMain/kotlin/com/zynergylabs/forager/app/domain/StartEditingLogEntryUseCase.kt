@@ -1,7 +1,7 @@
 package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.MushroomLogEntry
-import java.util.UUID
+import com.zynergylabs.forager.app.domain.time.newRecordId
 
 /**
  * Workstream L4b-R: begins editing [committed] — the moment the user taps "Edit entry" on an
@@ -22,7 +22,7 @@ import java.util.UUID
  */
 class StartEditingLogEntryUseCase(
     private val repository: MushroomLogRepository,
-    private val idGenerator: () -> String = { UUID.randomUUID().toString() },
+    private val idGenerator: () -> String = { newRecordId() },
 ) {
     suspend operator fun invoke(committed: MushroomLogEntry): Result<MushroomLogEntry> {
         if (committed.isDraft) return Result.success(committed)

@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.domain.model
 
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.LocalDate
 
 /**
  * A structured field record of one mushroom find — what the forager observed, recorded faithfully.

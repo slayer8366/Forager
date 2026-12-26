@@ -1,0 +1,13 @@
+// The generator of InstantCommonTest's rows (piece B): run with a JDK 21 as InstantGolden.java and paste its output into the
+// test's rows. Not compiled by the build (a .txt file).
+import java.time.Instant;
+public class InstantGolden {
+    public static void main(String[] a) {
+        long[] ms = {0L, 1L, -1L, 999L, 1000L, -1000L, -1001L, 1_755_000_000_000L, 1_755_000_000_123L, -62_135_596_800_000L,
+            253_402_300_799_999L, 253_402_300_800_000L, -62_167_219_200_001L, Long.MAX_VALUE, Long.MIN_VALUE};
+        for (long m : ms) {
+            Instant i = Instant.ofEpochMilli(m);
+            System.out.println("    InstantRow(" + (m == Long.MIN_VALUE ? "Long.MIN_VALUE" : m == Long.MAX_VALUE ? "Long.MAX_VALUE" : m + "L") + ", \"" + i + "\", " + i.hashCode() + "),");
+        }
+    }
+}
