@@ -60,7 +60,7 @@ data class JournalEntryHighlights(
  */
 class GetJournalEntryHighlightsUseCase {
     operator fun invoke(entries: List<CartographyEntry>, records: MapRecords, waypoints: List<Waypoint>): JournalEntryHighlights {
-        val shown = entries.filter { !it.isDraft && it.shownOnMap }
+        val shown = entries.filter { it.shownOnMap }
         if (shown.isEmpty()) return JournalEntryHighlights.NONE
         val keepers = LinkedHashMap<HighlightedRecord, MutableList<JournalEntryOnMap>>()
         val shownEntries = shown.map { entry ->
