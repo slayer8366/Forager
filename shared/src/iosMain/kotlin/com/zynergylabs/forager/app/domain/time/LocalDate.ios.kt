@@ -5,6 +5,7 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.NSUUID
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.localTimeZone
+import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.timeZoneWithName
 
 /**
@@ -72,7 +73,7 @@ actual fun localDateNow(): LocalDate = localDateAt(nowEpochMillis(), systemDefau
  * A time zone on the iPhone: an `NSTimeZone`, whose offset at each instant is all the day rules read. Two zones with
  * the same id are equal, as two `ZoneId`s are.
  */
-actual abstract class ZoneId internal constructor() {
+actual sealed class ZoneId {
     actual abstract fun getId(): String
     internal abstract val timeZone: NSTimeZone
 

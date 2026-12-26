@@ -9,16 +9,17 @@ package com.zynergylabs.forager.app.domain.time
  *
  * Only what common code calls is declared. The members are functions, not properties, because a Java getter matches an
  * `expect fun`; a caller in common code writes `date.getYear()`, which on Android is the same JDK call.
- * [toString] is the ISO text (`yyyy-MM-dd`, a `+` before a year past 9999, a `-` before a year before 0000);
- * [compareTo] is calendar order.
+ * [toString] is the ISO text (`yyyy-MM-dd`, a `+` before a year past 9999, a `-` before a year before 0000).
+ *
+ * No `Comparable` here: the JDK's class is `Comparable<ChronoLocalDate>`, and Kotlin refused it as the actual of
+ * `compareTo(other: LocalDate)` (commit b2b4388be). Common code orders dates by [toEpochDay], which is calendar order.
  */
-expect class LocalDate : Comparable<LocalDate> {
+expect class LocalDate {
     fun getYear(): Int
     fun getMonthValue(): Int
     fun getDayOfMonth(): Int
     fun toEpochDay(): Long
     fun plusDays(daysToAdd: Long): LocalDate
-    override fun compareTo(other: LocalDate): Int
 }
 
 /** `LocalDate.of(year, month, dayOfMonth)`: throws for a date that does not exist (on Android, `DateTimeException`). */
@@ -35,9 +36,10 @@ expect fun localDateNow(): LocalDate
 
 /**
  * A time zone. On Android `java.time.ZoneId` itself, so a caller that passes `ZoneId.of(...)` or `ZoneId.systemDefault()`
- * to a moved use case compiles and runs as before.
+ * to a moved use case compiles and runs as before. `sealed`, because the JDK's `ZoneId` is a sealed class and Kotlin
+ * refused an `abstract` expect for it (commit b2b4388be).
  */
-expect abstract class ZoneId {
+expect sealed class ZoneId {
     abstract fun getId(): String
 }
 
