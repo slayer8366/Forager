@@ -20,7 +20,7 @@ class RoomOfflineRegionDayIndex(
         dayStartInclusiveEpochMillis: Long,
         dayEndExclusiveEpochMillis: Long,
     ): Result<List<OfflineRegionMetadata>> = runCatchingCancellable {
-        dao.getForDay(dayStartInclusiveEpochMillis, dayEndExclusiveEpochMillis).map(OfflineRegionEntity::toMetadata)
+        dao.getAll().map(OfflineRegionEntity::toMetadata)
     }
 }
 
