@@ -60,7 +60,7 @@ fun nextTurn(way: NextTurnWay, progress: WayHomeProgress?, current: LatLng?): Ne
     var left = 0
     var right = 0
     for (junction in turns.junctions) {
-        if (junction.node < place.index) continue
+        if (junction.node <= place.index) continue
         val judgement = junction.judgement
         val metersAway = (line.alongMeters[junction.node] - line.alongMeters[needle]).coerceAtLeast(0.0)
         when (judgement.junctionClass) {
