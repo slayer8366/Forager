@@ -25,7 +25,7 @@ class GetTripReportOfflineRegionsUseCase(
     suspend operator fun invoke(trip: DerivedTrip): Result<List<OfflineRegionSummary>> =
         offlineMapRepository.listRegions().map { regions ->
             val points = trip.candidateCoordinates()
-            regions.filter { region -> points.any { point -> isCoordinateWithinRegionTiles(point, region.region, region.maxZoom.toInt()) } }
+            regions.filter { region -> points.any { point -> isCoordinateWithinRegionTiles(point, region.region, OfflineMapRepository.MAX_ZOOM.toInt()) } }
         }
 }
 
