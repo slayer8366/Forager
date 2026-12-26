@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.domain.model
 
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.LocalDate
 
 /**
  * Spore print colour. A closed set of the commonly-used print-colour names, plus [Other] for

@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.domain.model
 
-import java.time.Instant
+import com.zynergylabs.forager.app.domain.time.Instant
 
 /**
  * An entry's iNaturalist upload state. Modeled from the start per the project owner's decision
