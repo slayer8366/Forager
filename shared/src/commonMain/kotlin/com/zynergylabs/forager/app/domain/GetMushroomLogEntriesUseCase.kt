@@ -16,11 +16,16 @@ import com.zynergylabs.forager.app.domain.model.MushroomLogEntry
  * [MushroomLogEntry.draftOfEntryId]) that never touches the committed one until Save. The committed
  * row's `isDraft` stays `false` throughout, so it's never excluded by this filter in the first
  * place.
+ *
+ * Sorted by the day's [com.zynergylabs.forager.app.domain.time.LocalDate.toEpochDay] since the move into `:shared` (dispatch
+ * 2026-12-26-02, piece B): common code's `LocalDate` declares no `Comparable`, and epoch days order exactly as dates do.
+ * The sort is stable, so finds of the same day keep the order [MushroomLogRepository.getAll] gives them, as before the move
+ * (`GetMushroomLogEntriesTieOrderTest` in `:app`, `FindsListOrderCommonTest`).
  */
 class GetMushroomLogEntriesUseCase(
     private val repository: MushroomLogRepository,
 ) {
     suspend operator fun invoke(): Result<List<MushroomLogEntry>> = repository.getAll().map { entries ->
-        entries.filterNot { it.isDraft }.sortedByDescending { it.foundOn }
+        entries.filterNot { it.isDraft }.sortedByDescending { it.foundOn.toEpochDay() }
     }
 }

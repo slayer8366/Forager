@@ -23,11 +23,15 @@ import com.zynergylabs.forager.app.domain.model.CartographyEntry
  * touched one first is a sensible secondary. [GetCartographyDraftEntriesUseCase] is unchanged —
  * "most recently touched first" is arguably right for unfinished work, and the ruling was about
  * this feed.
+ *
+ * The day is compared by [com.zynergylabs.forager.app.domain.time.LocalDate.toEpochDay], calendar order, because the
+ * common date is not `Comparable` (dispatch 2026-12-26-02, piece C; the planner's ruling). Two entries tied on both keys
+ * keep the order [CartographyEntryRepository.getAll] returned them in (the sort is stable), as before the move.
  */
 class GetCartographyEntriesUseCase(
     private val repository: CartographyEntryRepository,
 ) {
     suspend operator fun invoke(): Result<List<CartographyEntry>> = repository.getAll().map { entries ->
-        entries.sortedWith(compareByDescending<CartographyEntry> { it.date }.thenByDescending { it.updatedAtEpochMillis })
+        entries.sortedWith(compareByDescending<CartographyEntry> { it.date.toEpochDay() }.thenByDescending { it.updatedAtEpochMillis })
     }
 }

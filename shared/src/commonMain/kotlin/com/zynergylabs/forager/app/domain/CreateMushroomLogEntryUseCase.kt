@@ -2,10 +2,13 @@ package com.zynergylabs.forager.app.domain
 
 import com.zynergylabs.forager.app.domain.model.LatLng
 import com.zynergylabs.forager.app.domain.model.MushroomLogEntry
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.UUID
+import com.zynergylabs.forager.app.domain.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.ZoneId
+import com.zynergylabs.forager.app.domain.time.localDateAt
+import com.zynergylabs.forager.app.domain.time.localDateNow
+import com.zynergylabs.forager.app.domain.time.newRecordId
+import com.zynergylabs.forager.app.domain.time.systemCurrentTimeMillis
+import com.zynergylabs.forager.app.domain.time.systemDefaultZone
 
 /**
  * Starts a new, entirely-unrecorded log entry — at [location] if one is already known, or with
@@ -41,14 +44,14 @@ import java.util.UUID
  */
 class CreateMushroomLogEntryUseCase(
     private val repository: MushroomLogRepository,
-    private val today: () -> LocalDate = LocalDate::now,
-    private val idGenerator: () -> String = { UUID.randomUUID().toString() },
-    private val nowEpochMillis: () -> Long = System::currentTimeMillis,
-    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val today: () -> LocalDate = ::localDateNow,
+    private val idGenerator: () -> String = { newRecordId() },
+    private val nowEpochMillis: () -> Long = ::systemCurrentTimeMillis,
+    private val zone: () -> ZoneId = ::systemDefaultZone,
 ) {
     suspend operator fun invoke(location: LatLng?, date: LocalDate = today()): Result<MushroomLogEntry> {
         val now = nowEpochMillis()
-        val foundAt = now.takeIf { Instant.ofEpochMilli(it).atZone(zone()).toLocalDate() == date }
+        val foundAt = now.takeIf { localDateAt(it, zone()) == date }
         val entry = MushroomLogEntry.draft(id = idGenerator(), location = location, date = date).copy(foundAtEpochMillis = foundAt)
         return repository.save(entry).map { entry }
     }

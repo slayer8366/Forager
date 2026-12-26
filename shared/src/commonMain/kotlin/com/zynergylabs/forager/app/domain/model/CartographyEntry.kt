@@ -1,6 +1,6 @@
 package com.zynergylabs.forager.app.domain.model
 
-import java.time.LocalDate
+import com.zynergylabs.forager.app.domain.time.LocalDate
 
 /**
  * The user's own account of one day — Journal Stage 2b, `amendment-2b-entry-definition.md`. **A new
