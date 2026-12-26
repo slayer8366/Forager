@@ -92,7 +92,7 @@ class FindWayHomeHeightsOnBRouterTest {
 
         // The same route, asked of the engine again between the trail part's own two ends.
         val trail = wayHome.trail.points
-        val again = runBlocking { router.route(trail.first(), trail.last(), data) }
+        val again = runBlocking { router.route(trail.first(), trail.last(), data.path) }
         assertTrue("$again", again is TrailRouteResult.Found)
         val engine = (again as TrailRouteResult.Found).route
         assertEquals("it is the trail part's route", trail.subList(1, trail.size - 1), engine.points)

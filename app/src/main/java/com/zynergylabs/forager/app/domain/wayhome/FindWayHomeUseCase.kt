@@ -90,7 +90,7 @@ class FindWayHomeUseCase(
             is JoinScan.Stopped -> return failedOn(scan.failure, "finding where the track left a trail")
         }
 
-        val route = when (val result = router.route(leave.trackPoint, entry.trackPoint, routes.folder)) {
+        val route = when (val result = router.route(leave.trackPoint, entry.trackPoint, routes.folder.path)) {
             is TrailRouteResult.Found -> result.route
             is TrailRouteResult.Failed -> return failedOn(result.failure, "routing from the leave point to the entry point")
         }
@@ -143,7 +143,7 @@ class FindWayHomeUseCase(
         when (val data = routeDataForPoint(points.first(), regions)) {
             is RouteDataForPoint.Found -> {
                 val region = regions.first { it.id == data.regionId }
-                Routes.On(data.regionId, data.folder, routeAreaFor(region.region))
+                Routes.On(data.regionId, File(data.folder), routeAreaFor(region.region))
             }
             RouteDataForPoint.NoRegionCovers ->
                 if (routeDataForPoint(points.last(), regions) is RouteDataForPoint.Found) {

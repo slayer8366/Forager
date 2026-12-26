@@ -37,7 +37,7 @@ class BRouterTrailSnapperTest {
     private val data: File by lazy { RoutingTestData.segments(tmp) }
 
     private fun snap(method: TrailSnapMethod, point: LatLng, toward: LatLng = ACROSS_TO) =
-        runBlocking { BRouterTrailSnapper(router, method).nearestTrail(point, toward, data) }
+        runBlocking { BRouterTrailSnapper(router, method).nearestTrail(point, toward, data.path) }
 
     private fun trailPoint(result: TrailSnapResult): LatLng {
         assertTrue("a point on the network, not $result", result is TrailSnapResult.OnNetwork)
@@ -63,7 +63,7 @@ class BRouterTrailSnapperTest {
 
     @Test
     fun `the snap's point is where the router's own route from that point starts`() {
-        val route = runBlocking { router.route(OFF_TRAIL, ACROSS_TO, data) }
+        val route = runBlocking { router.route(OFF_TRAIL, ACROSS_TO, data.path) }
 
         assertTrue("$route", route is TrailRouteResult.Found)
         assertEquals((route as TrailRouteResult.Found).route.points.first(), trailPoint(snap(TrailSnapMethod.SNAP, OFF_TRAIL)))
@@ -87,7 +87,7 @@ class BRouterTrailSnapperTest {
         trailPoint(snap(TrailSnapMethod.SNAP, OFF_TRAIL))
         assertEquals(emptyList<Throwable>(), logged.toList())
 
-        val oneCall = runBlocking { router.route(OFF_TRAIL, OFF_TRAIL, data) }
+        val oneCall = runBlocking { router.route(OFF_TRAIL, OFF_TRAIL, data.path) }
         assertTrue("a route of one point is no route: $oneCall", (oneCall as TrailRouteResult.Failed).failure is TrailRouteFailure.EngineFailed)
         assertEquals(1, logged.size)
     }

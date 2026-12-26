@@ -45,9 +45,10 @@ class BRouterRouteWays(
 
     constructor(profileDir: File, dispatcher: CoroutineDispatcher = Dispatchers.IO) : this({ profileDir }, dispatcher)
 
-    override suspend fun near(center: LatLng, radiusMeters: Double, routeData: File): Result<List<RouteWay>> = withContext(dispatcher) {
+    override suspend fun near(center: LatLng, radiusMeters: Double, routeData: String): Result<List<RouteWay>> = withContext(dispatcher) {
         try {
-            Result.success(read(center, radiusMeters, routeData))
+            // The folder's path from :shared's interface; File(path) is the folder (dispatch 2026-12-26-01, move 1).
+            Result.success(read(center, radiusMeters, File(routeData)))
         } catch (e: IOException) {
             Result.failure(e)
         } catch (e: IllegalStateException) {

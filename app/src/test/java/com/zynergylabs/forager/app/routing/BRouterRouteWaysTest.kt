@@ -24,7 +24,7 @@ class BRouterRouteWaysTest {
 
     private val ways by lazy { BRouterRouteWays(RoutingTestData.profileDir(tmp)) }
     private val data: File by lazy { DropOffTestData.segments(tmp) }
-    private fun near(pin: String, radius: Double = 150.0): List<RouteWay> = runBlocking { ways.near(DropOffTestData.point(pin), radius, data).getOrThrow() }
+    private fun near(pin: String, radius: Double = 150.0): List<RouteWay> = runBlocking { ways.near(DropOffTestData.point(pin), radius, data.path).getOrThrow() }
     private fun meters(a: LatLng, b: String) = GeoDistance.metersBetween(a, DropOffTestData.point(b))
 
     @Test
@@ -65,7 +65,7 @@ class BRouterRouteWaysTest {
     @Test
     fun `a square with no file is a failure, not no ways`() {
         val elsewhere = LatLng(lat = 40.1, lng = -75.5) // W80_N40, which the fixture folder does not hold
-        val result = runBlocking { ways.near(elsewhere, 100.0, data) }
+        val result = runBlocking { ways.near(elsewhere, 100.0, data.path) }
         assertTrue("$result", result.exceptionOrNull()?.message == "no route square W80_N40.rd5 in dropoff-segments")
     }
 }

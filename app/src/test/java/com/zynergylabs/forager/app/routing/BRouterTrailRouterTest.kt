@@ -49,7 +49,7 @@ class BRouterTrailRouterTest {
     private fun router(): TrailRouter = BRouterTrailRouter(profileDir(), errorLog)
 
     private fun route(start: LatLng, end: LatLng, data: File = segments(), router: TrailRouter = router()) =
-        runBlocking { router.route(start, end, data) }
+        runBlocking { router.route(start, end, data.path) }
 
     // ---- A route, and BRouter's own command-line router on the same data ----
 
@@ -190,7 +190,7 @@ class BRouterTrailRouterTest {
         val routerDispatcher = StandardTestDispatcher(testScheduler)
         val router = BRouterTrailRouter(profileDir(), errorLog, dispatcher = routerDispatcher)
         val data = segments()
-        val pending = async(kotlinx.coroutines.Dispatchers.Unconfined) { router.route(ACROSS_FROM, ACROSS_TO, data) }
+        val pending = async(kotlinx.coroutines.Dispatchers.Unconfined) { router.route(ACROSS_FROM, ACROSS_TO, data.path) }
         assertFalse("nothing routed before the router's dispatcher runs", pending.isCompleted)
         testScheduler.advanceUntilIdle()
         assertTrue(pending.await() is TrailRouteResult.Found)

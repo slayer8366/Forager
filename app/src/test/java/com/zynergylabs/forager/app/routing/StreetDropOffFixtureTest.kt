@@ -48,7 +48,7 @@ class StreetDropOffFixtureTest {
     }
 
     private val ways: List<RouteWay> by lazy {
-        runBlocking { BRouterRouteWays(RoutingTestData.profileDir(tmp)).near(DropOffTestData.point("pin_a"), 600.0, DropOffTestData.segments(tmp)).getOrThrow() }
+        runBlocking { BRouterRouteWays(RoutingTestData.profileDir(tmp)).near(DropOffTestData.point("pin_a"), 600.0, DropOffTestData.segments(tmp).path).getOrThrow() }
     }
 
     private fun p(name: String) = DropOffTestData.point(name)

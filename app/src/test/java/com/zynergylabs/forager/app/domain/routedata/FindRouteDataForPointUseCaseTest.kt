@@ -30,7 +30,7 @@ class FindRouteDataForPointUseCaseTest {
 
     @Test
     fun `a point inside a region with stored routes finds that region's folder`() {
-        assertEquals(RouteDataForPoint.Found(1, File("/routes/1"), "run-1"), find(CENTRE, region(1, stored(1))))
+        assertEquals(RouteDataForPoint.Found(1, File("/routes/1").path, "run-1"), find(CENTRE, region(1, stored(1))))
     }
 
     @Test
@@ -47,7 +47,7 @@ class FindRouteDataForPointUseCaseTest {
 
         // CENTRE (45.0, -120.0) lies in W120_N45, the square from 120 W to 115 W.
         assertEquals(RouteDataForPoint.SquareMissing(1, "W120_N45"), find(CENTRE, region(1, partial)))
-        assertEquals(RouteDataForPoint.Found(1, File("/routes/1"), "run-1"), find(LatLng(45.0, -120.05), region(1, partial)))
+        assertEquals(RouteDataForPoint.Found(1, File("/routes/1").path, "run-1"), find(LatLng(45.0, -120.05), region(1, partial)))
     }
 
     @Test
@@ -67,7 +67,7 @@ class FindRouteDataForPointUseCaseTest {
     fun `when regions overlap, the newest download with stored routes wins`() {
         val found = find(CENTRE, region(1, stored(1), createdAt = 1_000), region(2, stored(2), createdAt = 3_000), region(3, RegionRouteData.NoneHere, createdAt = 5_000))
 
-        assertEquals(RouteDataForPoint.Found(2, File("/routes/2"), "run-2"), found)
+        assertEquals(RouteDataForPoint.Found(2, File("/routes/2").path, "run-2"), found)
     }
 
     @Test

@@ -3,7 +3,6 @@ package com.zynergylabs.forager.app.domain.routedata
 import com.zynergylabs.forager.app.domain.OfflineMapRepository
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
 import com.zynergylabs.forager.app.domain.model.LatLng
-import java.io.File
 
 /**
  * "Routes for the area containing X" (dispatch 2026-10-23-03, item 5): which downloaded region's route folder the
@@ -34,7 +33,7 @@ fun routeDataForPoint(point: LatLng, regions: List<OfflineRegionSummary>): Route
     val storedHere = covering.mapNotNull { region -> (region.routeData as? RegionRouteData.Stored)?.let { region to it } }
     val usable = storedHere.firstOrNull { (_, routes) -> square !in routes.missingSquares }
     return when {
-        usable != null -> RouteDataForPoint.Found(regionId = usable.first.id, folder = File(usable.second.folder), runId = usable.second.runId)
+        usable != null -> RouteDataForPoint.Found(regionId = usable.first.id, folder = usable.second.folder, runId = usable.second.runId)
         // Routes are stored for the area, and the point's own square is one the Worker's build lacked.
         storedHere.isNotEmpty() -> RouteDataForPoint.SquareMissing(regionId = storedHere.first().first.id, square = square)
         // The newest covering region's state, so the caller can say why (none here, missing, never fetched).
@@ -45,7 +44,7 @@ fun routeDataForPoint(point: LatLng, regions: List<OfflineRegionSummary>): Route
 /** What [FindRouteDataForPointUseCase] found for a point. */
 sealed interface RouteDataForPoint {
     /** [folder] holds the region's stored route files; hand it to the trail router. */
-    data class Found(val regionId: Long, val folder: File, val runId: String) : RouteDataForPoint
+    data class Found(val regionId: Long, val folder: String, val runId: String) : RouteDataForPoint
 
     /** Downloaded regions cover the point and none has stored routes; [routeData] is the newest one's state. */
     data class NotStored(val regionId: Long, val routeData: RegionRouteData) : RouteDataForPoint

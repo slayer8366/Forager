@@ -1,7 +1,6 @@
 package com.zynergylabs.forager.app.domain.routing
 
 import com.zynergylabs.forager.app.domain.model.LatLng
-import java.io.File
 
 /**
  * Routes along trails, offline, on routing data stored on the phone (dispatch 2026-10-23-02, trail navigation
@@ -24,7 +23,7 @@ interface TrailRouter {
      * An end outside the data fails as [TrailRouteFailure.EndOutsideData]; it is never moved to the nearest
      * trail it can find (RECORD -1546, "Say so plainly").
      */
-    suspend fun route(start: LatLng, end: LatLng, routeData: File): TrailRouteResult
+    suspend fun route(start: LatLng, end: LatLng, routeData: String): TrailRouteResult
 }
 
 /** What [TrailRouter.route] returns: a route, or a failure saying which kind. */

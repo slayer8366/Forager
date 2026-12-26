@@ -72,7 +72,7 @@ class BRouterTrailRouterCancelTest {
         )
         val data = RoutingTestData.segments(tmp)
 
-        val first = launch(Dispatchers.Default) { router.route(ACROSS_FROM, ACROSS_TO, data) }
+        val first = launch(Dispatchers.Default) { router.route(ACROSS_FROM, ACROSS_TO, data.path) }
         assertTrue("the first engine's search started", searching.await(5, TimeUnit.SECONDS))
         val cancelledAt = System.nanoTime()
         first.cancelAndJoin()
@@ -82,7 +82,7 @@ class BRouterTrailRouterCancelTest {
         assertTrue("the cancel waited for the engine to stop before it returned", stopped.get())
         assertTrue("the cancel took at least the engine's $STOPPING_MILLIS ms to stop: took $cancelMillis ms", cancelMillis >= STOPPING_MILLIS)
         assertTrue("the cancelled route ended within 2 s, not at its search's own end: took $cancelMillis ms", cancelMillis < 2_000)
-        val next = withTimeout(5_000) { router.route(ACROSS_FROM, ACROSS_TO, data) }
+        val next = withTimeout(5_000) { router.route(ACROSS_FROM, ACROSS_TO, data.path) }
         assertTrue("the next route is a route: $next", next is TrailRouteResult.Found)
         assertEquals("a cancel is not an engine failure, and logs nothing", emptyList<Throwable>(), logged.toList())
     }

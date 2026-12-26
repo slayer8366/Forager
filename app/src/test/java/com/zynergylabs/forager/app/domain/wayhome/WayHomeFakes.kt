@@ -64,7 +64,7 @@ internal class FakeRegions(private val regions: Result<List<OfflineRegionSummary
 internal class FakeSnapper(private val trails: List<Pair<LatLng, LatLng>>, var failWith: TrailRouteFailure? = null) : TrailSnapper {
     val asked = mutableListOf<LatLng>()
 
-    override suspend fun nearestTrail(point: LatLng, toward: LatLng, routeData: File): TrailSnapResult {
+    override suspend fun nearestTrail(point: LatLng, toward: LatLng, routeData: String): TrailSnapResult {
         asked += point
         failWith?.let { return TrailSnapResult.Failed(it) }
         val nearest = trails.map { (a, b) -> foot(point, a, b) }.minByOrNull { GeoDistance.metersBetween(point, it) }
@@ -89,7 +89,7 @@ internal class FakeSnapper(private val trails: List<Pair<LatLng, LatLng>>, var f
 internal class FakeRouter(var result: TrailRouteResult) : TrailRouter {
     val asked = mutableListOf<Pair<LatLng, LatLng>>()
 
-    override suspend fun route(start: LatLng, end: LatLng, routeData: File): TrailRouteResult {
+    override suspend fun route(start: LatLng, end: LatLng, routeData: String): TrailRouteResult {
         asked += start to end
         return result
     }

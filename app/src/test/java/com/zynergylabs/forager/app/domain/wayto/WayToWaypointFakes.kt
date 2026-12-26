@@ -27,8 +27,8 @@ internal class FakeTrailRouter(
 ) : TrailRouter {
     val asked = mutableListOf<Triple<LatLng, LatLng, File>>()
 
-    override suspend fun route(start: LatLng, end: LatLng, routeData: File): TrailRouteResult {
-        asked += Triple(start, end, routeData)
+    override suspend fun route(start: LatLng, end: LatLng, routeData: String): TrailRouteResult {
+        asked += Triple(start, end, File(routeData))
         failWith?.let { return TrailRouteResult.Failed(it) }
         val from = nearestFoot(start) ?: return TrailRouteResult.Failed(TrailRouteFailure.EndOutsideData(RouteEnd.START))
         val to = nearestFoot(end) ?: return TrailRouteResult.Failed(TrailRouteFailure.EndOutsideData(RouteEnd.END))

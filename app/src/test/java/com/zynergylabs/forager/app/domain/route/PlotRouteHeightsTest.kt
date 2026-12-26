@@ -28,7 +28,7 @@ class PlotRouteHeightsTest {
     /** One route, whatever is asked: three points along [Ground]'s east-west line, with [heights]. */
     private class HeightedRouter(private val heights: List<Double?>) : TrailRouter {
         val points = listOf(at(0.0, 0.0), at(250.0, 0.0), at(500.0, 0.0))
-        override suspend fun route(start: LatLng, end: LatLng, routeData: File): TrailRouteResult =
+        override suspend fun route(start: LatLng, end: LatLng, routeData: String): TrailRouteResult =
             TrailRouteResult.Found(TrailRoute(points, 500, heights))
     }
 

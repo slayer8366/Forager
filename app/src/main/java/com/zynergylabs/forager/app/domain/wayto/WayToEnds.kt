@@ -192,7 +192,7 @@ class StreetDropOffEnds(
     private suspend fun read(end: String, at: LatLng, radius: Double, routeData: File): MapRead {
         val data = mapData(at, radius).getOrElse { return MapRead.ByTrail(WayToEnds.ByTrail("$end: the map could not be read: ${it.message}", it), ByTrailBecause.MAP_UNREADABLE) }
         unmarkedTile(data)?.let { return MapRead.ByTrail(WayToEnds.ByTrail("$end: $it"), ByTrailBecause.NO_FENCE_MARK) }
-        val ways = routeWays.near(at, radius, routeData).getOrElse {
+        val ways = routeWays.near(at, radius, routeData.path).getOrElse {
             return MapRead.ByTrail(WayToEnds.ByTrail("$end: the route ways could not be read: ${it.message}", it), ByTrailBecause.WAYS_UNREADABLE)
         }
         return MapRead.Read(data, ways)

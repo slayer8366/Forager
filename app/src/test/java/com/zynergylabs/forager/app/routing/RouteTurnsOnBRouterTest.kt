@@ -154,7 +154,7 @@ class RouteTurnsOnBRouterTest {
         val route = way.trail.points
         val centre = LatLng((route.minOf { it.lat } + route.maxOf { it.lat }) / 2, (route.minOf { it.lng } + route.maxOf { it.lng }) / 2)
         val radius = route.maxOf { GeoDistance.metersBetween(centre, it) } + 1_000.0
-        val all = runBlocking { routeWays.near(centre, radius, data) }.getOrThrow()
+        val all = runBlocking { routeWays.near(centre, radius, data.path) }.getOrThrow()
         val ends = HashMap<Key, Int>()
         for (w in all) {
             ends.merge(key(w.points.first()), 1) { a, b -> a + b }

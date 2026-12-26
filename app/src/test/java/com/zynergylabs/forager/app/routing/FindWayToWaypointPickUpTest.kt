@@ -46,7 +46,7 @@ class FindWayToWaypointPickUpTest {
     private val runs = mutableListOf<Pair<LatLng, LatLng>>()
     private val counted by lazy {
         object : TrailRouter {
-            override suspend fun route(start: LatLng, end: LatLng, routeData: File) = router.route(start, end, routeData).also { synchronized(runs) { runs += start to end } }
+            override suspend fun route(start: LatLng, end: LatLng, routeData: String) = router.route(start, end, routeData).also { synchronized(runs) { runs += start to end } }
         }
     }
     private val engines = object : TrailEngineSource {

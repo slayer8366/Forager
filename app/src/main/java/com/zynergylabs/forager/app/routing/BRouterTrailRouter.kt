@@ -77,8 +77,9 @@ class BRouterTrailRouter internal constructor(
         maxRunningTimeMillis: Long = MAX_RUNNING_TIME_MILLIS,
     ) : this(profileDir, errorLog, dispatcher, maxRunningTimeMillis, { data, waypoints, context -> routingEngine(data, waypoints, context) })
 
-    override suspend fun route(start: LatLng, end: LatLng, routeData: File): TrailRouteResult =
-        when (val outcome = runEngine(start, end, routeData)) {
+    override suspend fun route(start: LatLng, end: LatLng, routeData: String): TrailRouteResult =
+        // The folder's path from :shared's interface; File(path) is the folder (dispatch 2026-12-26-01, move 1).
+        when (val outcome = runEngine(start, end, File(routeData))) {
             is EngineOutcome.Failed -> TrailRouteResult.Failed(outcome.failure)
             is EngineOutcome.Ran -> foundRoute(outcome.track)
         }

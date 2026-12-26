@@ -36,7 +36,7 @@ class DropOffFixtureTest {
     private val data: File by lazy { DropOffTestData.segments(tmp) }
 
     private fun route(to: String): TrailRoute = runBlocking {
-        val result = router.route(DropOffTestData.point("walker"), DropOffTestData.point(to), data)
+        val result = router.route(DropOffTestData.point("walker"), DropOffTestData.point(to), data.path)
         assertTrue("a route to $to, not $result (log: $logged)", result is TrailRouteResult.Found)
         (result as TrailRouteResult.Found).route
     }

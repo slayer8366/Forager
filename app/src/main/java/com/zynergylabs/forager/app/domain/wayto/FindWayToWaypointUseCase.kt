@@ -107,7 +107,7 @@ class FindWayToWaypointUseCase(
         }
         // Step 5 (way-to dispatch 2026-10-28): the ends. A street end at the waypoint moves to its drop-off and, on a good
         // fix, one at the walker to its pick-up (dispatch 2026-11-04-04, A2), in one re-run; both legs are gated.
-        val settled = ends.settle(from, accuracyMeters, waypoint, found, routes.folder) { a, b -> engine.router.route(a, b, routes.folder) }
+        val settled = ends.settle(from, accuracyMeters, waypoint, found, File(routes.folder)) { a, b -> engine.router.route(a, b, routes.folder) }
         // Dispatch 2026-11-05-07: what each end became, once per search that gets this far, before today's lines.
         info(TAG, settled.ends?.line() ?: WayToEndsRecord.NOT_RECORDED)
         val route = when (settled) {
@@ -127,8 +127,8 @@ class FindWayToWaypointUseCase(
             trailJointMeters = 0.0,
             regionId = routes.regionId,
         )
-        trailRouteFound(way, routes.folder)
-        return WayToWaypointResult.AlongTrails(way, routeData = routes.folder)
+        trailRouteFound(way, File(routes.folder))
+        return WayToWaypointResult.AlongTrails(way, routeData = File(routes.folder))
     }
 
     /**

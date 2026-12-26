@@ -32,7 +32,7 @@ internal suspend fun readWaysAlong(route: List<LatLng>, routeWays: RouteWays, ro
     var reads = 0
     for (centre in centres) {
         reads++
-        val ways = routeWays.near(centre, WAYS_READ_RADIUS_METERS, routeData).getOrElse { return WaysAlong(Result.failure(it), reads) }
+        val ways = routeWays.near(centre, WAYS_READ_RADIUS_METERS, routeData.path).getOrElse { return WaysAlong(Result.failure(it), reads) }
         for (way in ways) {
             if (way.points.size < 2) continue
             val keys = way.points.map(::keyOf)

@@ -3,7 +3,6 @@ package com.zynergylabs.forager.app.domain.routedata
 import com.zynergylabs.forager.app.domain.OfflineRegionSummary
 import com.zynergylabs.forager.app.domain.model.GeoBoundingBox
 import com.zynergylabs.forager.app.domain.model.LatLng
-import java.io.File
 
 /**
  * Which downloaded region's routes a route between two points runs on (dispatch 2026-10-26-10, step 6 PR 2): the
@@ -32,7 +31,7 @@ fun routeDataForPoints(from: LatLng, to: LatLng, regions: List<OfflineRegionSumm
     val usable = storedHere.firstOrNull { (_, routes) -> squares.none { it in routes.missingSquares } }
     if (usable != null) {
         val (region, routes) = usable
-        return RouteDataForPoints.Found(regionId = region.id, folder = File(routes.folder), area = routeAreaFor(region.region))
+        return RouteDataForPoints.Found(regionId = region.id, folder = routes.folder, area = routeAreaFor(region.region))
     }
     if (holdingBoth.isEmpty()) return endsApart(from, to, regions)
     return RouteDataForPoints.NotUsable(
@@ -55,7 +54,7 @@ private fun endsApart(from: LatLng, to: LatLng, regions: List<OfflineRegionSumma
 /** What [routeDataForPoints] found for two points. */
 sealed interface RouteDataForPoints {
     /** [folder] holds region [regionId]'s stored routes, which hold both points; [area] is the rectangle they were cut to. */
-    data class Found(val regionId: Long, val folder: File, val area: GeoBoundingBox) : RouteDataForPoints
+    data class Found(val regionId: Long, val folder: String, val area: GeoBoundingBox) : RouteDataForPoints
 
     /**
      * Downloaded regions hold both points and none has usable routes for them; [state] says why, as [routeDataForPoint]
