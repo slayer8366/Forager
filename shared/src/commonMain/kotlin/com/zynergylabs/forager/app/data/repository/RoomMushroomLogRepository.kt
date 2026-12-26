@@ -65,7 +65,7 @@ class RoomMushroomLogRepository(
     override suspend fun getForDay(foundOnKey: String): Result<List<MushroomLogEntry>> = runCatchingCancellable {
         val photosById = dao.getAllPhotos().associateBy { it.id }
         val photoIdsByEntry = dao.getAllCrossRefs().groupBy({ it.entryId }) { it.photoId }
-        dao.getEntriesForDay(foundOnKey).map { entity ->
+        dao.getAllEntries().map { entity ->
             val photos = photoIdsByEntry[entity.id].orEmpty().mapNotNull { photosById[it] }
             entity.toDomain(photos)
         }
