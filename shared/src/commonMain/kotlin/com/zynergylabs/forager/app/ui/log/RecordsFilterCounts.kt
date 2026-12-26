@@ -20,7 +20,7 @@ data class RecordsFilterCounts(
         RecordsSubTab.ALL -> all
         RecordsSubTab.FINDS -> finds
         RecordsSubTab.RECORDED_TRACKS -> tracks
-        RecordsSubTab.WAYPOINTS -> tracks // PLANT P1, never to merge
+        RecordsSubTab.WAYPOINTS -> waypoints
         RecordsSubTab.OFFLINE_MAPS -> offlineMaps
     }
 }
