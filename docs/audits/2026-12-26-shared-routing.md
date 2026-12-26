@@ -1,0 +1,194 @@
+# Routing into `:shared`: pre-build report (dispatch 2026-12-26-01)
+
+Dispatch: `prompts/preserved/2026-12-26-01-routing-shared.md` on `records-after-173` (55fdecdf4), read whole; rules as
+dispatch 2026-12-03-01. Intent RECORD -2332 on the same branch. Read as well: `CLAUDE.md` (the section its own text marks as
+restricted skipped), `.claude/skills/modular-code/SKILL.md`, dispatch 2026-12-26-02 (the journal's storage, for collisions),
+the iPhone's gap survey on the rig (`notes/ios-prebuild/2026-12-26-port-gap.md`, sections C1, C2, C3, C6, C8; read, not
+copied), Forager-iOS's `brouter/` module at `origin/app` 9873677 and its port plan's phase C
+(`docs/plans/2026-11-12-app-port-plan.md` on `records-after-236`, `:107-121`), all read only.
+
+The owner's words, as the dispatch quotes them (Forager-iOS, 2026-12-26): **"First release will be a finished port, so let's
+keep on with the features"**; asked what that takes in: **"Everything except the camera"**; on these moves: **"Yes, start
+them (Recommended)"** ("Forager coders begin with routing and the journal's storage, pre-build report first. Nothing merges
+into pre-main without your word.").
+
+Marks: (read) opened at the commit named; (measured) counted by me; (inferred) my reasoning, not checked.
+
+**Outcome: stopped for the planner, as the dispatch says.** Nothing is moved; this file is the branch's only commit, not
+pushed. The move is about 3,800 lines of main code, so section 6 proposes four smaller moves that merge one by one. Two
+things in the dispatch's scope need a decision first (sections 3.4 and 5): new dependencies in `:shared` for the route-area rules,
+and where the routing server's address and key come from on the iPhone.
+
+## 1. Base and branch
+
+`origin/pre-main` is 88cea1aa5 (read, after `git fetch`), the merge of PR #542. `shared-routing` did not exist (no local or
+remote branch, no worktree); cut from 88cea1aa5 in `Forager/work/fg-shared-routing`. Paths are under
+`app/src/main/java/com/zynergylabs/forager/app/` unless they start with `shared/`.
+
+## 2. What would move, file by file (read and measured at 88cea1aa5)
+
+Platform dependencies are the imports and calls that common code cannot have. "App types" are `:app` types a file needs that
+are not in `:shared` and not in the move (found by resolving every import against both source trees).
+
+| Package | Files | Lines | Platform dependencies | App types it needs |
+|---|---|---|---|---|
+| `domain/routing` | 4 | 187 | `java.io.File` (the route data folder, in `TrailRouter.route`, `TrailSnapper.nearestTrail`, `RouteWays.near`) | none |
+| `domain/routedata` | 2 | 129 | `java.io.File` (`RouteDataForPoint(s).Found.folder`) | none |
+| `domain/nextturn` | 14 | 1,081 | `java.io.File` (`HeldRouteTurns`, `RouteTurns`, `RouteTurnsLog`, `RouteTurnsReader`, `RouteWaysAlong`); `Math.round` (`RouteTurnsLogLine`) | none |
+| `domain/wayhome` | 9 | 1,557 | `java.io.File` (`FindWayHomeUseCase`, `TrailJoins`, `WayHome`); `synchronized` (`WayHomeWatch`) | none |
+| `routing/BRouterFailures.kt` | 1 | 50 | none (the engine's message to a `TrailRouteFailure`) | none |
+| `data/routedata` (the rules) | 7 | 799 | OkHttp, `HttpUrl` (`RouteAreaClient`); `java.math.RoundingMode` (the request's edges); `java.security.MessageDigest` (SHA-256); `kotlinx.serialization` (`RouteAreaClient`, `RouteAreaErrors`); `java.util.Properties` (`RegionRouteRecord`); `java.io.File`, `ConcurrentHashMap`, `System.nanoTime` (`RegionRouteStore`, `RouteAreaFetch`) | none |
+
+**What stays in `:app`** (not platform-free, or not in this dispatch):
+- The Java BRouter adapter: `routing/BRouterTrailRouter.kt` (233), `BRouterTrailSnapper.kt`, `BRouterRouteWays.kt` (`btools.*`),
+  `RoutingDataFolder.kt` (`btools`, files), `RoutingProfile.kt` (`android.content.Context`, the assets), `TrailRoutingEngine.kt`,
+  `WayHomeRouting.kt` (`java.io.File`, wiring).
+- The route data's files and HTTP: `RegionRouteStore.kt`, the HTTP half of `RouteAreaClient.kt`, `RouteAreaFetch.kt`'s file writes.
+- **Not in this move, and why** (the dispatch lists `domain/wayhome`, `domain/routing`, `domain/routedata` and the route-area
+  rules; its title also names trip routes):
+  - `domain/route` (10 files, 534 lines; trip routes, route plotting): needs `domain/model/PlannedTrip`,
+    `domain/PlannedTripRepository` and `domain/EntryMapFrame` from `:app`, and `SavePlottedRouteUseCase` uses `java.time.LocalDate`
+    and `java.util.UUID`. It can follow as its own move once the planned-trip types are shared (section 8 on the journal move).
+  - `domain/wayto` (7, 836) and `domain/dropoff` (4, 410), the way to a waypoint and its street drop-off: both stand on
+    `domain/mapdata` (`NearbyMapData`, `TileFeatureReader`, `BuildingOutline`) and the drop-off copy, which the owner's
+    "Fix the gate and nothing else" and the parked findings of dispatch 2026-12-21-01 leave untouched. Not proposed here.
+
+The next-turn rule (`domain/nextturn`) is not named in the dispatch's "What moves", but its planted control ("the next-turn rule
+off by one segment") is, and `WayHomeWatch` reads it (`RouteTurnsReader`), so it is in the proposal.
+
+## 3. How each platform dependency is left behind
+
+1. **`java.io.File` (the route data folder), in every package above.** Proposed: the same seam as dispatch 2026-12-18-01's Q1
+   ruling for `RegionRouteData.Stored.folder`: a path string in common code (`routeData: String`), and Android converting at its
+   edges (`File(path)` in the BRouter adapter and the route-ways reader, `file.path` where the folder is found). Equal by
+   `File(f.path) == f`, which that move's `RegionRouteFolderPathTest` already pins. A value class (`RouteDataPath`) would stop a
+   path being mixed with another string, at the same cost; planner's choice. About 33 `File(...)` uses in the routing, next-turn
+   and way-home tests become `.path` (measured, `git grep -c`), as last time.
+2. **`synchronized` in `WayHomeWatch`:** atomicfu's `SynchronizedObject`, as `ReturnWatch` moved (RECORD -2267, "atomicfu lock
+   (Recommended)"); atomicfu is already a `:shared` dependency.
+3. **`Math.round` in `RouteTurnsLogLine`:** `roundToLong()`/`roundToInt()`, which is `Math.round` on the JVM (half up), not
+   `kotlin.math.round` (half even). Equal on Android by construction; a test pins the halves.
+4. **The route-area rules** (`data/routedata`), split along the dispatch's line, the HTTP call behind an interface:
+   - **What is asked for:** the request's four edges are "exactly six decimals, plain", floored or ceilinged with `BigDecimal`
+     (`RouteAreaClient.kt:41-47`). Common code needs exact decimal rounding; `:shared` already has exact whole-number arithmetic
+     (`ExactNatural`, behind `JavaNumberText`), so a common `sixDecimalEdge(x, outward)` can be written and checked against
+     `BigDecimal` over a large sample. The URL itself stays in `:app`.
+   - **How an answer is checked:** the list's parsing and limits (`RouteAreaLimits.kt`, the JSON shape), the same-host rule for
+     file urls (`:138-145`), the error classification (`RouteAreaErrors.kt`), the size and SHA-256 checks. The JSON needs
+     **`kotlinx.serialization` in `:shared`** (a new plugin and dependency there; `:app` already uses it) or a hand parser; SHA-256
+     needs an `expect`/`actual` (`MessageDigest` on the JVM, the iPhone's own) or a common implementation. **Question for the
+     planner.**
+   - **How it is stored:** the route record (`RegionRouteRecord.kt`) is written with `java.util.Properties`. As with the offline
+     metadata (dispatch 2026-12-18-01): Android keeps its writer and reader on `java.util.Properties`, unchanged; the iPhone reads
+     and writes with `:shared`'s `PropertiesText`, proven against `java.util.Properties` on golden records made on the JVM and ART.
+     The stores themselves (`RegionRouteStore`, files, temp names, `ConcurrentHashMap`) stay in `:app` behind `RegionRouteFolders`,
+     which is already shared.
+5. **What has no platform dependency** (`BRouterFailures`, `WayHomeAhead`, `WayHomeHeights`, `WayHomeKeptPoints`,
+   `WayHomeOffTrail`, `WayHomeProgress`, `TrailEngine`, most of `nextturn`): renamed, no edit.
+
+No `android.*` and no `java.*` stays in common code; `:shared:compileCommonMainKotlinMetadata` and the iOS klib compiles
+(`:shared:compileTestKotlinIosSimulatorArm64`, which run on this Linux host) show it.
+
+## 4. The seam between Android's Java BRouter and the iPhone's Kotlin `:brouter`
+
+**How Android calls the Java engine today** (read, `routing/BRouterTrailRouter.kt`): `RoutingParamCollector.getWayPointList("lng,lat|lng,lat")`,
+`setParams(context, waypoints, {profile, alternativeidx=0, profile:use_dynamic_range=0})`, `RoutingEngine(null, null, routeData,
+waypoints, context, BROUTER_ENGINEMODE_ROUTING)`, `quite = true`, `doRun(30_000)` on its own single thread, `getErrorMessage()`,
+then `getFoundTrack().nodes` (`getILat`, `getILon`, `getSElev`) and `distance`. Around it, under one process-wide `Mutex`:
+`RoutingDataFolder.check` first; `terminate()` and wait on cancel; a thrown constructor reported as `EngineFailed`;
+`BRouterFailures.classify` on the message; positions `(iLat - 90e6) / 1e6`, heights `selev / 4.0` with `Short.MIN_VALUE` as none.
+The snapper takes the first point of a route; the route-ways reader (`BRouterRouteWays.kt`) reads a square's ways with
+`PhysicalFile`, `OsmFile` and `GeometryDecoder`.
+
+**What the iPhone's port is called with** (read, `brouter/src/commonMain/.../Route.kt`, `RouteWays.kt`): `route(RouteRequest(startLon,
+startLat, endLon, endLat, routeData: okio.Path, profile: okio.Path, params: Map<String,String>, maxRunningTimeMillis), RouteCancel)`
+returning `RouteOutcome.Found(iLat: IntArray, iLon: IntArray, distance: Int, sElev: ShortArray)` or `Failed(message)`;
+`checkDataFile(path)`; `readRouteWays(RouteWaysRequest(square, lookups, lonCells, latCells, divisor))` returning `Read(divisor,
+links)` or `OtherDivisor`. The plan's C1 lists the 12 behaviours the adapter owes (`:107-121`, read).
+
+**Proposed seam: one level below today's domain interfaces, at the raw engine call.**
+- `:shared` gets a small `TrailEngineCall` interface: run one route for two points on a data folder and return raw arrays
+  (`iLat`, `iLon`, `sElev`, `distance`) or the engine's message, or report that it threw; and the same for a square's ways. Each
+  app implements only this: Android over `btools.*` (today's code, moved below the line), the iPhone over `:brouter`'s `route()`
+  and `readRouteWays()`.
+- Above it, in `:shared`, one adapter for both: behaviours 1 (a throw is `EngineFailed`), 2 and 3 (fewer than 2 points fails a
+  route; a snap takes 1), 5 (one route at a time, a coroutine `Mutex`), 6 (cancel then wait, through the interface's own cancel),
+  8 (the 30-second limit, passed down), 9 (the fixed parameters), 10 (`BRouterFailures.classify`) and 11 (the conversion of
+  positions and quarter-metre heights). `TrailRouter`, `TrailSnapper` and `RouteWays` keep their shapes (with the path string),
+  so everything above them (way home, next turn, the route-data lookup) is shared and unchanged.
+- Below it, per app: behaviour 4's file checks (`RoutingDataFolder`, which reads with the engine's own classes; the iPhone has
+  `checkDataFile`), 7 (the engine's own thread), and 12 (where the profile and `lookups.dat` are; Android installs them from its
+  assets, `RoutingProfile.kt`; the iPhone has neither file in its tree today, survey C1).
+- **Why there, not at today's interfaces:** at today's `TrailRouter` both apps would write the same seven behaviours twice, and
+  the iPhone's copy would drift from Android's. **Cost:** `BRouterTrailRouter.kt` splits in two (the engine call and the
+  adapter), which touches Android's one tested adapter; its 109 routing tests (24 files, 22 of them reading real `.rd5` files)
+  stay in `:app` and must show it unchanged. The planner may prefer today's interfaces as the seam for a first move and the lower
+  seam as a later one (section 6, move 4).
+
+## 5. The routing server and its app key, to the code (no address and no key written here)
+
+- **The server's address:** a committed constant in `:app`, `RouteAreaClient.ROUTING_BASE_URL` (`data/routedata/RouteAreaClient.kt:176`,
+  read; not quoted), the base every route-area request and file url resolves against (`:39`, `:142`). It **stays in `:app`**; the
+  common rules take the base as a value from the platform and never hold it.
+- **The app key:** `BuildConfig.ROUTING_APP_KEY` (`AppContainer.kt:342`), from the Gradle property `forager.routingAppKey` or the
+  environment variable `FORAGER_ROUTING_APP_KEY`, else empty (`app/build.gradle.kts:116-126`, `:269-270`); CI's debug build gets it
+  from the secret of that name; a release build refuses to build without it (`verifyReleaseHasRoutingAppKey`, `:493-516`). Sent as
+  the header named at `RouteAreaClient.kt:164` on every request (`:135`). With no key, no request is sent and the area records
+  `NO_APP_KEY`.
+- **What the iPhone would need of the owner:** (1) how the routing address reaches the iPhone build without being committed
+  (the tile address's ruling, Forager-iOS -212, "Share it, keep address out of the repo", suggests the same CI-injected value, and
+  its tripwire then needs an allowance); (2) the app key: the same key or one of its own (the survey notes the port map's question
+  15 as not found answered), held as an iPhone CI secret; (3) the tripwire allowance for routing requests. All three are the owner's.
+
+## 6. The size, and a split into moves that merge one by one
+
+About 3,800 main lines (measured: 187 + 129 + 1,081 + 1,557 + 50 + 799), plus their common test copies, and edits in 43 `:app` files
+and 106 test files that name these packages (measured, `git grep -l`), most of them only the `File`-to-path change. Proposed, each
+its own branch, pre-build check, E1/E2/E3, plants, CI and merge, in this order (each depends on the one before):
+
+1. **Routing's interfaces and failures** (about 400 lines): `domain/routing` (path string), `BRouterFailures`, `domain/routedata`,
+   the BRouter parameters as shared constants. Plants: a route check that accepts a bad answer (fewer than two points). Smallest,
+   and it fixes the seam's types for everything after.
+2. **The next turn** (about 1,100): `domain/nextturn`. Plant: the next-turn rule off by one segment.
+3. **The way back along trails** (about 1,600): `domain/wayhome`, `WayHomeWatch` on atomicfu. Plant: a joint to the trail taken from
+   the wrong end (or the planner's choice).
+4. **The route-area rules and the lower engine seam** (about 800 plus the adapter split): after the dependency questions of
+   section 3.4 are answered. Plant: a route-area limit ignored.
+
+Each of 1 to 3 is under 2,000 lines and needs no new dependency.
+
+## 7. Tests (counted: `@Test` lines in `app/src/test`)
+
+| Package | Test files | Tests | Robolectric | Plan |
+|---|---|---|---|---|
+| `domain/routing` | 1 | 2 | 0 | stay in `:app`; common copy |
+| `domain/routedata` | 1 | 8 | 0 | stay; common copy (path strings) |
+| `domain/nextturn` | 11 | 100 | 0 | stay; common copies of the pure ones (3 files read real `.rd5` data: stay only) |
+| `domain/wayhome` | 15 | 108 | 0 | stay; common copies but for 2 that read files |
+| `data/routedata` | 5 | 50 | 0 | stay; common copies of the rules only |
+| `routing` | 24 | 109 | 2 | stay (Android's engine) |
+
+CI runs no `:shared` test task; the common copies run where Forager-iOS runs them (`jvmTest` and `iosSimulatorArm64Test` of its
+`:shared`), and locally on `:shared:jvmTest`. Positions in new common tests stay within 0.01 of 0,0 (the owner's convention).
+
+## 8. Collisions with the journal's storage move (dispatch 2026-12-26-02, branch `shared-journal-storage`)
+
+- **No file of theirs is in this move:** journal entries, finds, cartography entries and photos' records are not in the routing,
+  next-turn, way-home or route-data packages, and nothing here touches `data/` or `domain/` files that belong to them (read).
+- **Shared files both moves would edit:** `app/compose-stability-shared.conf` (each adds lines: a serialization point; the second
+  to merge merges, keeping every line), possibly `shared/build.gradle.kts` (if either adds a dependency, e.g.
+  `kotlinx.serialization` for move 4), and the test helpers of earlier moves if a fake changes. `AppContainer.kt` only if a
+  constructor changes (not planned for moves 1 to 3).
+- **One boundary to agree:** `domain/route` (trip routes) needs `PlannedTrip` and `PlannedTripRepository`. If the journal coder moves
+  planned trips with the Records lists, `domain/route` should follow theirs, not precede it. This report does not move it.
+
+## 9. Disclosures
+
+**Confirmed (read or measured):** every file, line count, dependency and line cited, at 88cea1aa5; the iPhone's `:brouter` surface and
+plan C1 at their commits; where the address and key come from (by name and line only). **Inferred:** that the path-string seam
+changes nothing on Android (as the 2026-12-18 move showed for `RegionRouteData`); that `roundToLong` equals `Math.round` for every
+value the log line sees; the line counts of the split. **Could not determine:** the iPhone's `route()` behaviour against Android's on
+the same data (its differential tests are the port's); whether the owner wants one key for both apps. **Premises that were wrong or
+incomplete:** the dispatch's list omits `domain/nextturn`, which its own plant names and the way home reads; its title's "trip routes"
+(`domain/route`) cannot move until planned trips are shared. **Decided beyond scope:** none; proposed beyond the list: `domain/nextturn`
+in, `domain/route`, `domain/wayto` and `domain/dropoff` out.
