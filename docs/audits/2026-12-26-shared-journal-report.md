@@ -256,3 +256,146 @@ green and why.
   `.aDeletedTrackDrawsThePathSavedForThisEntry...` (P6). `SeaLevelLabelsCommonTest` stays green: no plant is in
   `SeaLevelLabels.kt`.
 - **Not planted:** `seaLevelLabels`, `GetTracksUseCase` (one line) and `RecordGeometry` (three data classes).
+
+## 4. Evidence, against section 3
+
+**Runs.**
+- Baseline: run 51922414254, `push` on `pre-main` at `cfd768478`, success, every job (build job 160532578970, Street
+  160532578995).
+- Head: run 51927512800, `workflow_dispatch` on `shared-journal-report` at `252166d11` (the code head `91789438e` plus two
+  commits that change only this report). **Success on attempt 2.**
+  - Attempt 1: every job green but "Build, test, publish APK" (job 160548801193). Its `testDebugUnitTest` finished
+    green; in `testDebugUnitTestOlderSdks` two classes failed **before any of their tests ran**, both at class set-up with
+    "Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i7"
+    (`AlertDeliveryOutcomeTest > classMethod`, `AndroidAlertDeliveryTest > classMethod`; `MavenArtifactFetcher`,
+    `java.io.IOException` from `HttpURLConnection`). A failed download from outside, so those 11 tests were not run: not a
+    test result. No `e:` line and no 429 in the log. Reran with `gh run rerun --failed` (GitHub reran every job).
+  - Attempt 2: build job 160558943550 and Street 160558945018 green, and the release, lint, Worker, cutter and style jobs.
+    The debug-only job is skipped, as on every branch but `pre-main` and `main`. This is the first of the two reruns
+    the rule allows; a second was not needed.
+- Plants: run 51927571361, `shared-journal-report-revert` at `72c9b709f` (P1 `d2f049456`, P2 `bfcf8d1a2`, P3 `177943fb8`,
+  P4 `b9ac4acf8`, P5 `f0e427f89`, P6 `72c9b709f`, on `252166d11`). One attempt. Build (job 160548992340) and Street
+  (160548992045) red as planted; release, lint, Worker, cutter and style green. No `e:` line, no 429 and no failed fetch
+  in either red job's log.
+
+**E1: held.** Read from both runs' `unit-test-report` artifacts and compared by task, class and name. Base:
+`testDebugUnitTest` 7,879 rows (7,855 pass, 24 skipped), `testDebugUnitTestOlderSdks` 24. Head, attempt 2: 7,880 rows
+(7,856 pass, 24 skipped) and 24. Every base row is present with the same outcome; exactly 1 row is added and it passes,
+`GetCartographyEntryMapDataUseCaseTest` "a withheld waypoint or offline region is never drawn, beside a kept one of each".
+(Attempt 1's `testDebugUnitTest` rows were the same 7,880.) Street: base "1200 suites: 7873 tests, 0 failures, 24
+skipped"; head 1200 suites, 7,874, 0 failures, 24 skipped, in both attempts: +1. No `e:` line in the head's build or Street
+log. In the head's build job: "Verified: no test-only class or manifest entry in app-debug.apk.", "Verified:
+credits/software.json covers all 194 modules on releaseRuntimeClasspath, and reproduces all 2 NOTICE files they carry.",
+"Verified: app/schemas/ is exactly what the build exported."; `:shared:compileCommonMainKotlinMetadata` and
+`:app:assembleDebugAndroidTest` green.
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). 27 dex files and 46,850 classes in both; no class only in one.
+Exactly 46 classes are in a different dex file, and they are exactly the 46 the eight files declare: 43 from
+`classes12.dex` and 3 from `classes21.dex` (`RecordPoint`, `RecordPolyline`, `RecordRegion`), all now in `classes2.dex`,
+where `GeoDistance` is.
+
+**E2: held, exactly as predicted.**
+- In CI, the plant's build job: "7880 tests completed, 10 failed, 24 skipped". Compared row by row with the head's attempt
+  2, exactly the 10 predicted rows went from pass to fail and no other row changed; the older-SDK task is 24 of 24. Street:
+  "7850 tests completed, 10 failed, 24 skipped", the same ten. Each message, as predicted:
+  - P1: `EntryReportTest` "the tiles add up ..." ("expected:<2> but was:<3>"); `CartographyEntryReportScreenTest` "the page
+    lists no finds, tracks, waypoints or offline maps, only the tiles" ("Failed to assert the following: (Text + InputText
+    + EditableText contains '1' (ignoreCase: false))", on the node tagged `entry-tile-Finds`).
+  - P2: `EntryMapFrameTest` "regions only frame nothing ..." ("expected null, but was:<SinglePoint(at=LatLng(lat=47.0,
+    lng=-120.0), zoom=16.0)>") and "regions plus a find frame the find alone ..." ("expected:<SinglePoint(at=LatLng(lat=
+    45.51, lng=-121.71), zoom=16.0)> but was:<Fit(bounds=GeoBoundingBox(north=47.0, south=45.51, east=-120.0,
+    west=-121.71), paddingDp=48, maxZoom=17.0)>"); `CartographyEntryReportScreenMapTest` "the entry map asks to open
+    framed on its kept track and find, never its kept region" (expected north 45.25 and east -122.47, was north 47.0
+    and east -120.0).
+  - P3: `GetCartographyEntryMapDataUseCaseTest` "a withheld waypoint or offline region is never drawn ..." ("only the kept
+    waypoint expected:<[RecordPoint(recordId=w-kept, ...)]> but was:<[... w-kept ..., RecordPoint(recordId=w-withheld
+    ...").
+  - P4: `GetJournalEntryHighlightsUseCaseTest` "drafts are never highlighted ..." (expected the empty highlights, was one
+    naming `entry-draft`).
+  - P5: `GetMapRecordsUseCaseTest` "the track being recorded is left out of Tracks until it has ended" ("expected:<[]>
+    but was:<[RecordPolyline(recordId=recording, points=[LatLng(lat=44.28, lng=-122.3), LatLng(lat=44.31,
+    lng=-122.31)])]>").
+  - P6: `GetCartographyEntryMapDataUseCaseTest` "a withheld track's saved path is not drawn" (`java.lang.AssertionError`,
+    no message); `TrackDeleteEntryRefsTest` "a withheld entry has the saved path but does not draw it" ("but a withheld
+    decision is never drawn expected:<[]> but was:<[RecordPolyline(recordId=track-1, points=[LatLng(lat=45.1,
+    lng=-122.5)])]>").
+  - The tests predicted to stay green though reached did: among them `GetCartographyEntryMapDataUseCaseTest` "a withheld
+    (not kept) track is never resolved, even if it still exists", green with P6 in. It cannot fail on its rule.
+- Locally, on the revert worktree at `72c9b709f` (no `e:` line in the build log): `:shared:jvmTest` 8 red of 231, exactly
+  the eight named in section 3, each with a message naming its planted value (for example
+  `EntryMapFrameCommonTest.regionsOnlyFrameNothing...`: "expected null, but was:<SinglePoint(at=LatLng(lat=0.0099,
+  lng=-0.0099), zoom=16.0)>"); `:app:testDebugUnitTest` 7,880 tests, 15 failed: the same 10, and the 5 rig-clock tests of
+  section 2; older-SDK task 24 of 24.
+- The plants live only on `shared-journal-report-revert`. The head's worktree was never edited by a plant or by the probe
+  (`git status` clean but for `third_party/brouter/build/`, a build output that was never added).
+
+## 5. For Forager-iOS
+
+**To pin:** commit **`252166d11407cac4c7f2d51aa8d7fb6dc6e5c575`** (run 51927512800, green on attempt 2), with
+`git rev-parse 252166d11:shared` = **`d4179867756edc3936d96617ccc57987496e680e`**, the same tree as the code head
+`91789438e`. Later commits on the branch change only this report. No `://` in `shared/src` apart from `GpxEncoder.kt`'s,
+which were there before (measured, `git grep`).
+
+**What the iPhone gains from this piece:**
+- **The entry's report:** `entryReportOf` and its figures (`EntryReport`: distance, time out, climb, finds, the height
+  profile, the waypoint rows), `heightProfileOf` (the one rule the entry report and a track sheet draw heights by), and
+  the provisional height limit.
+- **The height chart's labels:** `seaLevelLabels` with `ProfileTrack`, `HeightReference` and `ProfileLabels`, over the
+  shared `SeaLevelConverter` (the iPhone supplies its own converter behind that interface).
+- **The entry's map data:** `GetCartographyEntryMapDataUseCase` and `CartographyEntryMapData` (kept tracks with the
+  saved path when the track is gone, kept finds, kept waypoints, attached photos less those a saved, located find links
+  to, kept offline regions; `isEmpty`, `drawablePoints`, `allPoints`), and where that map opens: `entryMapFrame` and
+  `EntryMapFrame`.
+- **The Maps tab's records and highlights:** `GetMapRecordsUseCase` with `MapRecords` (and `withoutPending`),
+  `GetTracksUseCase`, `GetJournalEntryHighlightsUseCase` with `JournalEntryHighlights`, and the record geometry
+  (`RecordPoint`, `RecordPolyline`, `RecordRegion`).
+- **48 common tests to run** (`jvmTest`, `iosSimulatorArm64Test`): `EntryReportCommonTest` 9, `EntryMapFrameCommonTest` 10,
+  `GetCartographyEntryMapDataUseCaseCommonTest` 10, `GetJournalEntryHighlightsUseCaseCommonTest` 5,
+  `GetMapRecordsUseCaseCommonTest` 8, `SeaLevelLabelsCommonTest` 6. None needs a database.
+- **Still not there:** the day's records for a new entry (piece D), the shell's lists and counts (piece F), and
+  `domain/route/RouteFrame.kt`, which stays in `:app` and compiles unchanged against the moved `EntryMapFrame`.
+
+**For the merge.** `git merge-tree` of this head with `origin/pre-main` at `8dd595bac` (routing's move 2, merged while
+this piece was built) gives no conflict, and the merged `app/compose-stability-shared.conf` holds every line (193). With
+`origin/shared-journal-day` at `0f2654a7a` (piece D, not merged) the one conflict is that file, both appending at its
+end: keep every line. Neither merge was made here, and CI was not run on a merged tree.
+
+## 6. Disclosures
+
+**Confirmed (read or measured):** the base; every line count, import and caller cited; that every dependency of the eight
+files is in `:shared`; the `$stable` values at the base; the class-by-class comparison and the 22 drop-one compiles; every
+count, run, job, row and dex placement in sections 2 to 4; the probe's reach table; the local results.
+
+**Inferred, not checked:**
+- That the bytecode differences of section 2 change nothing a user can see or measure (same values, same calls at run
+  time by the base's own bits); not checked on a phone.
+- That the new `:app` case is green at the base (the use case's file is an R100 rename, so its text is the base's).
+- That the iPhone's `LocalDate.toString()` gives `getForDay` the text Android gives it for the dates a journal holds
+  (piece A's goldens cover the text; no test here runs on iOS).
+
+**Could not determine:**
+- Why the base compares `ProfileLabels.Shown` by identity in `EntryHeightProfile`'s semantics lambda although its `$stable`
+  read 0 (section 2). The line is left out so that it still does.
+- The results of the 48 common tests on iOS: both iOS test compiles pass here; the tests run only in Forager-iOS.
+
+**Premises that were wrong or incomplete:**
+- "`EntryReport.kt` and `SeaLevelLabels.kt` are `internal` today and become public": they hold one `internal` declaration
+  each, read only inside the two files; nothing became public.
+- The plan's "`$stable` read 0, so list it" does not hold for `ProfileLabels.Shown`: listing it changes a comparison in
+  `:app` (section 2).
+- The brief's "five font-2.0 evening route-card/next-turn tests fail on this rig": confirmed, the same five, each on its
+  own sundown-line precondition.
+
+**Decided beyond scope (each named above):**
+- 19 of the 22 configuration lines change nothing in `:app` today; kept by the file's stated purpose, offered to the
+  planner to trim (section 2).
+- One `:app` test case added (`91789438e`), to close a gap the probe found.
+- The reach probe: local, uncommitted, removed from saved copies and checked with `sha256sum`.
+- Two new common test classes beyond the `:app` copies (`GetCartographyEntryMapDataUseCaseCommonTest`,
+  `SeaLevelLabelsCommonTest`).
+
+**Reported, not touched:**
+- `GetCartographyEntryMapDataUseCaseTest` "a withheld (not kept) track is never resolved, even if it still exists" cannot
+  fail on its own rule: its track has no points (section 3, P6).
+- One local compile ran out of Java heap during the drop-one runs on the shared rig ("java.lang.OutOfMemoryError: Java
+  heap space" in the Kotlin compiler); run again, clean. No other build of mine failed.
