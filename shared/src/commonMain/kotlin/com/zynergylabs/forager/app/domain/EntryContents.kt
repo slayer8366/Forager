@@ -69,7 +69,7 @@ data class EntryContents(
             val all = membership.values.flatten()
             return EntryIncludedCounts(
                 tracks = all.count { it is EntryTrackItem && it.inclusion == Inclusion.INCLUDED },
-                waypoints = all.count { it is EntryWaypointItem && it.designation == null && it.inclusion == Inclusion.INCLUDED },
+                waypoints = all.count { it is EntryWaypointItem && it.inclusion == Inclusion.INCLUDED },
                 finds = all.count { it is EntryFindItem && it.inclusion == Inclusion.INCLUDED },
                 offlineMaps = all.count { it is EntryOfflineMapItem && it.inclusion == Inclusion.INCLUDED },
             )
