@@ -71,7 +71,7 @@ fun buildRecordsLogbook(
             compareByDescending<MushroomLogEntry> { it.foundOn.toEpochDay() }.thenByDescending { it.foundAtEpochMillis ?: Long.MIN_VALUE },
         ),
     ),
-    LogbookSection(type = RecordType.TRACKS, timed = tracks.map { TimedRecord.TrackRecord(it) }.sortedByDescending { it.epochMillis }),
-    LogbookSection(type = RecordType.WAYPOINTS, timed = waypoints.map { TimedRecord.WaypointRecord(it) }.sortedByDescending { it.epochMillis }),
+    LogbookSection(type = /* PLANT P3, never to merge */ RecordType.WAYPOINTS, timed = tracks.map { TimedRecord.TrackRecord(it) }.sortedByDescending { it.epochMillis }),
+    LogbookSection(type = /* PLANT P3, never to merge */ RecordType.TRACKS, timed = waypoints.map { TimedRecord.WaypointRecord(it) }.sortedByDescending { it.epochMillis }),
     LogbookSection(type = RecordType.OFFLINE_MAPS, timed = offlineRegions.map { TimedRecord.OfflineRegionRecord(it) }.sortedByDescending { it.epochMillis }),
 ).filter { it.recordCount > 0 }
