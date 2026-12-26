@@ -109,7 +109,6 @@ class GetMapRecordsUseCase(
             RecordPoint(gallery.photo.id, LatLng(lat, lng))
         }
         val trackPolylines = getTracks().orFailure(MapRecordKind.TRACKS).mapNotNull { track ->
-            if (track.endedAtEpochMillis == null) return@mapNotNull null
             track.points.takeIf { it.isNotEmpty() }?.let { points -> RecordPolyline(track.id, points.map { LatLng(it.lat, it.lng) }) }
         }
         val offlineRegionCircles = offlineMapRepository.listRegions().orFailure(MapRecordKind.OFFLINE_REGIONS).map {
