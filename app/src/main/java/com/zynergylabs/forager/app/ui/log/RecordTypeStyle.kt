@@ -7,9 +7,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 
-/** The four kinds of record the Journal's Records destination holds. */
-internal enum class RecordType { FINDS, TRACKS, WAYPOINTS, OFFLINE_MAPS }
-
 /**
  * One record type's two colours: [accent] for its icon and label, [container] for the surface
  * behind them (a selected chip, a row's type badge).

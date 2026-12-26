@@ -476,14 +476,5 @@ internal fun RecordsTab(
     }
 }
 
-/**
- * Which of [RecordsTab]'s filter chips is selected — declared in chip display order (journal
- * redesign J1, S3: [ALL] added and made the default, until RECORD -868 made [FINDS] the default; the rest reordered to the plan's All · Finds ·
- * Tracks · Waypoints · Offline maps). Nothing reads the ordinal: [JournalScreenState]'s saver stores
- * names. `internal`, not `private`, as of Stage 2d: [JournalTab] holds a pending value of
- * this type to request [FINDS] externally — see [RecordsTab]'s own `pendingSubTab` doc comment.
- */
-internal enum class RecordsSubTab { ALL, FINDS, RECORDED_TRACKS, WAYPOINTS, OFFLINE_MAPS }
-
 /** The All logbook's list, as `RecordsTab` places it (J5: the short-window tests scroll and measure it). */
 internal const val RECORDS_LOGBOOK_LIST_TAG = "records-logbook-list"

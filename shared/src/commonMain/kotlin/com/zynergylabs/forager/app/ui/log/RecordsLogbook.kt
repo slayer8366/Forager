@@ -9,7 +9,7 @@ import com.zynergylabs.forager.app.domain.model.Waypoint
  * A record in the All logbook that carries a time: everything but a find.
  * [epochMillis] is what it is ordered by within its section.
  */
-internal sealed interface TimedRecord {
+sealed interface TimedRecord {
     val epochMillis: Long
 
     data class TrackRecord(val track: Track) : TimedRecord {
@@ -29,7 +29,7 @@ internal sealed interface TimedRecord {
  * One section of the All logbook: one kind of record, newest first. A [RecordType.FINDS] section holds [finds] and no
  * [timed]; every other section holds [timed] and no [finds].
  */
-internal data class LogbookSection(
+data class LogbookSection(
     val type: RecordType,
     val finds: List<MushroomLogEntry> = emptyList(),
     val timed: List<TimedRecord> = emptyList(),
@@ -51,13 +51,15 @@ internal data class LogbookSection(
  *   time, newest first, a find with no time after those with one. The planner's call (RECORD -871) was "most recently
  *   saved first"; the app stores no time a find was saved, so the time it was found, written once when it is created,
  *   is the nearest it has (recorded in the dispatch's report).
+ *   In `:shared` the date is compared by its epoch day: the common `LocalDate` declares no `Comparable`
+ *   (docs/audits/2026-12-26-shared-journal-storage.md, section 12), and ISO dates order as their epoch days do.
  * - **Stable among equals.** Equal keys keep their input order ([finds] is `MushroomLogUiState.entries`, the Finds
  *   gallery's own order); Kotlin's `sortedWith` and `sortedByDescending` are stable.
  *
  * [finds] should be committed finds only: the owner's answer 3 ("Committed finds only"), the same list the Finds chip
  * counts.
  */
-internal fun buildRecordsLogbook(
+fun buildRecordsLogbook(
     finds: List<MushroomLogEntry>,
     tracks: List<Track>,
     waypoints: List<Waypoint>,
@@ -66,7 +68,7 @@ internal fun buildRecordsLogbook(
     LogbookSection(
         type = RecordType.FINDS,
         finds = finds.sortedWith(
-            compareByDescending<MushroomLogEntry> { it.foundOn }.thenByDescending { it.foundAtEpochMillis ?: Long.MIN_VALUE },
+            compareByDescending<MushroomLogEntry> { it.foundOn.toEpochDay() }.thenByDescending { it.foundAtEpochMillis ?: Long.MIN_VALUE },
         ),
     ),
     LogbookSection(type = RecordType.TRACKS, timed = tracks.map { TimedRecord.TrackRecord(it) }.sortedByDescending { it.epochMillis }),

@@ -32,28 +32,6 @@ import androidx.compose.ui.unit.Dp
 import com.zynergylabs.forager.app.ui.theme.Spacing
 
 /**
- * How many records each Records filter chip counts. [finds] is `null` when the caller has no count
- * to give (see `RecordsTab`'s `findsCount`); [all] is then `null` too, since a total missing one type
- * would be a wrong number shown as a right one.
- */
-internal data class RecordsFilterCounts(
-    val finds: Int?,
-    val tracks: Int,
-    val waypoints: Int,
-    val offlineMaps: Int,
-) {
-    val all: Int? get() = finds?.let { it + tracks + waypoints + offlineMaps }
-
-    fun of(filter: RecordsSubTab): Int? = when (filter) {
-        RecordsSubTab.ALL -> all
-        RecordsSubTab.FINDS -> finds
-        RecordsSubTab.RECORDED_TRACKS -> tracks
-        RecordsSubTab.WAYPOINTS -> waypoints
-        RecordsSubTab.OFFLINE_MAPS -> offlineMaps
-    }
-}
-
-/**
  * Records' filter chips — journal redesign J1, S3 (plan J4): All · Finds · Tracks · Waypoints ·
  * Offline maps, each with an icon and a count, in one row that scrolls sideways when it overflows.
  * Single choice: exactly one chip is selected, and tapping the selected one keeps it selected (a
@@ -158,23 +136,6 @@ internal data class RecordsChipRowMetrics(
         val Default = RecordsChipRowMetrics(iconSize = null, chipGap = Spacing.sm, rowPadding = Spacing.lg)
         val ShortWindow = RecordsChipRowMetrics(iconSize = FilterChipDefaults.IconSize, chipGap = Spacing.xs, rowPadding = Spacing.md)
     }
-}
-
-/** The record type a single-type chip filters to; `null` for [RecordsSubTab.ALL]. */
-internal fun RecordsSubTab.recordType(): RecordType? = when (this) {
-    RecordsSubTab.ALL -> null
-    RecordsSubTab.FINDS -> RecordType.FINDS
-    RecordsSubTab.RECORDED_TRACKS -> RecordType.TRACKS
-    RecordsSubTab.WAYPOINTS -> RecordType.WAYPOINTS
-    RecordsSubTab.OFFLINE_MAPS -> RecordType.OFFLINE_MAPS
-}
-
-internal fun RecordsSubTab.chipLabel(): String = when (this) {
-    RecordsSubTab.ALL -> "All"
-    RecordsSubTab.FINDS -> "Finds"
-    RecordsSubTab.RECORDED_TRACKS -> "Tracks"
-    RecordsSubTab.WAYPOINTS -> "Waypoints"
-    RecordsSubTab.OFFLINE_MAPS -> "Offline maps"
 }
 
 /**
