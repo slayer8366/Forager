@@ -176,3 +176,51 @@ row present with the same outcome, plus exactly 8 added, all pass: `FindsRowsGol
   stated purpose); (c) leave `LogPhoto` out of the configuration (then `MapBubbleContent.Photo` stays 8 anyway and the
   photo parameters become unstable too: worse). No option restores the three skip paths without listing
   `MushroomLogEntry` as stable, which it was not in `:app` (its `$stable` read 8), so that is not proposed.
+
+## 5. Evidence, against section 3
+
+**Runs.**
+- Baseline: run 51903048218, `push` on `pre-main` at 98b0ffb3b, success.
+- Head: run 51906098765, `workflow_dispatch` on `shared-journal-finds` at `e10b31555`, **success on attempt 1**, every job
+  (no 429 or `e:` line in the build or Street log).
+- Plants: run 51906124255, `shared-journal-finds-revert` at `efb530e79` (P1 `1e7c9a0e8`, P2 `184fae7fd`, P3 `efb530e79`, on
+  `e10b31555`). Build (job 160480536406) and Street (160480536218) red as planted; release, lint, Worker, cutter and style
+  checkers green; no 429 or `e:` line in either red job's log.
+
+**E1: held.** Head `testDebugUnitTest` 7,878 rows (7,854 pass, 24 skipped): every one of the base's 7,870 rows present with
+the same outcome, exactly the 8 predicted added, all pass; `testDebugUnitTestOlderSdks` 24 unchanged (both runs'
+`unit-test-report` artifacts, row by row). Street: base 7,864 tests over both tasks, head 7,872 (+8), 0 failures. Verifiers
+in the head's build job: "Verified: no test-only class or manifest entry in app-debug.apk.", "Verified:
+credits/software.json covers all 194 modules ...", "Verified: app/schemas/ is exactly what the build exported."; the
+metadata and androidTest steps green.
+
+**E3: held** (`dexdump` on both runs' `app-debug-apk`). 27 dex files in both; 46,848 classes to 46,850. 127 classes changed
+dex, all to `classes2.dex` (where `GeoDistance` is), from `classes12`, `classes13` and `classes21`: their 55 top-level names
+are all declared in the 32 files, and all 32 files are covered. Added only `Instant_jvmKt` and `SystemClock_jvmKt`; none
+removed.
+
+**E2: held in the reds that matter, with two misses in my prediction.** 6 red in `testDebugUnitTest` ("7878 tests
+completed, 6 failed, 24 skipped") and the same 6 in Street ("7848 tests completed, 6 failed, 24 skipped"); none in the
+older-SDK task; every other row as at the head (compared row by row):
+- P1: `FindsDatabaseRowsTest.aFindsDeleteLeavesNoneOfItsPhotoRows` ("expected:<[(f2, p2)]> but was:<[(f1, p1), (f1, p2), (f2,
+  p2)]>"), as predicted. `RoomMushroomLogRepositoryTest` and `FindPhotosOffMapTest` stayed green, as predicted.
+- P2: `FindsDatabaseRowsTest.theFindsOfADayAreThatDaysOnly` ("expected:<[on-1]> but was:<[before, on-1, after]>") and
+  `GetDerivedTripUseCaseTest` "a find at 11-59pm local ..." ("the next day's trip must not also claim this find"), as
+  predicted; **and, not predicted, `DayScopedIndexMigrationTest` "pre-existing rows in all four indexed tables survive the 9
+  to 10 migration, and the new day-scoped queries find them"**: its line 112 asks `getForDay("2026-08-06")` to be empty and
+  gets the migrated find of 2026-08-05. A red P2 does cause; I had not looked in the migration tests for `getForDay`.
+- P3: `GetMushroomLogEntriesTieOrderTest`'s two cases ("expected:<[z, y, x]> but was:<[x, y, z]>"; the long case with each
+  day's finds reversed), as predicted; no other red.
+- **Miscount:** section 3 says "4 red in `testDebugUnitTest`", but its own list names 5 (1 + 2 + 2); with the miss, 6.
+- Locally `:shared:jvmTest` on the revert worktree (no `e:` line): exactly the 4 predicted common reds
+  (`FindsRepositoryCommonTest` delete and day cases, `FindsListOrderCommonTest`'s first two; messages naming the planted
+  rows). The plants live only on `shared-journal-finds-revert`; the head's worktree was never edited by them.
+
+**For Forager-iOS to pin (after the planner's word on Q1):** commit **`e10b3155581a915b01f1cfb4d87de2214b37e26f`** (run
+51906098765, green), `git rev-parse e10b31555:shared` = **`1db7d697d993b0ebdcd8c6f6eda8301aad9469b7`**. Later commits change
+only `docs/`. No `://` in `shared/src` beyond `GpxEncoder.kt`'s. **Its gate gains:** a subclass of
+`data/repository/FindsRoomDatabaseContract` (5 tests: a find's delete, a draft commit, a gallery photo's delete, one day's
+finds, a round trip) with a fresh database per test; and the new common tests run as before (`InstantCommonTest` 2,
+`FindsPhotoUseCasesCommonTest` 14, `FindsListOrderCommonTest` 3, `FindsRepositoryCommonTest` 6).
+
+**Not done here, owed elsewhere:** the iOS results of every common test and of the contract; Q1 of section 4.
