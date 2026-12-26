@@ -413,3 +413,17 @@ the arrow, the words and the spoken text, and the junctions read along a found r
 climbing allowance's heights. Each is as Android computes it, with the clock, the class name and the rounding as seams. Still in
 `:app`: the watch that runs it (`WayHomeWatch`), finding the way home (`FindWayHomeUseCase`, `TrailJoins`) and the kept points
 (move 3), and the engine adapter (move 4).
+
+## 12. Move 3 (the way back along trails)
+
+### The on-node test, and plant 1b again (prediction written before it runs)
+
+By the owner's word ("Add the test with move 3"), commit `f9928057a` adds the test that plant 1b showed missing.
+`NextTurnAheadTest` "D1 - with the walker's place exactly on the turn's node, the turn is still the next turn" is in `:app`, so
+it runs in CI, and the same test is in `NextTurnAheadCommonTest` (`:shared:jvmTest`, which CI does not run). D1's walk, then a
+fix 24 m past the turn's node and 26 m from the node before it: the earliest node within 25 m is the turn's own, and the test
+asserts that first. It passes on today's code (20 of 20 in each class), so today's behaviour is what D1 says.
+
+**Plant 1b again**, on `shared-routing-3-revert`: `junction.node <= place.index` in place of `<` in `nextTurn`. **Predicted to
+fail:** exactly the new test, in `NextTurnAheadTest` and in `NextTurnAheadCommonTest`; nothing else (in move 2 this plant failed
+no test).
