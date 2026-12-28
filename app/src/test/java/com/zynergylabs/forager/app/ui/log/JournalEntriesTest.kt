@@ -617,7 +617,7 @@ class JournalEntriesTest {
     fun `the timeline has a New entry floating button in place of the plus tile`() {
         setScreen()
 
-        node(FAB).assertIsDisplayed().assert(hasText("New entry"))
+        node(FAB).assertIsDisplayed().assert(hasText("New Entry"))
         composeRule.onNodeWithContentDescription("New Cartography entry").assertDoesNotExist()
     }
 
@@ -683,7 +683,7 @@ class JournalEntriesTest {
         openAlbum(listOf(albumPhoto("p1", ALBUM_DAY_1)))
 
         node(FAB).assertIsDisplayed().assert(hasText("Add photo"))
-        composeRule.onNodeWithText("New entry").assertDoesNotExist()
+        composeRule.onNodeWithText("New Entry").assertDoesNotExist()
         composeRule.onNodeWithText("Camera").assertDoesNotExist()
         composeRule.onNodeWithText("Import").assertDoesNotExist()
         // The menu is closed until the button is touched.
