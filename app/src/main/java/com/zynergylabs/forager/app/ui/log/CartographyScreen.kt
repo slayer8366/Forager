@@ -641,7 +641,7 @@ internal fun CartographyScreen(
                     entries = uiState.entries,
                     isLoading = uiState.isLoadingEntries,
                     onOpenEntry = { id -> mode = CartographyEntryMode.VIEW; onOpenEntry(id) },
-                    emptyMessage = "No entries yet. Use New entry to start one.",
+                    emptyMessage = "No entries yet. Use New Entry to start one.",
                     distanceUnit = distanceUnit,
                     galleryPhotos = galleryPhotos,
                     tracks = tracks,
@@ -679,7 +679,7 @@ internal fun CartographyScreen(
             if (viewMode == EntriesViewMode.TIMELINE && !shortWindow) {
                 // RECORD -751: the shared Journal button, which Finds' "New find" reuses (JournalNewItemButton's doc comment).
                 JournalNewItemButton(
-                    text = "New entry",
+                    text = "New Entry",
                     icon = Icons.Filled.Edit,
                     onClick = startNewEntry,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.lg).testTag(ENTRIES_FAB_TAG),
