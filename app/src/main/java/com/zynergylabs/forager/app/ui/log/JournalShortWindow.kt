@@ -126,7 +126,7 @@ internal fun ShortWindowJournalHeader(
 @Composable
 internal fun ShortWindowNewEntryButton(onClick: () -> Unit) {
     BouncingIconButton(onClick = onClick, modifier = Modifier.testTag(SHORT_NEW_TAG)) {
-        Icon(Icons.Filled.Edit, contentDescription = "New entry")
+        Icon(Icons.Filled.Edit, contentDescription = "New Entry")
     }
 }
 
