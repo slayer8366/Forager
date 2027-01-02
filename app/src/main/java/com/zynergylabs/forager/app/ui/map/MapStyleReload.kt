@@ -114,7 +114,8 @@ internal fun MapStyleReload(
         // RECORD -2192: with the saved padding while navigating, so a view panned away from comes back at the same place (cameraRestoreFor).
         val cameraRestore = cameraRestoreFor(if (state.appliedStyle == null) state.cameraMemory?.saved else null, previousCameraMode, navigating = state.navigationView != null)
         cameraRestore?.let {
-            Log.i(MAPS_COMEBACK_LOG_TAG, "restore before the style: view=${state.mapView.width}x${state.mapView.height} to zoom=${it.zoom} target=${it.target} (camera was zoom=${map.cameraPosition.zoom})")
+            // Bug 48: no position in the log — whether the restore has a target, never the target itself.
+            Log.i(MAPS_COMEBACK_LOG_TAG, "restore before the style: view=${state.mapView.width}x${state.mapView.height} to zoom=${it.zoom} target=${it.target != null} (camera was zoom=${map.cameraPosition.zoom})")
             state.cameraMoveClassifier.markAppMove()
             applyFirstStyleCameraRestore(map, it, state.navigationModeChange)
         }
@@ -182,7 +183,8 @@ internal fun MapStyleReload(
             // Item 4: again once the style has loaded, in case a style's own default camera replaced it,
             // and the region target recorded before loadedStyle wakes the data+camera effect (MapDataRefresh.kt).
             cameraRestore?.let {
-                Log.i(MAPS_COMEBACK_LOG_TAG, "restore on the style load: view=${state.mapView.width}x${state.mapView.height}, camera was zoom=${map.cameraPosition.zoom} target=${map.cameraPosition.target}")
+                // Bug 48: no position in the log — whether the camera had a target, never the target itself.
+                Log.i(MAPS_COMEBACK_LOG_TAG, "restore on the style load: view=${state.mapView.width}x${state.mapView.height}, camera was zoom=${map.cameraPosition.zoom} target=${map.cameraPosition.target != null}")
                 state.cameraMoveClassifier.markAppMove()
                 applyFirstStyleCameraRestore(map, it, state.navigationModeChange)
                 state.lastAppliedCameraTarget = it.appliedTarget

@@ -190,8 +190,12 @@ class StreetDropOffEnds(
     }
 
     private suspend fun read(end: String, at: LatLng, radius: Double, routeData: File): MapRead {
-        val data = mapData(at, radius).getOrElse { return MapRead.ByTrail(WayToEnds.ByTrail("$end: the map could not be read: ${it.message}", it), ByTrailBecause.MAP_UNREADABLE) }
-        unmarkedTile(data)?.let { return MapRead.ByTrail(WayToEnds.ByTrail("$end: $it"), ByTrailBecause.NO_FENCE_MARK) }
+        val data = mapData(at, radius).getOrElse {
+            return MapRead.ByTrail(WayToEnds.ByTrail("$end: the map could not be read: ${it.message}", it), ByTrailBecause.MAP_UNREADABLE)
+        }
+        // Bug 48: the log line says the reason by its kind, not by the tile that gave it: a tile at zoom 15 is about a
+        // degree square, so naming one names where the walker is. The kind is already computed for the end record.
+        unmarkedTile(data)?.let { return MapRead.ByTrail(WayToEnds.ByTrail("$end: a stored tile in reach has no barrier mark"), ByTrailBecause.NO_FENCE_MARK) }
         val ways = routeWays.near(at, radius, routeData.path).getOrElse {
             return MapRead.ByTrail(WayToEnds.ByTrail("$end: the route ways could not be read: ${it.message}", it), ByTrailBecause.WAYS_UNREADABLE)
         }
