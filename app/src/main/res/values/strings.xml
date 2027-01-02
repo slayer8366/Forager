@@ -43,4 +43,9 @@
     <string name="exit_navigation_prompt_text">Your track will keep recording.</string>
     <string name="exit_navigation_prompt_exit">Exit</string>
     <string name="exit_navigation_prompt_keep">Keep navigating</string>
+    <!-- Bug 31 job 1: no recording starts while Location is off. All four are the owner's words. -->
+    <string name="location_off_dialog_title">Location is off</string>
+    <string name="location_off_dialog_text">Forager can\'t record a track without it.</string>
+    <string name="location_off_dialog_turn_on">Turn it on</string>
+    <string name="location_off_dialog_not_now">Not now</string>
 </resources>
