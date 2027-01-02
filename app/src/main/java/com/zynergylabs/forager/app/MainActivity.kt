@@ -87,6 +87,11 @@ import com.zynergylabs.forager.app.importgpx.clearGpxImportOutcome
 import com.zynergylabs.forager.app.importgpx.gpxImportOutcomeFrom
 import com.zynergylabs.forager.app.data.backup.opensBackupSection
 import com.zynergylabs.forager.app.location.hasLocationPermission
+import com.zynergylabs.forager.app.location.launchLocationSettings
+import com.zynergylabs.forager.app.location.platformLocationSwitchOn
+import com.zynergylabs.forager.app.ui.track.RecordingStartDecision
+import com.zynergylabs.forager.app.ui.track.recordStartDecisionFor
+import com.zynergylabs.forager.app.ui.availability.LocationOffDialog
 import com.zynergylabs.forager.app.ui.backup.BackupRestoreOverlay
 import com.zynergylabs.forager.app.ui.backup.BackupViewModel
 import com.zynergylabs.forager.app.ui.log.CartographyViewModel
@@ -256,6 +261,22 @@ class MainActivity : ComponentActivity() {
     private var pendingLocationAction = PendingLocationAction.USE_CURRENT_LOCATION
 
     private enum class PendingLocationAction { USE_CURRENT_LOCATION, LOCATE_ME }
+
+    /**
+     * Bug 31, job 1: the Location-off dialog's open flag. Remembers nothing across a process death, and
+     * needs none: it is raised by the record tap's Location-off answer, and closed by the dialog's own
+     * "Turn it on", its "Not now", a tap outside, or Back.
+     */
+    private var locationOffDialogOpen by mutableStateOf(false)
+
+    /**
+     * The phone's Location switch, as [recordStartDecisionFor] asks it. A field so the one call site
+     * names it. The platform's real answer: **this Activity is not a test harness**, so nothing here
+     * replaces it — the seam is [recordStartDecisionFor]'s own parameter, which its tests replace. The
+     * permission is not passed at all: the function's default asks the app's own permission check, as
+     * it does in production.
+     */
+    private val locationSwitchProbe = platformLocationSwitchOn
 
     private val requestLocationPermission = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -668,28 +689,47 @@ class MainActivity : ComponentActivity() {
                     recording = AvailabilityScreenRecording(
                         isRecording = trackUiState.isRecording,
                         onToggleRecording = {
-                            if (trackUiState.isRecording) {
-                                trackRecordingViewModel.stopRecording()
-                            } else if (!hasLocationPermission(this@MainActivity)) {
-                                // Confirmed crash's primary fix: never even ask the ViewModel to start
-                                // (never creates the Track row, never sets activeTrack) when the
-                                // foreground service could not possibly start without crashing — see
-                                // the location-permission comment in this class.
-                                trackRecordingViewModel.onStartRecordingPermissionDenied(
-                                    getString(R.string.track_recording_needs_location),
+                            // Bug 31, job 1: what the tap may do is [recordStartDecisionFor]'s answer and
+                            // nowhere else — the order (stop, then permission, then Location off, then
+                            // start) lives in that one function, not in this lambda. Each branch here is
+                            // only the thing the Activity does about an answer it has been given.
+                            when (
+                                recordStartDecisionFor(
+                                    this@MainActivity,
+                                    isRecording = trackUiState.isRecording,
+                                    probe = locationSwitchProbe,
                                 )
-                            } else {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            ) {
+                                RecordingStartDecision.Stop -> trackRecordingViewModel.stopRecording()
+                                RecordingStartDecision.PermissionMissing ->
+                                    // Confirmed crash's primary fix: never even ask the ViewModel to start
+                                    // (never creates the Track row, never sets activeTrack) when the
+                                    // foreground service could not possibly start without crashing — see
+                                    // the location-permission comment in this class.
+                                    trackRecordingViewModel.onStartRecordingPermissionDenied(
+                                        getString(R.string.track_recording_needs_location),
+                                    )
+                                RecordingStartDecision.LocationOff ->
+                                    // The phone's Location switch is off, so a recording could not get a
+                                    // fix at all. Nothing starts — no Track row, no service, no
+                                    // notification — and the dialog says why. Its "Turn it on" opens the
+                                    // phone's own Location settings page; an app cannot switch Location on
+                                    // itself, so nothing starts after that either: the walker taps record
+                                    // again.
+                                    locationOffDialogOpen = true
+                                RecordingStartDecision.Start -> {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                    // Field-test dispatch item 3: BALANCED's 15s/15m gate produced tracks
+                                    // too sparse to evaluate against a reference map app's own recording. Testers already
+                                    // run that app concurrently, so the extra GPS draw is a cost already
+                                    // committed either way — see startRecording()'s own default-parameter
+                                    // doc comment for why this is an explicit override here rather than a
+                                    // changed default: a future non-tester-build caller should still get
+                                    // BALANCED unless it deliberately asks otherwise.
+                                    trackRecordingViewModel.startRecording(TrackRecordingMode.HIGH_ACCURACY)
                                 }
-                                // Field-test dispatch item 3: BALANCED's 15s/15m gate produced tracks
-                                // too sparse to evaluate against a reference map app's own recording. Testers already
-                                // run that app concurrently, so the extra GPS draw is a cost already
-                                // committed either way — see startRecording()'s own default-parameter
-                                // doc comment for why this is an explicit override here rather than a
-                                // changed default: a future non-tester-build caller should still get
-                                // BALANCED unless it deliberately asks otherwise.
-                                trackRecordingViewModel.startRecording(TrackRecordingMode.HIGH_ACCURACY)
                             }
                         },
                         startRecordingErrorMessage = trackUiState.startRecordingErrorMessage,
@@ -788,6 +828,19 @@ class MainActivity : ComponentActivity() {
                 )
                 // The restore's loading page, over everything (dispatch 2026-09-28-137, item 6); nothing when there is none.
                 BackupRestoreOverlay(backupViewModel.controls(backupUiState))
+                // Bug 31, job 1: with the phone's Location switched off, a tap on record starts nothing
+                // and this says why. Over the map at the chrome's alpha, as this app's other dialogs over
+                // a map are.
+                if (locationOffDialogOpen) {
+                    LocationOffDialog(
+                        onTurnOn = {
+                            locationOffDialogOpen = false
+                            launchLocationSettings(this@MainActivity)
+                        },
+                        onNotNow = { locationOffDialogOpen = false },
+                        overMap = true,
+                    )
+                }
             }
         }
     }
