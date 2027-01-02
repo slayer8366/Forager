@@ -77,7 +77,8 @@ internal fun MapListeners(
             if (firstFramesLogged[0] < MAPS_COMEBACK_FRAMES_LOGGED) {
                 firstFramesLogged[0]++
                 val camera = state.mapLibreMap?.cameraPosition
-                Log.i(MAPS_COMEBACK_LOG_TAG, "frame ${firstFramesLogged[0]} fully=$fully view=${state.mapView.width}x${state.mapView.height} render=${state.mapView.renderView.width}x${state.mapView.renderView.height} zoom=${camera?.zoom} target=${camera?.target} style=${state.loadedStyle != null}")
+                // Bug 48: no position in the log — whether the camera has a target, never the target itself.
+                Log.i(MAPS_COMEBACK_LOG_TAG, "frame ${firstFramesLogged[0]} fully=$fully view=${state.mapView.width}x${state.mapView.height} render=${state.mapView.renderView.width}x${state.mapView.renderView.height} zoom=${camera?.zoom} target=${camera?.target != null} style=${state.loadedStyle != null}")
             }
         }
         state.mapView.addOnDidFinishRenderingFrameListener(frameLogger)

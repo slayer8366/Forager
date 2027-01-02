@@ -101,7 +101,8 @@ internal fun MapDataRefresh(
             // RECORD -1525: the framed camera, saved now, so a map that replaces this one (the sightings spinner does, before
             // this camera settles) opens on the searched place rather than on the camera from before the search.
             state.cameraMemory?.saved = searchFrameSnapshot(region, map.cameraPosition.bearing, map.cameraPosition.tilt, target)
-            Log.i(SEARCH_FRAME_LOG_TAG, "search frame $searchFrameRequestId applied ($searchFrame) at ${region.lat}, ${region.lng}")
+            // Bug 48: no position in the log — the id, the kind of move and the tilt stay, the searched place does not.
+            Log.i(SEARCH_FRAME_LOG_TAG, "search frame $searchFrameRequestId applied ($searchFrame)")
             return@LaunchedEffect
         }
         // Dispatch 2026-10-30-08, Amendment 5, S-1: the last request applied is kept above the tab when there is a camera memory,

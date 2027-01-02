@@ -222,13 +222,16 @@ internal fun applyCameraFrame(map: MapLibreMap, frame: EntryMapFrame, density: F
             val bounds = try {
                 LatLngBounds.from(frame.bounds.north, frame.bounds.east, frame.bounds.south, frame.bounds.west)
             } catch (e: IllegalArgumentException) {
-                Log.w(SIGHTINGS_MAP_TAG, "Camera frame bounds ${frame.bounds} rejected; falling back to the region move.", e)
+                // Bug 48: no position in the log — the bounds are not named, and the exception's own text can name one,
+                // so only its class is logged.
+                Log.w(SIGHTINGS_MAP_TAG, "Camera frame bounds rejected; falling back to the region move. ${e.javaClass.simpleName}")
                 return false
             }
             val paddingPx = (frame.paddingDp * density).roundToInt()
             val fitted = map.getCameraForLatLngBounds(bounds, intArrayOf(paddingPx, paddingPx, paddingPx, paddingPx))
             if (fitted == null) {
-                Log.w(SIGHTINGS_MAP_TAG, "No camera for bounds ${frame.bounds}; falling back to the region move.")
+                // Bug 48: no position in the log — the bounds are not named.
+                Log.w(SIGHTINGS_MAP_TAG, "No camera for the bounds; falling back to the region move.")
                 return false
             }
             CameraPosition.Builder(fitted).zoom(cappedFrameZoom(fitted.zoom, frame.maxZoom)).build()
@@ -237,13 +240,15 @@ internal fun applyCameraFrame(map: MapLibreMap, frame: EntryMapFrame, density: F
             val bounds = try {
                 LatLngBounds.from(frame.bounds.north, frame.bounds.east, frame.bounds.south, frame.bounds.west)
             } catch (e: IllegalArgumentException) {
-                Log.w(SIGHTINGS_MAP_TAG, "Camera frame bounds ${frame.bounds} rejected; falling back to the region move.", e)
+                // Bug 48: no position in the log — as above, for the insets frame.
+                Log.w(SIGHTINGS_MAP_TAG, "Camera frame bounds rejected; falling back to the region move. ${e.javaClass.simpleName}")
                 return false
             }
             fun px(dp: Int) = (dp * density).roundToInt()
             val fitted = map.getCameraForLatLngBounds(bounds, intArrayOf(px(frame.leftDp), px(frame.topDp), px(frame.rightDp), px(frame.bottomDp)))
             if (fitted == null) {
-                Log.w(SIGHTINGS_MAP_TAG, "No camera for bounds ${frame.bounds}; falling back to the region move.")
+                // Bug 48: no position in the log — the bounds are not named.
+                Log.w(SIGHTINGS_MAP_TAG, "No camera for the bounds; falling back to the region move.")
                 return false
             }
             CameraPosition.Builder(fitted).zoom(cappedFrameZoom(fitted.zoom, frame.maxZoom)).build()

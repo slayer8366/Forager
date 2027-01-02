@@ -128,13 +128,16 @@ class FindWayToWaypointEndLogTest {
     fun `ends that go by trail are logged by their reason's kind, and today's by-trail lines follow word for word`() {
         val result = find("walker", accuracyMeters = null, to = "pin_a", stored = tileBefore0003)
         assertAlongTrails(result)
+        // Bug 48: the warning names the reason by its kind and not by the tile that gave it — a tile at zoom 15 is about
+        // a degree square, so naming one names where the walker is. The kind the end record already carried is what the
+        // line says now; the route, the ends and every other line are as before.
         assertLines(
             "I/$TAG: The way to the waypoint's ends: the walker's end goes by trail: a stored tile in reach has no fence mark; " +
                 "the waypoint's end goes by trail: a stored tile in reach has no fence mark.",
             "W/$TAG: The way to the waypoint keeps the engine's end by trail, with no drop-off and the leg not gated: " +
-                "the waypoint's end: tile 15/9875/12393 has no barrier mark: it was built before fences were carried.",
+                "the waypoint's end: a stored tile in reach has no barrier mark.",
             "W/$TAG: The way to the waypoint keeps the engine's end by trail, with no drop-off and the leg not gated: " +
-                "the lead-in: tile 15/9875/12393 has no barrier mark: it was built before fences were carried.",
+                "the lead-in: a stored tile in reach has no barrier mark.",
         )
     }
 
